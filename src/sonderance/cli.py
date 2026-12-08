@@ -10,7 +10,11 @@ import uvicorn
 
 from sonderance.api.contract_export import run_contract_cli
 from sonderance.config import get_settings
-from sonderance.discovery.search import sync_fts5_knowledge_index
+from sonderance.discovery import (
+    materialize_cross_community_hypotheses,
+    sync_fts5_knowledge_index,
+)
+from sonderance.dynamics import materialize_catalog_analytical_runs
 from sonderance.evaluation import run_sonderance_eval_suite
 from sonderance.ingestion import (
     BatchCollectionManifest,
@@ -54,7 +58,7 @@ def run_api() -> None:
     parser.add_argument(
         "--seed-bundled-manifests",
         action="store_true",
-        help="Idempotently execute all bundled YAML collection manifests and sync FTS5 at startup",
+        help="Idempotently execute all bundled YAML manifests, catalog analytical runs, cross-community hypotheses, and FTS5 sync at startup",
     )
     args = parser.parse_args()
 
@@ -78,6 +82,8 @@ def run_api() -> None:
                         resume=True,
                         allow_synthetic=settings.allow_synthetic_records,
                     )
+                materialize_catalog_analytical_runs(session, cas)
+                materialize_cross_community_hypotheses(session)
                 sync_fts5_knowledge_index(session)
             session.commit()
 

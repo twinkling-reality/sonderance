@@ -4387,6 +4387,26 @@
         "summary": "Discover Connections Endpoint"
       }
     },
+    "/api/v1/connections/materialize-catalog-hypotheses": {
+      "post": {
+        "operationId": "materialize_catalog_hypotheses_endpoint_api_v1_connections_materialize_catalog_hypotheses_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Materialize Catalog Hypotheses Endpoint Api V1 Connections Materialize Catalog Hypotheses Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Materialize Catalog Hypotheses Endpoint"
+      }
+    },
     "/api/v1/connections/publish": {
       "post": {
         "operationId": "publish_connection_endpoint_api_v1_connections_publish_post",
@@ -4828,6 +4848,26 @@
           }
         },
         "summary": "Score Forecast Endpoint"
+      }
+    },
+    "/api/v1/dynamics/materialize-catalog-analyses": {
+      "post": {
+        "operationId": "materialize_catalog_analyses_endpoint_api_v1_dynamics_materialize_catalog_analyses_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Materialize Catalog Analyses Endpoint Api V1 Dynamics Materialize Catalog Analyses Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Materialize Catalog Analyses Endpoint"
       }
     },
     "/api/v1/dynamics/runs": {

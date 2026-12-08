@@ -48,7 +48,10 @@ from sonderance.community import (
     verify_governance_audit_chain,
 )
 from sonderance.config import Settings, get_settings
-from sonderance.discovery import scan_knowledge_gaps_and_prioritize_tasks
+from sonderance.discovery import (
+    materialize_cross_community_hypotheses,
+    scan_knowledge_gaps_and_prioritize_tasks,
+)
 from sonderance.dynamics import (
     BreakClassification,
     DenominatorIssueKind,
@@ -62,6 +65,7 @@ from sonderance.dynamics import (
     estimate_mse_dark_figure,
     evaluate_forecast_eligibility,
     honest_did_sensitivity,
+    materialize_catalog_analytical_runs,
     register_statistical_dataset,
     spatial_autocorrelation_diagnostics,
 )
@@ -622,7 +626,7 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 for p in bundled_paths
             ]
             batch_manifests_verified = (
-                len(bundled_paths) == 10
+                len(bundled_paths) == 11
                 and all(
                     rep.ingested_count > 0 and rep.quarantined_count == 0
                     for rep in first_pass_reports
@@ -817,6 +821,11 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                     StatisticalDataset.slug == "nyc_nypd_hate_crimes_borough_panel_2019_2026"
                 )
             )
+            multi_region_ds = session.scalar(
+                select(StatisticalDataset).where(
+                    StatisticalDataset.slug == "us_multi_region_municipal_bias_panels_2016_2026"
+                )
+            )
             census_denom_104_ok = (
                 census_denom_ds is not None and census_denom_ds.row_count == 104
             )
@@ -827,6 +836,25 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 and ny_dcjs_ds.row_count == 957
                 and nyc_nypd_ds is not None
                 and nyc_nypd_ds.row_count == 420
+                and multi_region_ds is not None
+                and multi_region_ds.row_count == 179
+            )
+
+            catalog_runs_first = materialize_catalog_analytical_runs(session, cas)
+            catalog_runs_second = materialize_catalog_analytical_runs(session, cas)
+            catalog_runs_verified = (
+                len(catalog_runs_first.created_keys) == 5
+                and len(catalog_runs_second.created_keys) == 0
+                and len(catalog_runs_second.reused_keys) == 5
+            )
+
+            catalog_hyps_first = materialize_cross_community_hypotheses(session)
+            catalog_hyps_second = materialize_cross_community_hypotheses(session)
+            catalog_hyps_verified = (
+                catalog_hyps_first.created_count == 6
+                and catalog_hyps_first.skipped_missing_grounding_count == 0
+                and catalog_hyps_second.created_count == 0
+                and catalog_hyps_second.reused_count == 6
             )
 
             case_stratification_and_catalog_verified = (
@@ -842,6 +870,8 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 and liang_case_verified
                 and census_denom_104_ok
                 and bulk_parquet_sidecars_ok
+                and catalog_runs_verified
+                and catalog_hyps_verified
             )
 
             session.commit()

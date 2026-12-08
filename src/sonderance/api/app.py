@@ -68,6 +68,7 @@ from sonderance.discovery import (
     discover_candidate_connections,
     explore_entity_subgraph,
     hybrid_search,
+    materialize_cross_community_hypotheses,
     scan_knowledge_gaps_and_prioritize_tasks,
     sync_fts5_knowledge_index,
     validate_and_publish_connection_hypothesis,
@@ -75,6 +76,7 @@ from sonderance.discovery import (
 from sonderance.dynamics import (
     AnalyticalSpec,
     execute_analytical_run,
+    materialize_catalog_analytical_runs,
     register_forecast_request,
     register_statistical_dataset,
     score_realized_forecast,
@@ -1354,6 +1356,33 @@ def create_app(
             "negative_control_summary": rec.negative_control_summary_json,
         }
 
+    @app.post("/api/v1/connections/materialize-catalog-hypotheses")
+    def materialize_catalog_hypotheses_endpoint(
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        report = materialize_cross_community_hypotheses(session)
+        return {
+            "total_blueprints": report.total_blueprints,
+            "created_count": report.created_count,
+            "reused_count": report.reused_count,
+            "skipped_missing_grounding_count": report.skipped_missing_grounding_count,
+            "created_arks": list(report.created_arks),
+            "reused_arks": list(report.reused_arks),
+            "skipped_titles": list(report.skipped_titles),
+            "items": [
+                {
+                    "id": str(h.id),
+                    "ark_id": h.ark_id,
+                    "title": h.title,
+                    "connection_class": h.connection_class,
+                    "status": h.status,
+                    "supporting_assertion_count": len(h.supporting_assertion_ids_json),
+                    "structural_divergence_count": len(h.structural_divergences_json),
+                }
+                for h in report.hypotheses
+            ],
+        }
+
     @app.post("/api/v1/research-tasks/prioritize")
     def prioritize_research_tasks(
         session: Session = Depends(get_db_session),
@@ -1516,6 +1545,31 @@ def create_app(
             "sensitivity": run.sensitivity_json,
             "diagnostics": run.diagnostics_json,
             "limitations": run.limitations_json,
+        }
+
+    @app.post("/api/v1/dynamics/materialize-catalog-analyses")
+    def materialize_catalog_analyses_endpoint(
+        session: Session = Depends(get_db_session),
+        cas_store: ContentAddressedStore = Depends(get_cas),
+    ) -> dict[str, Any]:
+        report = materialize_catalog_analytical_runs(session, cas_store)
+        return {
+            "created_keys": list(report.created_keys),
+            "reused_keys": list(report.reused_keys),
+            "skipped_missing_datasets": list(report.skipped_missing_datasets),
+            "count": len(report.runs_by_key),
+            "runs_by_key": {
+                key: {
+                    "id": str(run.id),
+                    "ark_id": run.ark_id,
+                    "dataset_id": str(run.dataset_id),
+                    "method_family": run.method_family,
+                    "epistemic_rung": run.epistemic_rung,
+                    "spec_sha256": run.spec_sha256,
+                    "freshness_status": run.freshness_status,
+                }
+                for key, run in report.runs_by_key.items()
+            },
         }
 
     @app.get("/api/v1/dynamics/runs/{run_id}")
