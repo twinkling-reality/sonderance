@@ -137,6 +137,10 @@ def register_exception_handlers(app: FastAPI) -> None:
                     return _json_err(422, "SPATIAL_CROSSWALK_INVALID", str(orig))
                 if isinstance(orig, BatchManifestValidationError):
                     return _json_err(422, "BATCH_MANIFEST_INVALID", str(orig))
+                if isinstance(orig, R3FirewallViolationError):
+                    return _json_err(422, "R3_CONTEMPORARY_CASE_FIREWALL_VIOLATION", str(orig))
+                if isinstance(orig, DatasetValidationError):
+                    return _json_err(422, "DATASET_VALIDATION_ERROR", str(orig))
                 if isinstance(orig, OrcidValidationError):
                     return _json_err(422, "ORCID_VALIDATION_ERROR", str(orig))
                 if isinstance(orig, StewardAttestationError):

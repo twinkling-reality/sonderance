@@ -21,7 +21,7 @@ migrate:
 	uv run alembic upgrade head
 
 run:
-	uv run sonderance-api --seed-curated --host 127.0.0.1 --port 8000
+	uv run sonderance-api --seed-curated --seed-bundled-manifests --host 127.0.0.1 --port 8000
 
 worker:
 	uv run sonderance-worker

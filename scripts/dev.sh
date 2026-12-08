@@ -25,7 +25,7 @@ echo "[sonderance] Running Alembic migrations (zero-daemon SQLite WAL)..."
 (cd "${REPO_ROOT}" && uv run alembic upgrade head)
 
 echo "[sonderance] Starting seeded FastAPI v1 backend on http://${API_HOST}:${API_PORT} ..."
-(cd "${REPO_ROOT}" && uv run sonderance-api --seed-curated --host "${API_HOST}" --port "${API_PORT}") &
+(cd "${REPO_ROOT}" && uv run sonderance-api --seed-curated --seed-bundled-manifests --host "${API_HOST}" --port "${API_PORT}") &
 API_PID=$!
 
 for _ in $(seq 1 40); do

@@ -46,6 +46,8 @@ def test_sonderance_eval_suite_meets_all_scientific_gates() -> None:
     assert hist["bundled_batch_manifests_idempotent_verified"] is True
     assert hist["ring2_llm_hallucination_blocked"] is True
     assert hist["ring2_llm_deterministic_fallback_verified"] is True
+    assert hist["case_stratification_and_catalog_verified"] is True
+    assert report["case_stratification_and_catalog_verified"] is True
 
     math_dyn = report["mathematical_dynamics"]
     assert math_dyn["mse_relative_error"] < math_dyn["naive_single_list_relative_error"]

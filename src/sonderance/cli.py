@@ -15,6 +15,10 @@ from sonderance.evaluation import run_sonderance_eval_suite
 from sonderance.ingestion import (
     BatchCollectionManifest,
     execute_batch_manifest,
+    harvest_loc_archival_search,
+    harvest_nara_catalog_search,
+    harvest_us_census_decennial_state_denominators,
+    harvest_wikidata_entities,
     list_bundled_manifests,
     load_bundled_manifest,
     load_foundational_public_domain_corpus,
@@ -42,10 +46,15 @@ def run_api() -> None:
         action="store_true",
         help="Idempotently seed the verified Public Domain historical corpus at startup",
     )
+    parser.add_argument(
+        "--seed-bundled-manifests",
+        action="store_true",
+        help="Idempotently execute all bundled YAML collection manifests and sync FTS5 at startup",
+    )
     args = parser.parse_args()
 
     settings = get_settings()
-    if args.seed_curated:
+    if args.seed_curated or args.seed_bundled_manifests:
         engine = build_engine(settings.database_url)
         Base.metadata.create_all(engine)
         init_fts5_if_sqlite(engine)
@@ -53,7 +62,18 @@ def run_api() -> None:
         session_factory = build_session_factory(engine)
         cas = ContentAddressedStore(settings.cas_dir)
         with session_factory() as session:
-            load_foundational_public_domain_corpus(session, cas)
+            if args.seed_curated:
+                load_foundational_public_domain_corpus(session, cas)
+            if args.seed_bundled_manifests:
+                for m_path in list_bundled_manifests():
+                    execute_batch_manifest(
+                        session,
+                        cas,
+                        load_manifest_file(m_path),
+                        resume=True,
+                        allow_synthetic=settings.allow_synthetic_records,
+                    )
+                sync_fts5_knowledge_index(session)
             session.commit()
 
     uvicorn.run("sonderance.api.app:create_app", factory=True, host=args.host, port=args.port)
@@ -115,6 +135,9 @@ def run_ingest() -> None:
                     "sources_count": len(spec.sources),
                     "assertions_count": len(spec.assertions),
                     "spatial_crosswalks_count": len(spec.spatial_crosswalks),
+                    "case_profiles_count": len(spec.case_profiles),
+                    "r3_case_envelopes_count": len(spec.r3_case_envelopes),
+                    "statistical_datasets_count": len(spec.statistical_datasets),
                 }
             )
         print(json.dumps({"bundled_manifests": catalog, "count": len(catalog)}, indent=2))
@@ -171,6 +194,99 @@ def run_ingest() -> None:
             session.rollback()
 
     print(json.dumps({"executed_manifests": reports_out, "count": len(reports_out)}, indent=2))
+
+
+def run_harvest() -> None:
+    """Execute governed open-data harvests against U.S. Census, LoC, NARA, or Wikidata."""
+    parser = argparse.ArgumentParser(
+        description="Harvest verified open-data records with SHA-256 provenance receipts"
+    )
+    parser.add_argument(
+        "--source",
+        choices=["census-state-denominators", "loc", "nara", "wikidata"],
+        required=True,
+        help="Open-data upstream source system to harvest",
+    )
+    parser.add_argument(
+        "--years",
+        default="2010,2020",
+        help="Comma-separated decennial Census years for census-state-denominators (default: 2010,2020)",
+    )
+    parser.add_argument(
+        "--query",
+        default=None,
+        help="Search query string for Library of Congress (loc) or NARA Catalog (nara)",
+    )
+    parser.add_argument(
+        "--qids",
+        default=None,
+        help="Comma-separated Wikidata QIDs (e.g. Q1073812,Q8031850) for wikidata",
+    )
+    parser.add_argument(
+        "--max-items",
+        type=int,
+        default=5,
+        help="Maximum items to harvest for loc or nara (default: 5)",
+    )
+    parser.add_argument(
+        "--output-json",
+        type=Path,
+        default=None,
+        help="Optional path to write harvested rows and SHA-256 receipts JSON",
+    )
+    args = parser.parse_args()
+
+    rows: list[dict[str, object]]
+    receipts_out: list[dict[str, object]]
+    if args.source == "census-state-denominators":
+        try:
+            parsed_years = [int(y.strip()) for y in str(args.years).split(",") if y.strip()]
+        except ValueError as exc:
+            parser.error(f"Invalid --years integer list {args.years!r}: {exc}")
+        if not parsed_years:
+            parser.error("--years must specify at least one decennial Census year (2010,2020).")
+        c_rows, c_receipts = harvest_us_census_decennial_state_denominators(years=parsed_years)
+        rows = list(c_rows)
+        receipts_out = [r.to_dict() for r in c_receipts]
+    elif args.source == "loc":
+        if not args.query or not str(args.query).strip():
+            parser.error("--query is required when --source=loc.")
+        l_rows, l_receipt = harvest_loc_archival_search(
+            query=str(args.query),
+            max_items=args.max_items,
+        )
+        rows = list(l_rows)
+        receipts_out = [l_receipt.to_dict()]
+    elif args.source == "nara":
+        if not args.query or not str(args.query).strip():
+            parser.error("--query is required when --source=nara.")
+        n_rows, n_receipt = harvest_nara_catalog_search(
+            query=str(args.query),
+            max_items=args.max_items,
+        )
+        rows = list(n_rows)
+        receipts_out = [n_receipt.to_dict()]
+    else:
+        if not args.qids or not str(args.qids).strip():
+            parser.error("--qids is required when --source=wikidata.")
+        parsed_qids = [q.strip() for q in str(args.qids).split(",") if q.strip()]
+        if not parsed_qids:
+            parser.error("--qids must specify at least one Wikidata QID.")
+        w_rows, w_receipt = harvest_wikidata_entities(qids=parsed_qids)
+        rows = list(w_rows)
+        receipts_out = [w_receipt.to_dict()]
+
+    payload = {
+        "source": args.source,
+        "count": len(rows),
+        "rows": rows,
+        "receipts": receipts_out,
+    }
+    rendered = json.dumps(payload, indent=2)
+    if args.output_json is not None:
+        args.output_json.parent.mkdir(parents=True, exist_ok=True)
+        args.output_json.write_text(rendered + "\n", encoding="utf-8")
+    print(rendered)
 
 
 def run_eval() -> None:

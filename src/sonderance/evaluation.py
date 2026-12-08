@@ -88,6 +88,7 @@ from sonderance.ingestion import (
     score_ocr_degradation,
 )
 from sonderance.kernel.cas import ContentAddressedStore
+from sonderance.kernel.case_taxonomy import summarize_case_profiles
 from sonderance.kernel.citations import (
     MerkleProofStep,
     TombstoneReasonCode,
@@ -114,10 +115,13 @@ from sonderance.kernel.ids import (
 from sonderance.kernel.models import (
     Assertion,
     AssertionRevision,
+    CaseClassificationProfile,
     Entity,
     EntityAlias,
     GovernanceAuditEvent,
+    R3ContemporaryCaseEnvelope,
     SpatialCrosswalk,
+    StatisticalDataset,
 )
 from sonderance.understanding import (
     DeterministicUnderstandingCompiler,
@@ -618,7 +622,7 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 for p in bundled_paths
             ]
             batch_manifests_verified = (
-                len(bundled_paths) >= 3
+                len(bundled_paths) == 7
                 and all(
                     rep.ingested_count > 0 and rep.quarantined_count == 0
                     for rep in first_pass_reports
@@ -746,6 +750,73 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 and ct_harm.target_row_count == 9
                 and ct_harm.mass_conservation_deltas["population"] < 1e-3
                 and ct_harm.mass_conservation_deltas["incidents"] < 1e-4
+            )
+
+            # 1K. Multi-Factor Case Stratification, Heterogeneous Completeness & R3 Catalog Integrity
+            active_case_profiles = session.scalars(
+                select(CaseClassificationProfile)
+                .join(Entity, Entity.id == CaseClassificationProfile.event_entity_id)
+                .where(Entity.tombstoned_at.is_(None))
+            ).all()
+            stratification = summarize_case_profiles(active_case_profiles)
+            total_case_profiles = len(active_case_profiles)
+
+            r3_envelopes = session.scalars(select(R3ContemporaryCaseEnvelope)).all()
+            r3_envelopes_count = len(r3_envelopes)
+            all_r3_redacted = all(
+                env.private_living_persons_redacted is True for env in r3_envelopes
+            )
+
+            liang_ent = session.scalar(
+                select(Entity).where(Entity.canonical_label.like("%Jie Cai%Liang%"))
+            )
+            liang_profile = (
+                session.scalar(
+                    select(CaseClassificationProfile).where(
+                        CaseClassificationProfile.event_entity_id == liang_ent.id
+                    )
+                )
+                if liang_ent is not None
+                else None
+            )
+            liang_r3 = (
+                session.scalar(
+                    select(R3ContemporaryCaseEnvelope).where(
+                        R3ContemporaryCaseEnvelope.event_entity_id == liang_ent.id
+                    )
+                )
+                if liang_ent is not None
+                else None
+            )
+            liang_case_verified = (
+                liang_ent is not None
+                and liang_profile is not None
+                and liang_r3 is not None
+                and liang_r3.bias_motive_established_in_law is False
+                and liang_r3.private_living_persons_redacted is True
+                and liang_profile.redacted_dimension_count >= 1
+            )
+
+            census_denom_ds = session.scalar(
+                select(StatisticalDataset).where(
+                    StatisticalDataset.slug == "us_state_decennial_census_denominators_2010_2020"
+                )
+            )
+            census_denom_104_ok = (
+                census_denom_ds is not None and census_denom_ds.row_count == 104
+            )
+
+            case_stratification_and_catalog_verified = (
+                total_case_profiles >= 55
+                and stratification.headline_bias_warning is False
+                and stratification.non_lethal_case_share >= 0.30
+                and stratification.scale_stratum_shannon_evenness >= 0.80
+                and stratification.min_observed_dimension_ratio < 0.60
+                and stratification.max_observed_dimension_ratio >= 0.95
+                and r3_envelopes_count >= 16
+                and all_r3_redacted
+                and liang_case_verified
+                and census_denom_104_ok
             )
 
             session.commit()
@@ -1245,6 +1316,7 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
         return {
             "suite_version": "sonderance-eval.v1",
             "elapsed_seconds": round(elapsed_s, 3),
+            "case_stratification_and_catalog_verified": case_stratification_and_catalog_verified,
             "historical_intelligence": {
                 "exclusion_era_entity_link_recovered": true_link_recovered,
                 "homonym_cannot_link_preserved": homonym_separated,
@@ -1269,6 +1341,16 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 "bundled_batch_manifests_idempotent_verified": batch_manifests_verified,
                 "ring2_llm_hallucination_blocked": ring2_llm_hallucination_blocked,
                 "ring2_llm_deterministic_fallback_verified": ring2_llm_fallback_verified,
+                "case_stratification_and_catalog_verified": (
+                    case_stratification_and_catalog_verified
+                ),
+                "case_stratification_total_profiles": total_case_profiles,
+                "case_stratification_non_lethal_share": stratification.non_lethal_case_share,
+                "case_stratification_scale_shannon_evenness": (
+                    stratification.scale_stratum_shannon_evenness
+                ),
+                "case_stratification_headline_bias_warning": stratification.headline_bias_warning,
+                "r3_case_envelopes_count": r3_envelopes_count,
             },
             "mathematical_dynamics": {
                 "mse_true_n": true_n,

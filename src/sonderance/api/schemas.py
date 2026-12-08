@@ -11,6 +11,17 @@ from sonderance.community.attestation import StewardAttestationEnvelope
 from sonderance.community.workflows import ContributionType, ReviewDecision
 from sonderance.discovery.connections import ConnectionClass
 from sonderance.ingestion.spatial_crosswalks import SpatialCrosswalkSpec
+from sonderance.kernel.case_taxonomy import (
+    CaptureChannel,
+    FieldObservabilityStatus,
+    HarmAndMechanismCategory,
+    InstitutionalActorCategory,
+    LegalTrackPosture,
+    MediaSalienceTier,
+    MissingnessAndRedactionRegime,
+    ScaleAndScopeStratum,
+    SettingDomain,
+)
 from sonderance.kernel.citations import TombstoneReasonCode
 from sonderance.kernel.epistemic import (
     EpistemicRelationType,
@@ -246,6 +257,28 @@ class UpsertR3CaseRequest(ApiRequestModel):
     adjudicated_findings: list[dict[str, Any]] = Field(default_factory=list)
     bias_motive_established_in_law: bool = False
     private_living_persons_redacted: bool = True
+
+
+class UpsertCaseProfileRequest(ApiRequestModel):
+    event_entity_id: uuid.UUID
+    scale_stratum: ScaleAndScopeStratum
+    harm_mechanisms: list[HarmAndMechanismCategory] = Field(min_length=1)
+    primary_setting_domain: SettingDomain = SettingDomain.SETTING_UNOBSERVED
+    actor_categories: list[InstitutionalActorCategory] = Field(
+        default_factory=lambda: [InstitutionalActorCategory.ACTOR_UNIDENTIFIED_IN_RECORD],
+        min_length=1,
+    )
+    legal_track_posture: LegalTrackPosture = LegalTrackPosture.NO_FORMAL_LEGAL_PROCEEDING_RECORDED
+    media_salience_tier: MediaSalienceTier = MediaSalienceTier.S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+    missingness_regime: MissingnessAndRedactionRegime = (
+        MissingnessAndRedactionRegime.SPARSE_SURVIVING_ARCHIVAL_TRACE
+    )
+    capture_channels: list[CaptureChannel] = Field(min_length=1)
+    field_observability: dict[str, FieldObservabilityStatus] = Field(default_factory=dict)
+    affected_persons_lower: int | None = Field(default=None, ge=0)
+    affected_persons_upper: int | None = Field(default=None, ge=0)
+    scope_and_completeness_note: str = Field(min_length=1)
+    is_synthetic: bool = False
 
 
 class UnderstandApiRequest(ApiRequestModel):

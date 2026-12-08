@@ -295,6 +295,19 @@
         "title": "CallawaySantAnnaDidConfig",
         "type": "object"
       },
+      "CaptureChannel": {
+        "description": "Six canonical evidentiary capture lists defining the 6-bit capture-recapture signature.",
+        "enum": [
+          "JUDICIAL_OR_COURT_RECORD",
+          "POLICE_OR_ADMINISTRATIVE_LEDGER",
+          "CONTEMPORANEOUS_PERIODICAL_PRESS",
+          "GOVERNMENT_COMMISSION_OR_STATUTE",
+          "CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE",
+          "RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH"
+        ],
+        "title": "CaptureChannel",
+        "type": "string"
+      },
       "ConnectionClass": {
         "description": "Formal 5-class ontology for falsifiable historical connection hypotheses.",
         "enum": [
@@ -887,6 +900,18 @@
         "title": "ExtractCandidatesRequest",
         "type": "object"
       },
+      "FieldObservabilityStatus": {
+        "description": "Open-world slot observability distinguishing missingness from lawful redaction and non-applicability.",
+        "enum": [
+          "OBSERVED_VERIFIED",
+          "OBSERVED_PARTIAL_OR_UNCERTAIN",
+          "REDACTED_BY_LAW_OR_ETHICS",
+          "NOT_APPLICABLE",
+          "UNOBSERVED_MISSING"
+        ],
+        "title": "FieldObservabilityStatus",
+        "type": "string"
+      },
       "GeoJsonFeatureSpec": {
         "additionalProperties": false,
         "description": "Validated GeoJSON `Feature` carrying closed `Polygon` or `MultiPolygon` rings.",
@@ -947,6 +972,24 @@
         },
         "title": "HTTPValidationError",
         "type": "object"
+      },
+      "HarmAndMechanismCategory": {
+        "description": "Multi-label harm and institutional exclusion mechanism taxonomy (lethal and non-lethal).",
+        "enum": [
+          "LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE",
+          "NON_LETHAL_BODILY_ASSAULT_OR_BATTERY",
+          "VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION",
+          "FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT",
+          "PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION",
+          "LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION",
+          "MUNICIPAL_LICENSING_ZONING_OR_HOUSING_EXCLUSION",
+          "EDUCATIONAL_OR_PUBLIC_ACCOMMODATION_SEGREGATION",
+          "CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT",
+          "CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT",
+          "JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION"
+        ],
+        "title": "HarmAndMechanismCategory",
+        "type": "string"
       },
       "HarmonizeCrosswalkRequest": {
         "additionalProperties": false,
@@ -1062,6 +1105,40 @@
         },
         "title": "HawkesContagionConfig",
         "type": "object"
+      },
+      "InstitutionalActorCategory": {
+        "description": "Private, associational, municipal, state, or federal actors documented in the case record.",
+        "enum": [
+          "PRIVATE_INDIVIDUAL_OR_SMALL_GROUP",
+          "ORGANIZED_VIGILANTE_OR_MOB",
+          "LABOR_OR_TRADE_ASSOCIATION",
+          "MUNICIPAL_POLICE_OR_PROSECUTOR",
+          "MUNICIPAL_COUNCIL_OR_LICENSING_BOARD",
+          "STATE_LEGISLATURE_OR_EXECUTIVE",
+          "STATE_OR_JUVENILE_COURT",
+          "FEDERAL_EXECUTIVE_OR_MILITARY",
+          "FEDERAL_APPELLATE_OR_SUPREME_COURT",
+          "ACTOR_UNIDENTIFIED_IN_RECORD"
+        ],
+        "title": "InstitutionalActorCategory",
+        "type": "string"
+      },
+      "LegalTrackPosture": {
+        "description": "Procedural posture across pre-statutory, criminal, split-jurisdiction, civil, and redress tracks.",
+        "enum": [
+          "NO_FORMAL_LEGAL_PROCEEDING_RECORDED",
+          "PRE_STATUTORY_ERA_NO_HATE_CRIME_LAW",
+          "CRIMINAL_CHARGED_WITHOUT_BIAS_ENHANCEMENT",
+          "SPLIT_MULTI_TRACK_OR_MULTI_JURISDICTION",
+          "STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_CHARGED_PENDING",
+          "STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED",
+          "COMPETENCY_OR_PSYCHIATRIC_COMMITMENT_DIVERSION",
+          "CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION",
+          "COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS",
+          "UNSOLVED_OR_NO_ARREST_RECORDED"
+        ],
+        "title": "LegalTrackPosture",
+        "type": "string"
       },
       "MSECaptureRecaptureConfig": {
         "additionalProperties": false,
@@ -1210,6 +1287,30 @@
         },
         "title": "ManskiBoundsConfig",
         "type": "object"
+      },
+      "MediaSalienceTier": {
+        "description": "Contemporaneous archival vs. press salience tier guarding against headline-only selection bias.",
+        "enum": [
+          "S0_ARCHIVAL_TRACE_ONLY",
+          "S1_LOCAL_OR_ETHNIC_PRESS_ONLY",
+          "S2_REGIONAL_MULTI_OUTLET",
+          "S3_NATIONAL_OR_LANDMARK_SALIENCE"
+        ],
+        "title": "MediaSalienceTier",
+        "type": "string"
+      },
+      "MissingnessAndRedactionRegime": {
+        "description": "Structural archival missingness, reporting barrier, lawful redaction, or cultural protocol regime.",
+        "enum": [
+          "FULLY_OBSERVED_PUBLIC_RECORD",
+          "SPARSE_SURVIVING_ARCHIVAL_TRACE",
+          "ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION",
+          "LANGUAGE_OR_IMMIGRATION_REPORTING_BARRIER",
+          "STATUTORY_JUVENILE_OR_LIVING_PERSON_REDACTION",
+          "CULTURAL_PROTOCOL_RESTRICTED_SCOPE"
+        ],
+        "title": "MissingnessAndRedactionRegime",
+        "type": "string"
       },
       "PeltBreaksConfig": {
         "additionalProperties": false,
@@ -1931,6 +2032,19 @@
         "title": "RiskTier",
         "type": "string"
       },
+      "ScaleAndScopeStratum": {
+        "description": "Six-tier organizational and geographic scale stratum spanning micro-incidents to regimes.",
+        "enum": [
+          "INDIVIDUAL_OR_HOUSEHOLD_INCIDENT",
+          "WORKPLACE_OR_COMMERCIAL_SITE",
+          "NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING",
+          "MUNICIPAL_OR_COUNTY_EPISODE",
+          "REGIONAL_OR_MULTI_SITE_CAMPAIGN",
+          "NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME"
+        ],
+        "title": "ScaleAndScopeStratum",
+        "type": "string"
+      },
       "ScoreForecastRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1948,6 +2062,23 @@
         ],
         "title": "ScoreForecastRequest",
         "type": "object"
+      },
+      "SettingDomain": {
+        "description": "Primary physical, civic, or institutional setting where the historical or contemporary case unfolded.",
+        "enum": [
+          "PUBLIC_TRANSIT_OR_CORRIDOR",
+          "STREET_OR_PUBLIC_SPACE",
+          "SMALL_BUSINESS_OR_SERVICE_WORKPLACE",
+          "INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE",
+          "RESIDENTIAL_OR_NEIGHBORHOOD",
+          "SCHOOL_OR_CAMPUS",
+          "RELIGIOUS_OR_COMMUNITY_INSTITUTION",
+          "DETENTION_CAMP_OR_BOARDING_INSTITUTION",
+          "COURT_OR_ADMINISTRATIVE_FORUM",
+          "SETTING_UNOBSERVED"
+        ],
+        "title": "SettingDomain",
+        "type": "string"
       },
       "SpatialCrosswalkSpec": {
         "additionalProperties": false,
@@ -2514,6 +2645,109 @@
           "query_text"
         ],
         "title": "UnderstandApiRequest",
+        "type": "object"
+      },
+      "UpsertCaseProfileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_categories": {
+            "items": {
+              "$ref": "#/components/schemas/InstitutionalActorCategory"
+            },
+            "minItems": 1,
+            "title": "Actor Categories",
+            "type": "array"
+          },
+          "affected_persons_lower": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affected Persons Lower"
+          },
+          "affected_persons_upper": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affected Persons Upper"
+          },
+          "capture_channels": {
+            "items": {
+              "$ref": "#/components/schemas/CaptureChannel"
+            },
+            "minItems": 1,
+            "title": "Capture Channels",
+            "type": "array"
+          },
+          "event_entity_id": {
+            "format": "uuid",
+            "title": "Event Entity Id",
+            "type": "string"
+          },
+          "field_observability": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldObservabilityStatus"
+            },
+            "title": "Field Observability",
+            "type": "object"
+          },
+          "harm_mechanisms": {
+            "items": {
+              "$ref": "#/components/schemas/HarmAndMechanismCategory"
+            },
+            "minItems": 1,
+            "title": "Harm Mechanisms",
+            "type": "array"
+          },
+          "is_synthetic": {
+            "default": false,
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "legal_track_posture": {
+            "$ref": "#/components/schemas/LegalTrackPosture",
+            "default": "NO_FORMAL_LEGAL_PROCEEDING_RECORDED"
+          },
+          "media_salience_tier": {
+            "$ref": "#/components/schemas/MediaSalienceTier",
+            "default": "S1_LOCAL_OR_ETHNIC_PRESS_ONLY"
+          },
+          "missingness_regime": {
+            "$ref": "#/components/schemas/MissingnessAndRedactionRegime",
+            "default": "SPARSE_SURVIVING_ARCHIVAL_TRACE"
+          },
+          "primary_setting_domain": {
+            "$ref": "#/components/schemas/SettingDomain",
+            "default": "SETTING_UNOBSERVED"
+          },
+          "scale_stratum": {
+            "$ref": "#/components/schemas/ScaleAndScopeStratum"
+          },
+          "scope_and_completeness_note": {
+            "minLength": 1,
+            "title": "Scope And Completeness Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_entity_id",
+          "scale_stratum",
+          "harm_mechanisms",
+          "capture_channels",
+          "scope_and_completeness_note"
+        ],
+        "title": "UpsertCaseProfileRequest",
         "type": "object"
       },
       "UpsertR3CaseRequest": {
@@ -3112,6 +3346,370 @@
           }
         },
         "summary": "Get Assertion Pinned Version"
+      }
+    },
+    "/api/v1/cases/profiles": {
+      "get": {
+        "operationId": "list_case_classification_profiles_api_v1_cases_profiles_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scale_stratum",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scale Stratum"
+            }
+          },
+          {
+            "in": "query",
+            "name": "harm_mechanism",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Harm Mechanism"
+            }
+          },
+          {
+            "in": "query",
+            "name": "setting_domain",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Setting Domain"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actor_category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "legal_track_posture",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Legal Track Posture"
+            }
+          },
+          {
+            "in": "query",
+            "name": "media_salience_tier",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Salience Tier"
+            }
+          },
+          {
+            "in": "query",
+            "name": "missingness_regime",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Missingness Regime"
+            }
+          },
+          {
+            "in": "query",
+            "name": "capture_channel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capture Channel"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_observed_ratio",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Observed Ratio"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_observed_ratio",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Observed Ratio"
+            }
+          },
+          {
+            "in": "query",
+            "name": "has_r3_envelope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Has R3 Envelope"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Case Classification Profiles Api V1 Cases Profiles Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Case Classification Profiles"
+      },
+      "post": {
+        "operationId": "upsert_case_classification_profile_endpoint_api_v1_cases_profiles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertCaseProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Upsert Case Classification Profile Endpoint Api V1 Cases Profiles Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upsert Case Classification Profile Endpoint"
+      }
+    },
+    "/api/v1/cases/profiles/{entity_id}": {
+      "get": {
+        "operationId": "get_case_classification_profile_api_v1_cases_profiles__entity_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Case Classification Profile Api V1 Cases Profiles  Entity Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case Classification Profile"
+      }
+    },
+    "/api/v1/cases/stratification": {
+      "get": {
+        "operationId": "get_case_corpus_stratification_api_v1_cases_stratification_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "mse_channels",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "JUDICIAL_OR_COURT_RECORD,CONTEMPORANEOUS_PERIODICAL_PRESS,GOVERNMENT_COMMISSION_OR_STATUTE",
+              "title": "Mse Channels"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Case Corpus Stratification Api V1 Cases Stratification Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case Corpus Stratification"
       }
     },
     "/api/v1/citations": {

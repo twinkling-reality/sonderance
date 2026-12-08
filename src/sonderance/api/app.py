@@ -46,6 +46,7 @@ from sonderance.api.schemas import (
     SubmitReviewRequest,
     TombstoneRequest,
     UnderstandApiRequest,
+    UpsertCaseProfileRequest,
     UpsertR3CaseRequest,
 )
 from sonderance.community import (
@@ -78,8 +79,13 @@ from sonderance.dynamics import (
     register_statistical_dataset,
     score_realized_forecast,
 )
+from sonderance.dynamics.measurement import (
+    MSEUnidentifiableSparsityError,
+    estimate_mse_dark_figure,
+)
 from sonderance.ingestion import (
     BatchCollectionManifest,
+    BatchIngestionReport,
     BatchManifestValidationError,
     execute_batch_manifest,
     harmonize_dataset_via_crosswalk,
@@ -94,6 +100,14 @@ from sonderance.ingestion import (
     resolve_persona_clusters,
 )
 from sonderance.kernel.cas import ContentAddressedStore
+from sonderance.kernel.case_taxonomy import (
+    CaptureChannel,
+    CaseFeatureVector,
+    case_feature_vector_from_profile,
+    extract_mse_capture_matrix,
+    summarize_case_profiles,
+    upsert_case_classification_profile,
+)
 from sonderance.kernel.citations import (
     build_fair_signposting_links,
     compute_merkle_root_and_proofs,
@@ -132,6 +146,7 @@ from sonderance.kernel.models import (
     Assertion,
     AssertionEvidenceLink,
     AssertionRevision,
+    CaseClassificationProfile,
     CommunityStewardshipPolicy,
     ConnectionHypothesisRecord,
     ContributionRecord,
@@ -578,6 +593,28 @@ def create_app(
             public_tombstone_note=req.public_tombstone_note,
         )
 
+    def _serialize_batch_manifest_report(report: BatchIngestionReport) -> dict[str, Any]:
+        return {
+            "manifest_slug": report.manifest_slug,
+            "manifest_version": report.manifest_version,
+            "manifest_sha256": report.manifest_sha256,
+            "dry_run": report.dry_run,
+            "total_items": report.total_items,
+            "ingested_count": report.ingested_count,
+            "skipped_idempotent_count": report.skipped_idempotent_count,
+            "quarantined_count": report.quarantined_count,
+            "quarantined_items": [
+                {
+                    "item_key": q.item_key,
+                    "reason": q.reason,
+                    "matched_patterns": list(q.matched_patterns),
+                }
+                for q in report.quarantined_items
+            ],
+            "minted_arks_by_item_key": report.minted_arks_by_item_key,
+            "counts_by_kind": report.counts_by_kind,
+        }
+
     @app.get("/api/v1/ingestion/manifests")
     def list_bundled_manifests_endpoint() -> dict[str, Any]:
         items: list[dict[str, Any]] = []
@@ -598,6 +635,9 @@ def create_app(
                         "assertions": len(manifest.assertions),
                         "relationships": len(manifest.relationships),
                         "spatial_crosswalks": len(manifest.spatial_crosswalks),
+                        "case_profiles": len(manifest.case_profiles),
+                        "r3_case_envelopes": len(manifest.r3_case_envelopes),
+                        "statistical_datasets": len(manifest.statistical_datasets),
                     },
                 }
             )
@@ -611,7 +651,37 @@ def create_app(
         container: AppStateContainer = Depends(get_container),
     ) -> dict[str, Any]:
         if req.bundled_manifest and req.bundled_manifest.strip():
-            manifest = load_bundled_manifest(req.bundled_manifest.strip())
+            requested_slug = req.bundled_manifest.strip()
+            if requested_slug.lower() == "all":
+                bundled_paths = list_bundled_manifests()
+                reports = [
+                    execute_batch_manifest(
+                        session,
+                        cas_store,
+                        load_manifest_file(p),
+                        resume=req.resume,
+                        dry_run=req.dry_run,
+                        allow_synthetic=container.settings.allow_synthetic_records,
+                    )
+                    for p in bundled_paths
+                ]
+                fts_indexed_count = 0
+                if not req.dry_run:
+                    fts_indexed_count = sync_fts5_knowledge_index(session)
+                return {
+                    "mode": "all_bundled",
+                    "dry_run": req.dry_run,
+                    "executed_count": len(reports),
+                    "total_items": sum(r.total_items for r in reports),
+                    "ingested_count": sum(r.ingested_count for r in reports),
+                    "skipped_idempotent_count": sum(r.skipped_idempotent_count for r in reports),
+                    "quarantined_count": sum(r.quarantined_count for r in reports),
+                    "executed_manifests": [
+                        _serialize_batch_manifest_report(r) for r in reports
+                    ],
+                    "fts_indexed_count": fts_indexed_count,
+                }
+            manifest = load_bundled_manifest(requested_slug)
         elif req.manifest is not None:
             try:
                 manifest = BatchCollectionManifest.model_validate(req.manifest)
@@ -634,24 +704,7 @@ def create_app(
         if not req.dry_run:
             fts_indexed_count = sync_fts5_knowledge_index(session)
         return {
-            "manifest_slug": report.manifest_slug,
-            "manifest_version": report.manifest_version,
-            "manifest_sha256": report.manifest_sha256,
-            "dry_run": report.dry_run,
-            "total_items": report.total_items,
-            "ingested_count": report.ingested_count,
-            "skipped_idempotent_count": report.skipped_idempotent_count,
-            "quarantined_count": report.quarantined_count,
-            "quarantined_items": [
-                {
-                    "item_key": q.item_key,
-                    "reason": q.reason,
-                    "matched_patterns": list(q.matched_patterns),
-                }
-                for q in report.quarantined_items
-            ],
-            "minted_arks_by_item_key": report.minted_arks_by_item_key,
-            "counts_by_kind": report.counts_by_kind,
+            **_serialize_batch_manifest_report(report),
             "fts_indexed_count": fts_indexed_count,
         }
 
@@ -2789,6 +2842,300 @@ def create_app(
             "leaf_count": len(commitments),
         }
 
+    # -----------------------------------------------------------------------
+    # 10. Multi-Factor Case Taxonomy, Faceting & Corpus Stratification / MSE
+    # -----------------------------------------------------------------------
+    def _serialize_case_profile(
+        profile: CaseClassificationProfile,
+        ent: Entity,
+        r3_env: R3ContemporaryCaseEnvelope | None,
+        *,
+        include_r3_envelope: bool = False,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "id": str(profile.id),
+            "ark_id": profile.ark_id,
+            "event_entity_id": str(profile.event_entity_id),
+            "event_ark_id": ent.ark_id,
+            "event_label": ent.canonical_label,
+            "entity_type": ent.entity_type,
+            "risk_tier": ent.risk_tier,
+            "scale_stratum": profile.scale_stratum,
+            "harm_mechanisms": list(profile.harm_mechanisms_json or []),
+            "primary_setting_domain": profile.primary_setting_domain,
+            "actor_categories": list(profile.actor_categories_json or []),
+            "legal_track_posture": profile.legal_track_posture,
+            "media_salience_tier": profile.media_salience_tier,
+            "missingness_regime": profile.missingness_regime,
+            "capture_channels": list(profile.capture_channels_json or []),
+            "capture_signature": profile.capture_signature,
+            "field_observability": dict(profile.field_observability_json or {}),
+            "observed_dimension_ratio": profile.observed_dimension_ratio,
+            "record_uncertainty_entropy_bits": profile.record_uncertainty_entropy_bits,
+            "unobserved_dimension_count": profile.unobserved_dimension_count,
+            "redacted_dimension_count": profile.redacted_dimension_count,
+            "affected_persons_lower": profile.affected_persons_lower,
+            "affected_persons_upper": profile.affected_persons_upper,
+            "scope_and_completeness_note": profile.scope_and_completeness_note,
+            "canonical_sha256": profile.canonical_sha256,
+            "is_synthetic": profile.is_synthetic,
+            "has_r3_envelope": r3_env is not None,
+            "bias_motive_established_in_law": (
+                r3_env.bias_motive_established_in_law if r3_env is not None else None
+            ),
+            "created_at": profile.created_at.isoformat(),
+            "updated_at": profile.updated_at.isoformat(),
+        }
+        if include_r3_envelope:
+            payload["r3_case_envelope"] = (
+                {
+                    "id": str(r3_env.id),
+                    "event_entity_id": str(r3_env.event_entity_id),
+                    "event_ark_id": ent.ark_id,
+                    "event_label": ent.canonical_label,
+                    "documented_event_summary": r3_env.documented_event_summary,
+                    "official_charges": list(r3_env.official_charges_json or []),
+                    "alleged_motives": list(r3_env.alleged_motives_json or []),
+                    "adjudicated_findings": list(r3_env.adjudicated_findings_json or []),
+                    "bias_motive_established_in_law": r3_env.bias_motive_established_in_law,
+                    "private_living_persons_redacted": r3_env.private_living_persons_redacted,
+                    "disposition_last_verified_at": r3_env.disposition_last_verified_at.isoformat(),
+                }
+                if r3_env is not None
+                else None
+            )
+        return payload
+
+    @app.get("/api/v1/cases/profiles")
+    def list_case_classification_profiles(
+        scale_stratum: str | None = None,
+        harm_mechanism: str | None = None,
+        setting_domain: str | None = None,
+        actor_category: str | None = None,
+        legal_track_posture: str | None = None,
+        media_salience_tier: str | None = None,
+        missingness_regime: str | None = None,
+        capture_channel: str | None = None,
+        min_observed_ratio: float | None = Query(default=None, ge=0.0, le=1.0),
+        max_observed_ratio: float | None = Query(default=None, ge=0.0, le=1.0),
+        has_r3_envelope: bool | None = None,
+        limit: int = Query(default=100, ge=1, le=500),
+        offset: int = Query(default=0, ge=0),
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        stmt = (
+            select(CaseClassificationProfile, Entity)
+            .join(Entity, Entity.id == CaseClassificationProfile.event_entity_id)
+            .where(Entity.tombstoned_at.is_(None))
+            .order_by(Entity.canonical_label.asc(), CaseClassificationProfile.ark_id.asc())
+        )
+        if scale_stratum is not None:
+            stmt = stmt.where(CaseClassificationProfile.scale_stratum == scale_stratum.strip())
+        if setting_domain is not None:
+            stmt = stmt.where(
+                CaseClassificationProfile.primary_setting_domain == setting_domain.strip()
+            )
+        if legal_track_posture is not None:
+            stmt = stmt.where(
+                CaseClassificationProfile.legal_track_posture == legal_track_posture.strip()
+            )
+        if media_salience_tier is not None:
+            stmt = stmt.where(
+                CaseClassificationProfile.media_salience_tier == media_salience_tier.strip()
+            )
+        if missingness_regime is not None:
+            stmt = stmt.where(
+                CaseClassificationProfile.missingness_regime == missingness_regime.strip()
+            )
+        if min_observed_ratio is not None:
+            stmt = stmt.where(
+                CaseClassificationProfile.observed_dimension_ratio >= min_observed_ratio
+            )
+        if max_observed_ratio is not None:
+            stmt = stmt.where(
+                CaseClassificationProfile.observed_dimension_ratio <= max_observed_ratio
+            )
+
+        rows = session.execute(stmt).all()
+        entity_ids = [ent.id for _, ent in rows]
+        r3_by_entity_id: dict[uuid.UUID, R3ContemporaryCaseEnvelope] = {}
+        if entity_ids:
+            for env in session.scalars(
+                select(R3ContemporaryCaseEnvelope).where(
+                    R3ContemporaryCaseEnvelope.event_entity_id.in_(entity_ids)
+                )
+            ).all():
+                r3_by_entity_id[env.event_entity_id] = env
+
+        hm_filter = harm_mechanism.strip() if harm_mechanism else None
+        ac_filter = actor_category.strip() if actor_category else None
+        ch_filter = capture_channel.strip() if capture_channel else None
+
+        matched_items: list[dict[str, Any]] = []
+        for prof, ent in rows:
+            if hm_filter and hm_filter not in (prof.harm_mechanisms_json or []):
+                continue
+            if ac_filter and ac_filter not in (prof.actor_categories_json or []):
+                continue
+            if ch_filter and ch_filter not in (prof.capture_channels_json or []):
+                continue
+            r3_env = r3_by_entity_id.get(ent.id)
+            if has_r3_envelope is not None and (r3_env is not None) != has_r3_envelope:
+                continue
+            matched_items.append(_serialize_case_profile(prof, ent, r3_env))
+
+        total_matching = len(matched_items)
+        paged = matched_items[offset : offset + limit]
+        return {
+            "total_matching": total_matching,
+            "count": len(paged),
+            "offset": offset,
+            "limit": limit,
+            "items": paged,
+        }
+
+    @app.get("/api/v1/cases/profiles/{entity_id}")
+    def get_case_classification_profile(
+        entity_id: uuid.UUID,
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        ent = session.get(Entity, entity_id)
+        if ent is None or ent.tombstoned_at is not None:
+            raise HTTPException(status_code=404, detail="Event Entity not found or tombstoned")
+        prof = session.scalar(
+            select(CaseClassificationProfile).where(
+                CaseClassificationProfile.event_entity_id == entity_id
+            )
+        )
+        if prof is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"CaseClassificationProfile not found for entity {entity_id}",
+            )
+        r3_env = session.scalar(
+            select(R3ContemporaryCaseEnvelope).where(
+                R3ContemporaryCaseEnvelope.event_entity_id == entity_id
+            )
+        )
+        return _serialize_case_profile(prof, ent, r3_env, include_r3_envelope=True)
+
+    @app.post("/api/v1/cases/profiles", status_code=201)
+    def upsert_case_classification_profile_endpoint(
+        req: UpsertCaseProfileRequest,
+        session: Session = Depends(get_db_session),
+        container: AppStateContainer = Depends(get_container),
+    ) -> dict[str, Any]:
+        ent = session.get(Entity, req.event_entity_id)
+        if ent is None or ent.tombstoned_at is not None:
+            raise HTTPException(status_code=404, detail="Event Entity not found or tombstoned")
+        try:
+            feature_vec = CaseFeatureVector(
+                scale_stratum=req.scale_stratum,
+                harm_mechanisms=tuple(req.harm_mechanisms),
+                primary_setting_domain=req.primary_setting_domain,
+                actor_categories=tuple(req.actor_categories),
+                legal_track_posture=req.legal_track_posture,
+                media_salience_tier=req.media_salience_tier,
+                missingness_regime=req.missingness_regime,
+                capture_channels=tuple(req.capture_channels),
+                field_observability=dict(req.field_observability),
+                affected_persons_lower=req.affected_persons_lower,
+                affected_persons_upper=req.affected_persons_upper,
+                scope_and_completeness_note=req.scope_and_completeness_note,
+            )
+        except (ValidationError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+        prof = upsert_case_classification_profile(
+            session,
+            event_entity_id=req.event_entity_id,
+            feature_vector=feature_vec,
+            is_synthetic=req.is_synthetic,
+            allow_synthetic=container.settings.allow_synthetic_records,
+            naan=container.settings.ark_naan,
+            shoulder=container.settings.ark_shoulder,
+        )
+        r3_env = session.scalar(
+            select(R3ContemporaryCaseEnvelope).where(
+                R3ContemporaryCaseEnvelope.event_entity_id == req.event_entity_id
+            )
+        )
+        return _serialize_case_profile(prof, ent, r3_env, include_r3_envelope=True)
+
+    @app.get("/api/v1/cases/stratification")
+    def get_case_corpus_stratification(
+        mse_channels: str | None = Query(
+            default="JUDICIAL_OR_COURT_RECORD,CONTEMPORANEOUS_PERIODICAL_PRESS,GOVERNMENT_COMMISSION_OR_STATUTE"
+        ),
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        active_profiles = session.scalars(
+            select(CaseClassificationProfile)
+            .join(Entity, Entity.id == CaseClassificationProfile.event_entity_id)
+            .where(Entity.tombstoned_at.is_(None))
+            .order_by(CaseClassificationProfile.ark_id.asc())
+        ).all()
+        summary = summarize_case_profiles(active_profiles)
+
+        mse_projection: dict[str, Any] | None = None
+        if mse_channels is not None:
+            raw_tokens = [tok.strip() for tok in mse_channels.split(",") if tok.strip()]
+            if len(raw_tokens) not in (2, 3):
+                raise HTTPException(
+                    status_code=422,
+                    detail=(
+                        f"mse_channels must specify 2 or 3 distinct CaptureChannels; "
+                        f"got {len(raw_tokens)}."
+                    ),
+                )
+            parsed_channels: list[CaptureChannel] = []
+            for tok in raw_tokens:
+                try:
+                    parsed_channels.append(CaptureChannel(tok))
+                except ValueError as exc:
+                    valid_names = [c.value for c in CaptureChannel]
+                    raise HTTPException(
+                        status_code=422,
+                        detail=f"Invalid CaptureChannel {tok!r}; valid values are {valid_names}.",
+                    ) from exc
+            if len(set(parsed_channels)) != len(parsed_channels):
+                raise HTTPException(
+                    status_code=422,
+                    detail=(
+                        f"mse_channels must contain distinct CaptureChannels; "
+                        f"got duplicates in {raw_tokens!r}."
+                    ),
+                )
+
+            vectors = [case_feature_vector_from_profile(p) for p in active_profiles]
+            matrix = extract_mse_capture_matrix(vectors, parsed_channels)
+            channel_names = [c.value for c in parsed_channels]
+            if not matrix:
+                mse_projection = {
+                    "identifiable": False,
+                    "channels": channel_names,
+                    "reason": "Empty capture matrix: zero active cases captured across requested channels.",
+                }
+            else:
+                try:
+                    mse_res = estimate_mse_dark_figure(incident_matrix=matrix)
+                    mse_projection = {
+                        "identifiable": True,
+                        "channels": channel_names,
+                        "result": mse_res.model_dump(mode="json"),
+                    }
+                except (MSEUnidentifiableSparsityError, ValueError) as exc:
+                    mse_projection = {
+                        "identifiable": False,
+                        "channels": channel_names,
+                        "reason": str(exc),
+                    }
+
+        return {
+            **summary.model_dump(mode="json"),
+            "mse_dark_figure_projection": mse_projection,
+        }
+
     @app.get("/api/v1/edition/summary")
     def get_edition_summary(
         session: Session = Depends(get_db_session),
@@ -2815,6 +3162,17 @@ def create_app(
             or 0
         )
         places_count = int(session.scalar(select(func.count(Place.id))) or 0)
+        case_profiles_count = int(
+            session.scalar(
+                select(func.count(CaseClassificationProfile.id))
+                .join(Entity, Entity.id == CaseClassificationProfile.event_entity_id)
+                .where(Entity.tombstoned_at.is_(None))
+            )
+            or 0
+        )
+        r3_envelopes_count = int(
+            session.scalar(select(func.count(R3ContemporaryCaseEnvelope.id))) or 0
+        )
         datasets_count = int(session.scalar(select(func.count(StatisticalDataset.id))) or 0)
         runs_count = int(session.scalar(select(func.count(AnalyticalRun.id))) or 0)
         forecasts_count = int(session.scalar(select(func.count(ForecastRegistration.id))) or 0)
@@ -2847,6 +3205,8 @@ def create_app(
                 "entities": entities_count,
                 "places": places_count,
                 "published_assertions": pub_assertions,
+                "case_profiles": case_profiles_count,
+                "r3_case_envelopes": r3_envelopes_count,
                 "statistical_datasets": datasets_count,
                 "spatial_crosswalks": crosswalks_count,
                 "analytical_runs": runs_count,
