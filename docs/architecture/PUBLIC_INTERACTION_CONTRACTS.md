@@ -1,7 +1,7 @@
 # SONDERANCE — Public REST API, `UnderstandingPlan` v1 & 30-Year Archival Contracts
 
 **Status:** Canonical Public Interaction & Preservation Contract Specification (Edition `2026.12`)  
-**Scope:** REST API v1 Surface, Caching/Pagination/Async Job Semantics, Zero-Hallucination `UnderstandingPlan` v1 Grammar (`sonderance.understanding`), 4-Tier Progressive Disclosure, `KernelPlanVerifier` Zero-Trust Verification Pipeline, and 30-Year "Pet Rock" Archival Editions.
+**Scope:** REST API v1 Surface ([`src/sonderance/api/app.py`](../../src/sonderance/api/app.py)), Deterministic Schema & TypeScript Contract Exporter (`sonderance-contracts`), Caching/Pagination/Async Job Lease Semantics, Zero-Hallucination `UnderstandingPlan` v1 Grammar (`sonderance.understanding`), 4-Tier Progressive Disclosure, `KernelPlanVerifier` Zero-Trust Verification Pipeline, and 30-Year "Pet Rock" Archival Editions with Bundled Zero-Server Static HTML5 Reader.
 
 ---
 
@@ -20,30 +20,45 @@ Implemented in [`src/sonderance/understanding/contracts.py`](../../src/sonderanc
 
 ## 2. Public REST API v1 Contract Overview (`sonderance.api`)
 
-All HTTP endpoints are versioned under `/api/v1` (`Maturity: Implemented and tested`), operating deterministically with `SONDERANCE_LLM_PROVIDER=none`.
+All HTTP endpoints are versioned under `/api/v1` (`Maturity: Implemented and tested` in [`src/sonderance/api/app.py`](../../src/sonderance/api/app.py)), operating deterministically with `SONDERANCE_LLM_PROVIDER=none`.
 
 ### 2.1 Canonical Endpoint Map
 
 | Resource Group | Method & Path | Purpose & Governing Kernel/Ring-1 Contract | Caching & Sync/Async Mode |
 | :--- | :--- | :--- | :--- |
-| **Health & Edition Meta** | `GET /api/v1/health` | Runtime readiness, active `edition_tag`, dialect (`sqlite`/`postgresql`), and `llm_provider` status. | `no-cache` (Sync) |
-| **Sources & Evidence Spans** | `GET /api/v1/sources`, `POST /api/v1/sources`, `GET /api/v1/sources/{source_id}/spans` | Query or register `SourceArtifact` & W3C/IIIF `EvidenceSpan` records (enforcing `assert_domain_permitted` & Two-Lattice stewardship). | `ETag: "<content_sha256>"` |
-| **Entities & Gazetteer** | `GET /api/v1/entities`, `GET /api/v1/entities/{entity_id}`, `GET /api/v1/places` | Retrieve `Entity` records, `PersonaCluster` identity assertions, `Place` 9-tier geometries, and joined `CommunityNarrativeLayer`s. | Cursor paginated; `ETag` |
-| **Assertions & Revisions** | `GET /api/v1/assertions`, `GET /api/v1/assertions/{assertion_id}` | Retrieve published `Assertion`s, full `AssertionRevision` history, 4-bound EDTF intervals, and 5D `EpistemicStateVector`s. | `ETag: "<canonical_sha256>"` |
-| **Connections & Discovery** | `GET /api/v1/search`, `GET /api/v1/hypotheses`, `POST /api/v1/hypotheses` | FTS5/lexical search and falsifiable `ConnectionHypothesisRecord` dossiers ($\ge 3$ divergences + negative controls). | Cursor paginated (Sync) |
-| **Datasets & Econometric Runs** | `GET /api/v1/datasets`, `POST /api/v1/runs`, `GET /api/v1/runs/{run_id}` | Inspect `StatisticalDataset` metadata or execute a zero-`exec()` `AnalyticalSpec` AST (`validate_analytical_spec` $\to$ `AnalyticalRun`). | Sync `<2s` or `202 Accepted` (`DurableJob`) |
-| **Forecasts & Abstentions** | `POST /api/v1/forecasts`, `GET /api/v1/forecasts/{forecast_id}` | Evaluate 5-Stage `ForecastEligibilityGate` and retrieve pre-registered `ForecastRegistration` or Manski fallback bounds. | `ETag: "<preregistration_sha256>"` |
-| **Collective Intelligence** | `GET /api/v1/tasks`, `POST /api/v1/contributions`, `POST /api/v1/contributions/{id}/reviews` | Retrieve `EPIG`-prioritized `ResearchTask`s, submit `CT-01`..`CT-19` `ContributionRecord`s, and record independent `ContributionReview`s. | Transactional ACID (Sync) |
-| **Understanding Engine** | `POST /api/v1/understand`, `GET /api/v1/understand/{plan_id}` | Compile, verify (`KernelPlanVerifier`), and slice an `UnderstandingPlan` v1 at `?depth=summary\|contextual\|scholarly\|raw_evidence`. | `ETag: "<response_sha256>"` |
-| **Citations & Tombstones** | `GET /api/v1/citations/{ark_id:path}`, `POST /api/v1/snapshots`, `POST /api/v1/tombstones` | Resolve CSL-JSON, BibTeX, APA-7th, LOUD JSON-LD 1.1, or COAR `Tombstone` (`200` tombstone metadata / `410` raw bytes); mint Salted Merkle `PublicationSnapshot`s. | Immutable `ETag` per version |
-| **Durable Async Jobs** | `GET /api/v1/jobs/{job_id}`, `POST /api/v1/jobs/{job_id}/cancel` | Poll `DurableJob` status (`QUEUED`, `RUNNING`, `COMPLETED`, `FAILED`, `CANCELLED`), `progress_pct`, and cooperative cancellation. | `no-store` (Async control) |
+| **Health & Edition Meta** | `GET /api/v1/health`, `GET /api/v1/edition/summary` | Runtime readiness, active `edition_tag`, dialect (`sqlite`/`postgresql`), `llm_provider`, and live corpus/dataset/snapshot inventory counts. | `no-cache` (Sync) |
+| **Sources & Multimodal Extraction** | `GET /api/v1/sources`, `POST /api/v1/sources`, `POST /api/v1/sources/seed-curated`, `GET /api/v1/sources/{source_id}`, `POST /api/v1/sources/{source_id}/extract`, `POST /api/v1/sources/{source_id}/extract-multimodal` | Register or query `SourceArtifact`s, idempotently seed the multi-community Public Domain corpus, or run CaMeL-quarantined text / ALTO-XML / hOCR / IIIF `xywh` candidate extraction (`DRAFT_QUARANTINE`). | Sync (`200`/`201`) or async via `/api/v1/jobs` |
+| **Witness Spans & ARK Evidence Drawer** | `GET /api/v1/spans/{span_id}`, `GET /api/v1/evidence/by-ark?ark=...` | Resolve any ARK (span, assertion, revision, source, entity, dataset, run, forecast, or tombstone) into a unified `EvidenceDossierResponse` with IIIF 3.0 `xywh`, 5D epistemic vector, provenance chain roots, and multi-format citation receipts. | Two-Lattice & `403 TRAUMA_CONTENT_GATE_REQUIRED` enforced |
+| **Entities, Gazetteer & SKOS Vocabulary** | `GET /api/v1/entities`, `POST /api/v1/entities`, `GET /api/v1/entities/{entity_id}`, `POST /api/v1/entities/resolve`, `GET /api/v1/places`, `GET /api/v1/vocabulary` | Retrieve or create `Entity` records, run Fellegi-Sunter `PersonaCluster` linkage (honoring `CANNOT_LINK`), inspect 9-tier `Place` geometries, and browse SKOS-XL reparative terminology concepts. | Paginated (Sync) |
+| **Assertions, Revisions & Tombstones** | `GET /api/v1/assertions`, `GET /api/v1/assertions/{assertion_id}`, `GET /api/v1/assertions/{assertion_id}/versions/{version_number}`, `POST /api/v1/assertions/{assertion_id}/publish`, `POST /api/v1/assertions/{assertion_id}/revise`, `POST /api/v1/assertions/{assertion_id}/tombstone` | Retrieve published `Assertion`s and immutable version history (`AssertionRevision`), promote reviewed claims, mint new revisions (triggering `STALE_DEPENDENCY` propagation), or execute crypto-shredded COAR tombstones. | `ETag: "<canonical_sha256>"` |
+| **Search, Subgraphs & Connections** | `GET /api/v1/search`, `GET /api/v1/graph/subgraph/{entity_id}`, `GET /api/v1/connections`, `POST /api/v1/connections/discover`, `POST /api/v1/connections/publish` | Hybrid lexical (`FTS5` / PostgreSQL `ts_rank_cd` + `pg_trgm`) + vector search with EDTF Allen filters; cycle-safe 1–4 hop `WITH RECURSIVE` subgraph traversal; falsifiable `ConnectionHypothesisRecord` dossiers ($\ge 3$ divergences + negative controls). | Sync (`<1–15 ms`) |
+| **Research Task Prioritization** | `GET /api/v1/research-tasks`, `POST /api/v1/research-tasks/prioritize` | Retrieve or recompute `EPIG` + Burt structural-hole prioritized `ResearchTask`s matched to contributor expertise tags. | Ordered by `priority_score DESC` |
+| **Datasets & Econometric Runs** | `GET /api/v1/dynamics/datasets`, `POST /api/v1/dynamics/datasets`, `GET /api/v1/dynamics/datasets/{dataset_id}`, `GET /api/v1/dynamics/runs`, `POST /api/v1/dynamics/runs`, `GET /api/v1/dynamics/runs/{run_id}` | Register denominator-audited Zstd Parquet `StatisticalDataset`s or execute zero-`exec()` `AnalyticalSpec` ASTs (`eb_shrinkage`, `mse_capture_recapture`, `manski_bounds`, `pelt_breaks`, `hawkes_contagion`, `callaway_santanna_did` + `HonestDiD`, `synthetic_did`, `spatial_moran`). | Sync `<1.5s` or `202 Accepted` (`DurableJob`) |
+| **Forecasts & Abstentions** | `GET /api/v1/dynamics/forecasts`, `POST /api/v1/dynamics/forecasts`, `GET /api/v1/dynamics/forecasts/{forecast_id}`, `POST /api/v1/dynamics/forecasts/{forecast_id}/score` | Evaluate 5-Stage `ForecastEligibilityGate`, retrieve pre-registered `ForecastRegistration` / Manski fallback bounds, and score realized outcomes via `CRPS` / `Winkler`. | Pre-registration SHA-256 pinned |
+| **Collective Intelligence & Governance** | `GET /api/v1/community/contributions`, `POST /api/v1/community/contributions`, `POST /api/v1/community/contributions/{contribution_id}/reviews`, `POST /api/v1/community/contributions/{contribution_id}/adjudicate`, `GET /api/v1/community/stewardship-policies`, `POST /api/v1/community/stewardship-policies`, `GET /api/v1/community/r3-cases`, `POST /api/v1/community/r3-cases` | Submit `CT-01`..`CT-19` contributions, record independent COI-checked reviews, adjudicate risk-tiered quorums, manage Two-Lattice `CommunityStewardshipPolicy` rules, and maintain `R3ContemporaryCaseEnvelope` firewalls. | Transactional ACID (Sync) |
+| **Understanding Engine** | `POST /api/v1/understand`, `GET /api/v1/understand/{plan_id}` | Compile, verify (`KernelPlanVerifier`), persist (`SynthesisArtifact`), and slice an `UnderstandingPlan` v1 across `?depth=summary\|contextual\|scholarly\|raw_evidence`. | `ETag: "<response_sha256>"` |
+| **Citations & Merkle Snapshots** | `GET /api/v1/citations?ark=...`, `GET /api/v1/snapshots`, `POST /api/v1/snapshots`, `GET /api/v1/snapshots/{snapshot_id}/verify` | Resolve CSL-JSON, BibTeX, APA-7th, LOUD JSON-LD 1.1, or COAR `Tombstone` receipts; mint and cryptographically verify Salted Envelope RFC 6962 Merkle `PublicationSnapshot`s. | Immutable `ETag` per version |
+| **Durable Async Jobs** | `POST /api/v1/jobs`, `GET /api/v1/jobs/{job_id}`, `POST /api/v1/jobs/{job_id}/cancel` | Enqueue idempotent `DurableJob` tasks (`202 Accepted`), inspect `locked_by` / `lease_expires_at` / `progress_pct`, and request cooperative cancellation. | `no-store` (`sonderance-worker`) |
 
 ### 2.2 Pagination, Caching, Stewardship Headers & Error Semantics
 
-- **Deterministic Cursor Pagination:** Collection endpoints accept `?limit=50&cursor=<opaque_uuid7_token>` ordered deterministically by time-ordered `UUIDv7` (or `priority_score DESC, id ASC` on `/api/v1/tasks`), avoiding `OFFSET` drift under concurrent ingestion.
-- **Cryptographic Caching & FAIR Signposting:** Immutable versioned artifacts (`AssertionRevision`, `AnalyticalRun`, `PublicationSnapshot`, `ResolvedUnderstandingResponse`) emit strong `ETag` headers backed by their RFC 8785 JCS SHA-256 digest plus HTTP `Link: <https://sonderance.org/ark:/...>; rel="cite-as"` headers.
-- **Stewardship & Trauma-Gate Headers:** Callers supply optional `X-Stewardship-Communities`, `X-Caller-Roles`, and explicit opt-in `X-Acknowledge-Trauma-Gate: true` headers evaluated by `evaluate_two_lattice_stewardship()` prior to payload serialization.
-- **Structured Error Envelope:** Validation and policy rejections return deterministic machine-readable codes (`422` for `ProhibitedEstimandError`, `EcologicalFallacyError`, `EDTFParseError`, or `PlanVerificationError`; `403` for Two-Lattice stewardship/trauma-gate blocks or `RestrictedSourcePolicyError`; `404` for unknown IDs; `410 Gone` for shredded raw CAS blobs).
+- **Deterministic Pagination:** Collection endpoints support bounded `?limit=50&offset=0` ordering deterministically by `UUIDv7` / timestamp (or `priority_score DESC, id ASC` on `/api/v1/research-tasks`).
+- **Cryptographic Caching:** Immutable versioned artifacts (`AssertionRevision`, `ResolvedUnderstandingResponse`) emit strong `ETag` headers (`"<canonical_sha256>"` / `"<response_sha256>"`) exposed via CORS (`expose_headers=["ETag", "Link"]`).
+- **Stewardship & Rolling-Agency Trauma-Gate Headers ([`src/sonderance/api/deps.py`](../../src/sonderance/api/deps.py)):** Callers supply optional `X-Steward-Communities`, `X-Steward-Roles`, and explicit opt-in `X-Acknowledge-Trauma-Gate` (`true`/`false`) headers evaluated by `evaluate_two_lattice_stewardship()` prior to payload serialization.
+- **Structured Error Envelope (`{"error": {"code": ..., "message": ...}}`):**
+  - `400 INVALID_EDTF_EXPRESSION` (`EDTFParseError`)
+  - `403 TRAUMA_CONTENT_GATE_REQUIRED` (unacknowledged `R2`/`R3` witness request; includes `ark_id`, `risk_tier`, `requires_trauma_content_gate`, `attribution_notices`, and `active_tk_bc_labels`)
+  - `403 STEWARDSHIP_ACCESS_DENIED` / `403 RESTRICTED_TIER3_SOURCE_DENIED` / `403 SYNTHETIC_ISOLATION_VIOLATION` / `403 SELF_REVIEW_FORBIDDEN` / `403 CONFLICT_OF_INTEREST_BLOCKED`
+  - `404 OBJECT_NOT_FOUND`
+  - `409 DUPLICATE_REVIEW` / `409 REVIEW_QUORUM_NOT_MET`
+  - `422 PROHIBITED_ESTIMAND` / `422 ECOLOGICAL_FALLACY_VIOLATION` / `422 DENOMINATOR_MISMATCH_VIOLATION` / `422 DATASET_VALIDATION_ERROR` / `422 MSE_UNIDENTIFIABLE_SPARSITY` / `422 UNDERSTANDING_PLAN_VERIFICATION_FAILED` / `422 R3_CONTEMPORARY_CASE_FIREWALL_VIOLATION` / `422 CONNECTION_EPISTEMIC_VIOLATION`
+
+### 2.3 Deterministic Contract Synchronization (`sonderance-contracts`)
+
+Implemented in [`src/sonderance/api/contract_export.py`](../../src/sonderance/api/contract_export.py), `uv run sonderance-contracts` compiles the in-memory FastAPI v1 application and Pydantic v2 models into three tracked contract artifacts verified on every CI run via `uv run sonderance-contracts --check` (`make contracts-check`):
+1. **[`contracts/openapi.v1.json`](../../contracts/openapi.v1.json)** — Canonical OpenAPI 3.1 specification across all `/api/v1/*` routes and request/response schemas.
+2. **[`contracts/understanding_plan.v1.schema.json`](../../contracts/understanding_plan.v1.schema.json)** — JSON Schema Draft 2020-12 for `ResolvedUnderstandingResponse` (`sonderance.understanding_plan.v1`).
+3. **[`web/src/generated/contracts.ts`](../../web/src/generated/contracts.ts)** — Zero-drift TypeScript union types, const arrays, request DTOs, `EpistemicStateVector`, `ResolvedUnderstandingResponse`, and `EvidenceDossierResponse` interfaces consumed directly by [`web/`](../../web/).
 
 ---
 
@@ -73,7 +88,7 @@ Implemented via [`DisclosureDepth.includes()`](../../src/sonderance/understandin
 | :-: | :--- | :--- | :--- |
 | `0` | **`summary`** | General public, journalist, policymaker | Top-level `epistemic_headline_badge`, `FreshnessBanner`, core `summary`-tier `ResolvedNarrativeSegment`s, and primary visual or `AbstentionDiagnosticBlock`. |
 | `1` | **`contextual`** | Engaged civic reader & educator | Unlocks coordinated secondary visual blocks, cross-view `CrossViewSelection` interactions, and multi-perspective contextual narrative segments. |
-| `2` | **`scholarly`** | Historian, econometrician, peer reviewer | Unlocks `EvidentiaryDisputeBlock` matrices, econometric diagnostic & sensitivity tables (`Cinelli-Hazlett`, `HonestDiD`, `4-Gate` break attribution), and full lineage manifests. |
+| `2` | **`scholarly`** | Historian, econometrician, peer reviewer | Unlocks `EvidentiaryDisputeBlock` matrices, econometric diagnostic & sensitivity tables (`Cinelli-Hazlett`, `HonestDiD` $\Delta^{\text{RM}}$/$\Delta^{\text{SD}}$ & $\bar{M}^*$, `4-Gate` break attribution, Moran's $I$ / LISA), and full lineage manifests. |
 | `3` | **`raw_evidence`** | Archival verifier & replication auditor | Populates `raw_evidence_witnesses: tuple[RawEvidenceWitness, ...]` containing exact `EvidenceSpan` character offsets, `exact_quote`s, IIIF `xywh` crop coordinates, rights URIs, and `source_content_sha256` digests. |
 
 ---
@@ -84,7 +99,7 @@ Whether a candidate `UnderstandingPlan` is produced by [`DeterministicUnderstand
 
 ```mermaid
 sequenceDiagram
-    participant Client as Client / Future Frontend
+    participant Client as Client (web/ Reader or API Consumer)
     participant API as FastAPI (/api/v1/understand)
     participant Comp as Planner (DeterministicUnderstandingCompiler or LLM)
     participant Ver as KernelPlanVerifier (verify_understanding_plan)
@@ -99,9 +114,9 @@ sequenceDiagram
     Ver->>Store: Enforce evaluate_two_lattice_stewardship & Manski no-central-line
     alt Any Verification Check Fails
         Ver-->>API: Raise PlanVerificationError(violations=[...])
-        API-->>Client: HTTP 422 Problem Details (Zero unverified data leaked)
+        API-->>Client: HTTP 422 UNDERSTANDING_PLAN_VERIFICATION_FAILED
     else All Checks Pass
-        API->>Store: resolve_understanding_plan() -> DuckDB/SQL slices + {{metric:...}} interpolation
+        API->>Store: Persist SynthesisArtifact + resolve_understanding_plan()
         Store-->>API: Checksummed ResolvedUnderstandingResponse (response_sha256)
         API-->>Client: HTTP 200 Verified Plan + Slices + FreshnessBanner
     end
@@ -118,22 +133,28 @@ sequenceDiagram
 
 ---
 
-## 6. 30-Year "Pet Rock" Archival Editions (`sonderance-export`)
+## 6. 30-Year "Pet Rock" Archival Editions & Zero-Server Static Reader (`sonderance-export`)
 
-Guided by the University of Victoria's **Endings Principles for Digital Longevity** (*"From Tamagotchis to Pet Rocks"*, Holmes & Takeda 2023) and the **U.S. Library of Congress Recommended Formats Statement**, Sonderance ensures that published historical and quantitative scholarship survives for **30–50+ years (2026–2056+)** with zero running cloud servers, zero Docker daemons, and zero API keys:
+Guided by the University of Victoria's **Endings Principles for Digital Longevity** (*"From Tamagotchis to Pet Rocks"*, Holmes & Takeda 2023) and the **U.S. Library of Congress Recommended Formats Statement**, Sonderance ensures that published historical and quantitative scholarship survives for **30–50+ years (2026–2056+)** with zero running cloud servers, zero Docker daemons, zero external CDNs, and zero API keys.
+
+Implemented in [`src/sonderance/understanding/archival_export.py`](../../src/sonderance/understanding/archival_export.py) and [`src/sonderance/understanding/static_viewer.py`](../../src/sonderance/understanding/static_viewer.py), every `sonderance-export` bundle compiles:
 
 ```text
-sonderance-edition-2026.12/
+sonderance-edition-2026-12/
+├── index.html                  # Zero-server, zero-CDN offline HTML5 archival monograph reader
+├── viewer/
+│   ├── styles.css              # Self-contained offline editorial stylesheet (zero external fonts/CDNs)
+│   ├── edition_data.js         # Deterministic JCS-sanitized window.__SONDERANCE_ARCHIVAL_EDITION__ payload
+│   └── app.js                  # Pure ES2022 offline search, IIIF witness, citation & Manski/EB/DiD viewer
 ├── archive.sqlite              # LoC Recommended Format (fdd000461): Complete 28-table relational ledger + FTS5
-├── cas/
-│   ├── blobs/                  # Immutable SHA-256-addressed non-restricted primary witnesses
-│   └── parquet/                # Self-describing Zstandard Apache Parquet statistical datasets
-├── knowledge_graph.jsonld      # Streaming LOUD JSON-LD 1.1 (W3C Web Annotation + PROV-O + dcterms)
-├── ro-crate-metadata.json      # RO-Crate 1.2 + DataCite 4.5 scholarly research object manifest
-└── MANIFEST.sha256             # Root cryptographic manifest + Salted Envelope Merkle Snapshot roots
+├── datasets/
+│   └── *.parquet               # Verified immutable Zstandard Apache Parquet statistical datasets
+├── knowledge_graph.jsonld      # Deterministic LOUD JSON-LD 1.1 (W3C Web Annotation + PROV-O + SKOS + CRMinf)
+├── ro-crate-metadata.json      # RO-Crate 1.2 (https://w3id.org/ro/crate/1.2/context) research object manifest
+└── MANIFEST.sha256             # Root cryptographic SHA-256 manifest across every file in the edition
 ```
 
-### Preservation & Offline Verification Guarantees
+### Preservation & Offline Verification Guarantees (`verify_archival_edition`)
 
-1. **Zero Tombstone or Restricted PII Leakage:** Before exporting an edition, the exporter filters out `DRAFT_QUARANTINE` records, `R3` living private PII, and `EMBARGOED_OR_SACRED` / `COMMUNITY_STEWARD_GATED` raw blobs while preserving COAR `Tombstone` stubs and Salted Envelope Merkle roots so every published citation remains verifiable.
-2. **Serverless Static Reader Compatibility:** Because `archive.sqlite`, `.parquet` frames, and pre-compiled `UnderstandingPlan` JSON artifacts are 100% self-contained and aesthetic-agnostic, any library mirror, community archive, or offline USB bundle can host a static HTML5 + `sql.js` / `DuckDB-Wasm` reader indefinitely without backend maintenance.
+1. **Zero Synthetic, Tombstone, or Restricted PII Leakage:** `export_archival_edition` materializes `archive.sqlite` via `VACUUM INTO` after filtering out all `is_synthetic`, `SYNTHETIC://`, `DRAFT_QUARANTINE`, tombstoned, `R3` living-private-person, and `EMBARGOED_OR_SACRED` / `COMMUNITY_STEWARD_GATED` records, and `verify_archival_edition` scans every SQLite table, JSON-LD graph, and static viewer file for zero canary/tombstone leakage.
+2. **Zero-CDN Static HTML5 Browsability (`file://` Ready):** `verify_archival_edition` explicitly scans `index.html` and `viewer/styles.css` to forbid external network/CDN references (`fonts.googleapis.com`, `cdn.jsdelivr.net`, `unpkg.com`, `cdnjs.cloudflare.com`, external `<script>` or `<link>` tags) and verifies `forbid_central_point_line: true` on all Manski and forecast specifications inside `viewer/edition_data.js`—guaranteeing that opening `index.html` from a local disk or USB drive in 2056 renders the complete interactive archive immediately.

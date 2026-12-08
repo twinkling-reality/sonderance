@@ -1,15 +1,15 @@
 # Project SONDERANCE — Scientific, Statistical & Econometric Methods Reference
 
 **Status:** Authoritative Mathematical & Methodological Specification (Edition `2026.12`)  
-**Scope:** Formal Epistemic Algebra, Quad-Temporal EDTF & Allen's Interval Algebra, Multiple Systems Estimation (MSE), Nonstationary Observation Models, Manski Partial Identification, Small-Area Empirical Bayes & Areal Harmonization, Structural Break Attribution, Hawkes Contagion, Quasi-Experimental Causal Inference, Formal Sensitivity Bounds, and Rolling-Origin Probabilistic Forecasting.
+**Scope:** Formal Epistemic Algebra, Multimodal OCR Degradation & IIIF `xywh` Alignment, Quad-Temporal EDTF & Allen's Interval Algebra, Multiple Systems Estimation (MSE), Nonstationary Observation Models, Manski Partial Identification, Small-Area Empirical Bayes, Spatial Autocorrelation (Cliff-Ord Global Moran's $I$ & BH-FDR Anselin LISA), Historical Census Denominator Consistency Conditions, Structural Break Attribution, Hawkes Contagion, Quasi-Experimental Causal Inference, Rambachan-Roth `HonestDiD` ($\Delta^{\text{RM}}(\bar{M})$ & $\Delta^{\text{SD}}(M)$) & OVB Sensitivity Bounds, and Rolling-Origin Probabilistic Forecasting.
 
 ---
 
-## 1. Epistemic State Algebra & Source Genealogical Independence
+## 1. Epistemic State Algebra, Genealogical Independence & Multimodal Alignment
 
 ### 1.1 The Five-Dimensional Epistemic State Vector
 
-Replacing scalar confidence floats (`confidence: 0.85`), which collapse extraction error, witness corroboration, legal verdicts, and open-world negation into an ill-posed number, every `AssertionRevision` in Sonderance (`src/sonderance/kernel/epistemic.py`) carries a typed element of the product space:
+Replacing scalar confidence floats (`confidence: 0.85`), which collapse extraction error, witness corroboration, legal verdicts, and open-world negation into an ill-posed number, every `AssertionRevision` in Sonderance ([`src/sonderance/kernel/epistemic.py`](../../src/sonderance/kernel/epistemic.py)) carries a typed element of the product space:
 
 $$\mathbf{E}(r) = \big(m,\, \pi,\, \sigma,\, \mathbf{L},\, \mathbf{C},\, \mathbf{X}\big) \in \mathcal{M} \times \mathcal{P} \times \mathcal{S} \times \mathcal{L} \times \mathcal{C} \times \mathcal{X}$$
 
@@ -23,14 +23,22 @@ where:
 
 ### 1.2 Algebraic Invariants & Genealogical Root Counting
 
-Let $\mathcal{E}_{\text{supp}}(r)$ be the set of supporting `EvidenceSpan` records linked to revision $r$, and let $\tau: \mathcal{V}_{\text{src}} \to \mathcal{V}_{\text{src}} \cup \{\varnothing\}$ be the parent-reprint pointer `provenance_chain_root_id` on `SourceArtifact`. Define the cycle-safe genealogical root operator $\operatorname{root}(s)$ (`resolve_provenance_root_id` in `src/sonderance/kernel/lineage.py`) as the fixed point of $\tau$. Then the independent provenance chain count is:
+Let $\mathcal{E}_{\text{supp}}(r)$ be the set of supporting `EvidenceSpan` records linked to revision $r$, and let $\tau: \mathcal{V}_{\text{src}} \to \mathcal{V}_{\text{src}} \cup \{\varnothing\}$ be the parent-reprint pointer `provenance_chain_root_id` on `SourceArtifact`. Define the cycle-safe genealogical root operator $\operatorname{root}(s)$ (`resolve_provenance_root_id` in [`src/sonderance/kernel/lineage.py`](../../src/sonderance/kernel/lineage.py)) as the fixed point of $\tau$. Then the independent provenance chain count is:
 
 $$c_{\text{indep}}(r) = \left|\big\{\operatorname{root}(\operatorname{source}(e)) : e \in \mathcal{E}_{\text{supp}}(r)\big\}\right| \le n_{\text{span}}(r) = \left|\mathcal{E}_{\text{supp}}(r)\right|$$
 
 Thirty regional newspapers reprinting a single Associated Press wire dispatch yield $n_{\text{span}} = 30$ (measuring media diffusion) while enforcing $c_{\text{indep}} = 1$ (blocking echo-chamber corroboration). Three hard validation invariants govern $\mathbf{E}(r)$:
 1. **Anti-Seshat Missingness Invariant (Beheim et al., *Nature* 2021):** $\pi = \texttt{DOCUMENTED\_ABSENCE\_OF\_EVIDENCE} \implies S_{\text{abs}} \neq \varnothing$. Missing records (`NA`) can never silently coerce to empirical zero (`0`).
 2. **Anti-Wire-Echo Invariant:** $\sigma = \texttt{CORROBORATED\_MULTI\_SOURCE} \implies c_{\text{indep}}(r) \ge 2$.
-3. **Machine Quarantine Invariant:** $\mathbf{X}.\texttt{origin\_mode} = \texttt{UNVERIFIED\_MACHINE\_CANDIDATE} \implies \sigma \notin \{\texttt{HISTORICAL\_CONSENSUS},\, \texttt{CORROBORATED\_MULTI\_SOURCE}\}$.
+3. **Machine Quarantine Invariant:** $\mathbf{X}.\texttt{origin\_mode} = \texttt{UNVERIFIED\_MACHINE\_CANDIDATE} \implies \sigma \notin \{\texttt{HISTORICAL\_CONSENSUS},\, \texttt{CORROBORATED\_MULTI\_SOURCE}\}$ and `publication_state == DRAFT_QUARANTINE`.
+
+### 1.3 Multimodal IIIF 3.0 `xywh` Alignment & Calibrated OCR Degradation Scoring
+
+Implemented in [`src/sonderance/ingestion/multimodal.py`](../../src/sonderance/ingestion/multimodal.py), an archival layout page $\mathcal{P} = (W, H, S, \{b_k\}_{k=1}^M)$ parsed from ALTO-XML, hOCR 1.2, or JSON token coordinates maps each word box $b_k = (x_k, y_k, w_k, h_k, c_k^-, c_k^+, \omega_k)$ to exact 0-indexed character offsets $[c_k^-, c_k^+)$ in reconstructed diplomatic text $S$. For any verified character span $[c_{\text{start}}, c_{\text{end}}) \subseteq [0, |S|)$, let $\mathcal{K}(c_{\text{start}}, c_{\text{end}}) = \{k : c_k^+ > c_{\text{start}} \land c_k^- < c_{\text{end}}\}$. Its clamped IIIF 3.0 Media Fragment bounding region (`align_span_to_iiif_xywh`) is:
+
+$$x_{\min} = \max\!\Big(0, \min_{k \in \mathcal{K}} x_k\Big), \quad y_{\min} = \max\!\Big(0, \min_{k \in \mathcal{K}} y_k\Big), \quad x_{\max} = \min\!\Big(W, \max_{k \in \mathcal{K}}(x_k + w_k)\Big), \quad y_{\max} = \min\!\Big(H, \max_{k \in \mathcal{K}}(y_k + h_k)\Big)$$
+
+emitting $\texttt{xywh}=x_{\min}, y_{\min}, \max(1, x_{\max}-x_{\min}), \max(1, y_{\max}-y_{\min})$ alongside per-line boxes for wrapped newspaper columns. Let $r_{\text{glyph}} \in [0, 1]$ denote the glyph-confusion / mixed-alphanumeric anomaly rate, $r_{\text{broken}} \in [0, 1]$ the vowel-less / fractured token ratio, $d_{\text{lig}} \in [0, 0.5]$ the archaic ligature density (`\u017f` long-$s$ / `f` confusion and `fi`/`fl`), and $\bar{\omega} \in [0, 1]$ mean word OCR confidence. Lexical legibility $L_{\text{lex}} = \operatorname{clip}_{[0,1]}(1 - 1.35\,r_{\text{glyph}} - 1.15\,r_{\text{broken}} - 0.08\,d_{\text{lig}})$ blends with $\bar{\omega}$ via $L = 0.55\,L_{\text{lex}} + 0.45\,\bar{\omega}$ (penalized whenever $\min(L_{\text{lex}}, \bar{\omega}) < 0.40$), routing scans with $L < 0.65$, $r_{\text{broken}} \ge 0.22$, or $r_{\text{glyph}} \ge 0.18$ directly to `CT-01` diplomatic human transcription.
 
 ---
 
@@ -48,7 +56,7 @@ Sonderance separates four temporal coordinates to prevent retrospective data lea
 
 ### 2.2 Four-Bound Fuzzy Interval Compilation of ISO 8601-2:2019 (EDTF Levels 0–2)
 
-Every EDTF expression (`src/sonderance/kernel/edtf.py`) compiles deterministically to a 4-tuple of proleptic Gregorian day ordinals (with unbounded sentinels $\pm \Omega = \pm 3{,}650{,}000$):
+Every EDTF expression ([`src/sonderance/kernel/edtf.py`](../../src/sonderance/kernel/edtf.py)) compiles deterministically to a 4-tuple of proleptic Gregorian day ordinals (with unbounded sentinels $\pm \Omega = \pm 3{,}650{,}000$):
 
 $$I = \big[s^-,\, s^+;\; e^-,\, e^+\big], \qquad s^- \le s^+,\quad e^- \le e^+,\quad s^- \le e^+$$
 
@@ -153,7 +161,7 @@ $$\beta_{bi} \in \left[\max\!\left(0,\, \frac{T_i - (1 - X_i)}{X_i}\right),\; \m
 
 ---
 
-## 6. Small-Area Empirical Bayes Shrinkage & Historical Areal Harmonization
+## 6. Small-Area Shrinkage, Spatial Autocorrelation & Census Denominator Consistency
 
 ### 6.1 Clayton-Kaldor Empirical Bayes & Spatial BYM2 Shrinkage
 
@@ -167,13 +175,35 @@ $$Y_i \sim \operatorname{Poisson}(\mu_i), \qquad \log \mu_i = \log E_i + \mathbf
 
 where $v_i \stackrel{\text{iid}}{\sim} \mathcal{N}(0, 1)$, $u^*_i$ is an Intrinsic Conditional Autoregressive (ICAR) field scaled to unit geometric-mean marginal variance, and $\rho \in [0, 1]$ identifies the spatial variance share.
 
-### 6.2 Pycnophylactic Historical Boundary Harmonization (1790–Present)
+### 6.2 Cliff-Ord Global Moran's $I$ & Benjamini-Hochberg FDR-Controlled Anselin LISA
 
-To eliminate denominator jumps across U.S. county splits, annexations, and the 2022 Connecticut county-to-planning-region transition, extensive counts $P_{s, t}$ on source polygons $G_s$ map to reference vintage polygons $G_\tau$ in equal-area projection `EPSG:5070` via target-density / dasymetric weights (Schroeder 2007; Eckert et al. 2020; Ferrara, Testa, & Zhou 2024):
+Implemented in [`src/sonderance/dynamics/spatial_diagnostics.py`](../../src/sonderance/dynamics/spatial_diagnostics.py) and scoped strictly to county, state, or regional ecological aggregates (`assert_aggregate_spatial_scope`), let $\mathbf{W} = (w_{ij}) \in \mathbb{R}_{\ge 0}^{N \times N}$ ($w_{ii} = 0$) be a spatial weight matrix constructed from polygon Queen/Rook contiguity or great-circle Haversine distances, with Cliff & Ord (1981) moment invariants:
+
+$$S_0 = \sum_{i=1}^N \sum_{j=1}^N w_{ij}, \qquad S_1 = \frac{1}{2}\sum_{i=1}^N \sum_{j=1}^N (w_{ij} + w_{ji})^2, \qquad S_2 = \sum_{i=1}^N \left(\sum_{j=1}^N w_{ij} + \sum_{j=1}^N w_{ji}\right)^2$$
+
+For centered deviations $z_i = x_i - \bar{x}$ with sample kurtosis $b_2 = N \sum_{i=1}^N z_i^4 / \big(\sum_{i=1}^N z_i^2\big)^2$, **Global Moran's $I$** and its exact non-normal randomization second moment $\mathbb{E}_R[I^2]$ (Cliff & Ord 1981, eq. 1.42) are:
+
+$$I = \frac{N}{S_0} \frac{\sum_{i=1}^N \sum_{j=1}^N w_{ij} z_i z_j}{\sum_{i=1}^N z_i^2}, \qquad \mathbb{E}_R[I] = -\frac{1}{N - 1}$$
+
+$$\mathbb{E}_R[I^2] = \frac{N\big[(N^2 - 3N + 3)S_1 - N S_2 + 3S_0^2\big] - b_2\big[(N^2 - N)S_1 - 2N S_2 + 6S_0^2\big]}{(N - 1)(N - 2)(N - 3)S_0^2}, \qquad \operatorname{Var}_R(I) = \mathbb{E}_R[I^2] - \mathbb{E}_R[I]^2$$
+
+supplemented by $B$ seeded Monte Carlo permutations ($p_{\text{perm}} = \frac{1 + \#\{b : |I^{(b)} - \mathbb{E}_R[I]| \ge |I - \mathbb{E}_R[I]|\}}{B + 1}$). For **Anselin (1995) Local Moran's $I_i$** with $m_2 = \frac{1}{N}\sum_{k=1}^N z_k^2$ and $w_{i\cdot} = \sum_{j \neq i} w_{ij}$, $w_{i\cdot}^{(2)} = \sum_{j \neq i} w_{ij}^2$:
+
+$$I_i = \frac{z_i}{m_2}\sum_{j \neq i} w_{ij} z_j, \qquad \mathbb{E}_C[I_i \mid z_i] = -\frac{w_{i\cdot}\, z_i^2}{(N - 1)m_2}, \qquad \operatorname{Var}_C(I_i \mid z_i) = \left(\frac{z_i}{m_2}\right)^2 \frac{\sigma_{-i}^2}{N - 2}\Big[(N - 1)w_{i\cdot}^{(2)} - w_{i\cdot}^2\Big]$$
+
+where $\sigma_{-i}^2 = \frac{1}{N-1}\sum_{j \neq i} z_j^2 - \big(\frac{-z_i}{N-1}\big)^2$ is the exact conditional variance of the remaining $N - 1$ units (Sokal, Oden, & Thomson 1998). Because simultaneous testing across $N \approx 3{,}143$ U.S. counties at unadjusted $\alpha = 0.05$ fabricates $\sim 157$ false clusters under spatial randomness, Sonderance orders unit $p$-values $p_{(1)} \le \dots \le p_{(N)}$ and enforces **Benjamini & Hochberg (1995) step-up False Discovery Rate** $q$-values:
+
+$$q_{(k)} = \min_{j \ge k}\!\left(1,\; \frac{N}{j}\,p_{(j)}\right)$$
+
+assigning `HIGH_HIGH` ($z_i > 0, \sum_j w_{ij}z_j > 0$), `LOW_LOW`, `HIGH_LOW`, or `LOW_HIGH` if and only if $q_i < \alpha_{\text{FDR}}$ (and `NOT_SIGNIFICANT` otherwise).
+
+### 6.3 Pycnophylactic Boundary Harmonization & Census Denominator Consistency Conditions
+
+To eliminate denominator jumps across U.S. county splits, annexations, and the 2022 Connecticut county-to-planning-region transition (`09001`–`09015` $\to$ `09110`–`09190`), extensive counts $P_{s, t}$ on source polygons $G_s$ map to reference vintage polygons $G_\tau$ in equal-area projection `EPSG:5070` via target-density / dasymetric weights (Schroeder 2007; Eckert et al. 2020; Ferrara, Testa, & Zhou 2024):
 
 $$\widehat{P}_{\tau, t} = \sum_s w_{s \to \tau}^{\text{dasy}}\, P_{s, t}, \qquad w_{s \to \tau}^{\text{dasy}} = \frac{\int_{G_s \cap G_\tau} D_t(x)\,dx}{\int_{G_s} D_t(x)\,dx}, \qquad \sum_\tau w_{s \to \tau}^{\text{dasy}} = 1 \implies \sum_\tau \widehat{P}_{\tau, t} = \sum_s P_{s, t}$$
 
-Intensive rates are never summed directly with extensive weights; they are recomputed as $\widehat{Y}_{\tau, t} / \widehat{P}_{\tau, t}$.
+More generally, longitudinal subgroup rates $r_{it}^{(g)} = Y_{it}^{(g)} / P_{it}^{(G_{it}, \mathcal{T}_t)}(g)$ are comparable across $[t_0, t_1]$ **if and only if** both spatial boundary support $G_{it} \equiv G_i^*$ and federal racial enumeration taxonomy $\mathcal{T}_t \equiv \mathcal{T}^*$ ([`census_denominators.py`](../../src/sonderance/ingestion/adapters/census_denominators.py)) are harmonized across periods. `audit_denominator_consistency` ([`spatial_diagnostics.py`](../../src/sonderance/dynamics/spatial_diagnostics.py)) detects violations whenever: *(1)* mutually exclusive FIPS regimes coexist (`CT_2022_FIPS_REGIME_MIX` or county rename pairs `12025`/`12086`, `46113`/`46102`, `51515`/`51019`), *(2)* adjacent census observations exhibit unbridged jumps $|P_{i,t} - P_{i,t-1}| / P_{i,t-1} > 0.45$, or *(3)* panels span the 1930/1940 `"Mexican"` schedule reclassification or the 2000 OMB 1997 single-race vs. `"race alone or in combination"` break without bridged-race harmonization (`DenominatorMismatchError`).
 
 ---
 
@@ -219,7 +249,7 @@ Classic staggered Two-Way Fixed Effects ($Y_{it} = \alpha_i + \lambda_t + \beta^
 
 $$\operatorname{ATT}_{\text{DR}}(g, t) = \mathbb{E}\!\left[\left(\frac{\mathbf{1}\{G = g\}}{\mathbb{E}[\mathbf{1}\{G = g\}]} - \frac{\frac{p_g(X)\,C}{1 - p_g(X)}}{\mathbb{E}\!\left[\frac{p_g(X)\,C}{1 - p_g(X)}\right]}\right)\!\Big(Y_t - Y_{g-1} - m_{g, t}^{\text{nev}}(X)\Big)\right]$$
 
-Event-study parameters at relative exposure $e = t - g$ aggregate strictly with non-negative cohort shares: $\theta_{\text{es}}(e) = \sum_g \mathbf{1}\{g + e \le T\}\,\Pr(G = g \mid G + e \le T)\,\operatorname{ATT}_{\text{DR}}(g, g + e)$, paired with **Sun & Abraham (2021)** interaction-weighted checks and **Rambachan & Roth (2023) `HonestDiD`** breakdown values $\bar{M}^*$ under relative-magnitude parallel-trends relaxations $|\delta_{t+1} - \delta_t| \le \bar{M} \max_{s < 0} |\delta_{s+1} - \delta_s|$.
+Event-study parameters at relative exposure $e = t - g$ aggregate strictly with non-negative cohort shares: $\theta_{\text{es}}(e) = \sum_g \mathbf{1}\{g + e \le T\}\,\Pr(G = g \mid G + e \le T)\,\operatorname{ATT}_{\text{DR}}(g, g + e)$, propagating influence functions $\boldsymbol{\Psi}_{\text{es}}$ to compute both simultaneous multiplier-bootstrap `sup-t` confidence bands and the joint variance-covariance matrix $\widehat{\boldsymbol{\Sigma}}_{\text{es}} = \frac{1}{N^2}\boldsymbol{\Psi}_{\text{es}}^\top \boldsymbol{\Psi}_{\text{es}}$ passed directly into Rambachan & Roth (2023) `HonestDiD` (Section 10.2).
 
 ### 9.2 Synthetic Difference-in-Differences (`SDID`) & Regression Discontinuity (`RD`)
 
@@ -230,9 +260,11 @@ Event-study parameters at relative exposure $e = t - g$ aggregate strictly with 
 
 ---
 
-## 10. Mandatory Formal Sensitivity Analysis to Unmeasured Confounding
+## 10. Mandatory Formal Sensitivity Analysis to Parallel-Trends & Unmeasured Confounding
 
-Every Rung-4 observational causal `AnalyticalRun` (`sensitivity_json` in `models.py`) emits formal quantitative breakdown bounds across three complementary frameworks:
+Every Rung-4 observational causal `AnalyticalRun` (`sensitivity_json` in `models.py`) emits formal quantitative breakdown bounds across four complementary frameworks:
+
+### 10.1 Cinelli & Hazlett (2020), VanderWeele-Ding $E$-Values & Rosenbaum $\Gamma$
 
 1. **Cinelli & Hazlett (2020, *JRSS-B*) Omitted-Variable Bias & Robustness Values:** Given treatment $t$-statistic $t_{\hat{\tau}}$, residual degrees of freedom $\text{df}$, partial Cohen's $f_{Y \sim D \mid \mathbf{X}} = |t_{\hat{\tau}}| / \sqrt{\text{df}}$, and $f_q = q \cdot f_{Y \sim D \mid \mathbf{X}}$ ($q \in (0, 1]$), an unobserved confounder $Z$ with partial $R^2$ values $(R^2_{Y \sim Z \mid D, \mathbf{X}},\, R^2_{D \sim Z \mid \mathbf{X}})$ induces bias:
    $$|\widehat{\text{bias}}| = \widehat{\operatorname{SE}}(\hat{\tau}_{\text{obs}})\sqrt{\frac{R^2_{Y \sim Z \mid D, \mathbf{X}}\, R^2_{D \sim Z \mid \mathbf{X}}}{1 - R^2_{D \sim Z \mid \mathbf{X}}}\,\text{df}}$$
@@ -241,6 +273,22 @@ Every Rung-4 observational causal `AnalyticalRun` (`sensitivity_json` in `models
 2. **VanderWeele & Ding (2017) Multiplicative $E$-Value:** For incidence rate ratio or risk ratio $\operatorname{RR}$ (setting $\operatorname{RR}^* = \operatorname{RR}$ if $\operatorname{RR} \ge 1$, else $1/\operatorname{RR}$):
    $$E\text{-value} = \operatorname{RR}^* + \sqrt{\operatorname{RR}^*(\operatorname{RR}^* - 1)}$$
 3. **Rosenbaum (2002) Matched-Pair Odds Bounds ($\Gamma$):** Bounds within-pair treatment assignment odds ratios by $\frac{1}{\Gamma} \le \frac{\pi_{i1}(1-\pi_{i2})}{\pi_{i2}(1-\pi_{i1})} \le \Gamma$ ($\Gamma \ge 1$), reporting the exact breakdown $\Gamma^*$ at which the upper bound Wilcoxon signed-rank $p$-value $p_{\text{upper}}(\Gamma^*) > \alpha$.
+
+### 10.2 Rambachan & Roth (2023) `HonestDiD` Parallel-Trends Partial-Identification Bounds
+
+Implemented in [`src/sonderance/dynamics/honest_did.py`](../../src/sonderance/dynamics/honest_did.py), let $\hat{\boldsymbol{\beta}} = (\hat{\boldsymbol{\beta}}_{\text{pre}}^\top,\, \hat{\boldsymbol{\beta}}_{\text{post}}^\top)^\top \in \mathbb{R}^{T_{\text{pre}} + T_{\text{post}}}$ denote event-study coefficients normalized to reference period $t = 0$ ($\delta_0 = 0$) with asymptotic distribution $\hat{\boldsymbol{\beta}} \sim \mathcal{N}\!\left(\boldsymbol{\delta} + \begin{pmatrix}\mathbf{0} \\ \boldsymbol{\tau}_{\text{post}}\end{pmatrix},\, \boldsymbol{\Sigma}\right)$ and target parameter $\theta = \mathbf{l}^\top \boldsymbol{\tau}_{\text{post}}$. Rather than conditioning on a brittle pre-trend $F$-test (which suffers severe low-power pre-test distortion), Sonderance bounds $\theta$ under two polyhedral parallel-trends violation sets:
+
+1. **Relative Magnitudes Restriction ($\Delta^{\text{RM}}(\bar{M})$, $\bar{M} \ge 0$):** Bounds post-treatment counterfactual trend changes by a multiple $\bar{M}$ of the maximum observed pre-treatment period-to-period violation:
+   $$\Delta^{\text{RM}}(\bar{M}) = \left\{\boldsymbol{\delta} \in \mathbb{R}^{T_{\text{pre}} + T_{\text{post}}} : |\delta_{t+1} - \delta_t| \le \bar{M} \max_{s \in \{-T_{\text{pre}}, \dots, -1\}} |\delta_{s+1} - \delta_s|,\;\; \forall t \ge 0\right\}$$
+   Defining the post-period unit-slope worst-case bias multiplier $\kappa(\mathbf{l}) = \max_{\|\mathbf{D}_{\text{post}}\boldsymbol{\delta}_{\text{post}}\|_\infty \le 1} \mathbf{l}^\top \boldsymbol{\delta}_{\text{post}} = \sum_{t=1}^{T_{\text{post}}}\big|\sum_{k=t}^{T_{\text{post}}} l_k\big|$ (verified via SciPy HiGHS LP), the plug-in identified set is $\big[\mathbf{l}^\top \hat{\boldsymbol{\beta}}_{\text{post}} \pm \bar{M}\,\kappa(\mathbf{l})\,\|\mathbf{D}_{\text{pre}}\hat{\boldsymbol{\beta}}_{\text{pre}}\|_\infty\big]$, and the $(1-\alpha)$ robust confidence interval takes the union over signed pre-period difference rows $\xi\,\mathbf{g}_j^\top \hat{\boldsymbol{\beta}}_{\text{pre}}$ ($\xi \in \{-1, +1\}$) accounting for full pre-post covariance $\boldsymbol{\Sigma}$.
+
+2. **Smoothness / Bounded Second-Differences Restriction ($\Delta^{\text{SD}}(M)$, $M \ge 0$):** Bounds how much the counterfactual trend slope can change per period across the treatment boundary ($\|\mathbf{A}_{\text{SD}}\boldsymbol{\delta}\|_\infty \le M$):
+   $$\Delta^{\text{SD}}(M) = \left\{\boldsymbol{\delta} : \big|(\delta_{t+1} - \delta_t) - (\delta_t - \delta_{t-1})\big| \le M,\;\; \forall t \in \{-T_{\text{pre}} + 1, \dots, T_{\text{post}} - 1\}\right\}$$
+   Under exact linearity ($M = 0$), Sonderance solves the KKT system for Gauss-Markov minimum-variance linear-trend weights $\mathbf{w}_{\text{GM}} = \arg\min_{\mathbf{t}_{\text{pre}}^\top \mathbf{w} = \mathbf{t}_{\text{post}}^\top \mathbf{l}} \mathbf{v}(\mathbf{w})^\top \boldsymbol{\Sigma}\,\mathbf{v}(\mathbf{w})$ where $\mathbf{v}(\mathbf{w}) = (-\mathbf{w}^\top, \mathbf{l}^\top)^\top$. For $M > 0$, worst-case bias $\bar{b}(M) = M \sup_{\|\mathbf{A}_{\text{SD}}\boldsymbol{\delta}\|_\infty \le 1} \mathbf{v}(\mathbf{w}_{\text{GM}})^\top \boldsymbol{\delta}$ is solved via HiGHS LP, and fixed-length bias-aware $(1-\alpha)$ confidence intervals $\hat{\theta}_{\text{GM}} \pm \operatorname{SE}(\hat{\theta}_{\text{GM}})\cdot \operatorname{cv}_{1-\alpha}\!\big(\bar{b}(M) / \operatorname{SE}(\hat{\theta}_{\text{GM}})\big)$ use the **Armstrong & Kolesár (2018) folded-normal quantile** $\operatorname{cv}_{1-\alpha}(r)$ solving $\Phi(c - r) + \Phi(c + r) - 1 = 1 - \alpha$ (alongside Imbens & Manski 2004 $c_{\text{IM}}$).
+
+3. **Parallel-Trends Breakdown Threshold ($\bar{M}^*$):** Solves monotonically via Brent's root-finding algorithm for:
+   $$\bar{M}^* = \inf\big\{M \ge 0 : 0 \in \mathcal{CS}_{1-\alpha}(M)\big\}$$
+   quantifying the exact magnitude of post-treatment trend deviation required to overturn a causal conclusion.
 
 ---
 
@@ -257,7 +305,7 @@ Every predictive request (`ForecastRegistration` in `models.py`) must pass five 
 
 ### 11.2 Strictly Proper Scoring Rules & Discrete Count PIT Calibration
 
-Full predictive distributions $F$ against realized outcomes $y$ are scored via strictly proper rules (Gneiting & Raftery 2007):
+Full predictive distributions $F$ against realized outcomes $y$ are scored via strictly proper rules (Gneiting & Raftery 2007) and rendered via **Kay, Kola, Hullman, & Munson (2016)** discrete frequency quantile dotplots:
 
 - **Continuous Ranked Probability Score (CRPS) & Discrete RPS:**
   $$\operatorname{CRPS}(F, y) = \int_{-\infty}^{\infty} \big(F(x) - \mathbf{1}\{y \le x\}\big)^2\,dx = \mathbb{E}_F|X - y| - \frac{1}{2}\mathbb{E}_F|X - X'|$$
@@ -269,10 +317,10 @@ Full predictive distributions $F$ against realized outcomes $y$ are scored via s
 ### 11.3 The 5-Rung Epistemic Ladder Boundary
 
 Every `AnalyticalRun` is typed by `AnalyticalEpistemicRung` (`epistemic.py`):
-- `RUNG_1_DESCRIPTIVE_OBSERVED`: $P(Y^{\text{obs}}, X)$ with coverage $a_{it}$ and Clayton-Kaldor EB intervals.
+- `RUNG_1_DESCRIPTIVE_OBSERVED`: $P(Y^{\text{obs}}, X)$ with coverage $a_{it}$, Clayton-Kaldor EB intervals, and Moran's $I$ / BH-FDR LISA diagnostics.
 - `RUNG_2_CONDITIONAL_ASSOCIATION`: $\mathbb{E}[Y^{\text{obs}} \mid X]$ (causal verbs prohibited).
 - `RUNG_3_PREDICTIVE_NOWCAST_FORECAST`: Pre-registered $P(Y_{t+h} \mid \mathcal{F}_t)$ passing `ForecastEligibilityGate`.
-- `RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL`: Quasi-experimental or Manski-bounded $P(Y(d))$ with mandatory sensitivity JSON.
+- `RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL`: Quasi-experimental or Manski-bounded $P(Y(d))$ with mandatory `HonestDiD` / Cinelli-Hazlett / $E$-value sensitivity JSON.
 - `RUNG_5_GENERATIVE_SCENARIO_EXPLORATION`: Seeded mathematical ABMs (Epstein 2006) testing *generative sufficiency* across Sobol parameter sweeps—strictly quarantined from Rung-3 forecasts and forbidding LLM racial persona simulations.
 
 ---
@@ -281,12 +329,16 @@ Every `AnalyticalRun` is typed by `AnalyticalEpistemicRung` (`epistemic.py`):
 
 - Adams, R. P., & MacKay, D. J. C. (2007). Bayesian online changepoint detection. `arXiv:0710.3742`.
 - Allen, J. F. (1983). Maintaining knowledge about temporal intervals. *Communications of the ACM*, 26(11), 832–843.
+- Anselin, L. (1995). Local indicators of spatial association—LISA. *Geographical Analysis*, 27(2), 93–115.
 - Arkhangelsky, D., Athey, S., Hirshberg, D. A., Imbens, G. W., & Wager, S. (2021). Synthetic difference-in-differences. *American Economic Review*, 111(12), 4088–4118.
+- Armstrong, T. B., & Kolesár, M. (2018). Optimal inference in a class of regression models. *Econometrica*, 86(2), 655–683.
 - Bai, J., & Perron, P. (1998). Estimating and testing linear models with multiple structural changes. *Econometrica*, 66(1), 47–78.
+- Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: A practical and powerful approach to multiple testing. *JRSS Series B*, 57(1), 289–300.
 - Callaway, B., & Sant'Anna, P. H. C. (2021). Difference-in-differences with multiple time periods. *Journal of Econometrics*, 225(2), 200–230.
 - Calonico, S., Cattaneo, M. D., & Titiunik, R. (2014). Robust nonparametric confidence intervals for regression-discontinuity designs. *Econometrica*, 82(6), 2295–2326.
 - Cinelli, C., & Hazlett, C. (2020). Making sense of sensitivity: Extending omitted variable bias. *JRSS Series B*, 82(1), 39–67.
 - Clayton, D., & Kaldor, J. (1987). Empirical Bayes estimates of age-standardized relative risks for use in disease mapping. *Biometrics*, 43(3), 671–681.
+- Cliff, A. D., & Ord, J. K. (1981). *Spatial Processes: Models & Applications*. Pion.
 - Czado, C., Gneiting, T., & Held, L. (2009). Predictive model assessment for count data. *Biometrics*, 65(4), 1254–1261.
 - Duncan, O. D., & Davis, B. (1953). An alternative to ecological correlation. *American Sociological Review*, 18(6), 665–666.
 - Eckert, F., Gvirtz, A., Liang, J., & Peters, M. (2020). A method to construct geographical crosswalks with an application to US counties since 1790. *NBER Working Paper 26770*.
@@ -296,6 +348,8 @@ Every `AnalyticalRun` is typed by `AnalyticalEpistemicRung` (`epistemic.py`):
 - Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *JASA*, 102(477), 359–378.
 - Goodman-Bacon, A. (2021). Difference-in-differences with variation in treatment timing. *Journal of Econometrics*, 225(2), 254–277.
 - Hawkes, A. G. (1971). Spectra of some self-exciting and mutually exciting point processes. *Biometrika*, 58(1), 83–90.
+- Imbens, G. W., & Manski, C. F. (2004). Confidence intervals for partially identified parameters. *Econometrica*, 72(6), 1845–1857.
+- Kay, M., Kola, T., Hullman, J. R., & Munson, S. A. (2016). When (ish) is my bus? User-centered visualizations of uncertainty in everyday, mobile predictive systems. *ACM CHI*, 5092–5103.
 - Killick, R., Fearnhead, P., & Eckley, I. A. (2012). Optimal detection of changepoints with a linear computational cost. *JASA*, 107(500), 1590–1598.
 - Knox, D., Lowe, W., & Mummolo, J. (2020). Administrative records mask racially biased policing. *American Political Science Review*, 114(3), 619–637.
 - Lipsitch, M., Tchetgen Tchetgen, E., & Cohen, T. (2010). Negative controls: A tool for detecting confounding and bias in observational studies. *Epidemiology*, 21(3), 383–388.
@@ -313,6 +367,7 @@ Every `AnalyticalRun` is typed by `AnalyticalEpistemicRung` (`epistemic.py`):
 - Rosenbaum, P. R. (2002). *Observational Studies* (2nd ed.). Springer.
 - Schroeder, J. P. (2007). Target-density weighting interpolation and uncertainty evaluation for temporal analysis of census data. *Geographical Analysis*, 39(3), 311–335.
 - Sen, M., & Wasow, O. (2016). Race as a "bundle of sticks": Designs that estimate effects of seemingly immutable characteristics. *Annual Review of Political Science*, 19, 499–522.
+- Sokal, R. R., Oden, N. L., & Thomson, B. A. (1998). Local spatial autocorrelation in a biological model. *Geographical Analysis*, 30(4), 331–354.
 - Stoner, O., Economou, T., & Drummond Marques da Silva, G. (2019). A hierarchical framework for correcting under-reporting in count data. *JASA*, 114(528), 1481–1492.
 - Sun, L., & Abraham, S. (2021). Estimating dynamic treatment effects in event studies with heterogeneous treatment effects. *Journal of Econometrics*, 225(2), 175–199.
 - VanderWeele, T. J., & Ding, P. (2017). Sensitivity analysis in observational research: Introducing the E-value. *Annals of Internal Medicine*, 167(4), 268–274.

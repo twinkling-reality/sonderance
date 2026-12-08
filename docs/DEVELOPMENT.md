@@ -1,111 +1,209 @@
 # Sonderance Developer & Operations Guide
 
-This guide covers local environment setup, database migrations, running the FastAPI v1 server, executing unit/vertical-slice/live-adapter tests, running the `Sonderance-Eval` benchmark suite, and exporting 30-year self-contained Archival Editions.
+This guide covers full-stack local environment setup (`make dev`), database migrations, `sonderance-contracts` schema synchronization, `sonderance-worker` durable job processing, PostgreSQL 16/17 parity testing, multi-container Docker Compose deployment, Vitest and Playwright E2E verification, `Sonderance-Eval` benchmarking, and exporting 30-year self-contained Archival Editions with a bundled zero-server offline HTML5 reader.
 
 ---
 
 ## 1. Prerequisites
 
 - **Python:** `3.12+` (verified on `Python 3.12.16`)
-- **Package & Environment Manager:** [`uv`](https://docs.astral.sh/uv/) (`0.5+`, verified on `uv 0.13.9`)
+- **Python Package & Environment Manager:** [`uv`](https://docs.astral.sh/uv/) (`0.5+`)
+- **Node.js & npm:** `Node.js 22+` and `npm` (for the [`web/`](../web/) React 19 + TypeScript + Vite editorial reader and Playwright E2E suite)
 - **Database:**
-  - **Local Development, CI & Archival Editions:** Zero external daemons required — runs out of the box on bundled **SQLite 3.45+** (`WAL` mode, foreign keys enforced, `FTS5` lexical search, JSON support).
-  - **Multi-User Production:** **PostgreSQL 16/17** via SQLAlchemy 2.0 (`SONDERANCE_DATABASE_URL=postgresql+psycopg://...`).
-- **LLM API Keys:** **None required.** All published knowledge reads, searches, statistical analyses, and deterministic `UnderstandingPlan` compilations execute with `SONDERANCE_LLM_PROVIDER=none`.
+  - **Local Development, CI & Archival Editions:** Zero external daemons required — runs out of the box on bundled **SQLite 3.45+** (`WAL` mode, foreign keys enforced, `FTS5` lexical search, JSON support, `WITH RECURSIVE` subgraph CTEs).
+  - **Multi-User Institutional Production:** **PostgreSQL 16/17** via SQLAlchemy 2.0 (`SONDERANCE_DATABASE_URL=postgresql+psycopg://...`, unlocking native `JSONB`, `pg_trgm` + `to_tsvector` GIN search indexes, and `FOR UPDATE SKIP LOCKED` concurrent worker pools).
+- **LLM API Keys:** **None required.** All published knowledge reads, searches, multimodal layout extractions, statistical analyses, and deterministic `UnderstandingPlan` v1 compilations execute with `SONDERANCE_LLM_PROVIDER=none`.
 
 ---
 
-## 2. Quickstart (Zero-Daemon Local Setup)
+## 2. Full-Stack Local Development (`make dev`)
+
+Sonderance ships a zero-daemon full-stack development runner ([`scripts/dev.sh`](../scripts/dev.sh)) that runs Alembic migrations over SQLite WAL, starts the seeded FastAPI v1 server on `127.0.0.1:8000`, waits for `/api/v1/health`, and launches the Vite React 19 archival monograph reader on `127.0.0.1:5173`:
 
 ```bash
-# 1. Install all runtime and development dependencies from uv.lock
-uv sync --dev
+# 1. Install all Python (uv.lock) and frontend (web/package-lock.json) dependencies
+make install
 
 # 2. (Optional) Copy .env.example for custom local settings
 cp .env.example .env
 
-# 3. Run Alembic database schema migrations
+# 3. Launch full-stack SQLite WAL + FastAPI v1 (:8000) + Vite Reader (:5173)
+make dev
+```
+
+You can also run the backend and frontend processes separately:
+
+```bash
+# Run Alembic database schema migrations (0001_initial_kernel -> 0002_postgres_search_and_job_leases)
 uv run alembic upgrade head
 
-# 4. Start the FastAPI v1 server with the verified Public Domain historical corpus seeded
+# Start the FastAPI v1 server seeded with the verified multi-community Public Domain corpus
 uv run sonderance-api --seed-curated --host 127.0.0.1 --port 8000
+
+# In a second terminal, start the Vite archival monograph reader
+cd web && npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
 Once running, inspect:
+- Interactive Archival Monograph Reader & Workbench: `http://127.0.0.1:5173`
 - Readiness & epistemic configuration: `http://127.0.0.1:8000/api/v1/health`
+- Edition inventory summary: `http://127.0.0.1:8000/api/v1/edition/summary`
 - Interactive OpenAPI 3.1 specification: `http://127.0.0.1:8000/docs`
 
 ---
 
-## 3. Configuration Reference (`SONDERANCE_*`)
+## 3. Configuration Reference (`SONDERANCE_*`) & CLI Suite
+
+### 3.1 Environment Variables ([`src/sonderance/config.py`](../src/sonderance/config.py))
 
 | Environment Variable | Default | Purpose |
 |---|---|---|
 | `SONDERANCE_ENV` | `development` | Runtime profile (`development`, `testing`, `staging`, `production`). Setting `production` hard-bans `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=true`. |
-| `SONDERANCE_DATABASE_URL` | `sqlite:///./var/sonderance.sqlite` | SQLAlchemy 2.0 connection URL (SQLite or PostgreSQL). |
+| `SONDERANCE_DATABASE_URL` | `sqlite:///./var/sonderance.sqlite` | SQLAlchemy 2.0 connection URL (SQLite 3.45+ or PostgreSQL 16/17). |
 | `SONDERANCE_CAS_DIR` | `./var/cas` | Filesystem directory for Content-Addressed Store (`blobs/` and Zstd `parquet/`). |
 | `SONDERANCE_ARK_NAAN` | `99999` | Name Assigning Authority Number (`99999` for test/sandbox; replace with registered institution NAAN upon formal registration). |
 | `SONDERANCE_ARK_SHOULDER` | `sond` | ARK shoulder prefix (`ark:/<NAAN>/<SHOULDER>/<kind>/<id>`). |
 | `SONDERANCE_EDITION_TAG` | `2026.12` | Active publication edition tag attached to snapshots and archival exports. |
 | `SONDERANCE_ALLOW_SYNTHETIC_RECORDS` | `true` (dev) / `false` (prod) | Permits `SYNTHETIC://` engineering test fixtures in non-production environments; must be `false` in production. |
-| `SONDERANCE_LLM_PROVIDER` | `none` | Model adapter selection (`none` enforces 100% deterministic template & rule execution). |
+| `SONDERANCE_LLM_PROVIDER` | `none` | Model adapter selection (`none` enforces 100% deterministic template, HTR post-correction, and rule execution). |
+| `SONDERANCE_CORS_ORIGINS` | `["http://localhost:5173", ...]` | Allowed CORS origins for browser clients (`ETag` and `Link` headers exposed). |
+| `SONDERANCE_LOC_MAX_RPM` / `WIKIDATA_MAX_RPM` / `NARA_MAX_RPM` / `COURTLISTENER_MAX_RPM` / `CENSUS_MAX_RPM` / `FBI_CDE_MAX_RPM` | `15` / `30` / `10` / `4` / `20` / `15` | Per-host outbound sliding-window rate limits enforcing [`DATA_SOURCE_AUDIT.md`](./research/DATA_SOURCE_AUDIT.md) Tier-1/Tier-2 quotas. |
 
-### Stewardship & Access-Control Request Headers
+### 3.2 Stewardship & Access-Control Request Headers ([`src/sonderance/api/deps.py`](../src/sonderance/api/deps.py))
 
-Endpoints serving historical sources, entities, assertions, subgraphs, and `UnderstandingPlan`s evaluate the **Asymmetric Two-Lattice Polycentric Stewardship Engine** using optional caller headers:
-- `X-Steward-Communities`: Comma-separated community slugs for authorized community stewards (e.g., `indigenous-sovereign-council,mississippi-delta-chinese-black-solidarity`).
-- `X-Steward-Roles`: Comma-separated institutional roles (`STEWARD_ADMIN`, `ETHICS_REVIEWER`).
-- `X-Acknowledge-Trauma-Gate`: `true` or `false` indicating whether the user interface has acknowledged opt-in distressing/graphic historical content warnings for `R2`/`R3` materials.
+Endpoints serving historical sources, witness spans, entities, assertions, subgraphs, evidence dossiers, and `UnderstandingPlan`s evaluate the **Asymmetric Two-Lattice Polycentric Stewardship Engine** using optional caller headers:
+- `X-Steward-Communities`: Comma-separated community slugs for authorized community stewards (e.g., `indigenous-sovereign-council,chinese-american-delta-history`).
+- `X-Steward-Roles`: Comma-separated institutional roles (e.g., `STEWARD_ADMIN`, `ETHICS_REVIEWER`, `SCHOLAR_REVIEWER`).
+- `X-Acknowledge-Trauma-Gate`: `true` or `false` indicating whether the reader has opted in to viewing distressing/graphic `R2`/`R3` primary testimony or archival imagery (unacknowledged requests to gated witnesses return structured `403 TRAUMA_CONTENT_GATE_REQUIRED`).
+
+### 3.3 Background `DurableJob` Worker (`sonderance-worker`)
+
+Implemented in [`src/sonderance/worker.py`](../src/sonderance/worker.py) and [`src/sonderance/kernel/jobs.py`](../src/sonderance/kernel/jobs.py), `sonderance-worker` executes asynchronous jobs (`seed_curated_corpus`, `analytical_run`, `extract_source_candidates`, `prioritize_research_tasks`, `export_archival_edition`) with atomic worker leases (`locked_by`, `lease_expires_at`, `max_attempts`), automatic stale-lease crash recovery, and cooperative cancellation:
+
+```bash
+# 1. Claim and execute at most one eligible queued or stale-lease job and exit
+uv run sonderance-worker --once
+
+# 2. Drain all currently queued jobs (up to --max-jobs, default 100) and exit
+uv run sonderance-worker --drain --max-jobs 100
+
+# 3. Run continuously in production (graceful SIGINT/SIGTERM shutdown after in-flight job)
+uv run sonderance-worker --poll-interval 1.0 --lease-seconds 300 \
+  --worker-id worker-prod-1 \
+  --job-types analytical_run,extract_source_candidates,export_archival_edition
+```
+
+### 3.4 Schema & TypeScript Contract Synchronization (`sonderance-contracts`)
+
+Implemented in [`src/sonderance/api/contract_export.py`](../src/sonderance/api/contract_export.py), `sonderance-contracts` compiles FastAPI OpenAPI 3.1 and Pydantic v2 models into deterministic contract artifacts so Python schemas and [`web/src/generated/contracts.ts`](../web/src/generated/contracts.ts) never drift:
+
+```bash
+# Regenerate contracts/openapi.v1.json, contracts/understanding_plan.v1.schema.json,
+# and web/src/generated/contracts.ts
+uv run sonderance-contracts        # or: make contracts
+
+# CI drift check (exits non-zero if any generated contract file is out of sync)
+uv run sonderance-contracts --check # or: make contracts-check
+```
 
 ---
 
-## 4. Verification, Linting, Typechecking & Scientific Benchmarks
+## 4. Verification, PostgreSQL 16 Parity, Vitest & Playwright E2E
+
+### 4.1 Backend Static Analysis, Unit/Slice Tests & `Sonderance-Eval`
 
 ```bash
-# Static linting (Ruff)
+# Static linting (Ruff) & strict static typing (Mypy)
 uv run ruff check src tests
-
-# Static type verification across all 56 Python modules (Mypy)
 uv run mypy src tests
 
-# Full deterministic offline test suite (unit + 3 vertical slices + adversarial security + eval)
+# Full deterministic test suite (unit + 3 vertical slices + integration parity + adversarial security + eval)
 uv run pytest -v
 
-# Include live outbound verification probes against Library of Congress, Wikidata & BJS NCVS
+# Include live outbound verification probes against Tier-1 endpoints (LoC, Wikidata, BJS NCVS)
 SONDERANCE_RUN_LIVE_ADAPTER_TESTS=1 uv run pytest --cov=sonderance -v
 
 # Run standalone Sonderance-Eval benchmark harness (prints structured JSON metrics)
 uv run sonderance-eval
 ```
 
-All commands are also aliased in the root `Makefile` (`make install`, `make lint`, `make typecheck`, `make test`, `make eval`, `make migrate`, `make run`, `make clean`).
+### 4.2 PostgreSQL 16/17 Behavioral Parity Testing (`SONDERANCE_TEST_POSTGRES_URL`)
+
+[`tests/integration/test_postgres_sqlite_parity.py`](../tests/integration/test_postgres_sqlite_parity.py) provisions isolated ephemeral schemas (`test_sond_<hex>`) against a live PostgreSQL 16/17 instance to verify 100% behavioral parity with SQLite 3.45+ across:
+1. Alembic `0001_initial_kernel` $\leftrightarrow$ `0002_postgres_search_and_job_leases` upgrade/downgrade round-trips and the 8 `pg_trgm` + `to_tsvector('english', ...)` GIN indexes (`POSTGRES_SEARCH_INDEX_SPECS`),
+2. Concurrent multi-worker `FOR UPDATE SKIP LOCKED` `DurableJob` claiming, lease renewal, `max_attempts` enforcement, and expired-lease crash recovery,
+3. Cycle-safe SQL `WITH RECURSIVE` 1–4 hop subgraph traversal (`_query_reachable_subgraph_cte`) and Two-Lattice stewardship parity, and
+4. Hybrid lexical + trigram + vector search (`hybrid_search`) with Quad-Temporal EDTF Allen filtering and tombstone exclusion.
+
+```bash
+export SONDERANCE_TEST_POSTGRES_URL="postgresql+psycopg://sonderance:sonderance@127.0.0.1:5432/sonderance_test"
+uv run pytest tests/integration/test_postgres_sqlite_parity.py -v
+```
+
+### 4.3 Frontend Unit/Visual-Invariant Tests (Vitest) & Full-Stack E2E (Playwright)
+
+```bash
+# Lint, typecheck, and build the React 19 + TypeScript archival reader
+make web-lint
+make web-typecheck
+make web-build
+
+# Run Vitest component & epistemic visual-invariant assertions (e.g., Manski zero-central-line DOM check)
+make web-test
+
+# Run full-stack Playwright E2E + @axe-core/playwright WCAG accessibility suite
+make e2e
+
+# Execute the complete repository-wide verification pipeline in a single command
+make verify
+```
 
 ---
 
-## 5. Exporting & Verifying 30-Year "Pet Rock" Archival Editions
+## 5. Multi-Container Deployment (`Dockerfile` & `docker-compose.yml`)
 
-To produce a self-contained preservation bundle (`archive.sqlite` via `VACUUM INTO` + Zstd `datasets/*.parquet` + LOUD `knowledge_graph.jsonld` + `ro-crate-metadata.json` + cryptographic `MANIFEST.sha256`) that excludes all `SYNTHETIC://`, `DRAFT_QUARANTINE`, tombstoned, living-private-person, and sacred/embargoed records:
+[`Dockerfile`](../Dockerfile) defines three hardened targets (`backend` on `python:3.12-slim-bookworm` with `tests/` excluded via `.dockerignore` and `SONDERANCE_ENV=production` / `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false` / `SONDERANCE_LLM_PROVIDER=none`, `web-build` on `node:22-alpine`, and `web` on `nginx:1.27-alpine`). [`docker-compose.yml`](../docker-compose.yml) orchestrates four services with healthchecks and named persistent volumes (`sonderance_pgdata`, `sonderance_cas`):
+
+- **`postgres` (`postgres:16-alpine`):** Relational ledger on `127.0.0.1:5432`.
+- **`api`:** Runs `alembic upgrade head` and `sonderance-api --seed-curated` on `127.0.0.1:8000`.
+- **`worker`:** Runs stateless `sonderance-worker --poll-interval 1.0` sharing `sonderance_cas` and PostgreSQL `SKIP LOCKED` job leases.
+- **`web`:** Serves the compiled React archival reader and proxies `/api/v1/*` on `127.0.0.1:8080`.
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+---
+
+## 6. Exporting & Browsing 30-Year "Pet Rock" Archival Editions Offline
+
+To produce a self-contained preservation bundle (`archive.sqlite` via `VACUUM INTO` + Zstd `datasets/*.parquet` + zero-server offline HTML5 reader `index.html` & `viewer/*` + LOUD `knowledge_graph.jsonld` + `ro-crate-metadata.json` + cryptographic `MANIFEST.sha256`) that excludes all `SYNTHETIC://`, `DRAFT_QUARANTINE`, tombstoned, living-private-person, and sacred/embargoed records:
 
 ```bash
 uv run sonderance-export --output-dir ./artifacts_out/edition-2026-12 --edition-tag 2026.12
+# or: make export
 ```
 
-The CLI automatically runs `verify_archival_edition` after export, verifying every SHA-256 file digest, SQLite `PRAGMA integrity_check` & `foreign_key_check`, Parquet digest parity, and zero synthetic/tombstone leakage.
+- **Cryptographic Self-Verification:** `sonderance-export` automatically runs `verify_archival_edition` ([`src/sonderance/understanding/archival_export.py`](../src/sonderance/understanding/archival_export.py)), checking every SHA-256 digest in `MANIFEST.sha256` and `ro-crate-metadata.json`, SQLite `PRAGMA integrity_check` & `foreign_key_check`, Parquet row/hash parity, zero external CDN URLs, `forbid_central_point_line = true` on all Manski/forecast specs, and zero synthetic/tombstone leakage.
+- **Zero-Server Offline Browsing:** Open `./artifacts_out/edition-2026-12/index.html` directly in any standard browser (`file:///.../artifacts_out/edition-2026-12/index.html`) or host the directory on any static file mirror (USB drive, library kiosk, institutional archive) to search assertions, inspect IIIF `xywh` primary witnesses, verify SHA-256 citation receipts, and explore honest Manski/EB/DiD charts with zero running backend daemons.
 
 ---
 
-## 6. Backup, Recovery & Production Deployment Checklist
+## 7. Backup, Recovery & Production Troubleshooting
 
 > [!IMPORTANT]
 > Ensure production environment guards, institutional ARK NAAN registration, and persistent domain routing are configured prior to public deployment.
 
 1. **Production Environment Guards:**
-   - Set `SONDERANCE_ENV=production` and `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false` (verified by startup Pydantic validator).
-   - Provision PostgreSQL 16/17 with automated point-in-time recovery (PITR) WAL archiving, and place `SONDERANCE_CAS_DIR` on durable replicated storage (or object-store mount).
+   - Set `SONDERANCE_ENV=production` and `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false` (enforced at startup by `Settings.enforce_production_synthetic_ban`).
+   - Provision PostgreSQL 16/17 with automated point-in-time recovery (PITR) WAL archiving, and place `SONDERANCE_CAS_DIR` on durable replicated storage.
 2. **Consistent Backup Procedure:**
-   - Because CAS blobs (`blobs/` and `parquet/`) are strictly content-addressed and immutable (save for lawful tombstone shredding), back up `SONDERANCE_CAS_DIR` incrementally via content-hash sync (`rclone`/`rsync --ignore-existing`), followed by an atomic database backup (`pg_dump --format=custom` on PostgreSQL or `sqlite3 sonderance.sqlite "VACUUM INTO 'backup.sqlite'"` on SQLite).
+   - Sync `SONDERANCE_CAS_DIR` incrementally via content-hash copy (`rclone`/`rsync --ignore-existing`), followed by an atomic database snapshot (`pg_dump --format=custom` on PostgreSQL or `sqlite3 sonderance.sqlite "VACUUM INTO 'backup.sqlite'"` on SQLite).
    - Periodically publish verified `sonderance-export` Archival Editions to independent institutional repositories (e.g., Zenodo, Internet Archive) in accordance with **POSI v2.0 Insurance** principles.
-3. **Troubleshooting:**
-   - **`403 SYNTHETIC_ISOLATION_VIOLATION`:** Attempted to ingest a `SYNTHETIC://` URI or synthetic UUIDv8 while `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false`.
-   - **`403 RESTRICTED_TIER3_SOURCE_DENIED`:** Attempted to ingest microdata from a privacy- or copyright-restricted Tier-3 community domain (`stopaapihate.org`, `eji.org`, `densho.org`, `mappingviolence.com`, `monroeworktoday.org`, `crrjarchive.org`). Cite published findings via metadata or execute an institutional MOU instead.
-   - **`422 PROHIBITED_ESTIMAND` / `ECOLOGICAL_FALLACY_VIOLATION`:** The static AST analyzer rejected an analytical specification targeting individual dangerousness, predictive policing, or individual motive attribution from aggregate spatial rates.
+3. **Structured Error Reference:**
+   - **`403 TRAUMA_CONTENT_GATE_REQUIRED`:** Caller requested an `R2`/`R3` distressing witness dossier or span with `X-Acknowledge-Trauma-Gate: false`. Present an explicit opt-in content gate before re-requesting with `X-Acknowledge-Trauma-Gate: true`.
+   - **`403 SYNTHETIC_ISOLATION_VIOLATION`:** Attempted to ingest or serialize a `SYNTHETIC://` URI or synthetic UUIDv8 (`00000000-5359-8...`) while `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false`.
+   - **`403 RESTRICTED_TIER3_SOURCE_DENIED`:** Attempted automated ingestion from a privacy- or copyright-restricted Tier-3 community domain (`stopaapihate.org`, `eji.org`, `ddr.densho.org`, `mappingviolence.com`, `monroeworktoday.org`, `crrjarchive.org`) or a non-precedential CourtListener RECAP trial-docket filing containing unredacted living-witness PII.
+   - **`422 DENOMINATOR_MISMATCH_VIOLATION`:** `audit_denominator_consistency` rejected a longitudinal/spatial panel mixing unbridged Connecticut 2022 county vs. planning-region FIPS (`09001`–`09015` vs. `09110`–`09190`), mutually exclusive county renames, or unharmonized Census racial-taxonomy denominators under `strict_denominator_guard=True`.
+   - **`422 PROHIBITED_ESTIMAND` / `ECOLOGICAL_FALLACY_VIOLATION`:** The static AST analyzer rejected an analytical specification targeting individual dangerousness, predictive policing, sub-municipal LISA neighborhood targeting, or individual motive attribution from aggregate spatial rates.
