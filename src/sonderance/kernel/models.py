@@ -22,7 +22,6 @@ from typing import Any
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
-    DateTime,
     Float,
     ForeignKey,
     Index,
@@ -34,7 +33,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from sonderance.kernel.db import Base, PortableJSON
+from sonderance.kernel.db import Base, PortableDateTime, PortableJSON
 from sonderance.kernel.epistemic import (
     AnalyticalEpistemicRung,
     ComprehensionMode,
@@ -107,12 +106,12 @@ class SourceArtifact(Base):
     metadata_json: Mapped[dict[str, Any]] = mapped_column(PortableJSON, default=dict, nullable=False)
 
     is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    tombstoned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    tombstoned_at: Mapped[datetime | None] = mapped_column(PortableDateTime, nullable=True)
     tombstone_reason: Mapped[str | None] = mapped_column(String(256), nullable=True)
 
     # Temporal Axis T3 (System Transaction Time)
     ingested_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -145,7 +144,7 @@ class EvidenceSpan(Base):
     )
     span_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -179,10 +178,10 @@ class Entity(Base):
         PortableJSON, default=list, nullable=False
     )
     is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    tombstoned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    tombstoned_at: Mapped[datetime | None] = mapped_column(PortableDateTime, nullable=True)
     tombstone_reason: Mapped[str | None] = mapped_column(String(256), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -225,7 +224,7 @@ class IdentityAssertion(Base):
     rationale: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewed_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -242,7 +241,7 @@ class Place(Base):
         PortableJSON, default=list, nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -339,10 +338,10 @@ class Assertion(Base):
     record_salt_hex: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    tombstoned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    tombstoned_at: Mapped[datetime | None] = mapped_column(PortableDateTime, nullable=True)
     tombstone_reason: Mapped[str | None] = mapped_column(String(256), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -391,7 +390,7 @@ class AssertionRevision(Base):
     # Temporal Axis T4 (Epistemic Revision Time) & Axis T3 (System Transaction Time)
     epistemic_effective_edtf: Mapped[str | None] = mapped_column(String(64), nullable=True)
     ingested_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
     canonical_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -451,7 +450,7 @@ class HistoricalRelationship(Base):
     valid_max_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
     rationale: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -483,7 +482,7 @@ class ConnectionHypothesisRecord(Base):
     required_assumptions_json: Mapped[list[str]] = mapped_column(PortableJSON, nullable=False)
     status: Mapped[str] = mapped_column(String(64), nullable=False, default="PROPOSED_LEAD")
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -513,7 +512,7 @@ class R3ContemporaryCaseEnvelope(Base):
         Boolean, nullable=False, default=True
     )
     disposition_last_verified_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -552,7 +551,7 @@ class StatisticalDataset(Base):
     schema_json: Mapped[dict[str, str]] = mapped_column(PortableJSON, nullable=False)
     is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -590,7 +589,7 @@ class AnalyticalRun(Base):
     stale_reason_json: Mapped[dict[str, Any] | None] = mapped_column(PortableJSON, nullable=True)
     canonical_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -633,7 +632,7 @@ class ForecastRegistration(Base):
 
     preregistration_sha256: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
     preregistered_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
     realized_evaluation_json: Mapped[dict[str, Any] | None] = mapped_column(
         PortableJSON, nullable=True
@@ -660,7 +659,7 @@ class SynthesisArtifact(Base):
     stale_reason_json: Mapped[dict[str, Any] | None] = mapped_column(PortableJSON, nullable=True)
     canonical_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -682,7 +681,7 @@ class PublicationSnapshot(Base):
         String(256), nullable=False, default="https://creativecommons.org/licenses/by/4.0/"
     )
     published_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -709,7 +708,7 @@ class ResearchTask(Base):
     priority_breakdown_json: Mapped[dict[str, float]] = mapped_column(PortableJSON, nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="OPEN", index=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -736,7 +735,7 @@ class ContributionRecord(Base):
     status: Mapped[str] = mapped_column(String(64), nullable=False, default="SUBMITTED", index=True)
     incorporated_object_ark: Mapped[str | None] = mapped_column(String(180), nullable=True)
     submitted_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -765,7 +764,7 @@ class ContributionReview(Base):
         Boolean, nullable=False, default=False
     )
     reviewed_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -785,7 +784,7 @@ class CommunityStewardshipPolicy(Base):
     required_attribution_notice: Mapped[str | None] = mapped_column(Text, nullable=True)
     preferred_terminology_scheme: Mapped[str | None] = mapped_column(String(128), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -804,7 +803,7 @@ class CommunityNarrativeLayer(Base):
     citing_assertion_ids_json: Mapped[list[str]] = mapped_column(PortableJSON, nullable=False)
     steward_contributor_id: Mapped[str] = mapped_column(String(128), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -824,7 +823,7 @@ class LineageNode(Base):
     freshness_status: Mapped[str] = mapped_column(String(32), nullable=False, default="FRESH")
     stale_reason_json: Mapped[dict[str, Any] | None] = mapped_column(PortableJSON, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
 
 
@@ -849,7 +848,7 @@ class LineageEdge(Base):
 
 
 class DurableJob(Base):
-    """Transactional DB-backed asynchronous job supporting deduplication, progress & cancellation."""
+    """Transactional DB-backed asynchronous job supporting deduplication, leases & cancellation."""
 
     __tablename__ = "durable_jobs"
 
@@ -866,9 +865,14 @@ class DurableJob(Base):
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     cancel_requested: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    locked_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    lease_expires_at: Mapped[datetime | None] = mapped_column(
+        PortableDateTime, nullable=True, index=True
+    )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utcnow
+        PortableDateTime, nullable=False, default=utcnow
     )

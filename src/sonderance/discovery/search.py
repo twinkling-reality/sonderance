@@ -11,13 +11,28 @@ import re
 import unicodedata
 import uuid
 from collections import Counter, deque
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol, runtime_checkable
 
 import numpy as np
 from numpy.typing import NDArray
-from sqlalchemy import select, text
+from sqlalchemy import (
+    Boolean,
+    Integer,
+    String,
+    Text,
+    Uuid,
+    and_,
+    case,
+    cast,
+    func,
+    literal,
+    or_,
+    select,
+    text,
+    union_all,
+)
 from sqlalchemy.orm import Session
 
 from sonderance.config import get_settings
@@ -404,6 +419,126 @@ def _query_fts5_bm25_scores(
     return scores
 
 
+def _query_postgres_fts_trgm_scores(
+    session: Session,
+    query: str,
+    limit: int = 200,
+) -> dict[tuple[str, str], float]:
+    """Query PostgreSQL English FTS (`ts_rank_cd`) + `pg_trgm` (`word_similarity`) scores."""
+    bind = session.get_bind()
+    if bind.dialect.name != "postgresql":
+        return {}
+    q_clean = " ".join(unicodedata.normalize("NFKC", query).split())
+    if not _WORD_TOKEN_RE.findall(q_clean):
+        return {}
+
+    session.flush()
+    rows = session.execute(
+        text(
+            """
+            WITH q_ctx AS (
+                SELECT plainto_tsquery('english', :q) AS tsq,
+                       CAST(:q AS TEXT) AS qtxt
+            ),
+            scored_docs AS (
+                SELECT
+                    'ASSERTION' AS doc_kind,
+                    CAST(a.id AS TEXT) AS object_id,
+                    LEAST(
+                        2.5,
+                        1.5 * ts_rank_cd(to_tsvector('english', ar.summary_statement), q_ctx.tsq)
+                        + 0.35 * ts_rank_cd(to_tsvector('english', e.canonical_label), q_ctx.tsq)
+                        + 0.85 * word_similarity(q_ctx.qtxt, ar.summary_statement)
+                        + 0.20 * word_similarity(q_ctx.qtxt, e.canonical_label)
+                    ) AS raw_score
+                FROM assertions a
+                JOIN assertion_revisions ar ON ar.id = a.current_revision_id
+                JOIN entities e ON e.id = a.subject_entity_id
+                CROSS JOIN q_ctx
+                WHERE a.tombstoned_at IS NULL
+                  AND a.publication_state != 'TOMBSTONED_REDACTED'
+                  AND e.tombstoned_at IS NULL
+                  AND (
+                      to_tsvector('english', ar.summary_statement) @@ q_ctx.tsq
+                      OR to_tsvector('english', e.canonical_label) @@ q_ctx.tsq
+                      OR word_similarity(q_ctx.qtxt, ar.summary_statement) >= :trgm_min
+                      OR word_similarity(q_ctx.qtxt, e.canonical_label) >= :trgm_min
+                  )
+
+                UNION ALL
+
+                SELECT
+                    'EVIDENCE_SPAN' AS doc_kind,
+                    CAST(es.id AS TEXT) AS object_id,
+                    LEAST(
+                        2.5,
+                        1.5 * ts_rank_cd(to_tsvector('english', es.exact_quote), q_ctx.tsq)
+                        + 0.85 * GREATEST(
+                            word_similarity(q_ctx.qtxt, es.exact_quote),
+                            word_similarity(q_ctx.qtxt, sa.title)
+                        )
+                    ) AS raw_score
+                FROM evidence_spans es
+                JOIN source_artifacts sa ON sa.id = es.source_id
+                CROSS JOIN q_ctx
+                WHERE sa.tombstoned_at IS NULL
+                  AND (
+                      to_tsvector('english', es.exact_quote) @@ q_ctx.tsq
+                      OR word_similarity(q_ctx.qtxt, es.exact_quote) >= :trgm_min
+                      OR word_similarity(q_ctx.qtxt, sa.title) >= :trgm_min
+                  )
+
+                UNION ALL
+
+                SELECT
+                    'ENTITY' AS doc_kind,
+                    CAST(e.id AS TEXT) AS object_id,
+                    LEAST(
+                        2.5,
+                        1.5 * GREATEST(
+                            ts_rank_cd(to_tsvector('english', e.canonical_label), q_ctx.tsq),
+                            COALESCE(
+                                MAX(ts_rank_cd(to_tsvector('english', ea.name_variant), q_ctx.tsq)),
+                                0.0
+                            )
+                        )
+                        + 0.85 * GREATEST(
+                            word_similarity(q_ctx.qtxt, e.canonical_label),
+                            COALESCE(MAX(word_similarity(q_ctx.qtxt, ea.name_variant)), 0.0)
+                        )
+                    ) AS raw_score
+                FROM entities e
+                LEFT JOIN entity_aliases ea ON ea.entity_id = e.id
+                CROSS JOIN q_ctx
+                WHERE e.tombstoned_at IS NULL
+                GROUP BY e.id, e.canonical_label, q_ctx.tsq, q_ctx.qtxt
+                HAVING (
+                    to_tsvector('english', e.canonical_label) @@ q_ctx.tsq
+                    OR word_similarity(q_ctx.qtxt, e.canonical_label) >= :trgm_min
+                    OR BOOL_OR(
+                        ea.id IS NOT NULL AND (
+                            to_tsvector('english', ea.name_variant) @@ q_ctx.tsq
+                            OR word_similarity(q_ctx.qtxt, ea.name_variant) >= :trgm_min
+                        )
+                    )
+                )
+            )
+            SELECT doc_kind, object_id, raw_score
+            FROM scored_docs
+            WHERE raw_score > 0.0
+            ORDER BY raw_score DESC, object_id ASC
+            LIMIT :limit
+            """
+        ),
+        {"q": q_clean, "trgm_min": 0.42, "limit": limit},
+    ).all()
+
+    scores: dict[tuple[str, str], float] = {}
+    for doc_kind, obj_id, raw_score in rows:
+        scores[(str(doc_kind), str(obj_id))] = max(0.01, float(raw_score))
+    return scores
+
+
 def _portable_lexical_score(query: str, title_text: str, body_text: str) -> float:
     """Portable BM25-inspired token + phrase lexical scorer across SQLite and PostgreSQL."""
     q_norm = unicodedata.normalize("NFKC", query).casefold().strip()
@@ -572,7 +707,12 @@ def hybrid_search(
         else None
     )
 
-    fts_scores = _query_fts5_bm25_scores(session, query) if has_nonempty_query else {}
+    if not has_nonempty_query:
+        fts_scores: dict[tuple[str, str], float] = {}
+    elif session.get_bind().dialect.name == "postgresql":
+        fts_scores = _query_postgres_fts_trgm_scores(session, query)
+    else:
+        fts_scores = _query_fts5_bm25_scores(session, query)
 
     raw_candidates: list[SearchHit] = []
     filtered_by_stewardship = 0
@@ -701,7 +841,7 @@ def hybrid_search(
 
             port_lex = _portable_lexical_score(query, title_str, searchable_body)
             fts_lex = fts_scores.get(("ASSERTION", str(asrt.id)), 0.0)
-            lex_score = port_lex + 0.5 * fts_lex
+            lex_score = (port_lex + (0.25 if fts_lex > 0.0 else 0.0)) if port_lex > 0.0 else 0.5 * fts_lex
 
             vec_score = 0.0
             if query_vec is not None:
@@ -837,7 +977,7 @@ def hybrid_search(
             span_body = f"{span.exact_quote} {span.translation_en or ''}".strip()
             port_lex = _portable_lexical_score(query, src.title, span_body)
             fts_lex = fts_scores.get(("EVIDENCE_SPAN", str(span.id)), 0.0)
-            lex_score = port_lex + 0.5 * fts_lex
+            lex_score = (port_lex + (0.25 if fts_lex > 0.0 else 0.0)) if port_lex > 0.0 else 0.5 * fts_lex
 
             vec_score = 0.0
             if query_vec is not None:
@@ -963,7 +1103,7 @@ def hybrid_search(
             ent_body = " ".join(filter(None, [ent.description or "", ent.entity_type, *aliases]))
             port_lex = _portable_lexical_score(query, ent.canonical_label, ent_body)
             fts_lex = fts_scores.get(("ENTITY", str(ent.id)), 0.0)
-            lex_score = port_lex + 0.5 * fts_lex
+            lex_score = (port_lex + (0.25 if fts_lex > 0.0 else 0.0)) if port_lex > 0.0 else 0.5 * fts_lex
 
             vec_score = 0.0
             if query_vec is not None:
@@ -1115,6 +1255,261 @@ def _entity_allowed_for_caller(
     return dec.allowed_for_caller
 
 
+@dataclass(frozen=True, slots=True)
+class _ReachableSubgraphCteResult:
+    """Dialect-portable SQL WITH RECURSIVE multi-hop subgraph discovery payload."""
+
+    min_hop_by_entity: dict[uuid.UUID, int]
+    relationship_ids: tuple[uuid.UUID, ...]
+    assertion_ids: tuple[uuid.UUID, ...]
+    sql_cycles_terminated: int
+
+
+def _query_reachable_subgraph_cte(
+    session: Session,
+    seed_entity_id: uuid.UUID,
+    max_hops: int,
+    allowed_pub_states: Collection[str],
+) -> _ReachableSubgraphCteResult:
+    """Execute a dialect-portable SQL `WITH RECURSIVE` cycle-safe multi-hop CTE traversing
+    `historical_relationships` and binary `assertions` up to `max_hops` (1..4) with
+    cycle-path string tracking (`|id0|id1|...`) identically on PostgreSQL 16/17 and SQLite 3.45+.
+    """
+    if not (1 <= max_hops <= 4):
+        raise ValueError(f"max_hops must satisfy 1 <= max_hops <= 4, got {max_hops}")
+
+    session.flush()
+    sorted_states = sorted(allowed_pub_states)
+
+    hr_tbl = HistoricalRelationship.__table__
+    asrt_tbl = Assertion.__table__
+    ent_src = Entity.__table__.alias("cte_ent_src")
+    ent_dst = Entity.__table__.alias("cte_ent_dst")
+    ba_tbl = Assertion.__table__.alias("cte_backing_asrt")
+
+    if sorted_states:
+        backing_ok = or_(
+            hr_tbl.c.backing_assertion_id.is_(None),
+            and_(
+                ba_tbl.c.id.is_not(None),
+                ba_tbl.c.tombstoned_at.is_(None),
+                ba_tbl.c.publication_state.in_(sorted_states),
+            ),
+        )
+    else:
+        backing_ok = hr_tbl.c.backing_assertion_id.is_(None)
+
+    hr_fwd = (
+        select(
+            literal("HISTORICAL_RELATIONSHIP").label("edge_kind"),
+            hr_tbl.c.id.label("edge_id"),
+            hr_tbl.c.from_entity_id.label("src_entity_id"),
+            hr_tbl.c.to_entity_id.label("dst_entity_id"),
+        )
+        .select_from(
+            hr_tbl.join(ent_src, ent_src.c.id == hr_tbl.c.from_entity_id)
+            .join(ent_dst, ent_dst.c.id == hr_tbl.c.to_entity_id)
+            .outerjoin(ba_tbl, ba_tbl.c.id == hr_tbl.c.backing_assertion_id)
+        )
+        .where(
+            ent_src.c.tombstoned_at.is_(None),
+            ent_dst.c.tombstoned_at.is_(None),
+            backing_ok,
+        )
+    )
+
+    hr_rev = (
+        select(
+            literal("HISTORICAL_RELATIONSHIP").label("edge_kind"),
+            hr_tbl.c.id.label("edge_id"),
+            hr_tbl.c.to_entity_id.label("src_entity_id"),
+            hr_tbl.c.from_entity_id.label("dst_entity_id"),
+        )
+        .select_from(
+            hr_tbl.join(ent_src, ent_src.c.id == hr_tbl.c.to_entity_id)
+            .join(ent_dst, ent_dst.c.id == hr_tbl.c.from_entity_id)
+            .outerjoin(ba_tbl, ba_tbl.c.id == hr_tbl.c.backing_assertion_id)
+        )
+        .where(
+            hr_tbl.c.from_entity_id != hr_tbl.c.to_entity_id,
+            ent_src.c.tombstoned_at.is_(None),
+            ent_dst.c.tombstoned_at.is_(None),
+            backing_ok,
+        )
+    )
+
+    edge_branches = [hr_fwd, hr_rev]
+    if sorted_states:
+        asrt_fwd = (
+            select(
+                literal("ASSERTION").label("edge_kind"),
+                asrt_tbl.c.id.label("edge_id"),
+                asrt_tbl.c.subject_entity_id.label("src_entity_id"),
+                asrt_tbl.c.object_entity_id.label("dst_entity_id"),
+            )
+            .select_from(
+                asrt_tbl.join(ent_src, ent_src.c.id == asrt_tbl.c.subject_entity_id).join(
+                    ent_dst, ent_dst.c.id == asrt_tbl.c.object_entity_id
+                )
+            )
+            .where(
+                asrt_tbl.c.object_entity_id.is_not(None),
+                asrt_tbl.c.current_revision_id.is_not(None),
+                asrt_tbl.c.tombstoned_at.is_(None),
+                asrt_tbl.c.publication_state.in_(sorted_states),
+                ent_src.c.tombstoned_at.is_(None),
+                ent_dst.c.tombstoned_at.is_(None),
+            )
+        )
+        asrt_rev = (
+            select(
+                literal("ASSERTION").label("edge_kind"),
+                asrt_tbl.c.id.label("edge_id"),
+                asrt_tbl.c.object_entity_id.label("src_entity_id"),
+                asrt_tbl.c.subject_entity_id.label("dst_entity_id"),
+            )
+            .select_from(
+                asrt_tbl.join(ent_src, ent_src.c.id == asrt_tbl.c.object_entity_id).join(
+                    ent_dst, ent_dst.c.id == asrt_tbl.c.subject_entity_id
+                )
+            )
+            .where(
+                asrt_tbl.c.object_entity_id.is_not(None),
+                asrt_tbl.c.subject_entity_id != asrt_tbl.c.object_entity_id,
+                asrt_tbl.c.current_revision_id.is_not(None),
+                asrt_tbl.c.tombstoned_at.is_(None),
+                asrt_tbl.c.publication_state.in_(sorted_states),
+                ent_src.c.tombstoned_at.is_(None),
+                ent_dst.c.tombstoned_at.is_(None),
+            )
+        )
+        edge_branches.extend([asrt_fwd, asrt_rev])
+
+    candidate_edges = union_all(*edge_branches).cte("candidate_edges")
+    distinct_neighbors = (
+        select(
+            candidate_edges.c.src_entity_id,
+            candidate_edges.c.dst_entity_id,
+        )
+        .distinct()
+        .cte("distinct_neighbors")
+    )
+
+    seed_param = literal(seed_entity_id, type_=Uuid(as_uuid=True))
+    seed_token = literal("|") + cast(seed_param, String) + literal("|")
+    walk_anchor = select(
+        seed_param.label("entity_id"),
+        literal(0, type_=Integer).label("hop"),
+        cast(seed_token, Text).label("visited_path"),
+        literal(False, type_=Boolean).label("is_cycle"),
+    )
+    walk_cte = walk_anchor.cte(name="reachable_subgraph_walk", recursive=True)
+
+    dst_str = cast(distinct_neighbors.c.dst_entity_id, String)
+    dst_token = literal("|") + dst_str + literal("|")
+    cycle_hit = walk_cte.c.visited_path.like(literal("%") + dst_token + literal("%"))
+    next_path = case(
+        (cycle_hit, walk_cte.c.visited_path),
+        else_=cast(walk_cte.c.visited_path + dst_str + literal("|"), Text),
+    )
+
+    walk_step = (
+        select(
+            distinct_neighbors.c.dst_entity_id.label("entity_id"),
+            (walk_cte.c.hop + literal(1)).label("hop"),
+            next_path.label("visited_path"),
+            cycle_hit.label("is_cycle"),
+        )
+        .select_from(
+            walk_cte.join(
+                distinct_neighbors,
+                distinct_neighbors.c.src_entity_id == walk_cte.c.entity_id,
+            )
+        )
+        .where(
+            walk_cte.c.hop < literal(max_hops),
+            walk_cte.c.is_cycle.is_(False),
+        )
+    )
+    walk_cte = walk_cte.union_all(walk_step)
+
+    walk_rows = session.execute(
+        select(
+            walk_cte.c.entity_id,
+            func.min(
+                case((walk_cte.c.is_cycle.is_(False), walk_cte.c.hop), else_=None)
+            ).label("min_hop"),
+            func.sum(
+                case((walk_cte.c.is_cycle.is_(True), 1), else_=0)
+            ).label("cycle_hits"),
+        ).group_by(walk_cte.c.entity_id)
+    ).all()
+
+    min_hop_by_entity: dict[uuid.UUID, int] = {}
+    sql_cycles_terminated = 0
+    for ent_id, min_hop, cycle_hits in walk_rows:
+        uid = ent_id if isinstance(ent_id, uuid.UUID) else uuid.UUID(str(ent_id))
+        if min_hop is not None:
+            min_hop_by_entity[uid] = int(min_hop)
+        sql_cycles_terminated += int(cycle_hits or 0)
+
+    frontier_sq = (
+        select(walk_cte.c.entity_id)
+        .where(
+            walk_cte.c.is_cycle.is_(False),
+            walk_cte.c.hop < literal(max_hops),
+        )
+        .distinct()
+        .subquery()
+    )
+    edge_rows = session.execute(
+        select(
+            candidate_edges.c.edge_kind,
+            candidate_edges.c.edge_id,
+        )
+        .distinct()
+        .join(frontier_sq, frontier_sq.c.entity_id == candidate_edges.c.src_entity_id)
+    ).all()
+
+    rel_ids: list[uuid.UUID] = []
+    asrt_ids: list[uuid.UUID] = []
+    for edge_kind, raw_eid in edge_rows:
+        eid = raw_eid if isinstance(raw_eid, uuid.UUID) else uuid.UUID(str(raw_eid))
+        if edge_kind == "HISTORICAL_RELATIONSHIP":
+            rel_ids.append(eid)
+        else:
+            asrt_ids.append(eid)
+
+    rel_ids.sort(key=str)
+    asrt_ids.sort(key=str)
+
+    return _ReachableSubgraphCteResult(
+        min_hop_by_entity=min_hop_by_entity,
+        relationship_ids=tuple(rel_ids),
+        assertion_ids=tuple(asrt_ids),
+        sql_cycles_terminated=sql_cycles_terminated,
+    )
+
+
+def _batch_fetch_by_ids(
+    session: Session,
+    model_cls: type[Any],
+    ids: Collection[uuid.UUID],
+    *,
+    chunk_size: int = 400,
+) -> dict[uuid.UUID, Any]:
+    if not ids:
+        return {}
+    ordered_ids = sorted(set(ids), key=str)
+    out: dict[uuid.UUID, Any] = {}
+    for offset in range(0, len(ordered_ids), chunk_size):
+        chunk = ordered_ids[offset : offset + chunk_size]
+        rows = session.scalars(select(model_cls).where(model_cls.id.in_(chunk))).all()
+        for row in rows:
+            out[row.id] = row
+    return out
+
+
 def explore_entity_subgraph(
     session: Session,
     *,
@@ -1127,8 +1522,9 @@ def explore_entity_subgraph(
     caller_acknowledged_trauma_gate: bool = True,
 ) -> SubgraphExplorationResult:
     """Traverse `HistoricalRelationship` and `Assertion` links up to `max_hops` (1 <= k <= 4)
-    with deterministic cycle prevention, returning nodes, typed semantic edges, supporting and
-    contradicting evidence span counts, and competing disputed assertions.
+    using a dialect-portable cycle-safe SQL `WITH RECURSIVE` CTE followed by Two-Lattice
+    stewardship gating, returning nodes, typed semantic edges, supporting and contradicting
+    evidence span counts, and competing disputed assertions.
     """
     if not (1 <= max_hops <= 4):
         raise ValueError(f"max_hops must satisfy 1 <= max_hops <= 4, got {max_hops}")
@@ -1165,13 +1561,58 @@ def explore_entity_subgraph(
         }
     allowed_pub_states.discard(PublicationState.TOMBSTONED_REDACTED.value)
 
+    cte_subgraph = _query_reachable_subgraph_cte(
+        session,
+        seed_entity_id=seed_entity_id,
+        max_hops=max_hops,
+        allowed_pub_states=allowed_pub_states,
+    )
+
+    prefetched_entities = _batch_fetch_by_ids(
+        session, Entity, cte_subgraph.min_hop_by_entity.keys()
+    )
+    prefetched_entities[seed_entity_id] = seed
+    prefetched_rels = _batch_fetch_by_ids(
+        session, HistoricalRelationship, cte_subgraph.relationship_ids
+    )
+    prefetched_bin_asrts = _batch_fetch_by_ids(
+        session, Assertion, cte_subgraph.assertion_ids
+    )
+
+    rels_by_entity: dict[uuid.UUID, list[HistoricalRelationship]] = {}
+    for rel in sorted(prefetched_rels.values(), key=lambda r: r.ark_id):
+        rels_by_entity.setdefault(rel.from_entity_id, []).append(rel)
+        if rel.to_entity_id != rel.from_entity_id:
+            rels_by_entity.setdefault(rel.to_entity_id, []).append(rel)
+
+    bin_asrts_by_entity: dict[uuid.UUID, list[Assertion]] = {}
+    for asrt in sorted(prefetched_bin_asrts.values(), key=lambda a: a.ark_id):
+        bin_asrts_by_entity.setdefault(asrt.subject_entity_id, []).append(asrt)
+        if asrt.object_entity_id is not None and asrt.object_entity_id != asrt.subject_entity_id:
+            bin_asrts_by_entity.setdefault(asrt.object_entity_id, []).append(asrt)
+
     visited_hops: dict[uuid.UUID, int] = {seed_entity_id: 0}
     entity_cache: dict[uuid.UUID, Entity] = {seed_entity_id: seed}
+    allowed_entity_memo: dict[uuid.UUID, bool] = {seed_entity_id: True}
     seen_edge_keys: set[tuple[str, uuid.UUID]] = set()
     edges: list[SubgraphEdge] = []
     cycles_prevented = 0
 
     competing_map: dict[uuid.UUID, CompetingAssertionSummary] = {}
+
+    def _is_ent_allowed(ent_obj: Entity) -> bool:
+        cached = allowed_entity_memo.get(ent_obj.id)
+        if cached is not None:
+            return cached
+        ok = _entity_allowed_for_caller(
+            session,
+            ent_obj,
+            caller_communities=caller_communities,
+            caller_roles=caller_roles,
+            caller_acknowledged_trauma_gate=caller_acknowledged_trauma_gate,
+        )
+        allowed_entity_memo[ent_obj.id] = ok
+        return ok
 
     def _record_competing_assertion(
         asrt: Assertion,
@@ -1210,15 +1651,8 @@ def explore_entity_subgraph(
         if curr_hop >= max_hops:
             continue
 
-        # 1. Traverse HistoricalRelationship edges incident to curr_ent_id
-        rels = session.scalars(
-            select(HistoricalRelationship).where(
-                (HistoricalRelationship.from_entity_id == curr_ent_id)
-                | (HistoricalRelationship.to_entity_id == curr_ent_id)
-            )
-        ).all()
-
-        for rel in rels:
+        # 1. Traverse CTE-discovered HistoricalRelationship edges incident to curr_ent_id
+        for rel in rels_by_entity.get(curr_ent_id, ()):
             edge_key = ("HISTORICAL_RELATIONSHIP", rel.id)
             if edge_key in seen_edge_keys:
                 continue
@@ -1228,21 +1662,21 @@ def explore_entity_subgraph(
                 if rel.from_entity_id == curr_ent_id
                 else rel.from_entity_id
             )
-            other_ent = entity_cache.get(other_id) or session.get(Entity, other_id)
-            if other_ent is None or not _entity_allowed_for_caller(
-                session,
-                other_ent,
-                caller_communities=caller_communities,
-                caller_roles=caller_roles,
-                caller_acknowledged_trauma_gate=caller_acknowledged_trauma_gate,
-            ):
+            other_ent = (
+                entity_cache.get(other_id)
+                or prefetched_entities.get(other_id)
+                or session.get(Entity, other_id)
+            )
+            if other_ent is None or not _is_ent_allowed(other_ent):
                 continue
 
             backing_asrt: Assertion | None = None
             sup_spans = 0
             con_spans = 0
             if rel.backing_assertion_id is not None:
-                backing_asrt = session.get(Assertion, rel.backing_assertion_id)
+                backing_asrt = prefetched_bin_asrts.get(
+                    rel.backing_assertion_id
+                ) or session.get(Assertion, rel.backing_assertion_id)
                 if (
                     backing_asrt is None
                     or backing_asrt.tombstoned_at is not None
@@ -1300,7 +1734,9 @@ def explore_entity_subgraph(
                         paired_id=rel.competing_assertion_id,
                     )
                 if rel.competing_assertion_id is not None:
-                    comp_asrt = session.get(Assertion, rel.competing_assertion_id)
+                    comp_asrt = prefetched_bin_asrts.get(
+                        rel.competing_assertion_id
+                    ) or session.get(Assertion, rel.competing_assertion_id)
                     if comp_asrt is not None:
                         _record_competing_assertion(
                             comp_asrt,
@@ -1308,19 +1744,9 @@ def explore_entity_subgraph(
                             paired_id=rel.backing_assertion_id,
                         )
 
-        # 2. Traverse Assertion binary entity links incident to curr_ent_id
+        # 2. Traverse CTE-discovered Assertion binary entity links incident to curr_ent_id
         if allowed_pub_states:
-            bin_assertions = session.scalars(
-                select(Assertion).where(
-                    (Assertion.subject_entity_id == curr_ent_id)
-                    | (Assertion.object_entity_id == curr_ent_id),
-                    Assertion.object_entity_id.is_not(None),
-                    Assertion.publication_state.in_(allowed_pub_states),
-                    Assertion.tombstoned_at.is_(None),
-                )
-            ).all()
-
-            for asrt in bin_assertions:
+            for asrt in bin_asrts_by_entity.get(curr_ent_id, ()):
                 if asrt.object_entity_id is None or asrt.current_revision_id is None:
                     continue
                 edge_key = ("ASSERTION", asrt.id)
@@ -1332,14 +1758,12 @@ def explore_entity_subgraph(
                     if asrt.subject_entity_id == curr_ent_id
                     else asrt.subject_entity_id
                 )
-                other_ent = entity_cache.get(other_id) or session.get(Entity, other_id)
-                if other_ent is None or not _entity_allowed_for_caller(
-                    session,
-                    other_ent,
-                    caller_communities=caller_communities,
-                    caller_roles=caller_roles,
-                    caller_acknowledged_trauma_gate=caller_acknowledged_trauma_gate,
-                ):
+                other_ent = (
+                    entity_cache.get(other_id)
+                    or prefetched_entities.get(other_id)
+                    or session.get(Entity, other_id)
+                )
+                if other_ent is None or not _is_ent_allowed(other_ent):
                     continue
 
                 rev = session.get(AssertionRevision, asrt.current_revision_id)
