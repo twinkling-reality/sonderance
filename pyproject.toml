@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sonderance"
+version = "0.1.0"
+description = "Public-interest computational historical intelligence and societal dynamics infrastructure"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Sonderance Founding Research & Engineering Team" }
+]
+dependencies = [
+    "alembic>=1.14.0",
+    "duckdb>=1.1.0",
+    "fastapi>=0.115.0",
+    "httpx>=0.27.2",
+    "numpy>=2.1.0",
+    "pyarrow>=18.0.0",
+    "pydantic>=2.9.2",
+    "pydantic-settings>=2.6.0",
+    "ruptures>=1.1.9",
+    "scipy>=1.14.1",
+    "sqlalchemy>=2.0.36",
+    "statsmodels>=0.14.4",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.118.0",
+    "mypy>=1.13.0",
+    "pytest>=8.3.3",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+]
+
+[project.scripts]
+sonderance-api = "sonderance.cli:run_api"
+sonderance-eval = "sonderance.cli:run_eval"
+sonderance-export = "sonderance.cli:run_export"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sonderance"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra -q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501", "B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+check_untyped_defs = true
+disallow_incomplete_defs = true
+warn_unused_ignores = true
+ignore_missing_imports = true

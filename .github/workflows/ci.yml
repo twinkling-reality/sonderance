@@ -1,0 +1,29 @@
+name: Sonderance CI & Scientific Integrity Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Lint, Strict Typecheck, Migrations, Vertical Slices & Sonderance-Eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --dev --frozen
+      - name: Ruff static lint
+        run: uv run ruff check src tests
+      - name: Mypy static type verification
+        run: uv run mypy src tests
+      - name: Verify Alembic migrations
+        run: uv run alembic upgrade head && rm -rf ./var
+      - name: Execute unit, vertical-slice, and adversarial security tests
+        run: uv run pytest -v
+      - name: Execute Sonderance-Eval scientific benchmark suite
+        run: uv run sonderance-eval

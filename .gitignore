@@ -1,0 +1,26 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+dist/
+build/
+*.egg-info/
+
+# Caches & Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local Runtime State & Secrets
+.env
+.env.local
+*.local.md
+var/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+artifacts_out/
