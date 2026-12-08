@@ -6,10 +6,16 @@ from collections.abc import Generator
 from dataclasses import dataclass
 
 from fastapi import Depends, FastAPI, Header, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from sonderance.community.attestation import (
+    OrcidValidationError,
+    StewardAttestationError,
+)
 from sonderance.community.workflows import (
     ConflictOfInterestError,
     DuplicateReviewError,
@@ -29,7 +35,10 @@ from sonderance.dynamics.specs import (
     EcologicalFallacyError,
     ProhibitedEstimandError,
 )
+from sonderance.ingestion.adapters import CourtListenerPrivacyFilterError
+from sonderance.ingestion.batch_manifests import BatchManifestValidationError
 from sonderance.ingestion.security import RestrictedSourcePolicyError
+from sonderance.ingestion.spatial_crosswalks import SpatialCrosswalkValidationError
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.edtf import EDTFParseError
 from sonderance.kernel.ids import SyntheticLeakageError
@@ -112,6 +121,28 @@ def register_exception_handlers(app: FastAPI) -> None:
             },
         )
 
+    @app.exception_handler(RequestValidationError)
+    async def _handle_request_validation_err(
+        req: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        for err in exc.errors():
+            ctx = err.get("ctx")
+            if isinstance(ctx, dict):
+                orig = ctx.get("error")
+                if isinstance(orig, ProhibitedEstimandError):
+                    return _json_err(422, "PROHIBITED_ESTIMAND", str(orig))
+                if isinstance(orig, EcologicalFallacyError):
+                    return _json_err(422, "ECOLOGICAL_FALLACY_VIOLATION", str(orig))
+                if isinstance(orig, SpatialCrosswalkValidationError):
+                    return _json_err(422, "SPATIAL_CROSSWALK_INVALID", str(orig))
+                if isinstance(orig, BatchManifestValidationError):
+                    return _json_err(422, "BATCH_MANIFEST_INVALID", str(orig))
+                if isinstance(orig, OrcidValidationError):
+                    return _json_err(422, "ORCID_VALIDATION_ERROR", str(orig))
+                if isinstance(orig, StewardAttestationError):
+                    return _json_err(403, "STEWARD_ATTESTATION_FAILED", str(orig))
+        return await request_validation_exception_handler(req, exc)
+
     @app.exception_handler(ProhibitedEstimandError)
     async def _handle_prohibited_estimand(_req: Request, exc: ProhibitedEstimandError) -> JSONResponse:
         return _json_err(422, "PROHIBITED_ESTIMAND", str(exc))
@@ -152,9 +183,35 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def _handle_r3_firewall(_req: Request, exc: R3FirewallViolationError) -> JSONResponse:
         return _json_err(422, "R3_CONTEMPORARY_CASE_FIREWALL_VIOLATION", str(exc))
 
+    @app.exception_handler(StewardAttestationError)
+    async def _handle_steward_att_err(_req: Request, exc: StewardAttestationError) -> JSONResponse:
+        return _json_err(403, "STEWARD_ATTESTATION_FAILED", str(exc))
+
+    @app.exception_handler(OrcidValidationError)
+    async def _handle_orcid_err(_req: Request, exc: OrcidValidationError) -> JSONResponse:
+        return _json_err(422, "ORCID_VALIDATION_ERROR", str(exc))
+
     @app.exception_handler(GovernanceWorkflowError)
     async def _handle_gov_err(_req: Request, exc: GovernanceWorkflowError) -> JSONResponse:
         return _json_err(422, "GOVERNANCE_WORKFLOW_ERROR", str(exc))
+
+    @app.exception_handler(CourtListenerPrivacyFilterError)
+    async def _handle_cl_privacy_err(
+        _req: Request, exc: CourtListenerPrivacyFilterError
+    ) -> JSONResponse:
+        return _json_err(403, "COURTLISTENER_PRIVACY_FILTER_BLOCKED", str(exc))
+
+    @app.exception_handler(BatchManifestValidationError)
+    async def _handle_manifest_err(
+        _req: Request, exc: BatchManifestValidationError
+    ) -> JSONResponse:
+        return _json_err(422, "BATCH_MANIFEST_INVALID", str(exc))
+
+    @app.exception_handler(SpatialCrosswalkValidationError)
+    async def _handle_xwalk_err(
+        _req: Request, exc: SpatialCrosswalkValidationError
+    ) -> JSONResponse:
+        return _json_err(422, "SPATIAL_CROSSWALK_INVALID", str(exc))
 
     @app.exception_handler(ConnectionEpistemicViolationError)
     async def _handle_conn_err(_req: Request, exc: ConnectionEpistemicViolationError) -> JSONResponse:

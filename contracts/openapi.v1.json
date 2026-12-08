@@ -4,6 +4,16 @@
       "AdjudicateContributionRequest": {
         "additionalProperties": false,
         "properties": {
+          "attestation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StewardAttestationEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "epistemic_relation_type": {
             "anyOf": [
               {
@@ -621,6 +631,52 @@
         "title": "CreateStewardshipPolicyRequest",
         "type": "object"
       },
+      "CrosswalkWeightSpec": {
+        "additionalProperties": false,
+        "description": "Single source-to-target allocation weight inside a declarative spatial crosswalk.",
+        "properties": {
+          "allocation_weight": {
+            "title": "Allocation Weight",
+            "type": "number"
+          },
+          "overlap_area_sq_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overlap Area Sq Km"
+          },
+          "source_unit_code": {
+            "title": "Source Unit Code",
+            "type": "string"
+          },
+          "source_unit_label": {
+            "title": "Source Unit Label",
+            "type": "string"
+          },
+          "target_unit_code": {
+            "title": "Target Unit Code",
+            "type": "string"
+          },
+          "target_unit_label": {
+            "title": "Target Unit Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_unit_code",
+          "source_unit_label",
+          "target_unit_code",
+          "target_unit_label",
+          "allocation_weight"
+        ],
+        "title": "CrosswalkWeightSpec",
+        "type": "object"
+      },
       "DisclosureDepth": {
         "description": "Monotonic four-tier progressive disclosure hierarchy.",
         "enum": [
@@ -745,6 +801,46 @@
         "title": "EvidentiaryStatus",
         "type": "string"
       },
+      "ExecuteBatchManifestRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bundled_manifest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundled Manifest"
+          },
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "manifest": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest"
+          },
+          "resume": {
+            "default": true,
+            "title": "Resume",
+            "type": "boolean"
+          }
+        },
+        "title": "ExecuteBatchManifestRequest",
+        "type": "object"
+      },
       "ExtractCandidatesRequest": {
         "additionalProperties": false,
         "properties": {
@@ -791,6 +887,54 @@
         "title": "ExtractCandidatesRequest",
         "type": "object"
       },
+      "GeoJsonFeatureSpec": {
+        "additionalProperties": false,
+        "description": "Validated GeoJSON `Feature` carrying closed `Polygon` or `MultiPolygon` rings.",
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/GeoJsonPolygonGeometrySpec"
+          },
+          "properties": {
+            "additionalProperties": true,
+            "title": "Properties",
+            "type": "object"
+          },
+          "type": {
+            "const": "Feature",
+            "default": "Feature",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "geometry"
+        ],
+        "title": "GeoJsonFeatureSpec",
+        "type": "object"
+      },
+      "GeoJsonPolygonGeometrySpec": {
+        "additionalProperties": false,
+        "description": "Validated GeoJSON `Polygon` or `MultiPolygon` geometry.",
+        "properties": {
+          "coordinates": {
+            "title": "Coordinates"
+          },
+          "type": {
+            "enum": [
+              "Polygon",
+              "MultiPolygon"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "GeoJsonPolygonGeometrySpec",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -802,6 +946,78 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HarmonizeCrosswalkRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "extensive_count_cols": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extensive Count Cols",
+            "type": "array"
+          },
+          "intensive_rate_cols": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Intensive Rate Cols",
+            "type": "array"
+          },
+          "output_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Slug"
+          },
+          "output_version": {
+            "default": "harmonized.1",
+            "title": "Output Version",
+            "type": "string"
+          },
+          "population_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Population Col"
+          },
+          "time_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Col"
+          },
+          "unit_col": {
+            "default": "unit_id",
+            "title": "Unit Col",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id"
+        ],
+        "title": "HarmonizeCrosswalkRequest",
         "type": "object"
       },
       "HawkesContagionConfig": {
@@ -1442,6 +1658,100 @@
         "title": "RegisterForecastRequest",
         "type": "object"
       },
+      "RegisterSpatialCrosswalkRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "crosswalk": {
+            "$ref": "#/components/schemas/SpatialCrosswalkSpec"
+          }
+        },
+        "required": [
+          "crosswalk"
+        ],
+        "title": "RegisterSpatialCrosswalkRequest",
+        "type": "object"
+      },
+      "RegisterStewardIdentityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "maxLength": 128,
+            "minLength": 2,
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "affiliation_institution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affiliation Institution"
+          },
+          "attestation_mode": {
+            "default": "PSEUDONYMOUS_STEWARD_KEY",
+            "enum": [
+              "ORCID_VERIFIED",
+              "PSEUDONYMOUS_STEWARD_KEY",
+              "INSTITUTIONAL_ROLE"
+            ],
+            "title": "Attestation Mode",
+            "type": "string"
+          },
+          "communities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Communities",
+            "type": "array"
+          },
+          "display_label": {
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Display Label",
+            "type": "string"
+          },
+          "ed25519_public_key_hex": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Ed25519 Public Key Hex",
+            "type": "string"
+          },
+          "orcid_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orcid Id"
+          },
+          "orcid_verified": {
+            "default": false,
+            "title": "Orcid Verified",
+            "type": "boolean"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "actor_id",
+          "display_label",
+          "ed25519_public_key_hex"
+        ],
+        "title": "RegisterStewardIdentityRequest",
+        "type": "object"
+      },
       "ResolveEntitiesRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1505,6 +1815,16 @@
       "ReviseAssertionRequest": {
         "additionalProperties": false,
         "properties": {
+          "attestation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StewardAttestationEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "change_rationale": {
             "minLength": 3,
             "title": "Change Rationale",
@@ -1577,6 +1897,29 @@
         "title": "ReviseAssertionRequest",
         "type": "object"
       },
+      "RevokeStewardIdentityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 256,
+            "minLength": 4,
+            "title": "Reason",
+            "type": "string"
+          },
+          "revoked_by": {
+            "maxLength": 128,
+            "minLength": 2,
+            "title": "Revoked By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "revoked_by"
+        ],
+        "title": "RevokeStewardIdentityRequest",
+        "type": "object"
+      },
       "RiskTier": {
         "description": "Monotonic governance risk tiers driving review gates, redaction, and publication guards.",
         "enum": [
@@ -1604,6 +1947,93 @@
           "realized_values"
         ],
         "title": "ScoreForecastRequest",
+        "type": "object"
+      },
+      "SpatialCrosswalkSpec": {
+        "additionalProperties": false,
+        "description": "Declarative specification for a historical boundary, planning-region, or treaty crosswalk.",
+        "properties": {
+          "geojson_features": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GeoJsonFeatureSpec"
+            },
+            "title": "Geojson Features",
+            "type": "array"
+          },
+          "is_synthetic": {
+            "default": false,
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "license_uri": {
+            "title": "License Uri",
+            "type": "string"
+          },
+          "methodology_note": {
+            "title": "Methodology Note",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source_geography_regime": {
+            "title": "Source Geography Regime",
+            "type": "string"
+          },
+          "source_uri": {
+            "title": "Source Uri",
+            "type": "string"
+          },
+          "target_geography_regime": {
+            "title": "Target Geography Regime",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "valid_edtf": {
+            "title": "Valid Edtf",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "weighting_method": {
+            "enum": [
+              "POPULATION_WEIGHTED",
+              "AREAL_INTERPOLATION",
+              "TREATY_OVERLAP_FRACTION",
+              "RACIAL_TAXONOMY_BRIDGE"
+            ],
+            "title": "Weighting Method",
+            "type": "string"
+          },
+          "weights": {
+            "items": {
+              "$ref": "#/components/schemas/CrosswalkWeightSpec"
+            },
+            "title": "Weights",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slug",
+          "version",
+          "title",
+          "source_geography_regime",
+          "target_geography_regime",
+          "valid_edtf",
+          "weighting_method",
+          "methodology_note",
+          "source_uri",
+          "license_uri",
+          "weights"
+        ],
+        "title": "SpatialCrosswalkSpec",
         "type": "object"
       },
       "SpatialMoranConfig": {
@@ -1703,9 +2133,78 @@
         "title": "SpatialMoranConfig",
         "type": "object"
       },
+      "StewardAttestationEnvelope": {
+        "additionalProperties": false,
+        "description": "Immutable, domain-separated Ed25519 cryptographic attestation over a governance mutation.",
+        "properties": {
+          "action": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "nonce": {
+            "maxLength": 96,
+            "minLength": 16,
+            "title": "Nonce",
+            "type": "string"
+          },
+          "payload_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Payload Sha256",
+            "type": "string"
+          },
+          "signature_hex": {
+            "maxLength": 128,
+            "minLength": 128,
+            "title": "Signature Hex",
+            "type": "string"
+          },
+          "signed_at": {
+            "maxLength": 64,
+            "minLength": 10,
+            "title": "Signed At",
+            "type": "string"
+          },
+          "target_identifier": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Target Identifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor_id",
+          "action",
+          "target_identifier",
+          "payload_sha256",
+          "signed_at",
+          "nonce",
+          "signature_hex"
+        ],
+        "title": "StewardAttestationEnvelope",
+        "type": "object"
+      },
       "SubmitContributionRequest": {
         "additionalProperties": false,
         "properties": {
+          "attestation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StewardAttestationEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "conflict_of_interest_declaration": {
             "default": "None declared",
             "title": "Conflict Of Interest Declaration",
@@ -1769,6 +2268,16 @@
       "SubmitReviewRequest": {
         "additionalProperties": false,
         "properties": {
+          "attestation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StewardAttestationEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "conflict_of_interest_declaration": {
             "default": "None declared",
             "title": "Conflict Of Interest Declaration",
@@ -2647,6 +3156,81 @@
         "summary": "Get Citation"
       }
     },
+    "/api/v1/community/audit-chain": {
+      "get": {
+        "operationId": "list_governance_audit_chain_endpoint_api_v1_community_audit_chain_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Governance Audit Chain Endpoint Api V1 Community Audit Chain Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Governance Audit Chain Endpoint"
+      }
+    },
+    "/api/v1/community/audit-chain/verify": {
+      "get": {
+        "operationId": "verify_governance_audit_chain_endpoint_api_v1_community_audit_chain_verify_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Verify Governance Audit Chain Endpoint Api V1 Community Audit Chain Verify Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Verify Governance Audit Chain Endpoint"
+      }
+    },
     "/api/v1/community/contributions": {
       "get": {
         "operationId": "list_contributions_api_v1_community_contributions_get",
@@ -2907,6 +3491,137 @@
         "summary": "Upsert R3 Case Endpoint"
       }
     },
+    "/api/v1/community/stewards": {
+      "get": {
+        "operationId": "list_steward_identities_endpoint_api_v1_community_stewards_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_revoked",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Revoked",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Steward Identities Endpoint Api V1 Community Stewards Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Steward Identities Endpoint"
+      },
+      "post": {
+        "operationId": "register_steward_identity_endpoint_api_v1_community_stewards_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterStewardIdentityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Register Steward Identity Endpoint Api V1 Community Stewards Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register Steward Identity Endpoint"
+      }
+    },
+    "/api/v1/community/stewards/{actor_id}/revoke": {
+      "post": {
+        "operationId": "revoke_steward_identity_endpoint_api_v1_community_stewards__actor_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actor_id",
+            "required": true,
+            "schema": {
+              "title": "Actor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeStewardIdentityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Revoke Steward Identity Endpoint Api V1 Community Stewards  Actor Id  Revoke Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Steward Identity Endpoint"
+      }
+    },
     "/api/v1/community/stewardship-policies": {
       "get": {
         "operationId": "list_stewardship_policies_api_v1_community_stewardship_policies_get",
@@ -3112,6 +3827,116 @@
           }
         },
         "summary": "Publish Connection Endpoint"
+      }
+    },
+    "/api/v1/dynamics/crosswalks": {
+      "get": {
+        "operationId": "list_spatial_crosswalks_endpoint_api_v1_dynamics_crosswalks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Spatial Crosswalks Endpoint Api V1 Dynamics Crosswalks Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Spatial Crosswalks Endpoint"
+      },
+      "post": {
+        "operationId": "register_spatial_crosswalk_endpoint_api_v1_dynamics_crosswalks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterSpatialCrosswalkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Register Spatial Crosswalk Endpoint Api V1 Dynamics Crosswalks Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register Spatial Crosswalk Endpoint"
+      }
+    },
+    "/api/v1/dynamics/crosswalks/{crosswalk_id}/harmonize": {
+      "post": {
+        "operationId": "harmonize_spatial_crosswalk_endpoint_api_v1_dynamics_crosswalks__crosswalk_id__harmonize_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "crosswalk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Crosswalk Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HarmonizeCrosswalkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Harmonize Spatial Crosswalk Endpoint Api V1 Dynamics Crosswalks  Crosswalk Id  Harmonize Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Harmonize Spatial Crosswalk Endpoint"
       }
     },
     "/api/v1/dynamics/datasets": {
@@ -4075,6 +4900,66 @@
         "summary": "Health Check"
       }
     },
+    "/api/v1/ingestion/manifests": {
+      "get": {
+        "operationId": "list_bundled_manifests_endpoint_api_v1_ingestion_manifests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Bundled Manifests Endpoint Api V1 Ingestion Manifests Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Bundled Manifests Endpoint"
+      }
+    },
+    "/api/v1/ingestion/manifests/execute": {
+      "post": {
+        "operationId": "execute_batch_manifest_endpoint_api_v1_ingestion_manifests_execute_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecuteBatchManifestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Execute Batch Manifest Endpoint Api V1 Ingestion Manifests Execute Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Execute Batch Manifest Endpoint"
+      }
+    },
     "/api/v1/jobs": {
       "post": {
         "operationId": "enqueue_job_endpoint_api_v1_jobs_post",
@@ -4961,6 +5846,58 @@
         "summary": "Extract Source Multimodal Candidates"
       }
     },
+    "/api/v1/sources/{source_id}/tombstone": {
+      "post": {
+        "operationId": "tombstone_source_endpoint_api_v1_sources__source_id__tombstone_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TombstoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Tombstone Source Endpoint Api V1 Sources  Source Id  Tombstone Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tombstone Source Endpoint"
+      }
+    },
     "/api/v1/spans/{span_id}": {
       "get": {
         "operationId": "get_evidence_span_detail_api_v1_spans__span_id__get",
@@ -5287,6 +6224,244 @@
           }
         },
         "summary": "List Vocabulary Concepts"
+      }
+    },
+    "/ark:/{naan}/{shoulder}/{ark_tail}": {
+      "get": {
+        "operationId": "resolve_ark_endpoint_ark___naan___shoulder___ark_tail__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "naan",
+            "required": true,
+            "schema": {
+              "title": "Naan",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "shoulder",
+            "required": true,
+            "schema": {
+              "title": "Shoulder",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ark_tail",
+            "required": true,
+            "schema": {
+              "title": "Ark Tail",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Format"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Ark Endpoint"
+      },
+      "head": {
+        "operationId": "head_ark_endpoint_ark___naan___shoulder___ark_tail__head",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "naan",
+            "required": true,
+            "schema": {
+              "title": "Naan",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "shoulder",
+            "required": true,
+            "schema": {
+              "title": "Shoulder",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ark_tail",
+            "required": true,
+            "schema": {
+              "title": "Ark Tail",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Format"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Head Ark Endpoint"
       }
     }
   }

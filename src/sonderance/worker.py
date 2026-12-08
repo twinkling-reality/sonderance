@@ -29,8 +29,13 @@ from sonderance.discovery.search import sync_fts5_knowledge_index
 from sonderance.dynamics.causal import execute_analytical_run
 from sonderance.dynamics.specs import AnalyticalSpec
 from sonderance.ingestion import (
+    BatchCollectionManifest,
+    execute_batch_manifest,
+    harmonize_dataset_via_crosswalk,
     ingest_extracted_candidates,
+    load_bundled_manifest,
     load_foundational_public_domain_corpus,
+    load_manifest_file,
 )
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.db import (
@@ -61,6 +66,8 @@ BUILTIN_JOB_TYPES: tuple[str, ...] = (
     "extract_source_candidates",
     "prioritize_research_tasks",
     "export_archival_edition",
+    "ingest_batch_manifest",
+    "harmonize_spatial_crosswalk",
 )
 
 
@@ -275,6 +282,115 @@ def _handle_export_archival_edition(ctx: JobExecutionContext) -> dict[str, Any]:
     }
 
 
+def _handle_ingest_batch_manifest(ctx: JobExecutionContext) -> dict[str, Any]:
+    raw_bundled = ctx.payload.get("bundled_manifest")
+    raw_path = ctx.payload.get("manifest_path")
+    raw_manifest = ctx.payload.get("manifest")
+
+    if isinstance(raw_bundled, str) and raw_bundled.strip():
+        manifest = load_bundled_manifest(raw_bundled.strip())
+    elif isinstance(raw_path, str) and raw_path.strip():
+        manifest = load_manifest_file(Path(raw_path.strip()))
+    elif isinstance(raw_manifest, Mapping):
+        manifest = BatchCollectionManifest.model_validate(dict(raw_manifest))
+    else:
+        raise ValueError(
+            "ingest_batch_manifest payload requires 'bundled_manifest', 'manifest_path', or 'manifest'"
+        )
+
+    resume = bool(ctx.payload.get("resume", True))
+    dry_run = bool(ctx.payload.get("dry_run", False))
+    ctx.report_progress(
+        15.0,
+        f"Executing declarative batch manifest ({manifest.manifest_slug}@{manifest.manifest_version})",
+    )
+    report = execute_batch_manifest(
+        ctx.session,
+        ctx.cas,
+        manifest,
+        resume=resume,
+        dry_run=dry_run,
+        allow_synthetic=ctx.settings.allow_synthetic_records,
+    )
+    ctx.check_cancelled()
+    fts_indexed_count = 0
+    if not dry_run:
+        ctx.report_progress(85.0, "Synchronizing lexical search index after batch ingestion")
+        fts_indexed_count = sync_fts5_knowledge_index(ctx.session)
+    return {
+        "manifest_slug": report.manifest_slug,
+        "manifest_version": report.manifest_version,
+        "manifest_sha256": report.manifest_sha256,
+        "dry_run": report.dry_run,
+        "total_items": report.total_items,
+        "ingested_count": report.ingested_count,
+        "skipped_idempotent_count": report.skipped_idempotent_count,
+        "quarantined_count": report.quarantined_count,
+        "quarantined_items": [
+            {
+                "item_key": q.item_key,
+                "reason": q.reason,
+                "matched_patterns": list(q.matched_patterns),
+            }
+            for q in report.quarantined_items
+        ],
+        "counts_by_kind": dict(report.counts_by_kind),
+        "fts_indexed_count": fts_indexed_count,
+    }
+
+
+def _handle_harmonize_spatial_crosswalk(ctx: JobExecutionContext) -> dict[str, Any]:
+    raw_ds_id = ctx.payload.get("dataset_id")
+    raw_xw_id = ctx.payload.get("crosswalk_id")
+    if not raw_ds_id or not raw_xw_id:
+        raise ValueError(
+            "harmonize_spatial_crosswalk payload requires 'dataset_id' and 'crosswalk_id'"
+        )
+    dataset_uuid = uuid.UUID(str(raw_ds_id))
+    crosswalk_uuid = uuid.UUID(str(raw_xw_id))
+    unit_col = str(ctx.payload.get("unit_col") or "unit_id")
+    raw_time_col = ctx.payload.get("time_col")
+    time_col = str(raw_time_col) if raw_time_col is not None else None
+    ext_cols = [str(c) for c in (ctx.payload.get("extensive_count_cols") or ())]
+    rate_cols = [str(c) for c in (ctx.payload.get("intensive_rate_cols") or ())]
+    raw_pop_col = ctx.payload.get("population_col")
+    pop_col = str(raw_pop_col) if raw_pop_col is not None else None
+    raw_out_slug = ctx.payload.get("output_slug")
+    out_slug = str(raw_out_slug) if raw_out_slug is not None else None
+    out_ver = str(ctx.payload.get("output_version") or "harmonized.1")
+
+    ctx.report_progress(20.0, f"Harmonizing dataset {dataset_uuid} across crosswalk {crosswalk_uuid}")
+    res = harmonize_dataset_via_crosswalk(
+        ctx.session,
+        ctx.cas,
+        dataset_id=dataset_uuid,
+        crosswalk_id=crosswalk_uuid,
+        unit_col=unit_col,
+        time_col=time_col,
+        extensive_count_cols=ext_cols,
+        intensive_rate_cols=rate_cols,
+        population_col=pop_col,
+        output_slug=out_slug,
+        output_version=out_ver,
+    )
+    ctx.check_cancelled()
+    return {
+        "harmonized_dataset_id": str(res.dataset.id),
+        "harmonized_dataset_ark": res.dataset.ark_id,
+        "slug": res.dataset.slug,
+        "version": res.dataset.version,
+        "parquet_sha256": res.dataset.parquet_sha256,
+        "upstream_dataset_id": str(res.upstream_dataset_id),
+        "crosswalk_id": str(res.crosswalk_id),
+        "crosswalk_ark_id": res.crosswalk_ark_id,
+        "source_units_matched": res.source_units_matched,
+        "target_row_count": res.target_row_count,
+        "upstream_extensive_totals": dict(res.upstream_extensive_totals),
+        "harmonized_extensive_totals": dict(res.harmonized_extensive_totals),
+        "mass_conservation_deltas": dict(res.mass_conservation_deltas),
+    }
+
+
 # ---------------------------------------------------------------------------
 # WORKER RUNTIME
 # ---------------------------------------------------------------------------
@@ -317,6 +433,8 @@ class DurableJobWorker:
         self.register_handler("extract_source_candidates", _handle_extract_source_candidates)
         self.register_handler("prioritize_research_tasks", _handle_prioritize_research_tasks)
         self.register_handler("export_archival_edition", _handle_export_archival_edition)
+        self.register_handler("ingest_batch_manifest", _handle_ingest_batch_manifest)
+        self.register_handler("harmonize_spatial_crosswalk", _handle_harmonize_spatial_crosswalk)
 
     @classmethod
     def from_settings(

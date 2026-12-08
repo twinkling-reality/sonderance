@@ -43,6 +43,9 @@ def test_sonderance_eval_suite_meets_all_scientific_gates() -> None:
     assert hist["ocr_degraded_legibility_score"] < 0.65
     assert hist["multimodal_camel_quarantine_enforced"] is True
     assert hist["multimodal_published_injection_leaks"] == 0
+    assert hist["bundled_batch_manifests_idempotent_verified"] is True
+    assert hist["ring2_llm_hallucination_blocked"] is True
+    assert hist["ring2_llm_deterministic_fallback_verified"] is True
 
     math_dyn = report["mathematical_dynamics"]
     assert math_dyn["mse_relative_error"] < math_dyn["naive_single_list_relative_error"]
@@ -63,12 +66,15 @@ def test_sonderance_eval_suite_meets_all_scientific_gates() -> None:
     assert math_dyn["spatial_lisa_significant_clusters"] >= 2
     assert math_dyn["denominator_guard_ct_2022_fips_caught"] is True
     assert math_dyn["denominator_guard_omb_2000_multirace_caught"] is True
+    assert math_dyn["ct_2022_spatial_crosswalk_mass_conserved"] is True
 
     ci_pres = report["collective_intelligence_and_preservation"]
     assert ci_pres["self_review_blocked"] is True
     assert ci_pres["r2_single_reviewer_quorum_blocked"] is True
     assert ci_pres["r2_two_reviewer_incorporated"] is True
     assert ci_pres["merkle_post_tombstone_intact"] is True
+    assert ci_pres["fair_signposting_and_zotero_ark_verified"] is True
+    assert ci_pres["ed25519_attestation_and_audit_chain_verified"] is True
     assert ci_pres["archival_edition_verified"] is True
     assert ci_pres["archival_synthetic_leak_count"] == 0
     # 30-year static Pet-Rock viewer verification

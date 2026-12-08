@@ -5,9 +5,10 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -28,13 +29,18 @@ from sonderance.api.schemas import (
     CreateSourceRequest,
     CreateStewardshipPolicyRequest,
     EnqueueJobRequest,
+    ExecuteBatchManifestRequest,
     ExtractCandidatesRequest,
+    HarmonizeCrosswalkRequest,
     PublishAssertionRequest,
     PublishConnectionRequest,
     RegisterDatasetRequest,
     RegisterForecastRequest,
+    RegisterSpatialCrosswalkRequest,
+    RegisterStewardIdentityRequest,
     ResolveEntitiesRequest,
     ReviseAssertionRequest,
+    RevokeStewardIdentityRequest,
     ScoreForecastRequest,
     SubmitContributionRequest,
     SubmitReviewRequest,
@@ -46,10 +52,13 @@ from sonderance.community import (
     adjudicate_and_incorporate_contribution,
     get_assertion_revision,
     publish_assertion_from_review,
+    register_steward_identity,
     revise_assertion_version,
+    revoke_steward_identity,
     submit_contribution,
     submit_contribution_review,
     upsert_r3_contemporary_case,
+    verify_governance_audit_chain,
 )
 from sonderance.config import Settings, get_settings
 from sonderance.discovery import (
@@ -59,6 +68,7 @@ from sonderance.discovery import (
     explore_entity_subgraph,
     hybrid_search,
     scan_knowledge_gaps_and_prioritize_tasks,
+    sync_fts5_knowledge_index,
     validate_and_publish_connection_hypothesis,
 )
 from sonderance.dynamics import (
@@ -69,18 +79,29 @@ from sonderance.dynamics import (
     score_realized_forecast,
 )
 from sonderance.ingestion import (
+    BatchCollectionManifest,
+    BatchManifestValidationError,
+    execute_batch_manifest,
+    harmonize_dataset_via_crosswalk,
     ingest_extracted_candidates,
     ingest_quarantined_multimodal_candidates,
+    list_bundled_manifests,
+    load_bundled_manifest,
     load_foundational_public_domain_corpus,
+    load_manifest_file,
     persist_source_artifact,
+    register_spatial_crosswalk,
     resolve_persona_clusters,
 )
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.citations import (
+    build_fair_signposting_links,
     compute_merkle_root_and_proofs,
     create_publication_snapshot,
     execute_assertion_tombstone,
+    execute_source_tombstone,
     generate_citation_bundle,
+    resolve_ark_representation,
 )
 from sonderance.kernel.db import (
     Base,
@@ -120,6 +141,7 @@ from sonderance.kernel.models import (
     EntityAlias,
     EvidenceSpan,
     ForecastRegistration,
+    GovernanceAuditEvent,
     Place,
     PlaceLocation,
     PlaceRelation,
@@ -128,7 +150,10 @@ from sonderance.kernel.models import (
     ResearchTask,
     SkosConcept,
     SourceArtifact,
+    SpatialCrosswalk,
+    SpatialCrosswalkWeight,
     StatisticalDataset,
+    StewardIdentity,
     SynthesisArtifact,
 )
 from sonderance.kernel.stewardship import (
@@ -136,10 +161,10 @@ from sonderance.kernel.stewardship import (
     get_joined_community_narratives,
 )
 from sonderance.understanding import (
-    DeterministicUnderstandingCompiler,
     DisclosureDepth,
     UnderstandingPlan,
     UnderstandingQuery,
+    build_understanding_planner,
     resolve_understanding_plan,
 )
 
@@ -233,7 +258,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=list(cfg.cors_origins),
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "HEAD", "POST", "OPTIONS"],
         allow_headers=[
             "*",
             "Content-Type",
@@ -241,7 +266,7 @@ def create_app(
             "X-Steward-Roles",
             "X-Acknowledge-Trauma-Gate",
         ],
-        expose_headers=["ETag", "Link"],
+        expose_headers=["ETag", "Link", "Vary"],
     )
     app.state.container = AppStateContainer(
         settings=cfg,
@@ -536,6 +561,98 @@ def create_app(
                     for ev in mm_res.vlm_security_events
                 ],
             },
+        }
+
+    @app.post("/api/v1/sources/{source_id}/tombstone")
+    def tombstone_source_endpoint(
+        source_id: uuid.UUID,
+        req: TombstoneRequest,
+        session: Session = Depends(get_db_session),
+        cas_store: ContentAddressedStore = Depends(get_cas),
+    ) -> dict[str, Any]:
+        return execute_source_tombstone(
+            session,
+            cas_store,
+            source_id=source_id,
+            reason_code=req.reason_code,
+            public_tombstone_note=req.public_tombstone_note,
+        )
+
+    @app.get("/api/v1/ingestion/manifests")
+    def list_bundled_manifests_endpoint() -> dict[str, Any]:
+        items: list[dict[str, Any]] = []
+        for path in list_bundled_manifests():
+            manifest = load_manifest_file(path)
+            items.append(
+                {
+                    "filename": path.name,
+                    "manifest_slug": manifest.manifest_slug,
+                    "manifest_version": manifest.manifest_version,
+                    "title": manifest.title,
+                    "description": manifest.description,
+                    "counts": {
+                        "skos_concepts": len(manifest.skos_concepts),
+                        "places": len(manifest.places),
+                        "sources": len(manifest.sources),
+                        "entities": len(manifest.entities),
+                        "assertions": len(manifest.assertions),
+                        "relationships": len(manifest.relationships),
+                        "spatial_crosswalks": len(manifest.spatial_crosswalks),
+                    },
+                }
+            )
+        return {"count": len(items), "items": items}
+
+    @app.post("/api/v1/ingestion/manifests/execute")
+    def execute_batch_manifest_endpoint(
+        req: ExecuteBatchManifestRequest,
+        session: Session = Depends(get_db_session),
+        cas_store: ContentAddressedStore = Depends(get_cas),
+        container: AppStateContainer = Depends(get_container),
+    ) -> dict[str, Any]:
+        if req.bundled_manifest and req.bundled_manifest.strip():
+            manifest = load_bundled_manifest(req.bundled_manifest.strip())
+        elif req.manifest is not None:
+            try:
+                manifest = BatchCollectionManifest.model_validate(req.manifest)
+            except ValidationError as exc:
+                raise BatchManifestValidationError(str(exc)) from exc
+        else:
+            raise BatchManifestValidationError(
+                "ExecuteBatchManifestRequest requires either 'bundled_manifest' or inline 'manifest'."
+            )
+
+        report = execute_batch_manifest(
+            session,
+            cas_store,
+            manifest,
+            resume=req.resume,
+            dry_run=req.dry_run,
+            allow_synthetic=container.settings.allow_synthetic_records,
+        )
+        fts_indexed_count = 0
+        if not req.dry_run:
+            fts_indexed_count = sync_fts5_knowledge_index(session)
+        return {
+            "manifest_slug": report.manifest_slug,
+            "manifest_version": report.manifest_version,
+            "manifest_sha256": report.manifest_sha256,
+            "dry_run": report.dry_run,
+            "total_items": report.total_items,
+            "ingested_count": report.ingested_count,
+            "skipped_idempotent_count": report.skipped_idempotent_count,
+            "quarantined_count": report.quarantined_count,
+            "quarantined_items": [
+                {
+                    "item_key": q.item_key,
+                    "reason": q.reason,
+                    "matched_patterns": list(q.matched_patterns),
+                }
+                for q in report.quarantined_items
+            ],
+            "minted_arks_by_item_key": report.minted_arks_by_item_key,
+            "counts_by_kind": report.counts_by_kind,
+            "fts_indexed_count": fts_indexed_count,
         }
 
     # -----------------------------------------------------------------------
@@ -862,6 +979,8 @@ def create_app(
             updated_valid_edtf=req.updated_valid_edtf,
             supporting_evidence_span_ids=req.supporting_evidence_span_ids,
             epistemic_effective_edtf=req.epistemic_effective_edtf,
+            attestation=req.attestation,
+            settings=container.settings,
             naan=container.settings.ark_naan,
             shoulder=container.settings.ark_shoulder,
         )
@@ -912,10 +1031,114 @@ def create_app(
 
     @app.get("/api/v1/citations")
     def get_citation(
+        response: Response,
         ark: str = Query(..., min_length=8),
         session: Session = Depends(get_db_session),
+        container: AppStateContainer = Depends(get_container),
     ) -> dict[str, Any]:
-        return generate_citation_bundle(session, ark_id=ark)
+        bundle = generate_citation_bundle(
+            session,
+            ark_id=ark,
+            base_url=container.settings.public_base_url,
+        )
+        if bundle.get("status") != "TOMBSTONED_REDACTED":
+            link_hdr, _ = build_fair_signposting_links(
+                bundle,
+                base_url=container.settings.public_base_url,
+            )
+            response.headers["Link"] = link_hdr
+        return bundle
+
+    def _build_ark_http_response(
+        *,
+        naan: str,
+        shoulder: str,
+        ark_tail: str,
+        request: Request,
+        format_override: str | None,
+        session: Session,
+        container: AppStateContainer,
+        caller: CallerStewardshipContext,
+        head_only: bool = False,
+    ) -> Response:
+        full_ark = f"ark:/{naan.strip('/')}/{shoulder.strip('/')}/{ark_tail.lstrip('/')}"
+        resolved = resolve_ark_representation(
+            session,
+            ark_id=full_ark,
+            accept_header=request.headers.get("accept"),
+            format_override=format_override,
+            base_url=container.settings.public_base_url,
+            caller_communities=caller.communities,
+            caller_roles=caller.roles,
+            acknowledged_trauma_gate=caller.acknowledged_trauma_gate,
+            allow_synthetic=container.settings.allow_synthetic_records,
+        )
+        if head_only:
+            return Response(
+                content=b"",
+                status_code=resolved.status_code,
+                media_type=resolved.media_type,
+                headers=resolved.headers,
+            )
+        if isinstance(resolved.body, dict):
+            return JSONResponse(
+                content=resolved.body,
+                status_code=resolved.status_code,
+                media_type=resolved.media_type,
+                headers=resolved.headers,
+            )
+        return Response(
+            content=resolved.body,
+            status_code=resolved.status_code,
+            media_type=resolved.media_type,
+            headers=resolved.headers,
+        )
+
+    @app.get("/ark:/{naan}/{shoulder}/{ark_tail:path}")
+    def resolve_ark_endpoint(
+        naan: str,
+        shoulder: str,
+        ark_tail: str,
+        request: Request,
+        format: str | None = Query(default=None),
+        session: Session = Depends(get_db_session),
+        container: AppStateContainer = Depends(get_container),
+        caller: CallerStewardshipContext = Depends(get_caller_context),
+    ) -> Response:
+        return _build_ark_http_response(
+            naan=naan,
+            shoulder=shoulder,
+            ark_tail=ark_tail,
+            request=request,
+            format_override=format,
+            session=session,
+            container=container,
+            caller=caller,
+            head_only=False,
+        )
+
+    @app.head("/ark:/{naan}/{shoulder}/{ark_tail:path}")
+    def head_ark_endpoint(
+        naan: str,
+        shoulder: str,
+        ark_tail: str,
+        request: Request,
+        format: str | None = Query(default=None),
+        session: Session = Depends(get_db_session),
+        container: AppStateContainer = Depends(get_container),
+        caller: CallerStewardshipContext = Depends(get_caller_context),
+    ) -> Response:
+        return _build_ark_http_response(
+            naan=naan,
+            shoulder=shoulder,
+            ark_tail=ark_tail,
+            request=request,
+            format_override=format,
+            session=session,
+            container=container,
+            caller=caller,
+            head_only=True,
+        )
 
     # -----------------------------------------------------------------------
     # 5. Discovery, Hybrid Search, Subgraph, Connections & Research Tasks
@@ -1348,6 +1571,119 @@ def create_app(
             "realized_evaluation": rec.realized_evaluation_json,
         }
 
+    @app.get("/api/v1/dynamics/crosswalks")
+    def list_spatial_crosswalks_endpoint(
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        rows = session.scalars(
+            select(SpatialCrosswalk).order_by(
+                SpatialCrosswalk.slug.asc(),
+                SpatialCrosswalk.version.asc(),
+            )
+        ).all()
+        items: list[dict[str, Any]] = []
+        for xw in rows:
+            weights = session.scalars(
+                select(SpatialCrosswalkWeight)
+                .where(SpatialCrosswalkWeight.crosswalk_id == xw.id)
+                .order_by(
+                    SpatialCrosswalkWeight.source_unit_code.asc(),
+                    SpatialCrosswalkWeight.target_unit_code.asc(),
+                )
+            ).all()
+            items.append(
+                {
+                    "id": str(xw.id),
+                    "ark_id": xw.ark_id,
+                    "slug": xw.slug,
+                    "version": xw.version,
+                    "title": xw.title,
+                    "source_geography_regime": xw.source_geography_regime,
+                    "target_geography_regime": xw.target_geography_regime,
+                    "valid_edtf": xw.valid_edtf,
+                    "weighting_method": xw.weighting_method,
+                    "methodology_note": xw.methodology_note,
+                    "source_uri": xw.source_uri,
+                    "license_uri": xw.license_uri,
+                    "canonical_sha256": xw.canonical_sha256,
+                    "is_synthetic": xw.is_synthetic,
+                    "weight_count": len(weights),
+                    "weights": [
+                        {
+                            "source_unit_code": w.source_unit_code,
+                            "source_unit_label": w.source_unit_label,
+                            "target_unit_code": w.target_unit_code,
+                            "target_unit_label": w.target_unit_label,
+                            "allocation_weight": w.allocation_weight,
+                            "overlap_area_sq_km": w.overlap_area_sq_km,
+                        }
+                        for w in weights
+                    ],
+                }
+            )
+        return {"count": len(items), "items": items}
+
+    @app.post("/api/v1/dynamics/crosswalks", status_code=201)
+    def register_spatial_crosswalk_endpoint(
+        req: RegisterSpatialCrosswalkRequest,
+        session: Session = Depends(get_db_session),
+        container: AppStateContainer = Depends(get_container),
+    ) -> dict[str, Any]:
+        xw = register_spatial_crosswalk(
+            session,
+            req.crosswalk,
+            allow_synthetic=container.settings.allow_synthetic_records,
+        )
+        return {
+            "id": str(xw.id),
+            "ark_id": xw.ark_id,
+            "slug": xw.slug,
+            "version": xw.version,
+            "title": xw.title,
+            "source_geography_regime": xw.source_geography_regime,
+            "target_geography_regime": xw.target_geography_regime,
+            "valid_edtf": xw.valid_edtf,
+            "weighting_method": xw.weighting_method,
+            "canonical_sha256": xw.canonical_sha256,
+            "is_synthetic": xw.is_synthetic,
+        }
+
+    @app.post("/api/v1/dynamics/crosswalks/{crosswalk_id}/harmonize", status_code=201)
+    def harmonize_spatial_crosswalk_endpoint(
+        crosswalk_id: uuid.UUID,
+        req: HarmonizeCrosswalkRequest,
+        session: Session = Depends(get_db_session),
+        cas_store: ContentAddressedStore = Depends(get_cas),
+    ) -> dict[str, Any]:
+        res = harmonize_dataset_via_crosswalk(
+            session,
+            cas_store,
+            dataset_id=req.dataset_id,
+            crosswalk_id=crosswalk_id,
+            unit_col=req.unit_col,
+            time_col=req.time_col,
+            extensive_count_cols=req.extensive_count_cols,
+            intensive_rate_cols=req.intensive_rate_cols,
+            population_col=req.population_col,
+            output_slug=req.output_slug,
+            output_version=req.output_version,
+        )
+        return {
+            "dataset_id": str(res.dataset.id),
+            "ark_id": res.dataset.ark_id,
+            "slug": res.dataset.slug,
+            "version": res.dataset.version,
+            "parquet_sha256": res.dataset.parquet_sha256,
+            "upstream_dataset_id": str(res.upstream_dataset_id),
+            "crosswalk_id": str(res.crosswalk_id),
+            "crosswalk_ark_id": res.crosswalk_ark_id,
+            "source_units_matched": res.source_units_matched,
+            "target_row_count": res.target_row_count,
+            "upstream_extensive_totals": res.upstream_extensive_totals,
+            "harmonized_extensive_totals": res.harmonized_extensive_totals,
+            "mass_conservation_deltas": res.mass_conservation_deltas,
+        }
+
     # -----------------------------------------------------------------------
     # 7. Collective Intelligence, Reviews, Stewardship & R3 Case Envelopes
     # -----------------------------------------------------------------------
@@ -1366,6 +1702,8 @@ def create_app(
             conflict_of_interest_declaration=req.conflict_of_interest_declaration,
             research_task_id=req.research_task_id,
             risk_tier=req.risk_tier,
+            attestation=req.attestation,
+            settings=container.settings,
             naan=container.settings.ark_naan,
             shoulder=container.settings.ark_shoulder,
         )
@@ -1382,6 +1720,7 @@ def create_app(
         contribution_id: uuid.UUID,
         req: SubmitReviewRequest,
         session: Session = Depends(get_db_session),
+        container: AppStateContainer = Depends(get_container),
     ) -> dict[str, Any]:
         rev = submit_contribution_review(
             session,
@@ -1393,6 +1732,8 @@ def create_app(
             conflict_of_interest_declaration=req.conflict_of_interest_declaration,
             has_coi_conflict=req.has_coi_conflict,
             preserve_as_plural_disagreement=req.preserve_as_plural_disagreement,
+            attestation=req.attestation,
+            settings=container.settings,
         )
         return {
             "id": str(rev.id),
@@ -1413,6 +1754,8 @@ def create_app(
             contribution_id=contribution_id,
             preserve_as_plural_disagreement=req.preserve_as_plural_disagreement,
             epistemic_relation_type=req.epistemic_relation_type,
+            attestation=req.attestation,
+            settings=container.settings,
             naan=container.settings.ark_naan,
             shoulder=container.settings.ark_shoulder,
         )
@@ -1473,6 +1816,135 @@ def create_app(
             "private_living_persons_redacted": env.private_living_persons_redacted,
         }
 
+    @app.get("/api/v1/community/stewards")
+    def list_steward_identities_endpoint(
+        include_revoked: bool = Query(default=False),
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        stmt = select(StewardIdentity).order_by(StewardIdentity.registered_at.asc())
+        if not include_revoked:
+            stmt = stmt.where(StewardIdentity.revoked_at.is_(None))
+        rows = session.scalars(stmt).all()
+        return {
+            "count": len(rows),
+            "items": [
+                {
+                    "id": str(row.id),
+                    "actor_id": row.actor_id,
+                    "display_label": row.display_label,
+                    "attestation_mode": row.attestation_mode,
+                    "orcid_id": row.orcid_id,
+                    "orcid_verified_at": row.orcid_verified_at.isoformat()
+                    if row.orcid_verified_at
+                    else None,
+                    "key_fingerprint_sha256": row.key_fingerprint_sha256,
+                    "communities": list(row.communities_json or []),
+                    "roles": list(row.roles_json or []),
+                    "affiliation_institution": row.affiliation_institution,
+                    "registered_at": row.registered_at.isoformat(),
+                    "revoked_at": row.revoked_at.isoformat() if row.revoked_at else None,
+                    "revocation_reason": row.revocation_reason,
+                }
+                for row in rows
+            ],
+        }
+
+    @app.post("/api/v1/community/stewards", status_code=201)
+    def register_steward_identity_endpoint(
+        req: RegisterStewardIdentityRequest,
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        identity = register_steward_identity(
+            session,
+            actor_id=req.actor_id,
+            display_label=req.display_label,
+            ed25519_public_key_hex=req.ed25519_public_key_hex,
+            attestation_mode=req.attestation_mode,
+            orcid_id=req.orcid_id,
+            orcid_verified=req.orcid_verified,
+            communities=req.communities,
+            roles=req.roles,
+            affiliation_institution=req.affiliation_institution,
+        )
+        return {
+            "id": str(identity.id),
+            "actor_id": identity.actor_id,
+            "display_label": identity.display_label,
+            "attestation_mode": identity.attestation_mode,
+            "orcid_id": identity.orcid_id,
+            "orcid_verified": identity.orcid_verified_at is not None,
+            "key_fingerprint_sha256": identity.key_fingerprint_sha256,
+            "registered_at": identity.registered_at.isoformat(),
+        }
+
+    @app.post("/api/v1/community/stewards/{actor_id}/revoke")
+    def revoke_steward_identity_endpoint(
+        actor_id: str,
+        req: RevokeStewardIdentityRequest,
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        identity = revoke_steward_identity(
+            session,
+            actor_id=actor_id,
+            reason=req.reason,
+            revoked_by=req.revoked_by,
+        )
+        return {
+            "actor_id": identity.actor_id,
+            "revoked": identity.revoked_at is not None,
+            "revoked_at": identity.revoked_at.isoformat() if identity.revoked_at else None,
+            "revocation_reason": identity.revocation_reason,
+        }
+
+    @app.get("/api/v1/community/audit-chain")
+    def list_governance_audit_chain_endpoint(
+        limit: int = Query(default=100, ge=1, le=500),
+        offset: int = Query(default=0, ge=0),
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        events = session.scalars(
+            select(GovernanceAuditEvent)
+            .order_by(GovernanceAuditEvent.sequence_number.asc())
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        return {
+            "count": len(events),
+            "offset": offset,
+            "limit": limit,
+            "items": [
+                {
+                    "id": str(ev.id),
+                    "sequence_number": ev.sequence_number,
+                    "event_type": ev.event_type,
+                    "actor_id": ev.actor_id,
+                    "target_ark_id": ev.target_ark_id,
+                    "attestation_mode": ev.attestation_mode,
+                    "ed25519_signature_hex": ev.ed25519_signature_hex,
+                    "signed_nonce": ev.signed_nonce,
+                    "payload_sha256": ev.payload_sha256,
+                    "event_metadata": ev.event_metadata_json,
+                    "prev_event_sha256": ev.prev_event_sha256,
+                    "event_sha256": ev.event_sha256,
+                    "occurred_at": ev.occurred_at.isoformat(),
+                }
+                for ev in events
+            ],
+        }
+
+    @app.get("/api/v1/community/audit-chain/verify")
+    def verify_governance_audit_chain_endpoint(
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        report = verify_governance_audit_chain(session)
+        return {
+            "is_valid": report.is_valid,
+            "checked_event_count": report.checked_event_count,
+            "head_event_sha256": report.head_event_sha256,
+            "first_broken_sequence": report.first_broken_sequence,
+            "violation_detail": report.violation_detail,
+        }
+
     # -----------------------------------------------------------------------
     # 8. Public Understanding Contracts (`UnderstandingPlan` v1) & Jobs
     # -----------------------------------------------------------------------
@@ -1484,7 +1956,7 @@ def create_app(
         container: AppStateContainer = Depends(get_container),
         caller: CallerStewardshipContext = Depends(get_caller_context),
     ) -> dict[str, Any]:
-        compiler = DeterministicUnderstandingCompiler(settings=container.settings)
+        planner = build_understanding_planner(settings=container.settings)
         u_query = UnderstandingQuery(
             query_text=req.query_text,
             modality_hint=req.modality_hint,
@@ -1498,7 +1970,7 @@ def create_app(
             caller_communities=caller.communities,
             caller_roles=caller.roles,
         )
-        plan = compiler.compile_plan(session, u_query, cas=cas_store)
+        plan = planner.compile_plan(session, u_query, cas=cas_store)
         resolved = resolve_understanding_plan(
             session,
             plan,
@@ -2355,6 +2827,16 @@ def create_app(
             )
             or 0
         )
+        crosswalks_count = int(session.scalar(select(func.count(SpatialCrosswalk.id))) or 0)
+        stewards_count = int(
+            session.scalar(
+                select(func.count(StewardIdentity.id)).where(StewardIdentity.revoked_at.is_(None))
+            )
+            or 0
+        )
+        audit_events_count = int(
+            session.scalar(select(func.count(GovernanceAuditEvent.id))) or 0
+        )
         return {
             "edition_tag": container.settings.edition_tag,
             "llm_provider": container.settings.llm_provider,
@@ -2366,10 +2848,13 @@ def create_app(
                 "places": places_count,
                 "published_assertions": pub_assertions,
                 "statistical_datasets": datasets_count,
+                "spatial_crosswalks": crosswalks_count,
                 "analytical_runs": runs_count,
                 "forecast_registrations": forecasts_count,
                 "connection_hypotheses": hypotheses_count,
                 "open_research_tasks": open_tasks_count,
+                "steward_identities": stewards_count,
+                "governance_audit_events": audit_events_count,
             },
         }
 

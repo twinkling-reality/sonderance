@@ -7,8 +7,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from sonderance.community.attestation import StewardAttestationEnvelope
 from sonderance.community.workflows import ContributionType, ReviewDecision
 from sonderance.discovery.connections import ConnectionClass
+from sonderance.ingestion.spatial_crosswalks import SpatialCrosswalkSpec
 from sonderance.kernel.citations import TombstoneReasonCode
 from sonderance.kernel.epistemic import (
     EpistemicRelationType,
@@ -84,6 +86,7 @@ class ReviseAssertionRequest(ApiRequestModel):
     updated_valid_edtf: str | None = None
     supporting_evidence_span_ids: list[uuid.UUID] | None = None
     epistemic_effective_edtf: str | None = None
+    attestation: StewardAttestationEnvelope | None = None
 
 
 class TombstoneRequest(ApiRequestModel):
@@ -157,6 +160,7 @@ class SubmitContributionRequest(ApiRequestModel):
     research_task_id: uuid.UUID | None = None
     risk_tier: RiskTier | None = None
     payload: dict[str, Any]
+    attestation: StewardAttestationEnvelope | None = None
 
 
 class SubmitReviewRequest(ApiRequestModel):
@@ -167,11 +171,56 @@ class SubmitReviewRequest(ApiRequestModel):
     conflict_of_interest_declaration: str = "None declared"
     has_coi_conflict: bool = False
     preserve_as_plural_disagreement: bool = False
+    attestation: StewardAttestationEnvelope | None = None
 
 
 class AdjudicateContributionRequest(ApiRequestModel):
     preserve_as_plural_disagreement: bool | None = None
     epistemic_relation_type: EpistemicRelationType | None = None
+    attestation: StewardAttestationEnvelope | None = None
+
+
+class RegisterStewardIdentityRequest(ApiRequestModel):
+    actor_id: str = Field(min_length=2, max_length=128)
+    display_label: str = Field(min_length=2, max_length=180)
+    ed25519_public_key_hex: str = Field(min_length=64, max_length=64)
+    attestation_mode: Literal[
+        "ORCID_VERIFIED",
+        "PSEUDONYMOUS_STEWARD_KEY",
+        "INSTITUTIONAL_ROLE",
+    ] = "PSEUDONYMOUS_STEWARD_KEY"
+    orcid_id: str | None = None
+    orcid_verified: bool = False
+    communities: list[str] = Field(default_factory=list)
+    roles: list[str] = Field(default_factory=list)
+    affiliation_institution: str | None = None
+
+
+class RevokeStewardIdentityRequest(ApiRequestModel):
+    reason: str = Field(min_length=4, max_length=256)
+    revoked_by: str = Field(min_length=2, max_length=128)
+
+
+class ExecuteBatchManifestRequest(ApiRequestModel):
+    bundled_manifest: str | None = None
+    manifest: dict[str, Any] | None = None
+    resume: bool = True
+    dry_run: bool = False
+
+
+class RegisterSpatialCrosswalkRequest(ApiRequestModel):
+    crosswalk: SpatialCrosswalkSpec
+
+
+class HarmonizeCrosswalkRequest(ApiRequestModel):
+    dataset_id: uuid.UUID
+    unit_col: str = "unit_id"
+    time_col: str | None = None
+    extensive_count_cols: list[str] = Field(default_factory=list)
+    intensive_rate_cols: list[str] = Field(default_factory=list)
+    population_col: str | None = None
+    output_slug: str | None = None
+    output_version: str = "harmonized.1"
 
 
 class CreateStewardshipPolicyRequest(ApiRequestModel):

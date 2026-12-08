@@ -249,6 +249,16 @@ export interface ResolvedNarrativeSegment {
   segment_id: string;
 }
 
+export interface StewardAttestationEnvelope {
+  action: string;
+  actor_id: string;
+  nonce: string;
+  payload_sha256: string;
+  signature_hex: string;
+  signed_at: string;
+  target_identifier: string;
+}
+
 export interface UnderstandingPlan {
   active_disclosure_depth: DisclosureDepth;
   contract_version?: "sonderance.understanding_plan.v1";
@@ -342,6 +352,7 @@ export interface PublishAssertionRequest {
 }
 
 export interface ReviseAssertionRequest {
+  attestation?: StewardAttestationEnvelope | null;
   change_rationale: string;
   epistemic_effective_edtf?: string | null;
   reviewed_by?: string | null;
@@ -415,6 +426,7 @@ export interface ScoreForecastRequest {
 }
 
 export interface SubmitContributionRequest {
+  attestation?: StewardAttestationEnvelope | null;
   conflict_of_interest_declaration?: string;
   contribution_type: ContributionType;
   contributor_affiliation?: string | null;
@@ -425,6 +437,7 @@ export interface SubmitContributionRequest {
 }
 
 export interface SubmitReviewRequest {
+  attestation?: StewardAttestationEnvelope | null;
   conflict_of_interest_declaration?: string;
   decision: ReviewDecision;
   evidentiary_rationale: string;
@@ -435,6 +448,7 @@ export interface SubmitReviewRequest {
 }
 
 export interface AdjudicateContributionRequest {
+  attestation?: StewardAttestationEnvelope | null;
   epistemic_relation_type?: EpistemicRelationType | null;
   preserve_as_plural_disagreement?: boolean | null;
 }

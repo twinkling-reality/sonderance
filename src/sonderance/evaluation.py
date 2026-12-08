@@ -24,20 +24,28 @@ import json
 import os
 import tempfile
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
+import httpx
 import numpy as np
 from sqlalchemy import select
 
 from sonderance.community import (
     ContributionType,
+    GovernanceAttestationAction,
     QuorumNotMetError,
     ReviewDecision,
     SelfReviewForbiddenError,
     adjudicate_and_incorporate_contribution,
+    compute_contribution_payload_sha256,
+    generate_ed25519_keypair_hex,
+    register_steward_identity,
+    sign_steward_attestation,
     submit_contribution,
     submit_contribution_review,
+    verify_governance_audit_chain,
 )
 from sonderance.config import Settings, get_settings
 from sonderance.discovery import scan_knowledge_gaps_and_prioritize_tasks
@@ -54,6 +62,7 @@ from sonderance.dynamics import (
     estimate_mse_dark_figure,
     evaluate_forecast_eligibility,
     honest_did_sensitivity,
+    register_statistical_dataset,
     spatial_autocorrelation_diagnostics,
 )
 from sonderance.ingestion import (
@@ -64,11 +73,15 @@ from sonderance.ingestion import (
     SanitizedMultimodalPageInput,
     align_span_to_iiif_xywh,
     create_synthetic_test_source,
+    execute_batch_manifest,
+    harmonize_dataset_via_crosswalk,
     ingest_extracted_candidates,
     ingest_quarantined_multimodal_candidates,
     inspect_and_sanitize_archival_text,
     is_permitted_appellate_precedential_record,
+    list_bundled_manifests,
     load_foundational_public_domain_corpus,
+    load_manifest_file,
     parse_alto_xml_layout,
     persist_source_artifact,
     resolve_persona_clusters,
@@ -80,6 +93,7 @@ from sonderance.kernel.citations import (
     TombstoneReasonCode,
     create_publication_snapshot,
     execute_assertion_tombstone,
+    resolve_ark_representation,
     verify_merkle_inclusion,
 )
 from sonderance.kernel.db import Base, build_engine, build_session_factory, init_fts5_if_sqlite
@@ -97,10 +111,18 @@ from sonderance.kernel.ids import (
     mint_ark,
     new_uuid7,
 )
-from sonderance.kernel.models import Assertion, AssertionRevision, Entity, EntityAlias
+from sonderance.kernel.models import (
+    Assertion,
+    AssertionRevision,
+    Entity,
+    EntityAlias,
+    GovernanceAuditEvent,
+    SpatialCrosswalk,
+)
 from sonderance.understanding import (
     DeterministicUnderstandingCompiler,
     PlanVerificationError,
+    VerifiedHttpUnderstandingPlanner,
     export_archival_edition,
     verify_archival_edition,
     verify_understanding_plan,
@@ -585,6 +607,147 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 or "<|im_start|>" in rev.summary_statement.lower()
             )
 
+            # 1H. Bundled Declarative Batch Manifests & Idempotent Checkpoint Resume
+            bundled_paths = list_bundled_manifests()
+            first_pass_reports = [
+                execute_batch_manifest(session, cas, load_manifest_file(p), resume=True)
+                for p in bundled_paths
+            ]
+            second_pass_reports = [
+                execute_batch_manifest(session, cas, load_manifest_file(p), resume=True)
+                for p in bundled_paths
+            ]
+            batch_manifests_verified = (
+                len(bundled_paths) >= 3
+                and all(
+                    rep.ingested_count > 0 and rep.quarantined_count == 0
+                    for rep in first_pass_reports
+                )
+                and all(
+                    rep.ingested_count == 0 and rep.skipped_idempotent_count == rep.total_items
+                    for rep in second_pass_reports
+                )
+            )
+
+            # 1I. Contract-Gated Ring 2 LLM Planner Hallucination Rejection & Deterministic Fallback
+            forged_llm_binding = valid_plan.data_bindings[0].model_copy(
+                update={
+                    "target_artifact_id": uuid.UUID("00000000-0000-0000-0000-0000deadbeef"),
+                }
+            )
+            hallucinated_llm_plan = valid_plan.model_copy(
+                update={"data_bindings": (forged_llm_binding, *valid_plan.data_bindings[1:])}
+            )
+            mock_llm_transport = httpx.MockTransport(
+                lambda _req: httpx.Response(
+                    200,
+                    json={
+                        "choices": [
+                            {
+                                "message": {
+                                    "content": json.dumps(
+                                        hallucinated_llm_plan.model_dump(mode="json")
+                                    )
+                                }
+                            }
+                        ]
+                    },
+                )
+            )
+            llm_eval_settings = Settings(
+                env="testing",
+                database_url=settings.database_url,
+                cas_dir=cas_dir,
+                allow_synthetic_records=True,
+                llm_provider="openai_compatible",
+                llm_api_key="eval-placeholder-key",
+            )
+            with httpx.Client(transport=mock_llm_transport) as mock_http_client:
+                strict_llm_planner = VerifiedHttpUnderstandingPlanner(
+                    provider="openai_compatible",
+                    settings=llm_eval_settings,
+                    http_client=mock_http_client,
+                    fallback_to_deterministic=False,
+                )
+                ring2_llm_hallucination_blocked = False
+                try:
+                    strict_llm_planner.compile_plan(
+                        session,
+                        "Chronological timeline of Rock Springs",
+                        cas=cas,
+                        persist_synthesis=False,
+                    )
+                except PlanVerificationError:
+                    ring2_llm_hallucination_blocked = True
+
+                fallback_llm_planner = VerifiedHttpUnderstandingPlanner(
+                    provider="openai_compatible",
+                    settings=llm_eval_settings,
+                    http_client=mock_http_client,
+                    fallback_to_deterministic=True,
+                )
+                fb_plan = fallback_llm_planner.compile_plan(
+                    session,
+                    "Chronological timeline of Rock Springs",
+                    cas=cas,
+                    persist_synthesis=False,
+                )
+                ring2_llm_fallback_verified = (
+                    fb_plan.planner_mode == "deterministic_template_compiler"
+                    and fallback_llm_planner.last_fallback_receipt is not None
+                )
+
+            # 1J / 2J. Connecticut 1990->2022 County-to-Planning-Region Crosswalk Mass Conservation
+            ct_crosswalk = next(
+                xw
+                for xw in session.scalars(select(SpatialCrosswalk)).all()
+                if "ct" in xw.slug and "planning" in xw.slug
+            )
+            ct_eval_ds = register_statistical_dataset(
+                session,
+                cas,
+                slug="eval-ct-legacy-8-counties-2020",
+                version="1.0.0",
+                title="Connecticut 2020 Decennial Census Legacy 8-County Baseline",
+                unit_of_analysis="county-year",
+                universe_definition="8 legacy Connecticut counties (09001..09015)",
+                denominator_methodology="2020 Decennial Census county total population",
+                temporal_coverage_edtf="2020",
+                geographic_scope="US-CT",
+                source_modality="CENSUS_HARMONIZED_PANEL",
+                license_uri="https://creativecommons.org/publicdomain/zero/1.0/",
+                rows=[
+                    {"county_fips": "09001", "year": 2020, "population": 957419, "incidents": 42},
+                    {"county_fips": "09003", "year": 2020, "population": 899498, "incidents": 38},
+                    {"county_fips": "09005", "year": 2020, "population": 185186, "incidents": 6},
+                    {"county_fips": "09007", "year": 2020, "population": 164245, "incidents": 5},
+                    {"county_fips": "09009", "year": 2020, "population": 864835, "incidents": 36},
+                    {"county_fips": "09011", "year": 2020, "population": 268555, "incidents": 10},
+                    {"county_fips": "09013", "year": 2020, "population": 149788, "incidents": 4},
+                    {"county_fips": "09015", "year": 2020, "population": 116418, "incidents": 3},
+                ],
+                population_cols=("population",),
+                count_cols=("incidents",),
+            )
+            ct_harm = harmonize_dataset_via_crosswalk(
+                session,
+                cas,
+                dataset_id=ct_eval_ds.id,
+                crosswalk_id=ct_crosswalk.id,
+                unit_col="county_fips",
+                time_col="year",
+                extensive_count_cols=("incidents",),
+                population_col="population",
+                output_slug="eval-ct-harmonized-9-planning-regions-2020",
+                output_version="1.0.0",
+            )
+            ct_crosswalk_mass_conserved = (
+                ct_harm.source_units_matched == 8
+                and ct_harm.target_row_count == 9
+                and ct_harm.mass_conservation_deltas["population"] < 1e-3
+                and ct_harm.mass_conservation_deltas["incidents"] < 1e-4
+            )
+
             session.commit()
 
         # ===================================================================
@@ -896,6 +1059,99 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
             merkle_sibling_intact = len(proof1) >= 1 and snap.merkle_root_sha256 != ""
             _ = verify_merkle_inclusion
 
+            # 3B. FAIR Signposting (RFC 8574 & RFC 9264), Zotero COinS & Tombstone 410 ARK Resolution
+            ark_html = resolve_ark_representation(
+                session,
+                ark_id=rev1.ark_id,
+                accept_header="text/html",
+                base_url="https://archive.sonderance.org",
+            )
+            ark_linkset = resolve_ark_representation(
+                session,
+                ark_id=rev1.ark_id,
+                accept_header="application/linkset+json",
+                base_url="https://archive.sonderance.org",
+            )
+            ark_tomb = resolve_ark_representation(
+                session,
+                ark_id=a0.ark_id,
+                accept_header="application/ld+json",
+                base_url="https://archive.sonderance.org",
+            )
+            fair_signposting_and_zotero_verified = (
+                ark_html.status_code == 200
+                and isinstance(ark_html.body, str)
+                and '<meta name="citation_title"' in ark_html.body
+                and 'class="Z3988"' in ark_html.body
+                and 'rel="cite-as"' in ark_html.headers.get("Link", "")
+                and ark_linkset.status_code == 200
+                and isinstance(ark_linkset.body, dict)
+                and "linkset" in ark_linkset.body
+                and ark_tomb.status_code == 410
+            )
+
+            # 3C. ORCID ISO 7064, Ed25519 Steward Attestation & SHA-256 Governance Audit Tamper Detection
+            eval_priv_hex, eval_pub_hex = generate_ed25519_keypair_hex()
+            register_steward_identity(
+                session,
+                actor_id="eval_orcid_steward",
+                display_label="Eval ORCID Steward",
+                ed25519_public_key_hex=eval_pub_hex,
+                attestation_mode="ORCID_VERIFIED",
+                orcid_id="0000-0002-1825-0097",
+                orcid_verified=True,
+                roles=("ARCHIVAL_EDITOR",),
+            )
+            attested_payload = {"note": "Ed25519-attested archival bibliography correction"}
+            attested_sha = compute_contribution_payload_sha256(
+                contribution_type=ContributionType.CORRECTION_REQUEST,
+                contributor_id="eval_orcid_steward",
+                payload=attested_payload,
+            )
+            attested_env = sign_steward_attestation(
+                private_key_hex=eval_priv_hex,
+                actor_id="eval_orcid_steward",
+                action=GovernanceAttestationAction.SUBMIT_CONTRIBUTION.value,
+                target_identifier="eval_attested_contribution",
+                payload_sha256=attested_sha,
+            )
+            strict_attest_settings = Settings(
+                env="testing",
+                database_url=settings.database_url,
+                cas_dir=cas_dir,
+                allow_synthetic_records=True,
+                require_steward_attestation=True,
+            )
+            submit_contribution(
+                session,
+                contribution_type=ContributionType.CORRECTION_REQUEST,
+                contributor_id="eval_orcid_steward",
+                payload=attested_payload,
+                attestation=attested_env,
+                settings=strict_attest_settings,
+            )
+            audit_chain_intact = verify_governance_audit_chain(session)
+            audit_tamper_detected = False
+            with session.begin_nested() as sp:
+                head_ev = session.scalar(
+                    select(GovernanceAuditEvent)
+                    .order_by(GovernanceAuditEvent.sequence_number.desc())
+                    .limit(1)
+                )
+                assert head_ev is not None
+                head_ev.payload_sha256 = "f" * 64
+                session.flush()
+                tampered_check = verify_governance_audit_chain(session)
+                audit_tamper_detected = not tampered_check.is_valid
+                sp.rollback()
+            audit_restored = verify_governance_audit_chain(session)
+            ed25519_attestation_and_audit_verified = (
+                audit_chain_intact.is_valid
+                and audit_chain_intact.checked_event_count >= 5
+                and audit_tamper_detected
+                and audit_restored.is_valid
+            )
+
             # Plant an isolated synthetic canary fixture in the live DB prior to export
             # to verify zero canary leakage into the 30-year static Pet-Rock edition.
             create_synthetic_test_source(
@@ -1010,6 +1266,9 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 "ocr_degraded_legibility_score": round(ocr_degraded.ocr_legibility_score, 4),
                 "multimodal_camel_quarantine_enforced": mm_quarantine_locked,
                 "multimodal_published_injection_leaks": mm_published_injection_leaks,
+                "bundled_batch_manifests_idempotent_verified": batch_manifests_verified,
+                "ring2_llm_hallucination_blocked": ring2_llm_hallucination_blocked,
+                "ring2_llm_deterministic_fallback_verified": ring2_llm_fallback_verified,
             },
             "mathematical_dynamics": {
                 "mse_true_n": true_n,
@@ -1048,6 +1307,7 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 "spatial_lisa_significant_clusters": lisa_sig_clusters,
                 "denominator_guard_ct_2022_fips_caught": ct_2022_fips_caught,
                 "denominator_guard_omb_2000_multirace_caught": omb_2000_multirace_caught,
+                "ct_2022_spatial_crosswalk_mass_conserved": ct_crosswalk_mass_conserved,
             },
             "collective_intelligence_and_preservation": {
                 "prioritized_open_tasks_count": len(tasks),
@@ -1055,6 +1315,8 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 "r2_single_reviewer_quorum_blocked": single_reviewer_r2_blocked,
                 "r2_two_reviewer_incorporated": adj_ok.status == "INCORPORATED",
                 "merkle_post_tombstone_intact": merkle_sibling_intact,
+                "fair_signposting_and_zotero_ark_verified": fair_signposting_and_zotero_verified,
+                "ed25519_attestation_and_audit_chain_verified": ed25519_attestation_and_audit_verified,
                 "archival_edition_verified": verify_report.is_valid,
                 "archival_exported_assertions": verify_report.exported_assertion_count,
                 "archival_synthetic_leak_count": (
