@@ -71,6 +71,11 @@ from sonderance.kernel.stewardship import (
     evaluate_two_lattice_stewardship,
 )
 from sonderance.understanding.contracts import StrictContractModel
+from sonderance.understanding.static_viewer import (
+    STATIC_VIEWER_REQUIRED_FILES,
+    StaticViewerAssetMeta,
+    build_static_edition_viewer,
+)
 
 RO_CRATE_1_2_CONTEXT = "https://w3id.org/ro/crate/1.2/context"
 LOC_SQLITE_FDD_URI = "https://www.loc.gov/preservation/digital/formats/fdd/fdd000461.shtml"
@@ -480,12 +485,15 @@ def _build_ro_crate_metadata(
     jsonld_path: Path,
     jsonld_sha256: str,
     dataset_files: list[tuple[StatisticalDataset, str, int, str]],
+    viewer_files: list[StaticViewerAssetMeta] | None = None,
 ) -> dict[str, Any]:
     """Build valid RO-Crate 1.2 (`https://w3id.org/ro/crate/1.2/context`) metadata document."""
     has_part: list[dict[str, str]] = [
         {"@id": "archive.sqlite"},
         {"@id": "knowledge_graph.jsonld"},
     ]
+    for vf in viewer_files or []:
+        has_part.append({"@id": vf.relpath})
     for _, rel_path, _, _ in dataset_files:
         has_part.append({"@id": rel_path})
 
@@ -510,8 +518,8 @@ def _build_ro_crate_metadata(
             "description": (
                 "Self-contained 30-year preservation edition of Project Sonderance implementing "
                 "UVic Endings Principles, Library of Congress Recommended Formats Statement "
-                "(SQLite 3 fdd000461 + Zstandard Apache Parquet + LOUD JSON-LD 1.1), and POSI v2.0 "
-                "open infrastructure insurance."
+                "(SQLite 3 fdd000461 + Zstandard Apache Parquet + LOUD JSON-LD 1.1 + offline "
+                "zero-dependency HTML5 archival reader), and POSI v2.0 open infrastructure insurance."
             ),
             "version": edition_tag,
             "datePublished": _iso_utc(exported_at),
@@ -546,6 +554,19 @@ def _build_ro_crate_metadata(
             "license": {"@id": license_uri},
         },
     ]
+
+    for vf in viewer_files or []:
+        graph.append(
+            {
+                "@id": vf.relpath,
+                "@type": "File",
+                "name": vf.name,
+                "encodingFormat": vf.encoding_format,
+                "contentSize": str(vf.byte_size),
+                "sha256": vf.sha256,
+                "license": {"@id": license_uri},
+            }
+        )
 
     for ds, rel_path, byte_size, pq_sha in dataset_files:
         graph.append(
@@ -1179,6 +1200,25 @@ def export_archival_edition(
     jsonld_path.write_bytes(jsonld_bytes)
     jsonld_sha = sha256_bytes(jsonld_bytes)
 
+    # 3b. Bundle zero-server, 30-year offline static HTML5/CSS/ES2022 edition reader
+    precomputed_core_digests: dict[str, str] = {
+        "archive.sqlite": sqlite_sha,
+        "knowledge_graph.jsonld": jsonld_sha,
+    }
+    for _ds, rel_pq_path, _pq_bytes, pq_sha in dataset_files_meta:
+        precomputed_core_digests[rel_pq_path] = pq_sha
+
+    viewer_assets = build_static_edition_viewer(
+        edition_dir=out_dir,
+        edition_tag=resolved_tag,
+        title=resolved_title,
+        exported_at_iso=_iso_utc(ts),
+        license_uri=license_uri,
+        loc_sqlite_fdd_uri=LOC_SQLITE_FDD_URI,
+        ro_crate_context=RO_CRATE_1_2_CONTEXT,
+        precomputed_digests=precomputed_core_digests,
+    )
+
     # 4. Write RO-Crate 1.2 `ro-crate-metadata.json`
     rocrate_doc = _build_ro_crate_metadata(
         edition_tag=resolved_tag,
@@ -1190,6 +1230,7 @@ def export_archival_edition(
         jsonld_path=jsonld_path,
         jsonld_sha256=jsonld_sha,
         dataset_files=dataset_files_meta,
+        viewer_files=viewer_assets,
     )
     rocrate_path = out_dir / "ro-crate-metadata.json"
     rocrate_bytes = (
@@ -1240,7 +1281,7 @@ def verify_archival_edition(
     *,
     raise_on_error: bool = True,
 ) -> ArchivalVerificationReport:
-    """Verify 100% bit-level SHA-256 integrity, RO-Crate/JSON-LD validity, and zero leakage."""
+    """Verify 100% bit-level SHA-256 integrity, RO-Crate/JSON-LD/Static-Reader validity, and zero leakage."""
     root = Path(edition_dir)
     errors: list[str] = []
     computed_digests: dict[str, str] = {}
@@ -1262,7 +1303,12 @@ def verify_archival_edition(
         return report
 
     manifest_path = root / "MANIFEST.sha256"
-    required_files = ("archive.sqlite", "knowledge_graph.jsonld", "ro-crate-metadata.json")
+    required_files = (
+        "archive.sqlite",
+        "knowledge_graph.jsonld",
+        "ro-crate-metadata.json",
+        *STATIC_VIEWER_REQUIRED_FILES,
+    )
     for req in required_files:
         if not (root / req).is_file():
             errors.append(f"Missing mandatory archival file: {req}")
@@ -1503,6 +1549,63 @@ def verify_archival_edition(
         except Exception as exc:
             errors.append(f"Invalid knowledge_graph.jsonld: {exc}")
 
+    # Verify offline static HTML5/CSS/JS viewer assets (zero canary leakage & zero external CDN calls)
+    for viewer_rel in STATIC_VIEWER_REQUIRED_FILES:
+        v_path = root / viewer_rel
+        if not v_path.is_file():
+            continue
+        try:
+            v_text = v_path.read_text(encoding="utf-8")
+            if SYNTHETIC_CANARY_TOKEN in v_text or SYNTHETIC_URI_SCHEME in v_text:
+                errors.append(f"Synthetic canary token or URI leaked inside {viewer_rel}.")
+            if "00000000-5359-" in v_text.lower():
+                errors.append(f"Synthetic UUIDv8 prefix leaked inside {viewer_rel}.")
+            if viewer_rel in ("index.html", "viewer/styles.css"):
+                lower_v = v_text.lower()
+                for forbidden_ext in (
+                    "fonts.googleapis.com",
+                    "cdn.jsdelivr.net",
+                    "unpkg.com",
+                    "cdnjs.cloudflare.com",
+                    "@import url(\"http",
+                    "@import url('http",
+                    "<script src=\"http",
+                    "<link rel=\"stylesheet\" href=\"http",
+                ):
+                    if forbidden_ext in lower_v:
+                        errors.append(
+                            f"External network/CDN dependency forbidden in offline {viewer_rel}: {forbidden_ext}"
+                        )
+            if viewer_rel == "viewer/edition_data.js":
+                if "[tombstoned" in v_text.lower():
+                    errors.append("Tombstoned text leaked inside viewer/edition_data.js.")
+                prefix = "window.__SONDERANCE_ARCHIVAL_EDITION__ = "
+                if not v_text.startswith(prefix) or not v_text.rstrip().endswith(";"):
+                    errors.append(
+                        "viewer/edition_data.js must assign window.__SONDERANCE_ARCHIVAL_EDITION__ = ...;"
+                    )
+                else:
+                    raw_payload_str = v_text[len(prefix) :].rstrip()[:-1]
+                    parsed_ed = json.loads(raw_payload_str)
+                    for fc_obj in parsed_ed.get("forecasts", []):
+                        if isinstance(fc_obj, dict) and fc_obj.get("forbid_central_point_line") is not True:
+                            errors.append(
+                                "viewer/edition_data.js forecast record missing forbid_central_point_line=true."
+                            )
+                    for run_obj in parsed_ed.get("analytical_runs", []):
+                        if isinstance(run_obj, dict):
+                            cs = run_obj.get("chart_spec")
+                            if (
+                                isinstance(cs, dict)
+                                and cs.get("kind") == "manski_bounds"
+                                and cs.get("forbid_central_point_line") is not True
+                            ):
+                                errors.append(
+                                    "viewer/edition_data.js Manski analytical run missing forbid_central_point_line=true."
+                                )
+        except Exception as exc:
+            errors.append(f"Invalid static viewer asset {viewer_rel}: {exc}")
+
     # Verify RO-Crate 1.2 metadata manifest
     rocrate_file = root / "ro-crate-metadata.json"
     if rocrate_file.is_file():
@@ -1526,6 +1629,21 @@ def verify_archival_edition(
                     errors.append("ro-crate-metadata.json missing self descriptor entity.")
                 if "./" not in by_id:
                     errors.append("ro-crate-metadata.json missing './' root Dataset entity.")
+                else:
+                    root_has_part = {
+                        p.get("@id")
+                        for p in (by_id["./"].get("hasPart") or [])
+                        if isinstance(p, dict) and isinstance(p.get("@id"), str)
+                    }
+                    for req_viewer_file in STATIC_VIEWER_REQUIRED_FILES:
+                        if req_viewer_file not in root_has_part:
+                            errors.append(
+                                f"ro-crate-metadata.json './' hasPart missing {req_viewer_file}."
+                            )
+                        if req_viewer_file not in by_id:
+                            errors.append(
+                                f"ro-crate-metadata.json @graph missing File entry for {req_viewer_file}."
+                            )
                 for entity_id, entity_obj in by_id.items():
                     recorded_sha = entity_obj.get("sha256")
                     if (

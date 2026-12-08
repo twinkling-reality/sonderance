@@ -829,6 +829,7 @@ class KernelPlanVerifier:
         caller_communities: set[str] | frozenset[str] | None = None,
         caller_roles: set[str] | frozenset[str] | None = None,
         allow_synthetic: bool | None = None,
+        allow_stale_persisted_synthesis: bool = False,
     ) -> UnderstandingPlan:
         comms = set(caller_communities or ())
         roles = set(caller_roles or ())
@@ -840,6 +841,22 @@ class KernelPlanVerifier:
         if not syn_ok and is_synthetic_uuid(plan.plan_id):
             violations.append(f"Plan ID {plan.plan_id} uses synthetic UUIDv8 prefix.")
 
+        is_verified_stale_persisted = False
+        if allow_stale_persisted_synthesis:
+            persisted_syn = session.get(SynthesisArtifact, plan.plan_id)
+            if (
+                persisted_syn is not None
+                and persisted_syn.freshness_status == FreshnessStatus.STALE_DEPENDENCY.value
+                and persisted_syn.canonical_sha256 == canonical_sha256(plan.model_dump(mode="json"))
+            ):
+                is_verified_stale_persisted = True
+
+        assertion_derived_kinds = {
+            "temporal_assertion_query",
+            "spatial_assertion_query",
+            "entity_lineage_subgraph",
+            "contestation_evidence_matrix",
+        }
         bindings_by_id: dict[str, DataBindingRef] = {b.binding_id: b for b in plan.data_bindings}
 
         # 1. Verify every DataBindingRef against SQL + CAS SHA-256
@@ -853,7 +870,9 @@ class KernelPlanVerifier:
                     caller_roles=roles,
                     allow_synthetic=syn_ok,
                 )
-                if actual_sha != binding.expected_content_sha256:
+                if actual_sha != binding.expected_content_sha256 and not (
+                    is_verified_stale_persisted and binding.source_kind in assertion_derived_kinds
+                ):
                     violations.append(
                         f"DataBindingRef {binding.binding_id!r} SHA-256 mismatch: "
                         f"expected {binding.expected_content_sha256}, actual {actual_sha}."
@@ -1000,6 +1019,7 @@ def verify_understanding_plan(
     caller_communities: set[str] | frozenset[str] | None = None,
     caller_roles: set[str] | frozenset[str] | None = None,
     allow_synthetic: bool | None = None,
+    allow_stale_persisted_synthesis: bool = False,
 ) -> UnderstandingPlan:
     """Functional entrypoint for zero-trust Ring 0 `UnderstandingPlan` verification."""
     verifier = KernelPlanVerifier()
@@ -1010,6 +1030,7 @@ def verify_understanding_plan(
         caller_communities=caller_communities,
         caller_roles=caller_roles,
         allow_synthetic=allow_synthetic,
+        allow_stale_persisted_synthesis=allow_stale_persisted_synthesis,
     )
 
 
@@ -1770,6 +1791,7 @@ def resolve_understanding_plan(
         caller_communities=comms,
         caller_roles=roles,
         allow_synthetic=syn_ok,
+        allow_stale_persisted_synthesis=True,
     )
 
     # 2. Live Lineage DAG freshness inspection
