@@ -16,6 +16,19 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from sonderance.community.attestation import (
+    GovernanceAttestationAction,
+    GovernanceAuditEventType,
+    GovernanceWorkflowError,
+    OrcidValidationError,
+    StewardAttestationEnvelope,
+    StewardAttestationError,
+    StewardAttestationMode,
+    append_governance_audit_event,
+    normalize_and_validate_orcid,
+    verify_steward_attestation,
+)
+from sonderance.config import Settings, get_settings
 from sonderance.kernel.edtf import parse_edtf
 from sonderance.kernel.epistemic import (
     CorroborationProfile,
@@ -58,6 +71,7 @@ from sonderance.kernel.models import (
     LineageNode,
     R3ContemporaryCaseEnvelope,
     ResearchTask,
+    StewardIdentity,
 )
 
 
@@ -93,10 +107,6 @@ class ReviewDecision(StrEnum):
     REQUEST_CHANGES = "REQUEST_CHANGES"
     REJECT = "REJECT"
     REJECT_FABRICATION = "REJECT_FABRICATION"
-
-
-class GovernanceWorkflowError(ValueError):
-    """Base error for collective intelligence, quorum, independence, or R3 safety violations."""
 
 
 class SelfReviewForbiddenError(GovernanceWorkflowError):
@@ -292,6 +302,212 @@ def _extract_referenced_entity_risk_tiers(
     return tiers
 
 
+def compute_contribution_payload_sha256(
+    *,
+    contribution_type: ContributionType | str,
+    contributor_id: str,
+    payload: Mapping[str, Any],
+    research_task_id: uuid.UUID | None = None,
+) -> str:
+    """Compute deterministic canonical SHA-256 digest for `SUBMIT_CONTRIBUTION` attestations."""
+    ctype_val = (
+        contribution_type.value
+        if isinstance(contribution_type, ContributionType)
+        else str(contribution_type)
+    )
+    return canonical_sha256(
+        {
+            "contribution_type": ctype_val,
+            "contributor_id": contributor_id.strip(),
+            "research_task_id": str(research_task_id) if research_task_id is not None else None,
+            "payload": dict(payload),
+        }
+    )
+
+
+def compute_review_payload_sha256(
+    *,
+    contribution_id: uuid.UUID,
+    reviewer_id: str,
+    decision: ReviewDecision | str,
+    evidentiary_rationale: str,
+    preserve_as_plural_disagreement: bool = False,
+) -> str:
+    """Compute deterministic canonical SHA-256 digest for `SUBMIT_REVIEW` attestations."""
+    dec_val = decision.value if isinstance(decision, ReviewDecision) else str(decision)
+    return canonical_sha256(
+        {
+            "contribution_id": str(contribution_id),
+            "reviewer_id": reviewer_id.strip(),
+            "decision": dec_val,
+            "evidentiary_rationale": evidentiary_rationale.strip(),
+            "preserve_as_plural_disagreement": bool(preserve_as_plural_disagreement),
+        }
+    )
+
+
+def compute_quorum_adjudication_payload_sha256(
+    *,
+    contribution_id: uuid.UUID,
+    preserve_as_plural_disagreement: bool | None = None,
+    epistemic_relation_type: EpistemicRelationType | str | None = None,
+) -> str:
+    """Compute deterministic canonical SHA-256 digest for `ADJUDICATE_QUORUM` attestations."""
+    ep_val = (
+        (
+            epistemic_relation_type.value
+            if isinstance(epistemic_relation_type, EpistemicRelationType)
+            else str(epistemic_relation_type)
+        )
+        if epistemic_relation_type is not None
+        else None
+    )
+    return canonical_sha256(
+        {
+            "contribution_id": str(contribution_id),
+            "preserve_as_plural_disagreement": preserve_as_plural_disagreement,
+            "epistemic_relation_type": ep_val,
+        }
+    )
+
+
+def compute_assertion_revision_payload_sha256(
+    *,
+    assertion_id: uuid.UUID,
+    updated_summary_statement: str,
+    revised_by: str,
+    change_rationale: str,
+    updated_valid_edtf: str | None = None,
+    supporting_evidence_span_ids: Sequence[uuid.UUID] | None = None,
+    contradicting_evidence_span_ids: Sequence[uuid.UUID] | None = None,
+    epistemic_effective_edtf: str | None = None,
+) -> str:
+    """Compute deterministic canonical SHA-256 digest for `REVISE_ASSERTION` attestations."""
+    return canonical_sha256(
+        {
+            "assertion_id": str(assertion_id),
+            "updated_summary_statement": updated_summary_statement.strip(),
+            "revised_by": revised_by.strip(),
+            "change_rationale": change_rationale.strip(),
+            "updated_valid_edtf": updated_valid_edtf.strip() if updated_valid_edtf else None,
+            "supporting_evidence_span_ids": (
+                sorted(str(s) for s in supporting_evidence_span_ids)
+                if supporting_evidence_span_ids is not None
+                else None
+            ),
+            "contradicting_evidence_span_ids": (
+                sorted(str(s) for s in contradicting_evidence_span_ids)
+                if contradicting_evidence_span_ids is not None
+                else None
+            ),
+            "epistemic_effective_edtf": epistemic_effective_edtf,
+        }
+    )
+
+
+def _verify_or_enforce_workflow_attestation(
+    session: Session,
+    *,
+    attestation: StewardAttestationEnvelope | None,
+    expected_actor_id: str,
+    expected_action: str,
+    canonical_payload_sha256: str,
+    alternate_payload_sha256s: Sequence[str] = (),
+    accepted_target_identifiers: set[str] | None = None,
+    settings: Settings | None = None,
+) -> tuple[str, str | None, str | None, str]:
+    """Verify an optional `StewardAttestationEnvelope` or enforce `require_steward_attestation`.
+
+    Returns `(attestation_mode, signature_hex, signed_nonce, audited_payload_sha256)`.
+    """
+    if attestation is None:
+        cfg = settings or get_settings()
+        if cfg.require_steward_attestation:
+            raise StewardAttestationError(
+                f"Governance action {expected_action!r} requires a cryptographic Ed25519 "
+                "StewardAttestationEnvelope when require_steward_attestation=True."
+            )
+        return (
+            StewardAttestationMode.UNATTESTED_DEV_LOCAL.value,
+            None,
+            None,
+            canonical_payload_sha256,
+        )
+
+    allowed_digests = {canonical_payload_sha256.lower(), *(d.lower() for d in alternate_payload_sha256s)}
+    env_digest = attestation.payload_sha256.lower()
+    effective_expected_digest = (
+        env_digest if env_digest in allowed_digests else canonical_payload_sha256
+    )
+
+    expected_target: str | None = None
+    if accepted_target_identifiers is not None:
+        if attestation.target_identifier not in accepted_target_identifiers:
+            raise StewardAttestationError(
+                f"Attestation target_identifier {attestation.target_identifier!r} does not match "
+                f"target resource {sorted(accepted_target_identifiers)!r}."
+            )
+        expected_target = attestation.target_identifier
+
+    identity = verify_steward_attestation(
+        session,
+        attestation,
+        expected_actor_id=expected_actor_id,
+        expected_action=expected_action,
+        expected_payload_sha256=effective_expected_digest,
+        expected_target_identifier=expected_target,
+    )
+    return (
+        identity.attestation_mode,
+        attestation.signature_hex,
+        attestation.nonce,
+        effective_expected_digest,
+    )
+
+
+def _try_extract_orcid_from_actor_id(actor_id: str) -> str | None:
+    candidate = actor_id.strip()
+    if candidate.lower().startswith("orcid:"):
+        candidate = candidate[6:].strip()
+    try:
+        return normalize_and_validate_orcid(candidate)
+    except OrcidValidationError:
+        return None
+
+
+def _resolve_actor_principals(session: Session, actor_id: str) -> tuple[set[str], set[str]]:
+    """Resolve `(normalized_orcid_ids, key_fingerprints_sha256)` bound to `actor_id` for Sybil defense."""
+    clean = actor_id.strip()
+    orcids: set[str] = set()
+    fingerprints: set[str] = set()
+    if not clean:
+        return orcids, fingerprints
+
+    identity = session.scalar(
+        select(StewardIdentity).where(StewardIdentity.actor_id == clean)
+    )
+    if identity is not None:
+        if identity.orcid_id:
+            try:
+                orcids.add(normalize_and_validate_orcid(identity.orcid_id))
+            except OrcidValidationError:
+                orcids.add(identity.orcid_id.strip())
+        if identity.key_fingerprint_sha256:
+            fingerprints.add(identity.key_fingerprint_sha256.strip().lower())
+
+    inline_orcid = _try_extract_orcid_from_actor_id(clean)
+    if inline_orcid is not None:
+        orcids.add(inline_orcid)
+        linked_rows = session.scalars(
+            select(StewardIdentity).where(StewardIdentity.orcid_id == inline_orcid)
+        ).all()
+        for row in linked_rows:
+            if row.key_fingerprint_sha256:
+                fingerprints.add(row.key_fingerprint_sha256.strip().lower())
+
+    return orcids, fingerprints
+
+
 # ===========================================================================
 # 1. Contribution Submission, Independent Review & Quorum Incorporation
 # ===========================================================================
@@ -307,6 +523,8 @@ def submit_contribution(
     research_task_id: uuid.UUID | None = None,
     contributor_affiliation: str | None = None,
     conflict_of_interest_declaration: str = "None declared",
+    attestation: StewardAttestationEnvelope | None = None,
+    settings: Settings | None = None,
     naan: str = "99999",
     shoulder: str = "sond",
 ) -> ContributionRecord:
@@ -329,6 +547,24 @@ def submit_contribution(
         raise GovernanceWorkflowError("conflict_of_interest_declaration must be non-empty.")
 
     _scan_payload_security(payload, allow_code=False)
+
+    primary_payload_sha = compute_contribution_payload_sha256(
+        contribution_type=ctype,
+        contributor_id=clean_contributor,
+        payload=payload,
+        research_task_id=research_task_id,
+    )
+    raw_payload_sha = canonical_sha256(dict(payload))
+    att_mode, sig_hex, sig_nonce, audited_sha = _verify_or_enforce_workflow_attestation(
+        session,
+        attestation=attestation,
+        expected_actor_id=clean_contributor,
+        expected_action=GovernanceAttestationAction.SUBMIT_CONTRIBUTION.value,
+        canonical_payload_sha256=primary_payload_sha,
+        alternate_payload_sha256s=(raw_payload_sha,),
+        accepted_target_identifiers=None,
+        settings=settings,
+    )
 
     if research_task_id is not None and session.get(ResearchTask, research_task_id) is None:
         raise KeyError(f"Referenced ResearchTask {research_task_id} not found.")
@@ -364,6 +600,22 @@ def submit_contribution(
     )
     session.add(record)
     session.flush()
+
+    append_governance_audit_event(
+        session,
+        event_type=GovernanceAuditEventType.CONTRIBUTION_SUBMITTED.value,
+        actor_id=clean_contributor,
+        target_ark_id=record.ark_id,
+        attestation_mode=att_mode,
+        ed25519_signature_hex=sig_hex,
+        signed_nonce=sig_nonce,
+        payload_sha256=audited_sha,
+        metadata={
+            "contribution_id": str(record.id),
+            "contribution_type": record.contribution_type,
+            "risk_tier": record.risk_tier,
+        },
+    )
     return record
 
 
@@ -378,8 +630,12 @@ def submit_contribution_review(
     conflict_of_interest_declaration: str = "None declared",
     has_coi_conflict: bool = False,
     preserve_as_plural_disagreement: bool = False,
+    attestation: StewardAttestationEnvelope | None = None,
+    settings: Settings | None = None,
 ) -> ContributionReview:
-    """Record an independent evidentiary review, hard-blocking self-review, duplicate review, and COI."""
+    """Record an independent evidentiary review, hard-blocking self-review, Sybil ORCID/key sockpuppets,
+    duplicate review, and conflicts of interest.
+    """
     contrib = session.get(ContributionRecord, contribution_id)
     if contrib is None:
         raise KeyError(f"ContributionRecord {contribution_id} not found.")
@@ -388,14 +644,70 @@ def submit_contribution_review(
     if not clean_reviewer:
         raise GovernanceWorkflowError("reviewer_id must be non-empty.")
 
-    # Hard Invariant 1: Self-review strictly forbidden
-    if clean_reviewer == contrib.contributor_id.strip():
+    try:
+        dec = (
+            decision
+            if isinstance(decision, ReviewDecision)
+            else ReviewDecision(str(decision))
+        )
+    except ValueError as exc:
+        raise GovernanceWorkflowError(
+            f"Invalid ReviewDecision {decision!r}; expected {[d.value for d in ReviewDecision]}."
+        ) from exc
+
+    if not evidentiary_rationale.strip():
+        raise GovernanceWorkflowError(
+            "evidentiary_rationale must be non-empty; unweighted click-approvals are forbidden."
+        )
+
+    primary_review_sha = compute_review_payload_sha256(
+        contribution_id=contribution_id,
+        reviewer_id=clean_reviewer,
+        decision=dec,
+        evidentiary_rationale=evidentiary_rationale,
+        preserve_as_plural_disagreement=preserve_as_plural_disagreement,
+    )
+    alt_review_shas: tuple[str, ...] = (
+        (
+            canonical_sha256(
+                {
+                    "contribution_id": str(contribution_id),
+                    "decision": dec.value,
+                    "evidentiary_rationale": evidentiary_rationale.strip(),
+                }
+            ),
+        )
+        if not preserve_as_plural_disagreement
+        else ()
+    )
+    att_mode, sig_hex, sig_nonce, audited_sha = _verify_or_enforce_workflow_attestation(
+        session,
+        attestation=attestation,
+        expected_actor_id=clean_reviewer,
+        expected_action=GovernanceAttestationAction.SUBMIT_REVIEW.value,
+        canonical_payload_sha256=primary_review_sha,
+        alternate_payload_sha256s=alt_review_shas,
+        accepted_target_identifiers={str(contribution_id), contrib.ark_id},
+        settings=settings,
+    )
+
+    # Hard Invariant 1: Self-review strictly forbidden (exact actor_id OR shared ORCID / Ed25519 key fingerprint)
+    clean_contributor = contrib.contributor_id.strip()
+    if clean_reviewer == clean_contributor:
         raise SelfReviewForbiddenError(
             f"Self-review forbidden: contributor {clean_reviewer!r} cannot review their own "
             f"contribution {contrib.ark_id}."
         )
 
-    # Hard Invariant 2: Duplicate review by the same reviewer strictly forbidden
+    reviewer_orcids, reviewer_fps = _resolve_actor_principals(session, clean_reviewer)
+    contributor_orcids, contributor_fps = _resolve_actor_principals(session, clean_contributor)
+    if (reviewer_orcids & contributor_orcids) or (reviewer_fps & contributor_fps):
+        raise SelfReviewForbiddenError(
+            f"Sybil self-review forbidden: reviewer {clean_reviewer!r} shares verified ORCID iD "
+            f"or Ed25519 key fingerprint with contributor {clean_contributor!r} on {contrib.ark_id}."
+        )
+
+    # Hard Invariant 2: Duplicate review by the same reviewer (or Sybil alias sharing ORCID / key) strictly forbidden
     existing = session.scalar(
         select(ContributionReview).where(
             ContributionReview.contribution_id == contribution_id,
@@ -406,6 +718,19 @@ def submit_contribution_review(
         raise DuplicateReviewError(
             f"Reviewer {clean_reviewer!r} has already submitted a review for contribution {contrib.ark_id}."
         )
+
+    if reviewer_orcids or reviewer_fps:
+        prior_reviews = session.scalars(
+            select(ContributionReview).where(ContributionReview.contribution_id == contribution_id)
+        ).all()
+        for earlier_rev in prior_reviews:
+            prior_orcids, prior_fps = _resolve_actor_principals(session, earlier_rev.reviewer_id)
+            if (reviewer_orcids & prior_orcids) or (reviewer_fps & prior_fps):
+                raise DuplicateReviewError(
+                    f"Sybil duplicate review forbidden: reviewer {clean_reviewer!r} shares verified "
+                    f"ORCID iD or Ed25519 key fingerprint with earlier reviewer "
+                    f"{earlier_rev.reviewer_id!r} on contribution {contrib.ark_id}."
+                )
 
     # Hard Invariant 3: Conflict-of-interest check (plus zero overlap with first-instance reviewers on APPEAL)
     coi_text = conflict_of_interest_declaration.strip()
@@ -436,22 +761,6 @@ def submit_contribution_review(
                     "and must recuse from the appellate review panel."
                 )
 
-    try:
-        dec = (
-            decision
-            if isinstance(decision, ReviewDecision)
-            else ReviewDecision(str(decision))
-        )
-    except ValueError as exc:
-        raise GovernanceWorkflowError(
-            f"Invalid ReviewDecision {decision!r}; expected {[d.value for d in ReviewDecision]}."
-        ) from exc
-
-    if not evidentiary_rationale.strip():
-        raise GovernanceWorkflowError(
-            "evidentiary_rationale must be non-empty; unweighted click-approvals are forbidden."
-        )
-
     tags = [t.strip() for t in (reviewer_expertise_tags or []) if t.strip()]
     review = ContributionReview(
         contribution_id=contribution_id,
@@ -467,6 +776,23 @@ def submit_contribution_review(
     if contrib.status == "SUBMITTED":
         contrib.status = "IN_REVIEW"
     session.flush()
+
+    append_governance_audit_event(
+        session,
+        event_type=GovernanceAuditEventType.REVIEW_SUBMITTED.value,
+        actor_id=clean_reviewer,
+        target_ark_id=contrib.ark_id,
+        attestation_mode=att_mode,
+        ed25519_signature_hex=sig_hex,
+        signed_nonce=sig_nonce,
+        payload_sha256=audited_sha,
+        metadata={
+            "contribution_id": str(contrib.id),
+            "review_id": str(review.id),
+            "decision": review.decision,
+            "preserve_as_plural_disagreement": review.preserve_as_plural_disagreement,
+        },
+    )
     return review
 
 
@@ -609,7 +935,7 @@ def _ensure_contested_multi_perspective_on_published_assertion(
         return cur_rev
 
     # Already PUBLISHED -> preserve vN and mint v(N+1) carrying CONTESTED_MULTI_PERSPECTIVE
-    rev_outcome = revise_assertion_version(
+    rev_outcome = _revise_assertion_version_core(
         session,
         assertion_id=assertion.id,
         updated_summary_statement=cur_rev.summary_statement,
@@ -895,7 +1221,7 @@ def publish_assertion_from_review(
     )
 
 
-def revise_assertion_version(
+def _revise_assertion_version_core(
     session: Session,
     *,
     assertion_id: uuid.UUID,
@@ -911,15 +1237,13 @@ def revise_assertion_version(
     naan: str = "99999",
     shoulder: str = "sond",
 ) -> AssertionRevisionOutcome:
-    """Create immutable `AssertionRevision` `version_number = prev + 1` (e.g. `/v2`),
-    preserve `v1..vN` in `assertion_revisions` for version-pinned retrieval, update
-    `Assertion.current_revision_id`, and propagate `STALE_DEPENDENCY` to all downstream
-    `AnalyticalRun`s, `SynthesisArtifact`s, and `ForecastRegistration`s!
-    """
     asrt = session.get(Assertion, assertion_id)
     if asrt is None:
         raise KeyError(f"Assertion {assertion_id} not found.")
-    if asrt.tombstoned_at is not None or asrt.publication_state == PublicationState.TOMBSTONED_REDACTED.value:
+    if (
+        asrt.tombstoned_at is not None
+        or asrt.publication_state == PublicationState.TOMBSTONED_REDACTED.value
+    ):
         raise GovernanceWorkflowError(f"Cannot revise tombstoned Assertion {asrt.ark_id}.")
     if asrt.current_revision_id is None:
         raise GovernanceWorkflowError(f"Assertion {asrt.ark_id} has no prior revision to revise.")
@@ -1081,6 +1405,114 @@ def revise_assertion_version(
         transition_path=(f"v{prev_rev.version_number}", f"v{new_version}"),
         stale_downstream_object_ids=stale_downstream,
     )
+
+
+def revise_assertion_version(
+    session: Session,
+    *,
+    assertion_id: uuid.UUID,
+    updated_summary_statement: str,
+    revised_by: str,
+    change_rationale: str,
+    reviewed_by: str | None = None,
+    updated_valid_edtf: str | None = None,
+    updated_epistemic_vector: EpistemicStateVector | None = None,
+    supporting_evidence_span_ids: Sequence[uuid.UUID] | None = None,
+    contradicting_evidence_span_ids: Sequence[uuid.UUID] | None = None,
+    epistemic_effective_edtf: str | None = None,
+    attestation: StewardAttestationEnvelope | None = None,
+    settings: Settings | None = None,
+    naan: str = "99999",
+    shoulder: str = "sond",
+) -> AssertionRevisionOutcome:
+    """Create immutable `AssertionRevision` `version_number = prev + 1` (e.g. `/v2`),
+    preserve `v1..vN` in `assertion_revisions` for version-pinned retrieval, update
+    `Assertion.current_revision_id`, propagate `STALE_DEPENDENCY` to all downstream
+    `AnalyticalRun`s, `SynthesisArtifact`s, and `ForecastRegistration`s, and record an
+    immutable `ASSERTION_REVISED` hash-chained governance audit event.
+    """
+    asrt = session.get(Assertion, assertion_id)
+    if asrt is None:
+        raise KeyError(f"Assertion {assertion_id} not found.")
+
+    clean_reviser = revised_by.strip()
+    if not clean_reviser:
+        raise GovernanceWorkflowError("revised_by must be non-empty.")
+
+    primary_rev_sha = compute_assertion_revision_payload_sha256(
+        assertion_id=assertion_id,
+        updated_summary_statement=updated_summary_statement,
+        revised_by=clean_reviser,
+        change_rationale=change_rationale,
+        updated_valid_edtf=updated_valid_edtf,
+        supporting_evidence_span_ids=supporting_evidence_span_ids,
+        contradicting_evidence_span_ids=contradicting_evidence_span_ids,
+        epistemic_effective_edtf=epistemic_effective_edtf,
+    )
+    has_only_core_fields = (
+        updated_valid_edtf is None
+        and supporting_evidence_span_ids is None
+        and contradicting_evidence_span_ids is None
+        and epistemic_effective_edtf is None
+    )
+    alt_rev_shas: tuple[str, ...] = (
+        (
+            canonical_sha256(
+                {
+                    "assertion_id": str(assertion_id),
+                    "updated_summary_statement": updated_summary_statement.strip(),
+                    "change_rationale": change_rationale.strip(),
+                }
+            ),
+        )
+        if has_only_core_fields
+        else ()
+    )
+    att_mode, sig_hex, sig_nonce, audited_sha = _verify_or_enforce_workflow_attestation(
+        session,
+        attestation=attestation,
+        expected_actor_id=clean_reviser,
+        expected_action=GovernanceAttestationAction.REVISE_ASSERTION.value,
+        canonical_payload_sha256=primary_rev_sha,
+        alternate_payload_sha256s=alt_rev_shas,
+        accepted_target_identifiers={str(assertion_id), asrt.ark_id},
+        settings=settings,
+    )
+
+    outcome = _revise_assertion_version_core(
+        session,
+        assertion_id=assertion_id,
+        updated_summary_statement=updated_summary_statement,
+        revised_by=clean_reviser,
+        change_rationale=change_rationale,
+        reviewed_by=reviewed_by,
+        updated_valid_edtf=updated_valid_edtf,
+        updated_epistemic_vector=updated_epistemic_vector,
+        supporting_evidence_span_ids=supporting_evidence_span_ids,
+        contradicting_evidence_span_ids=contradicting_evidence_span_ids,
+        epistemic_effective_edtf=epistemic_effective_edtf,
+        naan=naan,
+        shoulder=shoulder,
+    )
+
+    append_governance_audit_event(
+        session,
+        event_type=GovernanceAuditEventType.ASSERTION_REVISED.value,
+        actor_id=clean_reviser,
+        target_ark_id=outcome.revision.ark_id,
+        attestation_mode=att_mode,
+        ed25519_signature_hex=sig_hex,
+        signed_nonce=sig_nonce,
+        payload_sha256=audited_sha,
+        metadata={
+            "assertion_id": str(outcome.assertion.id),
+            "assertion_ark": outcome.assertion.ark_id,
+            "new_version_number": outcome.revision.version_number,
+            "transition_path": list(outcome.transition_path),
+            "stale_downstream_count": len(outcome.stale_downstream_object_ids),
+        },
+    )
+    return outcome
 
 
 def _create_published_assertion_from_payload(
@@ -1245,6 +1677,9 @@ def adjudicate_and_incorporate_contribution(
     contribution_id: uuid.UUID,
     preserve_as_plural_disagreement: bool | None = None,
     epistemic_relation_type: EpistemicRelationType | str | None = None,
+    adjudicator_id: str | None = None,
+    attestation: StewardAttestationEnvelope | None = None,
+    settings: Settings | None = None,
     naan: str = "99999",
     shoulder: str = "sond",
 ) -> AdjudicationOutcome:
@@ -1255,6 +1690,35 @@ def adjudicate_and_incorporate_contribution(
     contrib = session.get(ContributionRecord, contribution_id)
     if contrib is None:
         raise KeyError(f"ContributionRecord {contribution_id} not found.")
+
+    if adjudicator_id is not None and not adjudicator_id.strip():
+        raise GovernanceWorkflowError("adjudicator_id must be non-empty when provided.")
+
+    expected_adjudicator = (
+        adjudicator_id.strip()
+        if adjudicator_id is not None
+        else (attestation.actor_id.strip() if attestation is not None else "quorum_adjudicator")
+    )
+    primary_quorum_sha = compute_quorum_adjudication_payload_sha256(
+        contribution_id=contribution_id,
+        preserve_as_plural_disagreement=preserve_as_plural_disagreement,
+        epistemic_relation_type=epistemic_relation_type,
+    )
+    alt_quorum_shas: tuple[str, ...] = (
+        (canonical_sha256({"contribution_id": str(contribution_id)}),)
+        if preserve_as_plural_disagreement is None and epistemic_relation_type is None
+        else ()
+    )
+    att_mode, sig_hex, sig_nonce, audited_sha = _verify_or_enforce_workflow_attestation(
+        session,
+        attestation=attestation,
+        expected_actor_id=expected_adjudicator,
+        expected_action=GovernanceAttestationAction.ADJUDICATE_QUORUM.value,
+        canonical_payload_sha256=primary_quorum_sha,
+        alternate_payload_sha256s=alt_quorum_shas,
+        accepted_target_identifiers={str(contribution_id), contrib.ark_id},
+        settings=settings,
+    )
 
     reviews = list(
         session.scalars(
@@ -1278,18 +1742,29 @@ def adjudicate_and_incorporate_contribution(
             f"by {blocking_rejections[0].reviewer_id!r}: {blocking_rejections[0].evidentiary_rationale}"
         )
 
-    # 2. Evaluate Risk-Tier Independent Qualified Quorum
+    # 2. Evaluate Risk-Tier Independent Qualified Quorum (with Sybil ORCID/key defense-in-depth)
     req_approvals = required_quorum_for_risk_tier(contrib.risk_tier)
     is_high_risk = contrib.risk_tier != RiskTier.R0_PUBLIC_ARCHIVAL.value
+    contributor_orcids, contributor_fps = _resolve_actor_principals(
+        session, contrib.contributor_id.strip()
+    )
 
     qualified_approvals: list[ContributionReview] = []
     seen_approvers: set[str] = set()
+    seen_approver_orcids: set[str] = set()
+    seen_approver_fps: set[str] = set()
     for rev in reviews:
         if rev.decision != ReviewDecision.APPROVE.value:
             continue
-        if rev.reviewer_id.strip() == contrib.contributor_id.strip():
+        clean_rev_actor = rev.reviewer_id.strip()
+        if clean_rev_actor == contrib.contributor_id.strip():
             continue
-        if rev.reviewer_id in seen_approvers:
+        if clean_rev_actor in seen_approvers:
+            continue
+        rev_orcids, rev_fps = _resolve_actor_principals(session, clean_rev_actor)
+        if (rev_orcids & contributor_orcids) or (rev_fps & contributor_fps):
+            continue
+        if (rev_orcids & seen_approver_orcids) or (rev_fps & seen_approver_fps):
             continue
         if _DISQUALIFYING_COI_RE.search(rev.conflict_of_interest_declaration):
             continue
@@ -1297,7 +1772,9 @@ def adjudicate_and_incorporate_contribution(
             tag in _UNQUALIFIED_FOR_HIGH_RISK_TAGS for tag in rev.reviewer_expertise_tags_json
         ):
             continue
-        seen_approvers.add(rev.reviewer_id)
+        seen_approvers.add(clean_rev_actor)
+        seen_approver_orcids.update(rev_orcids)
+        seen_approver_fps.update(rev_fps)
         qualified_approvals.append(rev)
 
     if len(qualified_approvals) < req_approvals:
@@ -1307,6 +1784,11 @@ def adjudicate_and_incorporate_contribution(
         )
 
     lead_reviewer = qualified_approvals[0].reviewer_id
+    effective_audit_actor = (
+        adjudicator_id.strip()
+        if adjudicator_id is not None
+        else (attestation.actor_id.strip() if attestation is not None else lead_reviewer)
+    )
     payload = contrib.payload_json
 
     plural_flag = (
@@ -1440,7 +1922,7 @@ def adjudicate_and_incorporate_contribution(
     ):
         raw_rev_id = payload.get("revise_assertion_id") or payload["target_assertion_id"]
         rev_aid = raw_rev_id if isinstance(raw_rev_id, uuid.UUID) else uuid.UUID(str(raw_rev_id))
-        rev_out = revise_assertion_version(
+        rev_out = _revise_assertion_version_core(
             session,
             assertion_id=rev_aid,
             updated_summary_statement=str(payload["summary_statement"]),
@@ -1555,6 +2037,28 @@ def adjudicate_and_incorporate_contribution(
             linked_task.status = "RESOLVED"
 
     session.flush()
+
+    plural_preserved = bool(plural_flag and dispute_rel_ark is not None)
+    append_governance_audit_event(
+        session,
+        event_type=GovernanceAuditEventType.QUORUM_ADJUDICATED.value,
+        actor_id=effective_audit_actor,
+        target_ark_id=contrib.ark_id,
+        attestation_mode=att_mode,
+        ed25519_signature_hex=sig_hex,
+        signed_nonce=sig_nonce,
+        payload_sha256=audited_sha,
+        metadata={
+            "contribution_id": str(contrib.id),
+            "status": contrib.status,
+            "effective_risk_tier": contrib.risk_tier,
+            "required_approvals": req_approvals,
+            "qualified_approval_count": len(qualified_approvals),
+            "incorporated_object_ark": incorporated_ark,
+            "plural_disagreement_preserved": plural_preserved,
+        },
+    )
+
     return AdjudicationOutcome(
         contribution_id=contrib.id,
         contribution_ark=contrib.ark_id,
@@ -1563,9 +2067,35 @@ def adjudicate_and_incorporate_contribution(
         required_approvals=req_approvals,
         qualified_approval_count=len(qualified_approvals),
         incorporated_object_ark=incorporated_ark,
-        plural_disagreement_preserved=bool(plural_flag and dispute_rel_ark is not None),
+        plural_disagreement_preserved=plural_preserved,
         dispute_relationship_ark=dispute_rel_ark,
         stale_downstream_ids=stale_ids,
+    )
+
+
+def adjudicate_contribution_quorum(
+    session: Session,
+    *,
+    contribution_id: uuid.UUID,
+    preserve_as_plural_disagreement: bool | None = None,
+    epistemic_relation_type: EpistemicRelationType | str | None = None,
+    adjudicator_id: str | None = None,
+    attestation: StewardAttestationEnvelope | None = None,
+    settings: Settings | None = None,
+    naan: str = "99999",
+    shoulder: str = "sond",
+) -> AdjudicationOutcome:
+    """Adjudicate independent review quorum and incorporate contribution into Ring 0 (with optional Ed25519 attestation)."""
+    return adjudicate_and_incorporate_contribution(
+        session,
+        contribution_id=contribution_id,
+        preserve_as_plural_disagreement=preserve_as_plural_disagreement,
+        epistemic_relation_type=epistemic_relation_type,
+        adjudicator_id=adjudicator_id,
+        attestation=attestation,
+        settings=settings,
+        naan=naan,
+        shoulder=shoulder,
     )
 
 
