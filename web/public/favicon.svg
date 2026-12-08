@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sonderance Archival Monograph Mark">
+  <rect x="4" y="4" width="56" height="56" rx="4" fill="#f7f3eb" stroke="#18202a" stroke-width="3"/>
+  <line x1="12" y1="14" x2="52" y2="14" stroke="#80261e" stroke-width="2"/>
+  <line x1="12" y1="50" x2="52" y2="50" stroke="#1b415f" stroke-width="2"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="700" fill="#18202a">S</text>
+</svg>
