@@ -1,0 +1,184 @@
+"""Dependency injection, stewardship caller context, and structured error handlers."""
+
+from __future__ import annotations
+
+from collections.abc import Generator
+from dataclasses import dataclass
+
+from fastapi import Depends, FastAPI, Header, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
+
+from sonderance.community.workflows import (
+    ConflictOfInterestError,
+    DuplicateReviewError,
+    FabricationBlockedError,
+    GovernanceWorkflowError,
+    QuorumNotMetError,
+    R3FirewallViolationError,
+    SelfReviewForbiddenError,
+)
+from sonderance.config import Settings
+from sonderance.discovery.connections import ConnectionEpistemicViolationError
+from sonderance.discovery.prioritization import PriorityEthicsViolationError
+from sonderance.dynamics.measurement import MSEUnidentifiableSparsityError
+from sonderance.dynamics.specs import (
+    DatasetValidationError,
+    EcologicalFallacyError,
+    ProhibitedEstimandError,
+)
+from sonderance.ingestion.security import RestrictedSourcePolicyError
+from sonderance.kernel.cas import ContentAddressedStore
+from sonderance.kernel.edtf import EDTFParseError
+from sonderance.kernel.ids import SyntheticLeakageError
+from sonderance.understanding.compiler import PlanVerificationError
+
+
+@dataclass(slots=True)
+class AppStateContainer:
+    settings: Settings
+    engine: Engine
+    session_factory: sessionmaker[Session]
+    cas: ContentAddressedStore
+
+
+@dataclass(frozen=True, slots=True)
+class CallerStewardshipContext:
+    communities: frozenset[str]
+    roles: frozenset[str]
+    acknowledged_trauma_gate: bool
+
+
+def get_container(request: Request) -> AppStateContainer:
+    container: AppStateContainer = request.app.state.container
+    return container
+
+
+def get_db_session(
+    container: AppStateContainer = Depends(get_container),
+) -> Generator[Session, None, None]:
+    session = container.session_factory()
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+
+def get_cas(container: AppStateContainer = Depends(get_container)) -> ContentAddressedStore:
+    return container.cas
+
+
+def get_caller_context(
+    x_steward_communities: str | None = Header(default=None),
+    x_steward_roles: str | None = Header(default=None),
+    x_acknowledge_trauma_gate: str | None = Header(default="true"),
+) -> CallerStewardshipContext:
+    comms = frozenset(
+        c.strip() for c in (x_steward_communities or "").split(",") if c.strip()
+    )
+    roles = frozenset(
+        r.strip().upper() for r in (x_steward_roles or "").split(",") if r.strip()
+    )
+    ack = str(x_acknowledge_trauma_gate or "true").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "ack",
+    }
+    return CallerStewardshipContext(
+        communities=comms,
+        roles=roles,
+        acknowledged_trauma_gate=ack,
+    )
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    """Map domain-level epistemic, ethical, and safety violations to structured JSON envelopes."""
+
+    def _json_err(status_code: int, error_code: str, detail: str) -> JSONResponse:
+        return JSONResponse(
+            status_code=status_code,
+            content={
+                "error": {
+                    "code": error_code,
+                    "message": detail,
+                }
+            },
+        )
+
+    @app.exception_handler(ProhibitedEstimandError)
+    async def _handle_prohibited_estimand(_req: Request, exc: ProhibitedEstimandError) -> JSONResponse:
+        return _json_err(422, "PROHIBITED_ESTIMAND", str(exc))
+
+    @app.exception_handler(EcologicalFallacyError)
+    async def _handle_ecological_fallacy(_req: Request, exc: EcologicalFallacyError) -> JSONResponse:
+        return _json_err(422, "ECOLOGICAL_FALLACY_VIOLATION", str(exc))
+
+    @app.exception_handler(RestrictedSourcePolicyError)
+    async def _handle_restricted_source(_req: Request, exc: RestrictedSourcePolicyError) -> JSONResponse:
+        return _json_err(403, "RESTRICTED_TIER3_SOURCE_DENIED", str(exc))
+
+    @app.exception_handler(SyntheticLeakageError)
+    async def _handle_synthetic_leakage(_req: Request, exc: SyntheticLeakageError) -> JSONResponse:
+        return _json_err(403, "SYNTHETIC_ISOLATION_VIOLATION", str(exc))
+
+    @app.exception_handler(SelfReviewForbiddenError)
+    async def _handle_self_review(_req: Request, exc: SelfReviewForbiddenError) -> JSONResponse:
+        return _json_err(403, "SELF_REVIEW_FORBIDDEN", str(exc))
+
+    @app.exception_handler(ConflictOfInterestError)
+    async def _handle_coi(_req: Request, exc: ConflictOfInterestError) -> JSONResponse:
+        return _json_err(403, "CONFLICT_OF_INTEREST_BLOCKED", str(exc))
+
+    @app.exception_handler(DuplicateReviewError)
+    async def _handle_dup_review(_req: Request, exc: DuplicateReviewError) -> JSONResponse:
+        return _json_err(409, "DUPLICATE_REVIEW", str(exc))
+
+    @app.exception_handler(QuorumNotMetError)
+    async def _handle_quorum(_req: Request, exc: QuorumNotMetError) -> JSONResponse:
+        return _json_err(409, "REVIEW_QUORUM_NOT_MET", str(exc))
+
+    @app.exception_handler(FabricationBlockedError)
+    async def _handle_fabrication(_req: Request, exc: FabricationBlockedError) -> JSONResponse:
+        return _json_err(422, "EVIDENTIARY_OR_FABRICATION_BLOCK", str(exc))
+
+    @app.exception_handler(R3FirewallViolationError)
+    async def _handle_r3_firewall(_req: Request, exc: R3FirewallViolationError) -> JSONResponse:
+        return _json_err(422, "R3_CONTEMPORARY_CASE_FIREWALL_VIOLATION", str(exc))
+
+    @app.exception_handler(GovernanceWorkflowError)
+    async def _handle_gov_err(_req: Request, exc: GovernanceWorkflowError) -> JSONResponse:
+        return _json_err(422, "GOVERNANCE_WORKFLOW_ERROR", str(exc))
+
+    @app.exception_handler(ConnectionEpistemicViolationError)
+    async def _handle_conn_err(_req: Request, exc: ConnectionEpistemicViolationError) -> JSONResponse:
+        return _json_err(422, "CONNECTION_EPISTEMIC_VIOLATION", str(exc))
+
+    @app.exception_handler(PriorityEthicsViolationError)
+    async def _handle_prio_err(_req: Request, exc: PriorityEthicsViolationError) -> JSONResponse:
+        return _json_err(422, "PRIORITY_ETHICS_VIOLATION", str(exc))
+
+    @app.exception_handler(PlanVerificationError)
+    async def _handle_plan_err(_req: Request, exc: PlanVerificationError) -> JSONResponse:
+        return _json_err(422, "UNDERSTANDING_PLAN_VERIFICATION_FAILED", str(exc))
+
+    @app.exception_handler(MSEUnidentifiableSparsityError)
+    async def _handle_mse_err(_req: Request, exc: MSEUnidentifiableSparsityError) -> JSONResponse:
+        return _json_err(422, "MSE_UNIDENTIFIABLE_SPARSITY", str(exc))
+
+    @app.exception_handler(DatasetValidationError)
+    async def _handle_ds_err(_req: Request, exc: DatasetValidationError) -> JSONResponse:
+        return _json_err(422, "DATASET_VALIDATION_ERROR", str(exc))
+
+    @app.exception_handler(EDTFParseError)
+    async def _handle_edtf_err(_req: Request, exc: EDTFParseError) -> JSONResponse:
+        return _json_err(400, "INVALID_EDTF_EXPRESSION", str(exc))
+
+    @app.exception_handler(KeyError)
+    async def _handle_key_err(_req: Request, exc: KeyError) -> JSONResponse:
+        return _json_err(404, "OBJECT_NOT_FOUND", str(exc))

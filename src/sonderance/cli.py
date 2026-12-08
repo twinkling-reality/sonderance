@@ -1,0 +1,93 @@
+"""Command-line entrypoints for Sonderance API server, evaluation suite, and archival exporter."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import uvicorn
+
+from sonderance.config import get_settings
+from sonderance.evaluation import run_sonderance_eval_suite
+from sonderance.ingestion import load_foundational_public_domain_corpus
+from sonderance.kernel.cas import ContentAddressedStore
+from sonderance.kernel.db import Base, build_engine, build_session_factory, init_fts5_if_sqlite
+from sonderance.understanding import export_archival_edition, verify_archival_edition
+
+
+def run_api() -> None:
+    """Start the Sonderance FastAPI v1 server."""
+    parser = argparse.ArgumentParser(description="Run Sonderance FastAPI v1 server")
+    parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
+    parser.add_argument(
+        "--seed-curated",
+        action="store_true",
+        help="Idempotently seed the verified Public Domain historical corpus at startup",
+    )
+    args = parser.parse_args()
+
+    settings = get_settings()
+    if args.seed_curated:
+        engine = build_engine(settings.database_url)
+        Base.metadata.create_all(engine)
+        init_fts5_if_sqlite(engine)
+        session_factory = build_session_factory(engine)
+        cas = ContentAddressedStore(settings.cas_dir)
+        with session_factory() as session:
+            load_foundational_public_domain_corpus(session, cas)
+            session.commit()
+
+    uvicorn.run("sonderance.api.app:create_app", factory=True, host=args.host, port=args.port)
+
+
+def run_eval() -> None:
+    """Execute the Sonderance-Eval benchmark suite and print structured JSON results."""
+    results = run_sonderance_eval_suite()
+    print(json.dumps(results, indent=2))
+
+
+def run_export() -> None:
+    """Export and cryptographically verify a 30-Year 'Pet Rock' Archival Edition."""
+    parser = argparse.ArgumentParser(description="Export Sonderance Archival Edition")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("./artifacts_out/edition"),
+        help="Target directory for the self-contained archival edition",
+    )
+    parser.add_argument(
+        "--edition-tag",
+        default=None,
+        help="Edition version tag (defaults to SONDERANCE_EDITION_TAG)",
+    )
+    args = parser.parse_args()
+
+    settings = get_settings()
+    engine = build_engine(settings.database_url)
+    Base.metadata.create_all(engine)
+    init_fts5_if_sqlite(engine)
+    session_factory = build_session_factory(engine)
+    cas = ContentAddressedStore(settings.cas_dir)
+
+    with session_factory() as session:
+        manifest = export_archival_edition(
+            session,
+            cas,
+            args.output_dir,
+            edition_tag=args.edition_tag or settings.edition_tag,
+        )
+    report = verify_archival_edition(args.output_dir)
+    print(
+        json.dumps(
+            {
+                "edition_tag": manifest.edition_tag,
+                "output_dir": str(args.output_dir),
+                "verified": report.is_valid,
+                "assertion_count": report.exported_assertion_count,
+                "dataset_count": report.exported_dataset_count,
+            },
+            indent=2,
+        )
+    )
