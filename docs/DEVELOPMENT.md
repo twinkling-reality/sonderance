@@ -1,6 +1,6 @@
 # Sonderance Developer & Operations Guide
 
-This guide covers full-stack local environment setup (`make dev`), database migrations (`34` relational tables across `0001`..`0004`), `sonderance-harvest` live open-data harvesting (`--output-parquet` Zstd sidecars + SHA-256 receipts), `sonderance-ingest` 10-manifest batch corpus ingestion (with `yaml.CSafeLoader` and content-hashed Parquet sidecars), `sonderance-contracts` schema synchronization, `sonderance-worker` durable job processing, PostgreSQL 16/17 parity testing, multi-container Docker Compose deployment, Vitest and Playwright E2E verification, `Sonderance-Eval` benchmarking, and exporting 30-year self-contained Archival Editions with a bundled zero-server offline HTML5 reader.
+This guide covers full-stack local environment setup (`make dev`), database migrations (`34` relational tables across `0001`..`0004`), `sonderance-harvest` live open-data harvesting (`--output-parquet` Zstd sidecars + SHA-256 receipts), `sonderance-ingest` 11-manifest batch corpus ingestion (with `yaml.CSafeLoader` and 4 content-hashed Parquet sidecars), idempotent real-world catalog econometric/spatial synthesis & cross-community hypothesis materialization, `sonderance-contracts` schema synchronization, `sonderance-worker` durable job processing, PostgreSQL 16/17 parity testing, multi-container Docker Compose deployment, Vitest and Playwright E2E verification, `Sonderance-Eval` benchmarking, and exporting 30-year self-contained Archival Editions with a bundled zero-server offline HTML5 reader.
 
 ---
 
@@ -37,8 +37,10 @@ You can also run the backend and frontend processes separately:
 # Run Alembic database schema migrations (0001_initial_kernel -> 0004_case_taxonomy_and_completeness, 34 tables)
 uv run alembic upgrade head
 
-# Start the FastAPI v1 server seeded with the foundational Public Domain corpus and all 10 bundled YAML manifests
-# (131 primary sources, 190 IIIF spans, 120 entities, 89 places, 122 published assertions, 89 case profiles, 17 R3 envelopes, 8 Parquet panels / 8,220 rows)
+# Start the FastAPI v1 server seeded with the foundational Public Domain corpus, all 11 bundled YAML manifests
+# (+ 4 Zstd Parquet sidecars), 5 materialized real-world catalog AnalyticalRuns, and 6 cross-community hypotheses
+# (131 primary sources, 190 IIIF spans, 120 entities, 89 places, 122 published assertions, 89 case profiles,
+#  17 R3 envelopes, 9 Parquet panels / 8,399 rows, 9 AnalyticalRuns, 9 published ConnectionHypothesisRecord dossiers)
 uv run sonderance-api --seed-curated --seed-bundled-manifests --host 127.0.0.1 --port 8000
 
 # In a second terminal, start the Vite archival monograph reader
@@ -50,6 +52,7 @@ Once running, inspect:
 - Readiness & epistemic configuration: `http://127.0.0.1:8000/api/v1/health`
 - Edition inventory summary: `http://127.0.0.1:8000/api/v1/edition/summary`
 - Multi-factor case profiles & corpus stratification (+ MSE projection): `http://127.0.0.1:8000/api/v1/cases/stratification` & `http://127.0.0.1:8000/api/v1/cases/profiles`
+- Idempotent catalog synthesis & cross-community hypothesis endpoints: `POST http://127.0.0.1:8000/api/v1/dynamics/materialize-catalog-analyses` & `POST http://127.0.0.1:8000/api/v1/connections/materialize-catalog-hypotheses`
 - Content-negotiated persistent ARK folio & FAIR Signposting (18 tables incl. `cp`): `http://127.0.0.1:8000/ark:/99999/sond/...`
 - Interactive OpenAPI 3.1 specification: `http://127.0.0.1:8000/docs`
 
@@ -83,13 +86,13 @@ Endpoints serving historical sources, witness spans, entities, assertions, subgr
 - `X-Steward-Roles`: Comma-separated institutional roles (e.g., `STEWARD_ADMIN`, `ETHICS_REVIEWER`, `SCHOLAR_REVIEWER`).
 - `X-Acknowledge-Trauma-Gate`: `true` or `false` indicating whether the reader has opted in to viewing distressing/graphic `R2`/`R3` primary testimony or archival imagery (unacknowledged requests to gated witnesses return structured `403 TRAUMA_CONTENT_GATE_REQUIRED`).
 
-### 3.3 Declarative 10-Manifest Batch Corpus, Content-Hashed Parquet Sidecars & Spatial Crosswalks (`sonderance-ingest`)
+### 3.3 Declarative 11-Manifest Batch Corpus, Content-Hashed Parquet Sidecars, Catalog Synthesis & Spatial Crosswalks (`sonderance-ingest`)
 
 Implemented in [`src/sonderance/ingestion/batch_manifests.py`](../src/sonderance/ingestion/batch_manifests.py) and [`src/sonderance/ingestion/spatial_crosswalks.py`](../src/sonderance/ingestion/spatial_crosswalks.py), `sonderance-ingest` validates and executes declarative YAML collection manifests via fast safe YAML parsing (`yaml.CSafeLoader`, falling back to `yaml.SafeLoader`) across SKOS-XL concepts, places, sources, IIIF spans, entities, 5D assertions, relationships, `SpatialCrosswalk`s, `CaseClassificationProfile`s (`case_profiles`), `R3ContemporaryCaseEnvelope`s (`r3_case_envelopes`), and Zstd Parquet `StatisticalDataset`s (`statistical_datasets`) with per-item `BatchIngestionCheckpoint` idempotency, Tier-3 & appellate-only CourtListener guards, juvenile `R3` anti-doxxing checks, and CaMeL prompt-injection quarantine.
 
 For high-volume quantitative panels, `ManifestStatisticalDatasetSpec` supports **content-hashed Zstd Parquet sidecars** (`rows_parquet_file` + `rows_parquet_sha256`, mutually exclusive with inline `rows`) resolved by `resolve_manifest_dataset_rows()`. Every sidecar path is strictly confined inside [`src/sonderance/ingestion/manifests/`](../src/sonderance/ingestion/manifests/)—rejecting absolute paths, backslashes, `..` traversal segments, symlinks resolving outside the manifest root, and even 1-byte SHA-256 tampering before PyArrow loads the frame.
 
-Sonderance ships **10 bundled Public Domain YAML manifests (`1854`–`2026`)** in [`src/sonderance/ingestion/manifests/`](../src/sonderance/ingestion/manifests/) alongside **3 content-hashed Zstd Parquet sidecars** in [`src/sonderance/ingestion/manifests/data/`](../src/sonderance/ingestion/manifests/data/):
+Sonderance ships **11 bundled Public Domain YAML manifests (`1854`–`2026`)** in [`src/sonderance/ingestion/manifests/`](../src/sonderance/ingestion/manifests/) alongside **4 content-hashed Zstd Parquet sidecars** in [`src/sonderance/ingestion/manifests/data/`](../src/sonderance/ingestion/manifests/data/):
 1. `exclusion-and-red-summer-press-1871-1921` (`exclusion_and_red_summer_press_1871_1921.yaml`, `1871`–`1923` Exclusion expulsions, Ida B. Wells & Red Summer/Tulsa press)
 2. `civil-rights-appellate-and-treaty-landmarks` (`civil_rights_appellate_and_treaty_landmarks.yaml`, `1867`–`1978` Supreme Court/appellate opinions & Indigenous treaty landmarks)
 3. `historical-county-and-treaty-crosswalks-1870-2024` (`historical_county_and_treaty_crosswalks_1870_2024.yaml`, 2022 CT 8-county $\to$ 9-planning-region, Wyoming Territory & Fort Bridger treaty crosswalks)
@@ -100,17 +103,18 @@ Sonderance ships **10 bundled Public Domain YAML manifests (`1854`–`2026`)** i
 8. `us-county-census-and-ny-administrative-panels-2010-2026` (`us_county_census_and_ny_administrative_panels_2010_2026.yaml`, `3` content-hashed Zstd Parquet sidecars in `manifests/data/`: `6,442` county-year Decennial Census rows across all `3,221` U.S. counties for `2010` & `2020`; `957` NY State DCJS 62-county hate-crime rows `2010`–`2024`; `420` zero-PII NYC Open Data NYPD borough-by-bias aggregates `2019`–`2026` deduplicated from `4,575` raw CSV rows to `4,217` unique complaints with Q1–Q3 2026 right-truncation explicitly annotated)
 9. `caselaw-appellate-civil-rights-opinions-1854-1996` (`caselaw_appellate_civil_rights_opinions_1854_1996.yaml`, `19` live-harvested verbatim Public Domain judicial opinions from Harvard Law School's Caselaw Access Project `static.case.law` spanning state supreme courts, federal district courts, federal circuits, and SCOTUS)
 10. `federal-register-taxonomy-and-civil-rights-notices-1997-2026` (`federal_register_taxonomy_and_civil_rights_notices_1997_2026.yaml`, `10` live-harvested U.S. Federal Register notices `1997`–`2026`, including OMB 1997 & 2024 Directive No. 15 race/ethnicity + MENA revisions, 2016 ICWA rule, 2021/2026 FBI Hate Crime & NIBRS renewals, 2022 Census DHC DAS Tribal Consultation, 2023 NAGPRA Final Rule, and 2024 Proclamation 10870 Carlisle National Monument)
+11. `us-multi-region-municipal-bias-panels-2016-2026` (`us_multi_region_municipal_bias_panels_2016_2026.yaml`, referencing `data/us_multi_region_municipal_bias_panels_2016_2026.parquet` [`10.8 KB` Zstd, `179` rows, `2,709` deduplicated zero-PII incidents joined to 2020 Census county denominators] across Montgomery County MD MCPD [`data.montgomerycountymd.gov`, `7bhj-887p`, FIPS `24031`, `MCPD_CRIMINAL_AND_NONCRIMINAL_BIAS_INCIDENTS`, `2016`–`2026`, `2,338` unique incidents], Austin TX APD [`datahub.austintexas.gov`, `t99n-5ib4`, Travis County FIPS `48453`, `APD_CRIMINAL_HATE_CRIMES_ONLY`, `2017`–`2026`, `325` unique incidents], and Bloomington IN BPD [`data.bloomington.in.gov`, `vzyb-ttns`, Monroe County FIPS `18105`, `BPD_CRIMINAL_HATE_CRIMES_ONLY`, `2016`–`2025`, `46` unique incidents], enforcing explicit `reporting_scope_regime` non-comparability and `is_partial_year_right_truncated` 2026 guards)
 
-Seeding the foundational multi-community corpus together with all 10 bundled manifests (`sonderance-api --seed-curated --seed-bundled-manifests`) produces **`131` primary sources**, **`190` verbatim IIIF evidence spans**, **`120` entities**, **`89` places**, **`122` published 5D assertions**, **`89` `CaseClassificationProfile` records** ($J_{\text{scale}} = 0.987$, $J_{\text{salience}} = 0.934$, `s3_landmark_share` $= 37.1\%$, `non_lethal_case_share` $= 68.5\%$, `headline_bias_warning = False`, `observed_dimension_ratio` `0.458`–`1.000`), **`17` quadripartite `R3` envelopes**, and **`8` versioned Parquet `StatisticalDataset` panels (`8,220` total rows)**.
+Seeding the foundational multi-community corpus together with all 11 bundled manifests via `sonderance-api --seed-curated --seed-bundled-manifests` automatically invokes [`materialize_catalog_analytical_runs()`](../src/sonderance/dynamics/catalog_analyses.py) and [`materialize_cross_community_hypotheses()`](../src/sonderance/discovery/catalog_hypotheses.py), producing **`131` primary sources**, **`190` verbatim IIIF evidence spans**, **`120` entities**, **`89` places**, **`122` published 5D assertions**, **`89` `CaseClassificationProfile` records** ($J_{\text{scale}} = 0.987$, $J_{\text{salience}} = 0.934$, `s3_landmark_share` $= 37.1\%$, `non_lethal_case_share` $= 68.5\%$, `headline_bias_warning = False`, `observed_dimension_ratio` `0.458`–`1.000`), **`17` quadripartite `R3` envelopes**, **`9` versioned Parquet `StatisticalDataset` panels (`8,399` total rows)**, **`9` persisted `AnalyticalRun`s** (4 foundational + **5 materialized real-world econometric/spatial runs**), and **`9` published falsifiable `ConnectionHypothesisRecord` dossiers** (3 foundational + **6 materialized cross-community structural hypotheses**). When running `sonderance-ingest --bundled all` standalone, operators can invoke the same idempotent synthesis pipelines via `POST /api/v1/dynamics/materialize-catalog-analyses` and `POST /api/v1/connections/materialize-catalog-hypotheses`.
 
 ```bash
-# 1. List all 10 bundled verifiable Public Domain YAML manifests and item counts
+# 1. List all 11 bundled verifiable Public Domain YAML manifests and item counts
 uv run sonderance-ingest --list-bundled
 
 # 2. Dry-run pre-flight schema, Parquet sidecar SHA-256/path-confinement, offset, GeoJSON ring, partition-of-unity, R3 minor-privacy & CaMeL validation
 uv run sonderance-ingest --bundled all --dry-run
 
-# 3. Execute all 10 bundled manifests (or a specific slug / custom YAML manifest file) idempotently with checkpoint resume
+# 3. Execute all 11 bundled manifests (or a specific slug / custom YAML manifest file) idempotently with checkpoint resume
 uv run sonderance-ingest --bundled all
 uv run sonderance-ingest --manifest-file ./path/to/collection_manifest.yaml
 ```
@@ -227,7 +231,7 @@ make verify
 [`Dockerfile`](../Dockerfile) defines three hardened targets (`backend` on `python:3.12-slim-bookworm` with `tests/` excluded via `.dockerignore` and `SONDERANCE_ENV=production` / `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false` / `SONDERANCE_LLM_PROVIDER=none`, `web-build` on `node:22-alpine`, and `web` on `nginx:1.27-alpine`). [`docker-compose.yml`](../docker-compose.yml) orchestrates four services with healthchecks and named persistent volumes (`sonderance_pgdata`, `sonderance_cas`):
 
 - **`postgres` (`postgres:16-alpine`):** Relational ledger (`34` tables) on `127.0.0.1:5432`.
-- **`api`:** Runs `alembic upgrade head` and `sonderance-api --seed-curated` (pass `--seed-bundled-manifests` to also seed all 10 bundled YAML manifests and content-hashed Zstd Parquet sidecars at boot) on `127.0.0.1:8000`.
+- **`api`:** Runs `alembic upgrade head` and `sonderance-api --seed-curated` (pass `--seed-bundled-manifests` to also seed all 11 bundled YAML manifests, 4 content-hashed Zstd Parquet sidecars, 5 materialized real-world catalog `AnalyticalRun`s, and 6 cross-community hypotheses at boot) on `127.0.0.1:8000`.
 - **`worker`:** Runs stateless `sonderance-worker --poll-interval 1.0` sharing `sonderance_cas` and PostgreSQL `SKIP LOCKED` job leases.
 - **`web`:** Serves the compiled React archival reader and proxies `/api/v1/*` on `127.0.0.1:8080`.
 
