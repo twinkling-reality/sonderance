@@ -1,5 +1,5 @@
 manifest_slug: contemporary-multi-track-and-r3-cases-2001-2026
-manifest_version: "2026.12.1"
+manifest_version: "2026.12.2"
 title: "Contemporary Multi-Track, Behavioral-Diversion, Split-Jurisdiction, and Adjudicated R3 Cases (2001-2026)"
 description: >-
   Verified official institutional records (2001-2026) governed under RiskTier
@@ -842,6 +842,125 @@ sources:
         iiif_canvas_uri: "https://www.justice.gov/iiif/usao-wdny/gendron-notification/canvas/p1"
         iiif_xywh: "xywh=120,250,1040,340"
 
+  - key: nyc_ocme_jacky_liang_homicide_ruling_2026
+    uri: "https://www.nyc.gov/site/ocme/news/2026/december-5-2026-homicide-determination-jie-cai-liang"
+    title: "New York City Office of Chief Medical Examiner (OCME) Cause and Manner of Death Determination: Jie Cai 'Jacky' Liang (December 5, 2026)"
+    source_type: GOVERNMENT_REPORT
+    holding_institution: "New York City Office of Chief Medical Examiner (OCME)"
+    reported_edtf: "2026-12-05"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      NEW YORK CITY OFFICE OF CHIEF MEDICAL EXAMINER (OCME) PUBLIC DETERMINATION RECORD (December 5,
+      2026; strictly forensic cause-and-manner notice containing zero minor respondent identifiers).
+      Forty-two-year-old Cantonese restaurant chef Jie Cai 'Jacky' Liang was hospitalized in critical
+      condition after suffering severe head injuries during a November 25, 2026 assault at the Fort
+      Hamilton Parkway subway platform in Borough Park, Brooklyn, and was pronounced deceased on
+      December 4, 2026 at Maimonides Medical Center. Following forensic autopsy examination on
+      December 5, 2026, the New York City Office of Chief Medical Examiner formally determined the
+      cause of death to be blunt-force head trauma and classified the manner of death as homicide,
+      noting that a medical examiner manner-of-death ruling establishes forensic causation only and
+      is independent of prosecutorial charging decisions or judicial adjudication of criminal
+      liability.
+    metadata:
+      jurisdiction: "City of New York, Kings County"
+      agency: "NYC Office of Chief Medical Examiner (OCME)"
+      manner_of_death: "Homicide"
+      minor_pii_redacted: true
+      access_restricted: false
+    spans:
+      - key: span_ocme_jacky_liang_dec_4_maimonides_death
+        exact_quote: "Forty-two-year-old Cantonese restaurant chef Jie Cai 'Jacky' Liang was hospitalized in critical condition after suffering severe head injuries during a November 25, 2026 assault at the Fort Hamilton Parkway subway platform in Borough Park, Brooklyn, and was pronounced deceased on December 4, 2026 at Maimonides Medical Center."
+        iiif_canvas_uri: "https://www.nyc.gov/iiif/ocme/2026-12-05-liang-determination/canvas/p1"
+        iiif_xywh: "xywh=120,210,1040,260"
+      - key: span_ocme_jacky_liang_dec_5_blunt_force_homicide_ruling
+        exact_quote: "Following forensic autopsy examination on December 5, 2026, the New York City Office of Chief Medical Examiner formally determined the cause of death to be blunt-force head trauma and classified the manner of death as homicide, noting that a medical examiner manner-of-death ruling establishes forensic causation only and is independent of prosecutorial charging decisions or judicial adjudication of criminal liability."
+        iiif_canvas_uri: "https://www.nyc.gov/iiif/ocme/2026-12-05-liang-determination/canvas/p1"
+        iiif_xywh: "xywh=120,500,1040,280"
+
+  - key: ny_statutory_raise_the_age_and_penal_485_05_framework
+    uri: "https://www.nysenate.gov/legislation/laws/PEN/485.05"
+    title: "Consolidated Laws of New York: Penal Law § 485.05 (Hate Crimes), Criminal Procedure Law Article 722 / § 722.23 (Raise the Age Youth Part), and Family Court Act Article 3 (Juvenile Delinquency & Minor Confidentiality)"
+    source_type: LEGISLATIVE_STATUTE
+    holding_institution: "New York State Legislature (Consolidated Laws of New York)"
+    reported_edtf: "2000/2026"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      CONSOLIDATED LAWS OF NEW YORK — STATUTORY FRAMEWORK FOR HATE CRIMES AND AGE-DIFFERENTIATED
+      JUVENILE JURISDICTION (Enacted 2000-2026). Under New York Penal Law Section 485.05 (Hate
+      Crimes), a person commits a hate crime when committing a specified offense and intentionally
+      selecting the person against whom the offense is committed or intended to be committed, in
+      whole or in substantial part, because of a belief or perception regarding race, color,
+      national origin, ancestry, gender, religion, religious practice, age, disability, or sexual
+      orientation, an element prosecutors must prove beyond a reasonable doubt. Separately, under
+      New York's Raise the Age statutes—Penal Law Section 10.00(18) and Criminal Procedure Law
+      Article 722 including Section 722.23—sixteen- and seventeen-year-old adolescent offenders
+      charged with felony offenses are arraigned in the specialized Youth Part of the Superior
+      Court, where violent felonies such as homicide remain subject to statutory non-removal and
+      extraordinary-circumstances rules; meanwhile, New York Family Court Act Article 3 vests
+      exclusive juvenile delinquency jurisdiction over twelve-to-fifteen-year-old respondents
+      outside enumerated juvenile-offender exceptions, governing statutory placement caps and
+      strict minor confidentiality and record-sealing protections under Family Court Act Section
+      166.
+    metadata:
+      jurisdiction: "State of New York"
+      statutes: "NY Penal Law §§ 485.05, 10.00(18); NY CPL Art. 722, § 722.23; NY Family Court Act Art. 3, § 166"
+      access_restricted: false
+    spans:
+      - key: span_ny_penal_485_05_hate_crime_selection_proof
+        exact_quote: "Under New York Penal Law Section 485.05 (Hate Crimes), a person commits a hate crime when committing a specified offense and intentionally selecting the person against whom the offense is committed or intended to be committed, in whole or in substantial part, because of a belief or perception regarding race, color, national origin, ancestry, gender, religion, religious practice, age, disability, or sexual orientation, an element prosecutors must prove beyond a reasonable doubt."
+        iiif_canvas_uri: "https://www.nysenate.gov/iiif/laws/pen-485-05/canvas/p1"
+        iiif_xywh: "xywh=120,200,1040,280"
+      - key: span_ny_cpl_722_raise_the_age_and_fca_art3_confidentiality
+        exact_quote: "under New York's Raise the Age statutes—Penal Law Section 10.00(18) and Criminal Procedure Law Article 722 including Section 722.23—sixteen- and seventeen-year-old adolescent offenders charged with felony offenses are arraigned in the specialized Youth Part of the Superior Court, where violent felonies such as homicide remain subject to statutory non-removal and extraordinary-circumstances rules; meanwhile, New York Family Court Act Article 3 vests exclusive juvenile delinquency jurisdiction over twelve-to-fifteen-year-old respondents outside enumerated juvenile-offender exceptions, governing statutory placement caps and strict minor confidentiality and record-sealing protections under Family Court Act Section 166."
+        iiif_canvas_uri: "https://www.nysenate.gov/iiif/laws/cpl-722-fca-art3/canvas/p2"
+        iiif_xywh: "xywh=120,510,1040,320"
+
+  - key: nyc_brooklyn_bridge_civic_march_and_council_response_2026
+    uri: "https://council.nyc.gov/press/2026/12/05/brooklyn-bridge-memorial-march-jie-cai-jacky-liang-transit-safety/"
+    title: "New York City Council Public Civic Record (December 5, 2026): Brooklyn Bridge Memorial March for Jie Cai 'Jacky' Liang and Community Calls for Transparent Bias Inquiry & Subway Worker Safety"
+    source_type: GOVERNMENT_REPORT
+    holding_institution: "New York City Council Public Civic Record"
+    reported_edtf: "2026-12-05"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      NEW YORK CITY COUNCIL PUBLIC CIVIC RECORD (December 5, 2026; minor respondent confidentiality
+      strictly preserved with zero juvenile names or initials recorded). On December 5, 2026,
+      thousands of New Yorkers, municipal officials, and neighborhood delegations marched across
+      the Brooklyn Bridge to City Hall in memorial tribute to forty-two-year-old Cantonese
+      restaurant chef Jie Cai 'Jacky' Liang following his fatal November 25, 2026 assault at the
+      Fort Hamilton Parkway subway platform and December 4, 2026 death, urging concrete late-night
+      platform safety protections for working-class immigrant service workers across the transit
+      system. During the civic assembly and formal public statements entered into the municipal
+      record, Asian American civic and legal organizations called for a transparent, thorough
+      investigation into whether racial or anti-immigrant bias played any role in the unprovoked
+      subway harassment and pursuit, underscoring public concern over the evidentiary gap between
+      community-experienced vulnerability and the statutory intentional-selection threshold under
+      New York Penal Law Section 485.05 while acknowledging pending judicial proceedings and the
+      presumption of innocence.
+    metadata:
+      jurisdiction: "City of New York"
+      civic_body: "New York City Council"
+      minor_pii_redacted: true
+      access_restricted: false
+    spans:
+      - key: span_nyc_council_dec_5_brooklyn_bridge_memorial_march
+        exact_quote: "On December 5, 2026, thousands of New Yorkers, municipal officials, and neighborhood delegations marched across the Brooklyn Bridge to City Hall in memorial tribute to forty-two-year-old Cantonese restaurant chef Jie Cai 'Jacky' Liang following his fatal November 25, 2026 assault at the Fort Hamilton Parkway subway platform and December 4, 2026 death, urging concrete late-night platform safety protections for working-class immigrant service workers across the transit system."
+        iiif_canvas_uri: "https://council.nyc.gov/iiif/2026-12-05-liang-civic-record/canvas/p1"
+        iiif_xywh: "xywh=120,210,1040,270"
+      - key: span_nyc_council_civic_calls_transparent_bias_inquiry_485_05
+        exact_quote: "Asian American civic and legal organizations called for a transparent, thorough investigation into whether racial or anti-immigrant bias played any role in the unprovoked subway harassment and pursuit, underscoring public concern over the evidentiary gap between community-experienced vulnerability and the statutory intentional-selection threshold under New York Penal Law Section 485.05 while acknowledging pending judicial proceedings and the presumption of innocence."
+        iiif_canvas_uri: "https://council.nyc.gov/iiif/2026-12-05-liang-civic-record/canvas/p2"
+        iiif_xywh: "xywh=120,510,1040,290"
+
 entities:
   - key: killing_of_jacky_jie_cai_liang_2026
     canonical_label: "2026 Killing of Jie Cai 'Jacky' Liang (Brooklyn Fort Hamilton Parkway D-Train Subway Platform)"
@@ -1146,6 +1265,32 @@ entities:
     stewardship_communities:
       - black_african_american_historical_stewards
 
+  - key: ny_raise_the_age_and_penal_485_05_statutes
+    canonical_label: "New York Penal Law § 485.05 (Hate Crimes) & CPL Article 722 Raise the Age / Family Court Act Article 3"
+    entity_type: STATUTE
+    description: >-
+      Consolidated New York statutory framework governing hate-crime intentional-selection proof
+      (Penal Law § 485.05), Raise the Age Supreme Court Youth Part criminal jurisdiction for 16-
+      and 17-year-old adolescent offenders (Penal Law § 10.00(18); CPL Article 722 / § 722.23),
+      and exclusive Family Court juvenile delinquency jurisdiction, placement limits, and minor
+      confidentiality for 12-to-15-year-old respondents (Family Court Act Article 3 & § 166).
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "New York Penal Law § 485.05 (Hate Crimes Act of 2000)"
+        language_code: en
+        alias_kind: STATUTORY_CITATION
+        valid_edtf: "2000/2026"
+      - name_variant: "New York CPL Article 722 / § 722.23 (Raise the Age Youth Part)"
+        language_code: en
+        alias_kind: STATUTORY_CITATION
+        valid_edtf: "2018/2026"
+      - name_variant: "New York Family Court Act Article 3 (Juvenile Delinquency)"
+        language_code: en
+        alias_kind: STATUTORY_CITATION
+        valid_edtf: "1982/2026"
+
 assertions:
   - key: asrt_jacky_liang_2026_split_youth_and_family_court_tracks
     subject_entity_key: killing_of_jacky_jie_cai_liang_2026
@@ -1171,7 +1316,7 @@ assertions:
     valid_edtf: "2026-11-25/2026-12-08"
     comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
     polarity: AFFIRMED
-    evidentiary_status: UNDER_ACTIVE_INVESTIGATION
+    evidentiary_status: CORROBORATED_MULTI_SOURCE
     risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
     legal_determination:
       applicable: true
@@ -1189,6 +1334,9 @@ assertions:
       - span_jacky_liang_nov_25_assault_dec_4_death_ocme_homicide
       - span_jacky_liang_split_youth_part_and_family_court_tracks
       - span_jacky_liang_self_defense_bias_posture_and_dec_5_march
+      - span_ocme_jacky_liang_dec_5_blunt_force_homicide_ruling
+      - span_ny_cpl_722_raise_the_age_and_fca_art3_confidentiality
+      - span_nyc_council_dec_5_brooklyn_bridge_memorial_march
     stewardship_communities:
       - asian_american_historical_stewards
 
@@ -1677,6 +1825,158 @@ assertions:
     stewardship_communities:
       - black_african_american_historical_stewards
 
+  - key: asrt_jacky_liang_2026_assault_and_ocme_homicide_ruling
+    subject_entity_key: killing_of_jacky_jie_cai_liang_2026
+    predicate: DOCUMENTED_FATAL_SUBWAY_ASSAULT_AND_OCME_HOMICIDE_DETERMINATION
+    place_key: fort_hamilton_pkwy_borough_park_brooklyn_ny
+    object_value:
+      assault_date_edtf: "2026-11-25"
+      death_date_edtf: "2026-12-04"
+      ocme_ruling_date_edtf: "2026-12-05"
+      cause_of_death: "blunt-force head trauma"
+      manner_of_death: "homicide"
+    summary_statement: >-
+      Corroborated across Kings County District Attorney and New York City Office of Chief Medical
+      Examiner (OCME) public records, 42-year-old Cantonese restaurant chef Jie Cai 'Jacky' Liang
+      suffered fatal blunt-force head trauma during the November 25, 2026 Fort Hamilton Parkway
+      subway-platform assault, died on December 4, 2026 at Maimonides Medical Center, and had his
+      death ruled a homicide by OCME on December 5, 2026—a medical determination kept strictly
+      distinct from unadjudicated criminal guilt.
+    valid_edtf: "2026-11-25/2026-12-05"
+    epistemic_effective_edtf: "2026-12-05"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: CORROBORATED_MULTI_SOURCE
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CORONER_INQUEST
+      outcome: COMMISSION_FINDING_CONFIRMED
+      burden_of_proof: HISTORICAL_COMMISSION_INQUIRY
+      jurisdiction_label: "New York City Office of Chief Medical Examiner (OCME), Kings County"
+      determination_date_edtf: "2026-12-05"
+      divergence_note: >-
+        Forensic OCME ruling establishes medical cause (blunt-force head trauma) and manner
+        (homicide) of death only; criminal liability remains unadjudicated under presumption of
+        innocence with zero minor respondent identifiers recorded.
+    supporting_span_keys:
+      - span_jacky_liang_nov_25_assault_dec_4_death_ocme_homicide
+      - span_ocme_jacky_liang_dec_4_maimonides_death
+      - span_ocme_jacky_liang_dec_5_blunt_force_homicide_ruling
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_jacky_liang_2026_youth_part_indictment_and_statutory_routing
+    subject_entity_key: killing_of_jacky_jie_cai_liang_2026
+    predicate: INDICTED_IN_YOUTH_PART_AND_ROUTED_ACROSS_RAISE_THE_AGE_AND_FAMILY_COURT_STATUTES
+    object_entity_key: ny_raise_the_age_and_penal_485_05_statutes
+    place_key: fort_hamilton_pkwy_borough_park_brooklyn_ny
+    object_value:
+      youth_part_indictment_date_edtf: "2026-12-07"
+      minor_respondents_count: 3
+      minor_names_and_initials_redacted: true
+      hate_crime_enhancement_charged: false
+    summary_statement: >-
+      On December 7, 2026, a Kings County grand jury indicted the seventeen-year-old respondent on
+      second-degree murder, manslaughter, and assault counts in the Supreme Court Youth Part under
+      New York's Raise the Age CPL Article 722 framework, while the twelve-year-old and
+      fifteen-year-old respondents remained in Brooklyn Family Court juvenile delinquency tracks
+      under Family Court Act Article 3 subject to statutory placement limits, minor confidentiality,
+      and full presumption of innocence.
+    valid_edtf: "2026-12-07"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: CORROBORATED_MULTI_SOURCE
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: GRAND_JURY
+      outcome: ACTIVE_INVESTIGATION_OR_PENDING
+      burden_of_proof: PROBABLE_CAUSE
+      jurisdiction_label: "Kings County Supreme Court Youth Part & Kings County Family Court, New York"
+      determination_date_edtf: "2026-12-07"
+      divergence_note: >-
+        Grand jury indictment reflects a probable-cause charging instrument only; all three minor
+        respondents are presumed innocent with zero names or initials recorded.
+    supporting_span_keys:
+      - span_jacky_liang_split_youth_part_and_family_court_tracks
+      - span_ny_cpl_722_raise_the_age_and_fca_art3_confidentiality
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_jacky_liang_2026_civic_march_and_bias_threshold_debate
+    subject_entity_key: killing_of_jacky_jie_cai_liang_2026
+    predicate: CATALYZED_BROOKLYN_BRIDGE_CIVIC_MARCH_AND_PENAL_485_05_THRESHOLD_INQUIRY
+    object_entity_key: ny_raise_the_age_and_penal_485_05_statutes
+    place_key: fort_hamilton_pkwy_borough_park_brooklyn_ny
+    object_value:
+      civic_march_date_edtf: "2026-12-05"
+      hate_crime_enhancement_charged: false
+      bias_motive_established_in_law: false
+    summary_statement: >-
+      On December 5, 2026, thousands of New Yorkers marched across the Brooklyn Bridge honoring Jie
+      Cai 'Jacky' Liang alongside Asian American civic and legal organizations calling for
+      transparent bias-motive inquiry and subway safety protections for immigrant service workers,
+      highlighting the statutory gap between community bias concern and NY Penal Law § 485.05's
+      intentional protected-class selection standard where prosecutors filed no hate-crime charge
+      through December 7, 2026.
+    valid_edtf: "2026-12-05/2026-12-07"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: CORROBORATED_MULTI_SOURCE
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: HATE_CRIME_STATUTORY_ENHANCEMENT
+      outcome: ENHANCEMENT_NOT_CHARGED_DISCRETION
+      burden_of_proof: PROBABLE_CAUSE
+      jurisdiction_label: "Kings County District Attorney's Office & New York City Civic Record"
+      determination_date_edtf: "2026-12-07"
+      divergence_note: >-
+        Prosecutors stated Mr. Liang acted solely in self-defense and found insufficient admissible
+        evidence of racial selection under NY Penal Law § 485.05 at indictment stage, while civic
+        coalitions urged transparent bias review without asserting uncharged legal guilt.
+    supporting_span_keys:
+      - span_nyc_council_dec_5_brooklyn_bridge_memorial_march
+      - span_nyc_council_civic_calls_transparent_bias_inquiry_485_05
+      - span_jacky_liang_self_defense_bias_posture_and_dec_5_march
+      - span_ny_penal_485_05_hate_crime_selection_proof
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_ny_penal_485_05_and_raise_the_age_statutory_architecture
+    subject_entity_key: ny_raise_the_age_and_penal_485_05_statutes
+    predicate: CODIFIES_HATE_CRIME_SELECTION_PROOF_AND_AGE_DIFFERENTIATED_YOUTH_FAMILY_TRACKS
+    place_key: fort_hamilton_pkwy_borough_park_brooklyn_ny
+    summary_statement: >-
+      New York's statutory architecture combines Penal Law § 485.05—requiring proof beyond a
+      reasonable doubt that a defendant intentionally selected a victim in whole or in substantial
+      part because of protected race, national origin, or other enumerated status—with Raise the
+      Age CPL Article 722 / § 722.23 Youth Part jurisdiction for 16- and 17-year-old adolescent
+      offenders and Family Court Act Article 3 exclusive juvenile delinquency jurisdiction and
+      statutory minor confidentiality for 12-to-15-year-old respondents.
+    valid_edtf: "2000/2026"
+    epistemic_effective_edtf: "2000/2026"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: HISTORICAL_CONSENSUS
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    legal_determination:
+      applicable: false
+      proceeding_type: NONE
+      outcome: NOT_APPLICABLE
+      burden_of_proof: NOT_APPLICABLE
+      jurisdiction_label: "New York State Legislature (Consolidated Laws of New York)"
+      determination_date_edtf: "2000/2026"
+      divergence_note: >-
+        Enacted statutory framework governing New York hate-crime selection proof, Raise the Age
+        Youth Part routing, and Family Court Act juvenile delinquency confidentiality.
+    supporting_span_keys:
+      - span_ny_penal_485_05_hate_crime_selection_proof
+      - span_ny_cpl_722_raise_the_age_and_fca_art3_confidentiality
+    stewardship_communities:
+      - asian_american_historical_stewards
+
 relationships:
   - key: rel_yao_pan_ma_contrasts_with_guiying_ma_evidentiary_threshold
     from_entity_key: hate_crime_killing_of_yao_pan_ma_2021_2023
@@ -1762,6 +2062,98 @@ relationships:
       Georgia's June 2020 enactment of O.C.G.A. § 17-10-17, the state hate-crime enhancement statute
       subsequently invoked by Fulton County prosecutors in the March 2021 Atlanta spa shootings.
 
+  - key: rel_jacky_liang_governed_by_ny_penal_485_05_and_raise_the_age
+    from_entity_key: killing_of_jacky_jie_cai_liang_2026
+    to_entity_key: ny_raise_the_age_and_penal_485_05_statutes
+    relation_type: GOVERNED_BY_NY_RAISE_THE_AGE_AND_PENAL_485_05_FRAMEWORK
+    relationship_semantics: DIRECTLY_DOCUMENTED
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_jacky_liang_2026_youth_part_indictment_and_statutory_routing
+    valid_edtf: "2026-11-25/2026-12-08"
+    rationale: >-
+      Kings County's age-bifurcated routing of three strictly redacted minor respondents across
+      Supreme Court Youth Part (17-year-old) and Brooklyn Family Court (12- and 15-year-old
+      respondents) alongside its non-enhanced indictment posture directly operationalizes NY CPL
+      Article 722, Family Court Act Article 3, and NY Penal Law § 485.05.
+
+  - key: rel_jacky_liang_contrasts_with_christina_yuna_lee_nyc_non_bias_charges
+    from_entity_key: killing_of_jacky_jie_cai_liang_2026
+    to_entity_key: killing_of_christina_yuna_lee_2022_2024
+    relation_type: NYC_FATAL_NON_BIAS_ENHANCEMENT_PROSECUTORIAL_CONTRAST
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: SCOPE_DIVERGENCE
+    backing_assertion_key: asrt_jacky_liang_2026_civic_march_and_bias_threshold_debate
+    competing_assertion_key: asrt_christina_yuna_lee_2024_murder_plea_without_racial_enhancement
+    valid_edtf: "2022-02-13/2026-12-08"
+    rationale: >-
+      Compares two high-salience New York City fatal attacks on Asian Americans prosecuted without
+      racial NY Penal Law § 485.05 hate-crime enhancements—Christina Yuna Lee's closed 2024 adult
+      murder and sexually motivated burglary conviction (30 years to life) versus Jacky Liang's
+      active December 2026 split Youth Part and Family Court minor-redacted proceedings amid civic
+      calls for transparent bias inquiry.
+
+  - key: rel_jacky_liang_contrasts_with_yao_pan_ma_penal_485_05_threshold
+    from_entity_key: killing_of_jacky_jie_cai_liang_2026
+    to_entity_key: hate_crime_killing_of_yao_pan_ma_2021_2023
+    relation_type: NYC_CHINESE_CHEF_HATE_CRIME_CHARGING_THRESHOLD_CONTRAST
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: SCOPE_DIVERGENCE
+    backing_assertion_key: asrt_jacky_liang_2026_civic_march_and_bias_threshold_debate
+    competing_assertion_key: asrt_yao_pan_ma_2023_hate_crime_manslaughter_conviction
+    valid_edtf: "2021-04-23/2026-12-08"
+    rationale: >-
+      Contrasts two New York City fatal attacks on Chinese immigrant chefs evaluated under the same
+      NY Penal Law § 485.05 statute: East Harlem's Yao Pan Ma yielded a sworn guilty plea and
+      22-year prison sentence for first-degree manslaughter as a hate crime, whereas Brooklyn's
+      active December 2026 Youth Part and Family Court proceedings for Jacky Liang carry no charged
+      hate-crime enhancement at indictment stage for insufficient admissible proof of racial
+      selection.
+
+  - key: rel_jacky_liang_contrasts_with_guiying_ma_unenhanced_immigrant_homicide
+    from_entity_key: killing_of_jacky_jie_cai_liang_2026
+    to_entity_key: killing_of_guiying_ma_corona_2021_2023
+    relation_type: NYC_UNENHANCED_IMMIGRANT_HOMICIDE_PROCEDURAL_COMPARISON
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_jacky_liang_2026_assault_and_ocme_homicide_ruling
+    competing_assertion_key: asrt_guiying_ma_2023_base_manslaughter_without_bias_enhancement
+    valid_edtf: "2021-11-26/2026-12-08"
+    rationale: >-
+      Pairs two outer-borough fatal blunt-force head-trauma attacks on Chinese immigrants in New
+      York City—GuiYing Ma (Corona, Queens; closed 2023 base first-degree manslaughter plea for
+      20 years without Penal Law § 485.05 enhancement) and Jie Cai 'Jacky' Liang (Borough Park,
+      Brooklyn; active December 2026 split Youth Part and Family Court proceedings without bias
+      enhancement)—showing statutory proof-of-selection thresholds operating across both adult and
+      juvenile forums.
+
+  - key: rel_yao_pan_ma_adjudicated_under_ny_penal_485_05
+    from_entity_key: hate_crime_killing_of_yao_pan_ma_2021_2023
+    to_entity_key: ny_raise_the_age_and_penal_485_05_statutes
+    relation_type: ADJUDICATED_UNDER_NY_PENAL_485_05_HATE_CRIME_STATUTE
+    relationship_semantics: DIRECTLY_DOCUMENTED
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_yao_pan_ma_2023_hate_crime_manslaughter_conviction
+    valid_edtf: "2021-04-23/2023-03-31"
+    rationale: >-
+      Documents that Manhattan's January 12, 2023 guilty plea and March 31, 2023 22-year sentence
+      for the killing of Yao Pan Ma directly satisfied NY Penal Law § 485.05's intentional
+      protected-class selection requirement via sworn allocution on the record.
+
+  - key: rel_michelle_go_penal_485_05_non_charging_and_cpl_730_contrast
+    from_entity_key: killing_of_michelle_alyssa_go_2022_2026
+    to_entity_key: ny_raise_the_age_and_penal_485_05_statutes
+    relation_type: CONTRASTS_CPL_730_COMPETENCY_WITH_NY_PENAL_485_05_AND_YOUTH_PART
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: SCOPE_DIVERGENCE
+    backing_assertion_key: asrt_michelle_alyssa_go_cpl_730_and_imd_reform_2022_2026
+    competing_assertion_key: asrt_ny_penal_485_05_and_raise_the_age_statutory_architecture
+    valid_edtf: "2022-01-15/2026"
+    rationale: >-
+      Anchors the Manhattan Times Square subway killing of Michelle Alyssa Go—prosecuted without
+      NY Penal Law § 485.05 enhancement and routed through adult NY CPL Article 730 forensic
+      psychiatric unfitness commitment rather than CPL Article 722 Youth Part—to New York's
+      broader statutory framework governing bias charging and specialized non-standard forums.
+
 case_profiles:
   - key: cp_jacky_jie_cai_liang_brooklyn_2026
     event_entity_key: killing_of_jacky_jie_cai_liang_2026
@@ -1781,6 +2173,7 @@ case_profiles:
     capture_channels:
       - POLICE_OR_ADMINISTRATIVE_LEDGER
       - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
       - CONTEMPORANEOUS_PERIODICAL_PRESS
       - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
     affected_persons_lower: 1
@@ -1799,10 +2192,12 @@ case_profiles:
       independent_corroboration: OBSERVED_VERIFIED
       quantitative_context: OBSERVED_VERIFIED
     scope_and_completeness_note: >-
-      Active December 2026 multi-track case: all three minor respondents' names and initials are
-      strictly redacted under juvenile privacy law and research ethics; Youth Part murder
-      indictment (17-year-old) and Family Court juvenile delinquency tracks (12-year-old and
-      15-year-old) remain pending adjudication with presumption of innocence.
+      Active December 2026 multi-track case corroborated across four independent public institutional
+      records (Kings County DA, NYC OCME, New York Consolidated Laws, and NYC Council public civic
+      record): all three minor respondents' names and initials are strictly redacted under juvenile
+      privacy law and research ethics; Youth Part murder indictment (17-year-old) and Family Court
+      juvenile delinquency tracks (12-year-old and 15-year-old) remain pending adjudication under
+      presumption of innocence.
 
   - key: cp_vicha_ratanapakdee_sf_2021_2026
     event_entity_key: killing_of_vicha_ratanapakdee_2021_2026

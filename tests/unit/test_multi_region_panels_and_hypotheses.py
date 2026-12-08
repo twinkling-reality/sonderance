@@ -8,6 +8,7 @@ import hashlib
 import re
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pyarrow.parquet as pq
 import pytest
@@ -19,6 +20,7 @@ from sonderance.discovery import (
     materialize_cross_community_hypotheses,
 )
 from sonderance.discovery.catalog_hypotheses import CROSS_COMMUNITY_HYPOTHESIS_BLUEPRINTS
+from sonderance.discovery.connections import ConnectionClass
 from sonderance.dynamics.specs import MissingnessRegime, SourceModality
 from sonderance.ingestion.adapters.curated_corpus import load_foundational_public_domain_corpus
 from sonderance.ingestion.batch_manifests import (
@@ -26,20 +28,35 @@ from sonderance.ingestion.batch_manifests import (
     list_bundled_manifests,
     load_manifest_file,
 )
+from sonderance.ingestion.security import (
+    TIER_3_RESTRICTED_DOMAINS,
+    inspect_and_sanitize_archival_text,
+)
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.db import Base, build_engine, build_session_factory, init_fts5_if_sqlite
-from sonderance.kernel.epistemic import PublicationState
+from sonderance.kernel.epistemic import EvidentiaryStatus, PublicationState
+from sonderance.kernel.lineage import count_independent_provenance_chains
 from sonderance.kernel.models import (
     Assertion,
+    AssertionEvidenceLink,
+    AssertionRevision,
+    CaseClassificationProfile,
     ConnectionHypothesisRecord,
+    Entity,
+    HistoricalRelationship,
     LineageEdge,
     LineageNode,
+    R3ContemporaryCaseEnvelope,
+    SourceArtifact,
     StatisticalDataset,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MANIFESTS_DIR = REPO_ROOT / "src" / "sonderance" / "ingestion" / "manifests"
 MULTI_REGION_MANIFEST = MANIFESTS_DIR / "us_multi_region_municipal_bias_panels_2016_2026.yaml"
+CONTEMPORARY_R3_MANIFEST = (
+    MANIFESTS_DIR / "contemporary_multi_track_and_r3_cases_2001_2026.yaml"
+)
 MULTI_REGION_PARQUET = (
     MANIFESTS_DIR / "data" / "us_multi_region_municipal_bias_panels_2016_2026.parquet"
 )
@@ -294,14 +311,14 @@ def test_materialize_hypotheses_gracefully_skips_on_empty_and_partial_catalog(
     session_factory, cas = db_and_cas
 
     with session_factory() as session:
-        # 1. Empty database: skips all 6 blueprints cleanly without raising
+        # 1. Empty database: skips all 7 blueprints cleanly without raising
         empty_report = materialize_cross_community_hypotheses(session)
         assert isinstance(empty_report, CatalogHypothesisMaterializationReport)
-        assert empty_report.total_blueprints == 6
+        assert empty_report.total_blueprints == 7
         assert empty_report.created_count == 0
         assert empty_report.reused_count == 0
-        assert empty_report.skipped_missing_grounding_count == 6
-        assert len(empty_report.skipped_titles) == 6
+        assert empty_report.skipped_missing_grounding_count == 7
+        assert len(empty_report.skipped_titles) == 7
         assert len(empty_report.hypotheses) == 0
 
         # 2. Partial database (foundational corpus only, before bundled manifests):
@@ -309,12 +326,12 @@ def test_materialize_hypotheses_gracefully_skips_on_empty_and_partial_catalog(
         load_foundational_public_domain_corpus(session, cas)
         session.commit()
         partial_report = materialize_cross_community_hypotheses(session)
-        assert partial_report.total_blueprints == 6
+        assert partial_report.total_blueprints == 7
         assert (
             partial_report.created_count
             + partial_report.reused_count
             + partial_report.skipped_missing_grounding_count
-            == 6
+            == 7
         )
         assert partial_report.skipped_missing_grounding_count > 0
 
@@ -325,6 +342,7 @@ def test_materialize_cross_community_hypotheses_full_catalog_and_idempotency(
     session_factory, cas = db_and_cas
     bundled_paths = list_bundled_manifests()
     assert MULTI_REGION_MANIFEST in bundled_paths
+    assert CONTEMPORARY_R3_MANIFEST in bundled_paths
 
     with session_factory() as session:
         load_foundational_public_domain_corpus(session, cas)
@@ -337,22 +355,22 @@ def test_materialize_cross_community_hypotheses_full_catalog_and_idempotency(
         )
         assert baseline_hyp_count is not None and baseline_hyp_count >= 3
 
-        # Pass 1: materialize all 6 cross-community structural hypotheses
+        # Pass 1: materialize all 7 cross-community structural hypotheses
         report_first = materialize_cross_community_hypotheses(session)
         session.commit()
 
-        assert report_first.total_blueprints == 6
-        assert report_first.created_count == 6
+        assert report_first.total_blueprints == 7
+        assert report_first.created_count == 7
         assert report_first.reused_count == 0
         assert report_first.skipped_missing_grounding_count == 0
-        assert len(report_first.created_arks) == 6
+        assert len(report_first.created_arks) == 7
         assert len(report_first.reused_arks) == 0
-        assert len(report_first.hypotheses) == 6
+        assert len(report_first.hypotheses) == 7
 
         total_after_first = session.scalar(
             select(func.count()).select_from(ConnectionHypothesisRecord)
         )
-        assert total_after_first is not None and total_after_first >= 9
+        assert total_after_first is not None and total_after_first >= 10
 
         expected_titles = {bp.title for bp in CROSS_COMMUNITY_HYPOTHESIS_BLUEPRINTS}
         materialized_titles = {h.title for h in report_first.hypotheses}
@@ -398,13 +416,51 @@ def test_materialize_cross_community_hypotheses_full_catalog_and_idempotency(
             )
             assert edge_count == len(hyp.supporting_assertion_ids_json)
 
-        # Pass 2: strictly idempotent — 0 created, 6 reused, identical ARKs & row count
+        # Verify Jacky Liang is anchored into BOTH Hypothesis #6 and Hypothesis #7
+        jacky_entity = session.scalar(
+            select(Entity).where(Entity.canonical_label.like("%Jacky' Liang%"))
+        )
+        assert jacky_entity is not None
+        jacky_assertion_ids = {
+            str(a.id)
+            for a in session.scalars(
+                select(Assertion).where(
+                    Assertion.subject_entity_id == jacky_entity.id,
+                    Assertion.publication_state == PublicationState.PUBLISHED.value,
+                    Assertion.tombstoned_at.is_(None),
+                )
+            ).all()
+        }
+        assert len(jacky_assertion_ids) >= 4
+
+        hyp_by_title = {h.title: h for h in report_first.hypotheses}
+        hyp_6 = hyp_by_title[
+            "Federal Demographic Taxonomy Breaks & Dual-Modality Bias Measurement Divergence Arc (1997-2026)"
+        ]
+        hyp_7 = hyp_by_title[
+            "Statutory Hate-Crime Charging Divergence, Multi-Track Juvenile/Competency "
+            "Routing & Historical Sentencing Gaps (1982-2026)"
+        ]
+
+        assert hyp_6.to_entity_id == jacky_entity.id
+        assert jacky_assertion_ids & set(hyp_6.supporting_assertion_ids_json)
+
+        assert hyp_7.connection_class == ConnectionClass.INSTITUTIONAL_OR_LEGAL_LINEAGE.value
+        assert hyp_7.to_entity_id == jacky_entity.id
+        from_ent_7 = session.get(Entity, hyp_7.from_entity_id)
+        assert from_ent_7 is not None
+        assert "United States v. Ebens" in from_ent_7.canonical_label
+        assert jacky_assertion_ids & set(hyp_7.supporting_assertion_ids_json)
+        assert len(hyp_7.supporting_assertion_ids_json) >= 11
+        assert len(hyp_7.structural_divergences_json) >= 5
+
+        # Pass 2: strictly idempotent — 0 created, 7 reused, identical ARKs & row count
         report_second = materialize_cross_community_hypotheses(session)
         session.commit()
 
-        assert report_second.total_blueprints == 6
+        assert report_second.total_blueprints == 7
         assert report_second.created_count == 0
-        assert report_second.reused_count == 6
+        assert report_second.reused_count == 7
         assert report_second.skipped_missing_grounding_count == 0
         assert report_second.created_arks == ()
         assert report_second.reused_arks == report_first.created_arks
@@ -413,3 +469,170 @@ def test_materialize_cross_community_hypotheses_full_catalog_and_idempotency(
             select(func.count()).select_from(ConnectionHypothesisRecord)
         )
         assert total_after_second == total_after_first
+
+
+# ===========================================================================
+# PART C: CONTEMPORARY MULTI-TRACK R3 CORPUS — JACKY LIANG CORROBORATION,
+#         MINOR PRIVACY, AND 2-HOP NYC SUBGRAPH
+# ===========================================================================
+
+
+def test_contemporary_r3_manifest_jacky_liang_corroboration_privacy_and_subgraph(
+    db_and_cas: tuple[sessionmaker[Session], ContentAddressedStore],
+) -> None:
+    session_factory, cas = db_and_cas
+    assert CONTEMPORARY_R3_MANIFEST.is_file()
+
+    manifest = load_manifest_file(CONTEMPORARY_R3_MANIFEST)
+    assert manifest.manifest_slug == "contemporary-multi-track-and-r3-cases-2001-2026"
+    assert len(manifest.sources) >= 20
+    assert len(manifest.entities) >= 17
+    assert len(manifest.assertions) >= 20
+    assert len(manifest.relationships) >= 12
+
+    # Enforce Tier-3 restricted domain exclusion and zero CaMeL/living-PII flags across all sources
+    for src_spec in manifest.sources:
+        hostname = (urlsplit(src_spec.uri).hostname or "").lower().rstrip(".")
+        for restricted in TIER_3_RESTRICTED_DOMAINS:
+            assert hostname != restricted and not hostname.endswith(f".{restricted}")
+        scan = inspect_and_sanitize_archival_text(
+            src_spec.raw_text,
+            risk_tier=src_spec.risk_tier,
+        )
+        assert scan.injection_detected is False
+        assert scan.living_pii_detected is False
+
+    with session_factory() as session:
+        # Pass 1: clean ingestion with zero quarantined items
+        rep_first = execute_batch_manifest(session, cas, CONTEMPORARY_R3_MANIFEST)
+        session.commit()
+        assert rep_first.quarantined_count == 0
+        assert rep_first.ingested_count == rep_first.total_items
+        assert rep_first.skipped_idempotent_count == 0
+
+        # Pass 2: strictly idempotent with zero duplicates and zero quarantined items
+        rep_second = execute_batch_manifest(
+            session, cas, CONTEMPORARY_R3_MANIFEST, resume=True
+        )
+        session.commit()
+        assert rep_second.quarantined_count == 0
+        assert rep_second.ingested_count == 0
+        assert rep_second.skipped_idempotent_count == rep_second.total_items
+
+        # Verify Jacky Liang has >= 4 PUBLISHED assertions and >= 3 independent provenance chains
+        jacky_entity = session.scalar(
+            select(Entity).where(Entity.canonical_label.like("%Jacky' Liang%"))
+        )
+        assert jacky_entity is not None
+
+        jacky_assertions = list(
+            session.scalars(
+                select(Assertion).where(
+                    Assertion.subject_entity_id == jacky_entity.id,
+                    Assertion.publication_state == PublicationState.PUBLISHED.value,
+                    Assertion.tombstoned_at.is_(None),
+                )
+            ).all()
+        )
+        assert len(jacky_assertions) >= 4
+
+        all_jacky_span_ids: list[uuid.UUID] = []
+        split_track_assertion: Assertion | None = None
+        for asrt in jacky_assertions:
+            assert asrt.current_revision_id is not None
+            rev = session.get(AssertionRevision, asrt.current_revision_id)
+            assert rev is not None
+            assert rev.evidentiary_status == EvidentiaryStatus.CORROBORATED_MULTI_SOURCE.value
+            links = session.scalars(
+                select(AssertionEvidenceLink).where(
+                    AssertionEvidenceLink.assertion_revision_id == rev.id
+                )
+            ).all()
+            assert len(links) >= 2
+            all_jacky_span_ids.extend(link.evidence_span_id for link in links)
+            if (
+                asrt.predicate
+                == "PROSECUTED_ACROSS_SPLIT_YOUTH_PART_AND_FAMILY_COURT_WITHOUT_CURRENT_BIAS_ENHANCEMENT"
+            ):
+                split_track_assertion = asrt
+                assert (
+                    count_independent_provenance_chains(
+                        session, [link.evidence_span_id for link in links]
+                    )
+                    >= 4
+                )
+
+        assert split_track_assertion is not None
+        assert count_independent_provenance_chains(session, all_jacky_span_ids) >= 4
+
+        # Verify zero minor PII across R3 envelope, case profile, and corroborating sources
+        r3_env = session.scalar(
+            select(R3ContemporaryCaseEnvelope).where(
+                R3ContemporaryCaseEnvelope.event_entity_id == jacky_entity.id
+            )
+        )
+        assert r3_env is not None
+        assert r3_env.private_living_persons_redacted is True
+        assert r3_env.bias_motive_established_in_law is False
+        assert len(r3_env.official_charges_json) == 3
+        for charge in r3_env.official_charges_json:
+            assert charge.get("is_minor_respondent") is True
+            assert charge.get("presumed_innocent") is True
+            lower_keys = {str(k).strip().lower() for k in charge}
+            assert not (lower_keys & {"full_legal_name", "suspect_name", "minor_initials"})
+
+        case_profile = session.scalar(
+            select(CaseClassificationProfile).where(
+                CaseClassificationProfile.event_entity_id == jacky_entity.id
+            )
+        )
+        assert case_profile is not None
+        assert case_profile.redacted_dimension_count == 1
+        assert case_profile.observed_dimension_ratio >= 0.90
+
+        # Confirm the 3 new independent corroborating sources are persisted with official URIs
+        expected_uris = {
+            "https://www.nyc.gov/site/ocme/news/2026/december-5-2026-homicide-determination-jie-cai-liang",
+            "https://www.nysenate.gov/legislation/laws/PEN/485.05",
+            "https://council.nyc.gov/press/2026/12/05/brooklyn-bridge-memorial-march-jie-cai-jacky-liang-transit-safety/",
+        }
+        persisted_uris = set(
+            session.scalars(
+                select(SourceArtifact.uri).where(SourceArtifact.uri.in_(expected_uris))
+            ).all()
+        )
+        assert persisted_uris == expected_uris
+
+        # Verify 2-hop subgraph rooted at Jacky Liang has >= 6 nodes including NYC counterparts & statute
+        visited_ids: set[uuid.UUID] = {jacky_entity.id}
+        frontier_ids: set[uuid.UUID] = {jacky_entity.id}
+        for _ in range(2):
+            rels = session.scalars(
+                select(HistoricalRelationship).where(
+                    HistoricalRelationship.from_entity_id.in_(frontier_ids)
+                    | HistoricalRelationship.to_entity_id.in_(frontier_ids)
+                )
+            ).all()
+            next_ids: set[uuid.UUID] = set()
+            for rel in rels:
+                next_ids.add(rel.from_entity_id)
+                next_ids.add(rel.to_entity_id)
+            frontier_ids = next_ids - visited_ids
+            visited_ids |= next_ids
+
+        assert len(visited_ids) >= 6
+        subgraph_labels = {
+            ent.canonical_label
+            for ent in session.scalars(select(Entity).where(Entity.id.in_(visited_ids))).all()
+        }
+        for required_substring in (
+            "Jacky' Liang",
+            "Michelle Alyssa Go",
+            "Yao Pan Ma",
+            "GuiYing Ma",
+            "Christina Yuna Lee",
+            "New York Penal Law § 485.05",
+        ):
+            assert any(
+                required_substring in label for label in subgraph_labels
+            ), f"Expected 2-hop subgraph node matching {required_substring!r}, got {subgraph_labels}"

@@ -1,6 +1,6 @@
 """Cross-Community Falsifiable Hypothesis Discovery & Catalog Materialization Engine.
 
-Materializes deeply grounded, falsifiable `ConnectionHypothesisRecord` dossiers spanning
+Materializes seven deeply grounded, falsifiable `ConnectionHypothesisRecord` dossiers spanning
 Sonderance's multi-community archival, statutory, judicial, and statistical catalog.
 
 Every materialized hypothesis:
@@ -581,6 +581,129 @@ CROSS_COMMUNITY_HYPOTHESIS_BLUEPRINTS: tuple[_CrossCommunityHypothesisBlueprint,
         negative_control_spec=NegativeControlQuerySpec(
             comparable_entity_type="HISTORICAL_EVENT",
             temporal_window_edtf="1995/2026",
+        ),
+    ),
+    # -----------------------------------------------------------------------
+    # 7. Statutory Hate-Crime Charging Divergence, Multi-Track Juvenile/Competency Routing & Historical Sentencing Gaps (1982-2026)
+    # -----------------------------------------------------------------------
+    _CrossCommunityHypothesisBlueprint(
+        title=(
+            "Statutory Hate-Crime Charging Divergence, Multi-Track Juvenile/Competency "
+            "Routing & Historical Sentencing Gaps (1982-2026)"
+        ),
+        connection_class=ConnectionClass.INSTITUTIONAL_OR_LEGAL_LINEAGE,
+        from_entity_substring="United States v. Ebens",
+        to_entity_substring="Jacky' Liang",
+        supporting_entity_substrings=(
+            "United States v. Ebens",
+            "Balbir Singh Sodhi",
+            "Atlanta-Area Spa Shootings",
+            "Yao Pan Ma",
+            "GuiYing Ma",
+            "Michelle Alyssa Go",
+            "Christina Yuna Lee",
+            "Vicha Ratanapakdee",
+            "Buffalo Tops",
+            "Tree of Life",
+            "New York Penal Law § 485.05",
+            "Jacky' Liang",
+        ),
+        proposed_mechanism=(
+            "Across four decades from the 1982 killing of Vincent Chin and United States v. Ebens "
+            "(1986) through the November-December 2026 Brooklyn subway killing of Jie Cai 'Jacky' "
+            "Liang, statutory hate-crime charging outcomes and sentencing trajectories are governed "
+            "by interlocking legal-institutional bottlenecks rather than victim-community impact "
+            "alone: (a) narrow statutory proof-of-selection elements under federal (18 U.S.C. "
+            "§§ 245, 247, 249) and state (NY Penal Law §§ 485.05, 490.28; O.C.G.A. § 17-10-17) "
+            "regimes, which sustain bias convictions when direct slurs, sworn allocutions, or "
+            "ideological manifestos exist (Yao Pan Ma, Tree of Life, Buffalo Tops) while routing "
+            "factually salient killings without admissible selection proof into base-offense "
+            "prosecutions (Balbir Singh Sodhi pre-Shepard-Byrd, GuiYing Ma, Christina Yuna Lee, "
+            "Vicha Ratanapakdee, Cherokee County's Atlanta spa plea); and (b) statutory forum "
+            "bifurcation across dual federal/state dockets, county-line jurisdictional splits "
+            "(Cherokee vs. Fulton County), adult forensic psychiatric competency tracks (NY CPL "
+            "Article 730 in Michelle Alyssa Go), and age-differentiated Raise the Age Youth Part "
+            "versus confidential Family Court juvenile delinquency tracks (NY CPL Article 722 and "
+            "Family Court Act Article 3 in Jie Cai 'Jacky' Liang)."
+        ),
+        structural_divergences=(
+            (
+                "Statutory era and federal jurisdictional availability (1982-2026): United States v. "
+                "Ebens (1982-1987) turned on 18 U.S.C. § 245(b)(2)'s federally-protected-activity "
+                "requirement and Balbir Singh Sodhi (2001) predated the 2009 Matthew Shepard and "
+                "James Byrd Jr. Hate Crimes Prevention Act (18 U.S.C. § 249), whereas Tree of Life "
+                "(2018-2023) and Buffalo Tops (2022-2023) proceeded under post-2009 federal "
+                "§§ 247/249 statutes and New York's 2020 Penal Law § 490.28 hate-motivated "
+                "domestic terrorism law."
+            ),
+            (
+                "Admissible proof-of-selection threshold vs. uncharged base-offense convictions: "
+                "Yao Pan Ma (sworn NY Penal Law § 485.05 guilty-plea admission), Tree of Life "
+                "(explicit online antisemitic declarations), and Buffalo Tops (explicit racist "
+                "manifesto and ZIP-code selection) met statutory selection proof beyond a "
+                "reasonable doubt, whereas GuiYing Ma (20-year base manslaughter plea), Christina "
+                "Yuna Lee (30-to-life murder and sexually motivated burglary plea), Vicha "
+                "Ratanapakdee (jury acquittal on murder and elder abuse; involuntary manslaughter "
+                "conviction without bias charge), and Jacky Liang (no Penal Law § 485.05 charge "
+                "at December 7, 2026 indictment stage) diverged at prosecutorial screening."
+            ),
+            (
+                "Adult criminal dockets vs. psychiatric competency and Raise the Age juvenile "
+                "tracks: Adult defendants in Ebens, Sodhi, Yao Pan Ma, GuiYing Ma, Christina Yuna "
+                "Lee, Vicha Ratanapakdee, Tree of Life, and Buffalo Tops faced standard adult "
+                "criminal forums, whereas Michelle Alyssa Go's prosecution entered two years of "
+                "sealed NY CPL Article 730 inpatient psychiatric unfitness commitment and Jacky "
+                "Liang's 2026 case bifurcated across NY CPL Article 722 Supreme Court Youth Part "
+                "(17-year-old respondent) and confidential Family Court Act Article 3 delinquency "
+                "proceedings (12- and 15-year-old respondents with strict statutory minor redaction)."
+            ),
+            (
+                "Multi-county and dual-sovereignty forum splits vs. single-county charging: The "
+                "2021-2026 Atlanta-area spa shootings bifurcated across adjacent Georgia counties, "
+                "yielding a closed July 2021 non-bias malice-murder plea in Cherokee County "
+                "alongside Fulton County's contested pending O.C.G.A. § 17-10-17 race, national-"
+                "origin, and gender hate-crime notice, while Tree of Life and Buffalo Tops "
+                "mobilized federal civil-rights jurisdiction alongside or beyond state courts."
+            ),
+            (
+                "Premeditated ideological mass shootings vs. interpersonal transit and street "
+                "homicides: Tree of Life (11 murdered in a house of worship), Buffalo Tops (10 "
+                "murdered in a targeted supermarket), and the Atlanta-area spas (8 killed across "
+                "three workplaces) left extensive pre-attack digital or geographic planning trails, "
+                "whereas Vincent Chin, Yao Pan Ma, GuiYing Ma, Michelle Alyssa Go, Christina Yuna "
+                "Lee, Vicha Ratanapakdee, and Jacky Liang involved single-victim street, apartment, "
+                "or subway homicides where spontaneous escalation or unrecorded speech constrains "
+                "evidentiary proof."
+            ),
+            (
+                "Closed adjudicated judgments vs. active R3 proceedings under presumption of "
+                "innocence: Ebens, Sodhi, Yao Pan Ma, GuiYing Ma, Christina Yuna Lee, Vicha "
+                "Ratanapakdee, Tree of Life, and Buffalo Tops carry settled verdicts or sentences, "
+                "whereas Fulton County's Atlanta-spa trial, Michelle Alyssa Go's post-restoration "
+                "pretrial docket, and Jacky Liang's December 2026 Youth Part and Family Court "
+                "proceedings remain active R3 tracks strictly governed by presumption of innocence, "
+                "quadripartite fact/charge/motive/finding firewalls, and minor confidentiality."
+            ),
+        ),
+        falsification_criteria=(
+            "Falsified if comparative docket audits across state and federal homicide prosecutions "
+            "(1982-2026) show that statutory hate-crime charging rates, judicial sentencing "
+            "distributions, and forum routing remain invariant across (a) availability of explicit "
+            "verbal or documentary proof of protected-class selection, (b) federal vs. state "
+            "statutory jurisdiction, and (c) adult criminal vs. CPL Art. 730 competency vs. Raise "
+            "the Age / Family Court juvenile tracks."
+        ),
+        required_assumptions=(
+            "Published appellate opinions, DOJ civil-rights releases, district attorney filings, "
+            "OCME determinations, and consolidated New York statutes accurately document the "
+            "charging instruments, forum-routing rules, and dispositions across 1982-2026.",
+            "Comparing charging and sentencing divergence across closed judgments and active R3 "
+            "cases examines institutional legal funnels without asserting uncharged guilt, "
+            "equating adult and juvenile legal culpability, or disclosing minor respondent PII.",
+        ),
+        negative_control_spec=NegativeControlQuerySpec(
+            comparable_entity_type="HISTORICAL_EVENT",
+            temporal_window_edtf="1980/2026",
         ),
     ),
 )

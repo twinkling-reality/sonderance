@@ -155,8 +155,8 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
                 select(func.count()).select_from(BatchIngestionCheckpoint)
             ),
         }
-        assert counts_after_first["sources"] == 88
-        assert counts_after_first["assertions"] == 89
+        assert counts_after_first["sources"] == 91
+        assert counts_after_first["assertions"] == 93
         assert counts_after_first["crosswalks"] == 3
         assert counts_after_first["case_profiles"] == 68
         assert counts_after_first["r3_envelopes"] == 16
