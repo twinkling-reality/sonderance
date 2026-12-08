@@ -1,0 +1,205 @@
+# SONDERANCE — Societal Dynamics, Econometrics & Gated Forecasting Architecture
+
+**Status:** Canonical Quantitative & Causal Architecture Specification (Edition `2026.12`)  
+**Scope:** Observation-Process Modeling, Declarative Analytical AST (`sonderance.dynamics`), Prohibited Estimand & Ecological Fallacy Static Analysis, HRDAG Dark-Figure MSE, Manski Partial Identification, Empirical Bayes Shrinkage, `PELT` + 4-Gate Measurement Break Attribution, Credibility-Revolution Causal Inference & Sensitivity Bounds, 5-Stage `ForecastEligibilityGate`, and Quarantine of Societal World-Models / ABMs.
+
+---
+
+## 1. Fundamental Premise: Observed Counts Never Equal Latent Societal Prevalence
+
+Across historical lynching inventories, digitized newspapers, and contemporary police or community hate-incident registries, **observed event counts never equal true societal incidence**:
+
+$$Y^{\text{obs}}_{it} = g\!\left(Y^*_{it},\, p^{\text{report}}_{it},\, p^{\text{record}}_{it},\, \mathcal{A}_{it},\, \mathcal{B}_{it}\right)$$
+
+where $Y^*_{it}$ is latent true incidence in unit $i$ at time $t$, $p^{\text{report}}_{it} \in [0, 1]$ is survivor/witness reporting propensity, $p^{\text{record}}_{it} \in [0, 1]$ is institutional classification compliance, $\mathcal{A}_{it}$ is agency or archival coverage (e.g., FBI NIBRS participation or surviving digitized newspaper pages), and $\mathcal{B}_{it}$ is geographic boundary support.
+
+By Stoner, Economou, & Drummond Marques da Silva's (2019) **Poisson-Binomial Non-Identifiability Result**, marginalizing $Y^{\text{obs}}_{it} \mid Y^*_{it} \sim \text{Binomial}(Y^*_{it}, \pi_{it})$ over $Y^*_{it} \sim \text{Poisson}(\lambda_{it})$ yields $Y^{\text{obs}}_{it} \sim \text{Poisson}(\pi_{it}\lambda_{it})$: from a single administrative count series alone, true prevalence $\lambda_{it}$ and reporting rate $\pi_{it}$ are **mathematically unidentifiable**. For example, in the initial December 2022 FBI NIBRS-only release for 2021, law-enforcement participation dropped 21.8% to 64.8% U.S. population coverage (omitting NYPD, LAPD, and Chicago PD), creating an artifactual drop that reversed into an 11.6% national increase once supplemental SRS reports restored 91.1% coverage.
+
+The `sonderance.dynamics` engine enforces explicit observation-process modeling, partial identification, and strict methodological rungs ([`AnalyticalEpistemicRung`](../../src/sonderance/kernel/epistemic.py)) across [`StatisticalDataset`](../../src/sonderance/kernel/models.py), [`AnalyticalRun`](../../src/sonderance/kernel/models.py), and [`ForecastRegistration`](../../src/sonderance/kernel/models.py).
+
+---
+
+## 2. End-to-End Architecture & The 5-Rung Epistemic Ladder
+
+```mermaid
+flowchart TD
+    DS["StatisticalDataset (CAS Zstd Parquet + MNAR Metadata + Known Breaks)"]
+    AST["Declarative AnalyticalSpec AST (Zero exec/eval/pickle)"]
+    SA["Static Ethics & Epistemic Analyzer (validate_analytical_spec)"]
+    Rej["Hard Rejection: ProhibitedEstimandError / EcologicalFallacyError"]
+
+    subgraph Engine["sonderance.dynamics Deterministic Execution Kernels"]
+        M1["Measurement & Dark Figure: MSE (Chapman / Log-Linear) & Manski Bounds"]
+        M2["Longitudinal & Spatial: Clayton-Kaldor EB, Hawkes Ozaki O(N), PELT + 4-Gate Attribution"]
+        M3["Causal Inference: Callaway-Sant'Anna DR DiD & Synthetic DiD + Sensitivity Suite"]
+        M4["Forecasting: 5-Stage ForecastEligibilityGate + Rolling-Origin CV + Pre-Reg Ledger"]
+    end
+
+    Run["Immutable AnalyticalRun / ForecastRegistration + LineageNode (FRESH)"]
+
+    DS --> AST
+    AST --> SA
+    SA -->|"Violates P12 / Robinson 1950 / Rung Coherence"| Rej
+    SA -->|"Valid AST"| M1
+    SA -->|"Valid AST"| M2
+    SA -->|"Valid AST"| M3
+    SA -->|"Valid AST"| M4
+    M1 --> Run
+    M2 --> Run
+    M3 --> Run
+    M4 --> Run
+```
+
+### Enforceable 5-Rung Epistemic Ladder ([`AnalyticalEpistemicRung`](../../src/sonderance/kernel/epistemic.py))
+
+| Rung | Enum Value | Mathematical Object | Permitted Claims & Required Outputs | Maturity Classification |
+| :-: | :--- | :--- | :--- | :--- |
+| **1** | `RUNG_1_DESCRIPTIVE_OBSERVED` | $P(Y^{\text{obs}}, X \mid \mathcal{A})$ | Documented archival/administrative counts, coverage shares, Clayton-Kaldor EB smoothed rates, `PELT` breaks, MSE / Manski missingness bounds. | `Implemented and tested` |
+| **2** | `RUNG_2_CONDITIONAL_ASSOCIATION` | $\mathbb{E}[Y^{\text{obs}} \mid X=x]$ | Covariate-adjusted conditional associations and Hawkes intensity fits with **zero causal verbs**. | `Implemented and tested` |
+| **3** | `RUNG_3_PREDICTIVE_NOWCAST_FORECAST` | $P(Y_{t+h} \mid \mathcal{F}_t)$ | Out-of-sample predictive intervals gated by `ForecastEligibilityGate`, rolling-origin CRPS/Winkler scorecards, and `preregistration_sha256`. | `Implemented and tested` |
+| **4** | `RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL` | $\text{ATT}(g,t)$ or $[L_{\text{ATE}}, U_{\text{ATE}}]$ | Quasi-experimental causal estimates (`CallawaySantAnna`, `SyntheticDiD`, Manski treatment bounds) paired with mandatory omitted-confounder sensitivity bounds. | `Implemented and tested` |
+| **5** | `RUNG_5_GENERATIVE_SCENARIO_EXPLORATION` | $P_{\mathcal{M}}(S_{0:T} \mid \theta)$ | Stylized equation-based generative mechanism exploration in `SYNTHETIC://` namespace; barred from calendar-dated forecasting. | `Contract/schema established` (Quarantined) |
+
+---
+
+## 3. Declarative Analytical AST & Compile-Time Static Analyzer
+
+### 3.1 Zero-`exec()` Specification AST ([`src/sonderance/dynamics/specs.py`](../../src/sonderance/dynamics/specs.py))
+
+Arbitrary user or LLM Python scripts (`exec()`, `eval()`, `pickle`, `subprocess`) are strictly prohibited across Sonderance to prevent container escape, timing/steganographic microdata exfiltration, and silent $p$-hacking. Every quantitative job is submitted as a frozen Pydantic v2 [`AnalyticalSpec`](../../src/sonderance/dynamics/specs.py) containing a discriminated union `MethodSpec`:
+
+- `EBShrinkageConfig` (`method="eb_shrinkage"`)
+- `MSECaptureRecaptureConfig` (`method="mse_capture_recapture"`)
+- `ManskiBoundsConfig` (`method="manski_bounds"`)
+- `PeltBreaksConfig` (`method="pelt_breaks"`)
+- `HawkesContagionConfig` (`method="hawkes_contagion"`)
+- `CallawaySantAnnaDidConfig` (`method="callaway_santanna_did"`)
+- `SyntheticDidConfig` (`method="synthetic_did"`)
+
+Dataset ingestion passes through [`register_statistical_dataset()`](../../src/sonderance/dynamics/specs.py), which validates EDTF coverage (`parse_edtf`), enforces strictly positive population denominators ($P_{it} > 0$) and finite non-negative counts ($Y_{it} \ge 0$), defaults `missingness_regime` to Rubin's `MNAR`, writes Zstandard-compressed Apache Parquet into `CAS`, and registers a `DATASET` node in the Universal Lineage DAG.
+
+### 3.2 Prohibited Estimand & Ecological Fallacy Static Analyzer (`validate_analytical_spec`)
+
+Before any numerical solver executes, [`validate_analytical_spec()`](../../src/sonderance/dynamics/specs.py) enforces six deterministic compile-time gates:
+
+1. **AST Code-Token Purity Gate:** Rejects any specification containing `__import__`, `eval(`, `exec(`, `pickle.`, `subprocess.`, or `os.system`.
+2. **Individual Dangerousness & Recidivism Ban (`ProhibitedEstimandError`):** Hard-blocks `TargetInferentialLevel.INDIVIDUAL_RISK_SCORE` and individual threat/criminality propensity estimands.
+3. **Predictive Policing & Patrol Allocation Ban (`ProhibitedEstimandError`):** Following **Lum & Isaac (2016)**, hard-blocks `TargetInferentialLevel.PATROL_OR_ENFORCEMENT_ALLOCATION`, hotspot patrol routing, and tactical dispatch optimization due to runaway enforcement-feedback loops.
+4. **Demographic Criminality Proxy Ban (`ProhibitedEstimandError`):** Rejects specifications modeling racial, ethnic, or Indigenous membership as a proxy for criminality or inherent violence.
+5. **Ecological Fallacy Prohibition (`EcologicalFallacyError`):** Following **Robinson (1950)**, aggregate spatial correlations ($\rho_{\text{ecological}}$ across counties, states, tracts, or precincts) do not identify individual-level correlations ($\rho_{\text{individual}}$). Whenever `unit_of_analysis` is an aggregate geography and `target_inferential_level == INDIVIDUAL_BEHAVIOR_OR_MOTIVE`, compilation aborts with `ECOLOGICAL_FALLACY_VIOLATION`. Cross-level $2 \times 2$ accounting queries may report *only* **Duncan & Davis (1953)** deterministic nonparametric bounds:
+   $$\beta_{bi} \in \left[\max\!\left(0,\, \frac{T_i - (1 - X_i)}{X_i}\right),\; \min\!\left(1,\, \frac{T_i}{X_i}\right)\right]$$
+6. **Sen & Wasow (2016) "Bundle of Sticks" Causal Treatment Rule (`ProhibitedEstimandError`):** Following **Holland (1986)** and **Sen & Wasow (2016)**, immutable constitutive identity categories (`race`, `ethnicity`, `is_black`, `ancestry`) cannot enter a causal estimator (`RUNG_4`, `callaway_santanna_did`, `synthetic_did`, or Manski `treatment_effect`) as an unmediated counterfactual intervention unless paired with a concrete, manipulable `institutional_mechanism` (e.g., statutory poll-tax exposure, HOLC redlining grade, Rosenwald school funding, or audit perception signal). Descriptive estimators (`eb_shrinkage`, `mse_capture_recapture`, `pelt_breaks`) are also blocked from claiming `RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL`.
+
+---
+
+## 4. Dark-Figure MSE & Manski Partial-Identification Engine
+
+### 4.1 HRDAG Multiple Systems Estimation (`MSECaptureRecaptureConfig`)
+
+Following Patrick Ball, Kristian Lum, and Daniel Manrique-Vallier (HRDAG), historical lynching inventories (e.g., Tuskegee, NAACP, *Chicago Tribune*) and overlapping incident registries are modeled as incomplete capture histories $\boldsymbol{\omega} \in \{0, 1\}^K \setminus \{\mathbf{0}\}$ estimating the unobserved dark figure $n_{\mathbf{0}}$ ($N = n_{\text{obs}} + n_{\mathbf{0}}$):
+
+- **$K = 2$ Independent Lists (Chapman Bias-Corrected Petersen-Lincoln):**
+  $$\hat{N}_{\text{Chapman}} = \frac{(n_{1+} + 1)(n_{+1} + 1)}{n_{11} + 1} - 1$$
+- **$K = 3$ Overlapping Lists (Hierarchical Poisson Log-Linear GLM):** Fits interaction subsets under $\lambda_{123} = 0$ selected by `AICc` or `BIC`, estimating $\hat{n}_{000} = \exp(\hat{\lambda}_0)$ (with Bayesian latent-class Dirichlet Process `LCMCR` mapped for $K \ge 5$ heterogeneous lists).
+- **Mandatory MSE Failure-Mode Abstention Guards:** Sonderance blocks or flags point estimates whenever: (1) lists share wire-service referral dependence (`count_independent_provenance_chains == 1`, which biases 2-list $\hat{N}$ downward), (2) zero-overlap cells ($n_{11} = 0$ or contingency polytope separation) cause MLE divergence (`MSEUnidentifiableSparsityError`), (3) subpopulations have structurally zero capture probability across all lists ($\theta_k = 0$, scoping estimates strictly to the *catchable* universe), or (4) record-linkage uncertainty dominates cell counts.
+
+### 4.2 Manski Nonparametric Partial-Identification Bounds (`ManskiBoundsConfig`)
+
+Because racial terror and bias-crime reporting default to **Missing Not At Random (`MNAR`)**, multiple imputation (`MICE`) fabricates false precision. Following **Charles F. Manski's Law of Decreasing Credibility**, Sonderance computes exact closed-form identification intervals for bounded outcomes $Y \in [y_{\min}, y_{\max}]$:
+
+1. **Worst-Case Missingness & Reporting-Rate Bounds:** Under observed reporting share $p_R$ (or parameterized minimum ascertainment $\gamma \in \text{gamma\_grid}$):
+   $$\mathbb{E}[Y] \in \Big[\mathbb{E}[Y \mid R=1]p_R + y_{\min}(1 - p_R),\quad \mathbb{E}[Y \mid R=1]p_R + y_{\max}(1 - p_R)\Big]$$
+2. **Nested Treatment-Effect Bounds (`WC` $\supseteq$ `MTR` / `MTS` $\supseteq$ `MTR+MIV`):** Computes no-assumptions Worst-Case ATE bounds $[L_1^{\text{WC}} - U_0^{\text{WC}}, U_1^{\text{WC}} - L_0^{\text{WC}}]$ alongside optional **Monotone Treatment Response (`MTR`)**, **Monotone Treatment Selection (`MTS`)**, and **Monotone Instrumental Variable (`MIV`, Manski & Pepper 2000)** sharpenings, verified by property tests to obey strict set inclusion:
+   $$[L_{\text{MTR+MIV}},\, U_{\text{MTR+MIV}}] \;\subseteq\; [L_{\text{MTR}},\, U_{\text{MTR}}] \;\subseteq\; [L_{\text{WC}},\, U_{\text{WC}}]$$
+
+---
+
+## 5. Longitudinal Stabilization, Contagion & 4-Gate Measurement Break Attribution
+
+### 5.1 Clayton-Kaldor Empirical Bayes Small-Area Shrinkage (`EBShrinkageConfig`)
+
+Crude per-capita rates $r_i = Y_i / P_i$ explode in low-population counties ($\text{Var}(r_i \mid \theta_i) = \theta_i / P_i$). Modeling $Y_i \mid \theta_i \sim \text{Poisson}(E_i \theta_i)$ with baseline expected count $E_i = P_i \bar{r}$ and conjugate prior $\theta_i \sim \text{Gamma}(\nu, \alpha)$ yields exact posterior shrinkage:
+
+$$\hat{\theta}_i^{\text{EB}} = \frac{Y_i + \hat{\nu}}{E_i + \hat{\alpha}} = w_i \left(\frac{Y_i}{E_i}\right) + (1 - w_i)\left(\frac{\hat{\nu}}{\hat{\alpha}}\right), \qquad w_i = \frac{E_i}{E_i + \hat{\alpha}} \in (0, 1)$$
+
+Small-denominator units shrink smoothly toward the prior mean with honest wide Gamma credible intervals, while large-population jurisdictions retain their empirical rates ($w_i \to 1$). Spatial hierarchical **BYM2** (`Riebler et al. 2016`) and equal-area (`EPSG:5070`) pycnophylactic county boundary harmonization (`NHGIS` / `Eckert-Ferrara`) extend this backbone for multi-decade choropleths.
+
+### 5.2 Covariate-Adjusted Hawkes Contagion (`HawkesContagionConfig`)
+
+To avoid mistaking exogenous media/political shocks for endogenous copycat contagion, Sonderance evaluates the exact $O(N)$ **Ozaki (1979) recursive log-likelihood** for self-exciting intensity $\lambda^*(t) = \mu_0 + \mathbf{z}(t)^\top\boldsymbol{\eta} + \sum_{t_k < t}\alpha\beta e^{-\beta(t - t_k)}$ ($\alpha \in [0, 1)$), audited via Meyer/Ogata time-rescaling Kolmogorov-Smirnov tests against $\text{Exponential}(1)$ and compared against overdispersed Negative Binomial baselines.
+
+### 5.3 Exact `PELT` Segmentation & The 4-Gate Measurement Break Attribution Protocol (`PeltBreaksConfig`)
+
+Sonderance detects structural changepoints $\hat{\tau}$ in $O(T)$ expected time via **PELT (Killick et al. 2012)** using an exact exposure-weighted Poisson deviance cost $\mathcal{C}_{\text{Pois}}(y_{a:b}, E_{a:b})$. Crucially, **no detected changepoint is ever automatically labeled a substantive societal shift**; every $\hat{\tau}$ passes through a mandatory **4-Gate Measurement Attribution Protocol**:
+
+| Gate | Diagnostic Test | Classification Outcome |
+| :--- | :--- | :--- |
+| **Gate 1: Cataloged Metadata Alignment** | Cross-checks $[\hat{\tau}-1, \hat{\tau}+1]$ against `StatisticalDataset.known_measurement_breaks_json` (e.g., 1991 HCSA onset, 2021 SRS-to-NIBRS cutover, 1929 newspaper copyright cliff, 2022 CT planning-region switch). | Flags `KNOWN_ADMINISTRATIVE_REGIME_CHANGE` if aligned. |
+| **Gate 2: Coverage / Effort Ratio Invariance** | Tests whether `coverage_col` ($A_t$: agency population coverage or digitized page volume) jumps at $\hat{\tau}$ while coverage-adjusted rate $Y^{\text{obs}}_t / A_t$ remains continuous. | Classifies as `MEASUREMENT_COVERAGE_BREAK` (blocks naive trend narrative). |
+| **Gate 3: Negative-Control Falsification** | Tests whether an unrelated baseline series sharing the same observation instrument (`negative_control_col`, e.g., general property-crime filings or newspaper obituary counts) breaks simultaneously at $\hat{\tau}$. | Classifies as `INSTRUMENT_ARTIFACT_BREAK` if negative control co-jumps. |
+| **Gate 4: Cross-Modality Concordance** | Compares direction and magnitude at $\hat{\tau}$ against an independent observation modality (`corroborating_modality_col`, e.g., BJS NCVS survey or community self-reports). | Labels `CORROBORATED_SOCIETAL_SHIFT` *only* when independent modalities concord and Gates 1–3 clear; otherwise `AMBIGUOUS_REGIME_SHIFT`. |
+
+---
+
+## 6. Credibility-Revolution Causal Inference & Mandatory Sensitivity Suite
+
+### 6.1 Prohibition of Bare Staggered TWFE & Modern Estimators
+
+**Goodman-Bacon (2021)** proved that classic staggered Two-Way Fixed Effects ($Y_{it} = \alpha_i + \lambda_t + \beta^{\text{TWFE}} D_{it} + \varepsilon_{it}$) uses already-treated cohorts as controls for later-treated cohorts, assigning **negative weights** under dynamic treatment effects that can reverse the true sign of $\tau_{it}$. Sonderance restricts TWFE/Bacon decomposition strictly to diagnostic reporting and implements two modern heterogeneity-robust estimators:
+
+1. **Doubly Robust Staggered DiD (`CallawaySantAnnaDidConfig`, Callaway & Sant'Anna 2021):** Estimates disaggregated group-time effects $\text{ATT}_{\text{DR}}(g, t)$ combining outcome regression and propensity-score weighting against clean `never_treated` or `not_yet_treated` controls, aggregating into negative-weight-free event-study curves $\theta_{\text{es}}(e)$ with multiplier wild bootstrap simultaneous confidence bands.
+2. **Synthetic Difference-in-Differences (`SyntheticDidConfig`, Arkhangelsky et al. 2021):** Learns both regularized unit simplex weights $\hat{\omega}_i$ (aligning pre-treatment trajectories up to level shifts) and time simplex weights $\hat{\lambda}_t$ via constrained optimization, paired with donor-pool placebo or jackknife standard errors for single- or few-jurisdiction policy shocks (e.g., Alien Land Laws, state anti-lynching statutes, municipal civil-rights commissions).
+
+### 6.2 Mandatory Quantitative Sensitivity Suite (`AnalyticalRun.sensitivity_json`)
+
+Every observational `RUNG_4` causal run automatically computes and persists formal unmeasured-confounding diagnostics:
+
+- **Cinelli & Hazlett (2020) Omitted-Variable Robustness Values:** Computes partial $R^2_{Y \sim D \mid \mathbf{X}}$, point-estimate $\text{RV}_{q=1}$, and significance breakdown $\text{RV}_{q=1, \alpha=0.05}$ (the minimum equal partial $R^2$ an omitted confounder must share with both treatment and outcome to nullify significance).
+- **Rambachan & Roth (2023) HonestDiD Parallel-Trends Breakdown ($\bar{M}^*$):** Reports confidence sets under relative-magnitude post-treatment trend violations $|\delta_{t+1} - \delta_t| \le \bar{M} \max_{s < 0}|\delta_{s+1} - \delta_s|$ and identifies the breakdown value $\bar{M}^*$.
+- **VanderWeele & Ding (2017) $E$-Value & Rosenbaum $\Gamma$ Bounds:** Closed-form risk-ratio confounding threshold $E = \text{RR}^* + \sqrt{\text{RR}^*(\text{RR}^* - 1)}$ for count/rate models and matched-pair hidden-bias odds bounds $\Gamma$.
+
+---
+
+## 7. 5-Stage `ForecastEligibilityGate` & Pre-Registration Ledger
+
+Naively forecasting racial violence or administrative hate-crime counts produces uncalibrated, stigmatizing artifacts. Every projection request in Sonderance passes sequentially through the **5-Stage `ForecastEligibilityGate`** before persisting an immutable [`ForecastRegistration`](../../src/sonderance/kernel/models.py):
+
+```mermaid
+flowchart TD
+    Req["Forecast / Projection Request"] --> G1{"Gate 1: Ascertainment Identifiability (Audited p_t or MSE/Survey Anchor?)"}
+    G1 -->|"Fail"| A1["Abstain: GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS + Manski Bounds"]
+    G1 -->|"Pass"| G2{"Gate 2: Ethical Performativity & Stigma Screen (Safe Aggregate Scope?)"}
+    G2 -->|"Fail"| A2["Abstain: GATE_2_ETHICAL_PERFORMATIVITY_AND_STIGMA_RISK"]
+    G2 -->|"Pass"| G3{"Gate 3: Regime Stability & Sample Adequacy (T >= 24, Zero Unbridged Break, <=80% Zeros?)"}
+    G3 -->|"Fail"| A3["Abstain: GATE_3_STRUCTURAL_REGIME_OR_TAXONOMY_BREAK"]
+    G3 -->|"Pass"| G4{"Gate 4: Rolling-Origin Calibration (Beats Naive/Seasonal on CRPS & 80%/95% Coverage?)"}
+    G4 -->|"Fail"| A4["Abstain: GATE_4_FAILED_OUT_OF_SAMPLE_CALIBRATION"]
+    G4 -->|"Pass"| G5{"Gate 5: Point vs. Partial Identification"}
+    G5 -->|"Partial ID Only"| B5["Gate 5 Fallback: GATE_5_PARTIAL_IDENTIFICATION_ONLY (Manski Interval Brackets)"]
+    G5 -->|"Point-Identified (~10%)"| Pub["Pre-Register Calibrated Probabilistic Forecast (Quantile Intervals + Horizon Cap)"]
+```
+
+### Verification & Pre-Registration Guarantees
+
+1. **Abstention as a Primary Scientific Product (~90% of Naive Queries):** When any gate fails, `ForecastRegistration` records `eligibility_gate_passed = False`, `failed_gate_code`, `abstention_rationale`, and `manski_bounds_fallback_json`—surfacing via `AbstentionDiagnosticBlock` in `UnderstandingPlan` with zero fabricated Gaussian fan charts.
+2. **Zero-Leakage Rolling-Origin Cross-Validation:** Random $k$-fold CV is prohibited on temporal panels. Models are evaluated strictly via expanding-window rolling-origin splits against Random Walk with Drift, Seasonal Naive, and Exposure-Offset Poisson/NegBin baselines using **strictly proper scoring rules**: **Continuous Ranked Probability Score (`CRPS`)**, **Logarithmic Score (`LogS`)**, **Winkler Interval Score**, empirical 80%/95% coverage, and **Czado et al. (2009) randomized PIT**.
+3. **Cryptographic Pre-Registration (`preregistration_sha256`):** Commits `canonical_sha256` over `(dataset_id, parquet_sha256, model_spec_json, training_period, horizon_periods, forecast_intervals_json)` prior to realization so post-hoc model cherry-picking and data-vintage leakage are mathematically detectable.
+
+---
+
+## 8. Quarantine & Rejection of Ungrounded "Societal World-Models" and Racial Digital-Twin ABMs
+
+### 8.1 Scientific Rejection of LLM "Silicon Sampling" & Demographic Persona Twins
+
+Sonderance **categorically rejects** "AI societal world-models" that prompt LLMs to roleplay racial, ethnic, or Indigenous personas ("digital twins") to predict intergroup conflict or policy responses:
+
+- **Stereotype Amplification & Mode Collapse:** Autoregressive LLMs reproduce uncalibrated web-corpus caricatures while flattening within-group variance.
+- **Zero Structural Identification & Non-Reproducibility:** Prompt-driven persona simulations lack identifiable parameters, violate Manski's partial-identification discipline, and drift across model weight updates.
+
+### 8.2 Strict Quarantine Rules for Equation-Based Generative ABMs (Epstein 2006)
+
+Following **Joshua M. Epstein's *Generative Social Science* (2006)**, explicit mathematical Agent-Based Models (e.g., threshold collective action or network signaling) demonstrate *generative sufficiency*, **never** unique causal identification or point prediction (**equifinality**: multiple distinct micro-mechanisms can generate the same macro-pattern). Any generative scenario module in Sonderance is permanently quarantined under five invariants:
+
+1. **Mathematical State Vectors Only:** Zero LLM persona roleplay; agents are pure numerical state vectors driven by explicit equations and seeded `numpy.random.Generator(PCG64(seed))`.
+2. **Mandatory `SYNTHETIC://` & Rung 5 Isolation:** Tagged `RUNG_5_GENERATIVE_SCENARIO_EXPLORATION` and isolated via `assert_synthetic_allowed()` so simulated trajectories can never contaminate empirical `StatisticalDataset` queries.
+3. **Parameter-Space Bifurcation Sweeps Only:** Must report Sobol / Latin Hypercube sensitivity sweeps and equifinality caveats—never calendar-dated future forecasts.
