@@ -6,7 +6,9 @@ import uuid
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
-from sqlalchemy import select
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from sonderance import __version__
@@ -68,17 +70,25 @@ from sonderance.dynamics import (
 )
 from sonderance.ingestion import (
     ingest_extracted_candidates,
+    ingest_quarantined_multimodal_candidates,
     load_foundational_public_domain_corpus,
     persist_source_artifact,
     resolve_persona_clusters,
 )
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.citations import (
+    compute_merkle_root_and_proofs,
     create_publication_snapshot,
     execute_assertion_tombstone,
     generate_citation_bundle,
 )
-from sonderance.kernel.db import Base, build_engine, build_session_factory, init_fts5_if_sqlite
+from sonderance.kernel.db import (
+    Base,
+    build_engine,
+    build_session_factory,
+    init_fts5_if_sqlite,
+    init_postgres_search_if_postgresql,
+)
 from sonderance.kernel.edtf import parse_edtf, possibly_overlaps_or_cooccurs
 from sonderance.kernel.epistemic import PublicationState, RiskTier
 from sonderance.kernel.ids import (
@@ -92,20 +102,34 @@ from sonderance.kernel.jobs import (
     enqueue_job,
     request_job_cancellation,
 )
+from sonderance.kernel.lineage import (
+    count_independent_provenance_chains,
+    resolve_provenance_root_id,
+)
 from sonderance.kernel.models import (
     AnalyticalRun,
     Assertion,
     AssertionEvidenceLink,
     AssertionRevision,
     CommunityStewardshipPolicy,
+    ConnectionHypothesisRecord,
+    ContributionRecord,
+    ContributionReview,
     DurableJob,
     Entity,
     EntityAlias,
     EvidenceSpan,
     ForecastRegistration,
+    Place,
+    PlaceLocation,
+    PlaceRelation,
+    PublicationSnapshot,
+    R3ContemporaryCaseEnvelope,
     ResearchTask,
+    SkosConcept,
     SourceArtifact,
     StatisticalDataset,
+    SynthesisArtifact,
 )
 from sonderance.kernel.stewardship import (
     evaluate_two_lattice_stewardship,
@@ -113,6 +137,8 @@ from sonderance.kernel.stewardship import (
 )
 from sonderance.understanding import (
     DeterministicUnderstandingCompiler,
+    DisclosureDepth,
+    UnderstandingPlan,
     UnderstandingQuery,
     resolve_understanding_plan,
 )
@@ -191,6 +217,7 @@ def create_app(
     if auto_create_schema:
         Base.metadata.create_all(engine)
         init_fts5_if_sqlite(engine)
+        init_postgres_search_if_postgresql(engine)
     session_factory = build_session_factory(engine)
     cas = ContentAddressedStore(cfg.cas_dir)
 
@@ -201,6 +228,20 @@ def create_app(
             "Versioned, evidence-grounded historical knowledge, societal dynamics, "
             "partial-identification econometrics, and polycentric community stewardship."
         ),
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(cfg.cors_origins),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=[
+            "*",
+            "Content-Type",
+            "X-Steward-Communities",
+            "X-Steward-Roles",
+            "X-Acknowledge-Trauma-Gate",
+        ],
+        expose_headers=["ETag", "Link"],
     )
     app.state.container = AppStateContainer(
         settings=cfg,
@@ -429,6 +470,71 @@ def create_app(
                 "injection_detected": batch.security_scan.injection_detected,
                 "matched_patterns": list(batch.security_scan.matched_patterns),
                 "living_pii_detected": batch.security_scan.living_pii_detected,
+            },
+        }
+
+    @app.post("/api/v1/sources/{source_id}/extract-multimodal")
+    def extract_source_multimodal_candidates(
+        source_id: uuid.UUID,
+        req: ExtractCandidatesRequest,
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        src = session.get(SourceArtifact, source_id)
+        if src is None:
+            raise HTTPException(status_code=404, detail="SourceArtifact not found")
+        subj = session.get(Entity, req.subject_entity_id) if req.subject_entity_id else None
+        mm_res = ingest_quarantined_multimodal_candidates(
+            session,
+            src,
+            subject_entity=subj,
+            default_subject_label=req.default_subject_label,
+            default_valid_edtf=req.default_valid_edtf,
+            detect_relations=req.detect_relations,
+        )
+        return {
+            "source_id": str(mm_res.source_id),
+            "extracted_span_count": len(mm_res.evidence_spans),
+            "rejected_ungrounded_count": mm_res.rejected_ungrounded_count,
+            "ocr_degradation": {
+                "ocr_legibility_score": mm_res.ocr_degradation.ocr_legibility_score,
+                "glyph_confusion_anomaly_rate": mm_res.ocr_degradation.glyph_confusion_anomaly_rate,
+                "broken_token_ratio": mm_res.ocr_degradation.broken_token_ratio,
+                "requires_diplomatic_human_transcription": (
+                    mm_res.ocr_degradation.requires_diplomatic_human_transcription
+                ),
+            },
+            "span_alignments": [
+                {
+                    "iiif_xywh": al.iiif_xywh,
+                    "iiif_region_crop_uri": al.iiif_region_crop_uri,
+                    "line_iiif_xywhs": list(al.line_iiif_xywhs),
+                    "char_start": al.char_start,
+                    "char_end": al.char_end,
+                    "mean_word_confidence": al.mean_word_confidence,
+                    "matched_word_count": al.matched_word_count,
+                }
+                for al in mm_res.span_alignments
+            ],
+            "candidate_assertions": [
+                {
+                    "assertion_id": str(a.id),
+                    "ark_id": a.ark_id,
+                    "publication_state": a.publication_state,
+                    "predicate": a.predicate,
+                    "object_value": a.object_value_json,
+                }
+                for a in mm_res.assertions
+            ],
+            "security_scan": {
+                "ocr_injection_detected": mm_res.ocr_security_scan.injection_detected,
+                "vlm_quarantined_events": [
+                    {
+                        "channel": ev.channel,
+                        "matched_patterns": list(ev.matched_patterns),
+                        "detail": ev.detail,
+                    }
+                    for ev in mm_res.vlm_security_events
+                ],
             },
         }
 
@@ -1452,6 +1558,819 @@ def create_app(
             "id": str(job.id),
             "status": job.status,
             "cancel_requested": job.cancel_requested,
+        }
+
+    @app.get("/api/v1/understand/{plan_id}")
+    def get_persisted_understanding_plan(
+        plan_id: uuid.UUID,
+        response: Response,
+        depth: DisclosureDepth = Query(default=DisclosureDepth.CONTEXTUAL),
+        session: Session = Depends(get_db_session),
+        cas_store: ContentAddressedStore = Depends(get_cas),
+        container: AppStateContainer = Depends(get_container),
+        caller: CallerStewardshipContext = Depends(get_caller_context),
+    ) -> dict[str, Any]:
+        syn = session.get(SynthesisArtifact, plan_id)
+        if syn is None:
+            raise HTTPException(status_code=404, detail="SynthesisArtifact not found")
+        plan = UnderstandingPlan.model_validate(syn.plan_payload_json)
+        resolved = resolve_understanding_plan(
+            session,
+            plan,
+            cas=cas_store,
+            requested_depth=depth,
+            caller_communities=caller.communities,
+            caller_roles=caller.roles,
+            allow_synthetic=container.settings.allow_synthetic_records,
+        )
+        response.headers["ETag"] = f'"{resolved.response_sha256}"'
+        return resolved.model_dump(mode="json")
+
+    # -----------------------------------------------------------------------
+    # 9. Primary-Source Witness Drawer, Gazetteer, Vocabulary & Edition Audit
+    # -----------------------------------------------------------------------
+    def _serialize_span_witness(
+        session: Session,
+        span: EvidenceSpan,
+        src: SourceArtifact,
+        *,
+        stance: str = "SUPPORTS",
+    ) -> dict[str, Any]:
+        root_id = resolve_provenance_root_id(session, src.id)
+        root_src = session.get(SourceArtifact, root_id) if root_id != src.id else None
+        return {
+            "span_id": str(span.id),
+            "span_ark": span.ark_id,
+            "stance": stance,
+            "exact_quote": span.exact_quote,
+            "prefix_context": span.prefix_context,
+            "suffix_context": span.suffix_context,
+            "char_start": span.char_start,
+            "char_end": span.char_end,
+            "iiif_canvas_uri": span.iiif_canvas_uri,
+            "iiif_xywh": span.iiif_xywh,
+            "is_uncertain_transcription": span.is_uncertain_transcription,
+            "contains_harmful_historical_language": span.contains_harmful_historical_language,
+            "translation_en": span.translation_en,
+            "span_sha256": span.span_sha256,
+            "source": {
+                "id": str(src.id),
+                "ark_id": src.ark_id,
+                "uri": src.uri,
+                "title": src.title,
+                "source_type": src.source_type,
+                "holding_institution": src.holding_institution,
+                "reported_edtf": src.reported_edtf,
+                "copyright_status_uri": src.copyright_status_uri,
+                "tk_bc_labels": list(src.tk_bc_labels_json or []),
+                "stewardship_communities": list(src.stewardship_communities_json or []),
+                "risk_tier": src.risk_tier,
+                "content_sha256": src.content_sha256,
+                "language_code": src.language_code,
+                "ocr_legibility_score": src.ocr_legibility_score,
+                "provenance_chain_root_id": str(src.provenance_chain_root_id)
+                if src.provenance_chain_root_id
+                else None,
+                "provenance_root_ark": root_src.ark_id if root_src is not None else src.ark_id,
+                "provenance_root_title": root_src.title if root_src is not None else src.title,
+                "metadata": src.metadata_json,
+            },
+        }
+
+    def _trauma_or_stewardship_denial_response(
+        *,
+        ark_id: str,
+        risk_tier: str,
+        denial_reason: str | None,
+        requires_trauma_gate: bool,
+        acknowledged_trauma_gate: bool,
+        attribution_notices: tuple[str, ...],
+        active_tk_bc_labels: tuple[str, ...],
+    ) -> JSONResponse:
+        is_trauma_block = requires_trauma_gate and not acknowledged_trauma_gate
+        code = "TRAUMA_CONTENT_GATE_REQUIRED" if is_trauma_block else "STEWARDSHIP_ACCESS_DENIED"
+        return JSONResponse(
+            status_code=403,
+            content={
+                "error": {
+                    "code": code,
+                    "message": denial_reason or "Access restricted by stewardship policy.",
+                    "ark_id": ark_id,
+                    "risk_tier": risk_tier,
+                    "requires_trauma_content_gate": requires_trauma_gate,
+                    "attribution_notices": list(attribution_notices),
+                    "active_tk_bc_labels": list(active_tk_bc_labels),
+                }
+            },
+        )
+
+    @app.get("/api/v1/spans/{span_id}")
+    def get_evidence_span_detail(
+        span_id: uuid.UUID,
+        session: Session = Depends(get_db_session),
+        caller: CallerStewardshipContext = Depends(get_caller_context),
+    ) -> Any:
+        span = session.get(EvidenceSpan, span_id)
+        if span is None:
+            raise HTTPException(status_code=404, detail="EvidenceSpan not found")
+        src = session.get(SourceArtifact, span.source_id)
+        if src is None or src.tombstoned_at is not None:
+            return generate_citation_bundle(session, ark_id=span.ark_id)
+
+        dec = evaluate_two_lattice_stewardship(
+            session,
+            stewardship_communities=list(src.stewardship_communities_json or []),
+            tk_bc_labels=list(src.tk_bc_labels_json or []),
+            risk_tier=src.risk_tier,
+            source_type=src.source_type,
+            caller_communities=set(caller.communities),
+            caller_roles=set(caller.roles),
+            caller_acknowledged_trauma_gate=caller.acknowledged_trauma_gate,
+        )
+        if not dec.allowed_for_caller:
+            return _trauma_or_stewardship_denial_response(
+                ark_id=span.ark_id,
+                risk_tier=src.risk_tier,
+                denial_reason=dec.denial_reason,
+                requires_trauma_gate=dec.requires_trauma_content_gate,
+                acknowledged_trauma_gate=caller.acknowledged_trauma_gate,
+                attribution_notices=dec.combined_attribution_notices,
+                active_tk_bc_labels=dec.active_tk_bc_labels,
+            )
+
+        linked_revs = session.scalars(
+            select(AssertionRevision)
+            .join(
+                AssertionEvidenceLink,
+                AssertionEvidenceLink.assertion_revision_id == AssertionRevision.id,
+            )
+            .where(AssertionEvidenceLink.evidence_span_id == span.id)
+        ).all()
+        linked_assertions: list[dict[str, Any]] = []
+        for r in linked_revs:
+            a = session.get(Assertion, r.assertion_id)
+            if (
+                a is not None
+                and a.tombstoned_at is None
+                and a.publication_state == PublicationState.PUBLISHED.value
+            ):
+                linked_assertions.append(
+                    {
+                        "assertion_id": str(a.id),
+                        "ark_id": a.ark_id,
+                        "revision_ark_id": r.ark_id,
+                        "predicate": a.predicate,
+                        "summary_statement": r.summary_statement,
+                        "valid_edtf": r.valid_edtf,
+                        "epistemic_state": r.epistemic_vector_json,
+                    }
+                )
+
+        return {
+            "kind": "EVIDENCE_SPAN",
+            "ark_id": span.ark_id,
+            "witness": _serialize_span_witness(session, span, src),
+            "linked_assertions": linked_assertions,
+            "stewardship": {
+                "effective_access_level": dec.effective_access_level,
+                "requires_trauma_content_gate": dec.requires_trauma_content_gate,
+                "public_accountability_floor_applied": dec.public_accountability_floor_applied,
+                "attribution_notices": list(dec.combined_attribution_notices),
+                "active_tk_bc_labels": list(dec.active_tk_bc_labels),
+            },
+            "citation_bundle": generate_citation_bundle(session, ark_id=src.ark_id),
+        }
+
+    @app.get("/api/v1/evidence/by-ark")
+    def get_evidence_dossier_by_ark(
+        ark: str = Query(..., min_length=8),
+        session: Session = Depends(get_db_session),
+        caller: CallerStewardshipContext = Depends(get_caller_context),
+    ) -> Any:
+        """Resolve any ARK (assertion, revision, span, source, entity, dataset, run, forecast)
+        into a unified primary-source Evidence Drawer dossier + 5D epistemic badge + citations.
+        """
+        # 1. EvidenceSpan ARK
+        span = session.scalar(select(EvidenceSpan).where(EvidenceSpan.ark_id == ark))
+        if span is not None:
+            return get_evidence_span_detail(span.id, session=session, caller=caller)
+
+        # 2. Assertion or AssertionRevision ARK
+        rev = session.scalar(select(AssertionRevision).where(AssertionRevision.ark_id == ark))
+        asrt = (
+            session.get(Assertion, rev.assertion_id)
+            if rev is not None
+            else session.scalar(select(Assertion).where(Assertion.ark_id == ark))
+        )
+        if asrt is not None:
+            if asrt.tombstoned_at is not None:
+                return {
+                    "kind": "TOMBSTONED_ASSERTION",
+                    "ark_id": ark,
+                    "citation_bundle": generate_citation_bundle(session, ark_id=asrt.ark_id),
+                }
+            target_rev = (
+                rev
+                if rev is not None
+                else (
+                    session.get(AssertionRevision, asrt.current_revision_id)
+                    if asrt.current_revision_id is not None
+                    else None
+                )
+            )
+            if target_rev is None:
+                raise HTTPException(status_code=404, detail="AssertionRevision not found")
+
+            links = session.scalars(
+                select(AssertionEvidenceLink).where(
+                    AssertionEvidenceLink.assertion_revision_id == target_rev.id
+                )
+            ).all()
+            tk_labels: list[str] = []
+            communities: list[str] = list(asrt.stewardship_communities_json or [])
+            risk_tiers: list[str] = [asrt.risk_tier]
+            source_types: set[str] = set()
+            witnesses: list[dict[str, Any]] = []
+            span_ids: list[uuid.UUID] = []
+
+            for lnk in links:
+                sp = session.get(EvidenceSpan, lnk.evidence_span_id)
+                if sp is None:
+                    continue
+                src = session.get(SourceArtifact, sp.source_id)
+                if src is None or src.tombstoned_at is not None:
+                    continue
+                span_ids.append(sp.id)
+                risk_tiers.append(src.risk_tier)
+                source_types.add(src.source_type)
+                for lbl in src.tk_bc_labels_json or []:
+                    if lbl not in tk_labels:
+                        tk_labels.append(lbl)
+                for comm in src.stewardship_communities_json or []:
+                    if comm not in communities:
+                        communities.append(comm)
+                witnesses.append(_serialize_span_witness(session, sp, src, stance=lnk.stance))
+
+            rank_map = {
+                RiskTier.R0_PUBLIC_ARCHIVAL.value: 0,
+                RiskTier.R1_HISTORICAL_INTERPRETATION.value: 1,
+                RiskTier.R2_SENSITIVE_TRAUMA_OR_CULTURAL.value: 2,
+                RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL.value: 3,
+            }
+            eff_risk = max(risk_tiers, key=lambda r: rank_map.get(r, 0))
+            eff_src_type = next(iter(source_types)) if len(source_types) == 1 else None
+            dec = evaluate_two_lattice_stewardship(
+                session,
+                stewardship_communities=communities,
+                tk_bc_labels=tk_labels,
+                risk_tier=eff_risk,
+                source_type=eff_src_type,
+                caller_communities=set(caller.communities),
+                caller_roles=set(caller.roles),
+                caller_acknowledged_trauma_gate=caller.acknowledged_trauma_gate,
+            )
+            if not dec.allowed_for_caller:
+                return _trauma_or_stewardship_denial_response(
+                    ark_id=ark,
+                    risk_tier=eff_risk,
+                    denial_reason=dec.denial_reason,
+                    requires_trauma_gate=dec.requires_trauma_content_gate,
+                    acknowledged_trauma_gate=caller.acknowledged_trauma_gate,
+                    attribution_notices=dec.combined_attribution_notices,
+                    active_tk_bc_labels=dec.active_tk_bc_labels,
+                )
+
+            subj = session.get(Entity, asrt.subject_entity_id)
+            obj = session.get(Entity, asrt.object_entity_id) if asrt.object_entity_id else None
+            place = session.get(Place, asrt.place_id) if asrt.place_id else None
+            indep_chains = count_independent_provenance_chains(session, span_ids) if span_ids else 0
+
+            return {
+                "kind": "ASSERTION",
+                "ark_id": ark,
+                "assertion": {
+                    **_serialize_assertion_detail(
+                        session,
+                        asrt,
+                        target_rev,
+                        stewardship_notices=dec.combined_attribution_notices,
+                    ),
+                    "subject_label": subj.canonical_label if subj else None,
+                    "object_label": obj.canonical_label if obj else None,
+                    "place_name": place.canonical_name if place else None,
+                    "independent_provenance_chain_count": indep_chains,
+                    "epistemic_effective_edtf": target_rev.epistemic_effective_edtf,
+                },
+                "witnesses": witnesses,
+                "stewardship": {
+                    "effective_access_level": dec.effective_access_level,
+                    "requires_trauma_content_gate": dec.requires_trauma_content_gate,
+                    "public_accountability_floor_applied": dec.public_accountability_floor_applied,
+                    "attribution_notices": list(dec.combined_attribution_notices),
+                    "active_tk_bc_labels": list(dec.active_tk_bc_labels),
+                },
+                "citation_bundle": generate_citation_bundle(session, ark_id=target_rev.ark_id),
+            }
+
+        # 3. SourceArtifact ARK
+        src_obj = session.scalar(select(SourceArtifact).where(SourceArtifact.ark_id == ark))
+        if src_obj is not None:
+            if src_obj.tombstoned_at is not None:
+                return {
+                    "kind": "TOMBSTONED_SOURCE",
+                    "ark_id": ark,
+                    "citation_bundle": generate_citation_bundle(session, ark_id=src_obj.ark_id),
+                }
+            dec = evaluate_two_lattice_stewardship(
+                session,
+                stewardship_communities=list(src_obj.stewardship_communities_json or []),
+                tk_bc_labels=list(src_obj.tk_bc_labels_json or []),
+                risk_tier=src_obj.risk_tier,
+                source_type=src_obj.source_type,
+                caller_communities=set(caller.communities),
+                caller_roles=set(caller.roles),
+                caller_acknowledged_trauma_gate=caller.acknowledged_trauma_gate,
+            )
+            if not dec.allowed_for_caller:
+                return _trauma_or_stewardship_denial_response(
+                    ark_id=ark,
+                    risk_tier=src_obj.risk_tier,
+                    denial_reason=dec.denial_reason,
+                    requires_trauma_gate=dec.requires_trauma_content_gate,
+                    acknowledged_trauma_gate=caller.acknowledged_trauma_gate,
+                    attribution_notices=dec.combined_attribution_notices,
+                    active_tk_bc_labels=dec.active_tk_bc_labels,
+                )
+            src_spans = session.scalars(
+                select(EvidenceSpan).where(EvidenceSpan.source_id == src_obj.id)
+            ).all()
+            return {
+                "kind": "SOURCE",
+                "ark_id": ark,
+                "witnesses": [_serialize_span_witness(session, sp, src_obj) for sp in src_spans],
+                "source": {
+                    "id": str(src_obj.id),
+                    "ark_id": src_obj.ark_id,
+                    "uri": src_obj.uri,
+                    "title": src_obj.title,
+                    "source_type": src_obj.source_type,
+                    "holding_institution": src_obj.holding_institution,
+                    "reported_edtf": src_obj.reported_edtf,
+                    "copyright_status_uri": src_obj.copyright_status_uri,
+                    "tk_bc_labels": list(src_obj.tk_bc_labels_json or []),
+                    "content_sha256": src_obj.content_sha256,
+                    "raw_text": src_obj.raw_text,
+                    "ocr_legibility_score": src_obj.ocr_legibility_score,
+                },
+                "stewardship": {
+                    "effective_access_level": dec.effective_access_level,
+                    "requires_trauma_content_gate": dec.requires_trauma_content_gate,
+                    "public_accountability_floor_applied": dec.public_accountability_floor_applied,
+                    "attribution_notices": list(dec.combined_attribution_notices),
+                    "active_tk_bc_labels": list(dec.active_tk_bc_labels),
+                },
+                "citation_bundle": generate_citation_bundle(session, ark_id=src_obj.ark_id),
+            }
+
+        # 4. Fallback to any other citable ARK (Dataset, Run, Forecast, Snapshot, Entity)
+        bundle = generate_citation_bundle(session, ark_id=ark)
+        return {
+            "kind": "CITABLE_ARTIFACT",
+            "ark_id": ark,
+            "witnesses": [],
+            "citation_bundle": bundle,
+        }
+
+    @app.get("/api/v1/places")
+    def list_places(
+        limit: int = Query(default=100, ge=1, le=500),
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        places = session.scalars(
+            select(Place).order_by(Place.canonical_name.asc()).limit(limit)
+        ).all()
+        place_by_id = {p.id: p for p in places}
+        items: list[dict[str, Any]] = []
+        for pl in places:
+            locs = session.scalars(
+                select(PlaceLocation).where(PlaceLocation.place_id == pl.id)
+            ).all()
+            rels = session.scalars(
+                select(PlaceRelation).where(
+                    (PlaceRelation.child_place_id == pl.id)
+                    | (PlaceRelation.parent_place_id == pl.id)
+                )
+            ).all()
+            items.append(
+                {
+                    "id": str(pl.id),
+                    "ark_id": pl.ark_id,
+                    "canonical_name": pl.canonical_name,
+                    "feature_class": pl.feature_class,
+                    "attested_names": pl.attested_names_json,
+                    "locations": [
+                        {
+                            "id": str(loc.id),
+                            "spatial_precision": loc.spatial_precision,
+                            "uncertainty_radius_meters": loc.uncertainty_radius_meters,
+                            "latitude": loc.latitude,
+                            "longitude": loc.longitude,
+                            "geojson_geometry": loc.geojson_geometry,
+                            "valid_edtf": loc.valid_edtf,
+                        }
+                        for loc in locs
+                    ],
+                    "relations": [
+                        {
+                            "id": str(rel.id),
+                            "child_place_id": str(rel.child_place_id),
+                            "child_name": (
+                                place_by_id[rel.child_place_id].canonical_name
+                                if rel.child_place_id in place_by_id
+                                else None
+                            ),
+                            "parent_place_id": str(rel.parent_place_id),
+                            "parent_name": (
+                                place_by_id[rel.parent_place_id].canonical_name
+                                if rel.parent_place_id in place_by_id
+                                else None
+                            ),
+                            "relation_type": rel.relation_type,
+                            "valid_edtf": rel.valid_edtf,
+                        }
+                        for rel in rels
+                    ],
+                }
+            )
+        return {"items": items, "count": len(items)}
+
+    @app.get("/api/v1/vocabulary")
+    def list_vocabulary_concepts(
+        scheme_code: str | None = None,
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        stmt = select(SkosConcept).order_by(SkosConcept.pref_label_en.asc())
+        if scheme_code:
+            stmt = stmt.where(SkosConcept.scheme_code == scheme_code)
+        concepts = session.scalars(stmt).all()
+        items: list[dict[str, Any]] = []
+        for sc in concepts:
+            safe_labels = [
+                lbl
+                for lbl in (sc.labels_xl_json or [])
+                if lbl.get("lexical_role") != "DEROGATORY_HISTORICAL_SLUR"
+            ]
+            has_hidden_slur = any(
+                lbl.get("lexical_role") == "DEROGATORY_HISTORICAL_SLUR"
+                for lbl in (sc.labels_xl_json or [])
+            )
+            items.append(
+                {
+                    "id": str(sc.id),
+                    "ark_id": sc.ark_id,
+                    "scheme_code": sc.scheme_code,
+                    "concept_slug": sc.concept_slug,
+                    "pref_label_en": sc.pref_label_en,
+                    "scope_note": sc.scope_note,
+                    "labels_xl": safe_labels,
+                    "indexes_hidden_archival_exonyms": has_hidden_slur,
+                }
+            )
+        return {"items": items, "count": len(items)}
+
+    @app.get("/api/v1/connections")
+    def list_connections(
+        status: str | None = None,
+        limit: int = Query(default=50, ge=1, le=200),
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        stmt = select(ConnectionHypothesisRecord).order_by(
+            ConnectionHypothesisRecord.created_at.desc()
+        )
+        if status:
+            stmt = stmt.where(ConnectionHypothesisRecord.status == status)
+        rows = session.scalars(stmt.limit(limit)).all()
+        items: list[dict[str, Any]] = []
+        for rec in rows:
+            from_ent = session.get(Entity, rec.from_entity_id)
+            to_ent = session.get(Entity, rec.to_entity_id)
+            sup_arks: list[str] = []
+            for aid_str in rec.supporting_assertion_ids_json or []:
+                try:
+                    a_obj = session.get(Assertion, uuid.UUID(str(aid_str)))
+                    if a_obj is not None:
+                        sup_arks.append(a_obj.ark_id)
+                except ValueError:
+                    continue
+            con_arks: list[str] = []
+            for cid_str in rec.contradicting_assertion_ids_json or []:
+                try:
+                    c_obj = session.get(Assertion, uuid.UUID(str(cid_str)))
+                    if c_obj is not None:
+                        con_arks.append(c_obj.ark_id)
+                except ValueError:
+                    continue
+            items.append(
+                {
+                    "id": str(rec.id),
+                    "ark_id": rec.ark_id,
+                    "connection_class": rec.connection_class,
+                    "from_entity_id": str(rec.from_entity_id),
+                    "from_entity_label": from_ent.canonical_label if from_ent else "Unknown",
+                    "to_entity_id": str(rec.to_entity_id),
+                    "to_entity_label": to_ent.canonical_label if to_ent else "Unknown",
+                    "title": rec.title,
+                    "proposed_mechanism": rec.proposed_mechanism,
+                    "supporting_assertion_ids": rec.supporting_assertion_ids_json,
+                    "supporting_assertion_arks": sup_arks,
+                    "contradicting_assertion_ids": rec.contradicting_assertion_ids_json,
+                    "contradicting_assertion_arks": con_arks,
+                    "structural_divergences": rec.structural_divergences_json,
+                    "negative_control_summary": rec.negative_control_summary_json,
+                    "falsification_criteria": rec.falsification_criteria,
+                    "required_assumptions": rec.required_assumptions_json,
+                    "status": rec.status,
+                    "created_at": rec.created_at.isoformat(),
+                }
+            )
+        return {"items": items, "count": len(items)}
+
+    @app.get("/api/v1/dynamics/runs")
+    def list_analysis_runs(
+        dataset_id: uuid.UUID | None = None,
+        method_family: str | None = None,
+        limit: int = Query(default=50, ge=1, le=200),
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        stmt = select(AnalyticalRun).order_by(AnalyticalRun.created_at.desc())
+        if dataset_id is not None:
+            stmt = stmt.where(AnalyticalRun.dataset_id == dataset_id)
+        if method_family is not None:
+            stmt = stmt.where(AnalyticalRun.method_family == method_family.upper())
+        runs = session.scalars(stmt.limit(limit)).all()
+        return {
+            "count": len(runs),
+            "items": [
+                {
+                    "id": str(r.id),
+                    "ark_id": r.ark_id,
+                    "dataset_id": str(r.dataset_id),
+                    "research_question": r.research_question,
+                    "method_family": r.method_family,
+                    "epistemic_rung": r.epistemic_rung,
+                    "spec_sha256": r.spec_sha256,
+                    "canonical_sha256": r.canonical_sha256,
+                    "freshness_status": r.freshness_status,
+                    "stale_reason": r.stale_reason_json,
+                    "estimates": r.estimates_json,
+                    "uncertainty": r.uncertainty_json,
+                    "sensitivity": r.sensitivity_json,
+                    "diagnostics": r.diagnostics_json,
+                    "limitations": r.limitations_json,
+                    "created_at": r.created_at.isoformat(),
+                }
+                for r in runs
+            ],
+        }
+
+    @app.get("/api/v1/dynamics/forecasts")
+    def list_forecasts(
+        dataset_id: uuid.UUID | None = None,
+        limit: int = Query(default=50, ge=1, le=200),
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        stmt = select(ForecastRegistration).order_by(ForecastRegistration.preregistered_at.desc())
+        if dataset_id is not None:
+            stmt = stmt.where(ForecastRegistration.dataset_id == dataset_id)
+        rows = session.scalars(stmt.limit(limit)).all()
+        return {
+            "count": len(rows),
+            "items": [
+                {
+                    "id": str(fc.id),
+                    "ark_id": fc.ark_id,
+                    "dataset_id": str(fc.dataset_id),
+                    "target_quantity": fc.target_quantity,
+                    "geographic_scope": fc.geographic_scope,
+                    "training_period": fc.training_period,
+                    "horizon_periods": fc.horizon_periods,
+                    "eligibility_gate_passed": fc.eligibility_gate_passed,
+                    "failed_gate_code": fc.failed_gate_code,
+                    "abstention_rationale": fc.abstention_rationale,
+                    "preregistration_sha256": fc.preregistration_sha256,
+                    "backtest_metrics": fc.backtest_metrics_json,
+                    "forecast_intervals": fc.forecast_intervals_json,
+                    "manski_bounds_fallback": fc.manski_bounds_fallback_json,
+                    "invalidation_conditions": fc.invalidation_conditions_json,
+                    "limitations": fc.limitations_json,
+                    "freshness_status": fc.freshness_status,
+                }
+                for fc in rows
+            ],
+        }
+
+    @app.get("/api/v1/community/contributions")
+    def list_contributions(
+        status: str | None = None,
+        limit: int = Query(default=50, ge=1, le=200),
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        stmt = select(ContributionRecord).order_by(ContributionRecord.submitted_at.desc())
+        if status:
+            stmt = stmt.where(ContributionRecord.status == status)
+        rows = session.scalars(stmt.limit(limit)).all()
+        items: list[dict[str, Any]] = []
+        for rec in rows:
+            revs = session.scalars(
+                select(ContributionReview)
+                .where(ContributionReview.contribution_id == rec.id)
+                .order_by(ContributionReview.reviewed_at.asc())
+            ).all()
+            items.append(
+                {
+                    "id": str(rec.id),
+                    "ark_id": rec.ark_id,
+                    "contribution_type": rec.contribution_type,
+                    "research_task_id": str(rec.research_task_id) if rec.research_task_id else None,
+                    "contributor_id": rec.contributor_id,
+                    "contributor_affiliation": rec.contributor_affiliation,
+                    "risk_tier": rec.risk_tier,
+                    "status": rec.status,
+                    "incorporated_object_ark": rec.incorporated_object_ark,
+                    "submitted_at": rec.submitted_at.isoformat(),
+                    "reviews": [
+                        {
+                            "id": str(rv.id),
+                            "reviewer_id": rv.reviewer_id,
+                            "decision": rv.decision,
+                            "evidentiary_rationale": rv.evidentiary_rationale,
+                            "reviewer_expertise_tags": rv.reviewer_expertise_tags_json,
+                            "preserve_as_plural_disagreement": rv.preserve_as_plural_disagreement,
+                            "reviewed_at": rv.reviewed_at.isoformat(),
+                        }
+                        for rv in revs
+                    ],
+                }
+            )
+        return {"items": items, "count": len(items)}
+
+    @app.get("/api/v1/community/r3-cases")
+    def list_r3_cases(
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        rows = session.scalars(
+            select(R3ContemporaryCaseEnvelope).order_by(
+                R3ContemporaryCaseEnvelope.disposition_last_verified_at.desc()
+            )
+        ).all()
+        items: list[dict[str, Any]] = []
+        for env in rows:
+            ent = session.get(Entity, env.event_entity_id)
+            items.append(
+                {
+                    "id": str(env.id),
+                    "event_entity_id": str(env.event_entity_id),
+                    "event_ark_id": ent.ark_id if ent else None,
+                    "event_label": ent.canonical_label if ent else "Contemporary Case",
+                    "documented_event_summary": env.documented_event_summary,
+                    "official_charges": env.official_charges_json,
+                    "alleged_motives": env.alleged_motives_json,
+                    "adjudicated_findings": env.adjudicated_findings_json,
+                    "bias_motive_established_in_law": env.bias_motive_established_in_law,
+                    "private_living_persons_redacted": env.private_living_persons_redacted,
+                    "disposition_last_verified_at": env.disposition_last_verified_at.isoformat(),
+                }
+            )
+        return {"items": items, "count": len(items)}
+
+    @app.get("/api/v1/community/stewardship-policies")
+    def list_stewardship_policies(
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        rows = session.scalars(
+            select(CommunityStewardshipPolicy).order_by(
+                CommunityStewardshipPolicy.community_slug.asc()
+            )
+        ).all()
+        return {
+            "count": len(rows),
+            "items": [
+                {
+                    "id": str(p.id),
+                    "community_slug": p.community_slug,
+                    "community_name": p.community_name,
+                    "access_level": p.access_level,
+                    "require_trauma_content_gate": p.require_trauma_content_gate,
+                    "forbid_generative_training": p.forbid_generative_training,
+                    "required_attribution_notice": p.required_attribution_notice,
+                    "preferred_terminology_scheme": p.preferred_terminology_scheme,
+                }
+                for p in rows
+            ],
+        }
+
+    @app.get("/api/v1/snapshots")
+    def list_snapshots(
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        snaps = session.scalars(
+            select(PublicationSnapshot).order_by(PublicationSnapshot.published_at.desc())
+        ).all()
+        return {
+            "count": len(snaps),
+            "items": [
+                {
+                    "id": str(s.id),
+                    "ark_id": s.ark_id,
+                    "edition_tag": s.edition_tag,
+                    "title": s.title,
+                    "merkle_root_sha256": s.merkle_root_sha256,
+                    "leaf_count": len(s.leaf_commitments_json),
+                    "responsible_contributors": s.responsible_contributors_json,
+                    "license_uri": s.license_uri,
+                    "published_at": s.published_at.isoformat(),
+                }
+                for s in snaps
+            ],
+        }
+
+    @app.get("/api/v1/snapshots/{snapshot_id}/verify")
+    def verify_snapshot_merkle_endpoint(
+        snapshot_id: uuid.UUID,
+        session: Session = Depends(get_db_session),
+    ) -> dict[str, Any]:
+        snap = session.get(PublicationSnapshot, snapshot_id)
+        if snap is None:
+            raise HTTPException(status_code=404, detail="PublicationSnapshot not found")
+        commitments = [
+            str(item.get("salted_commitment_hex") or item["commitment_hex"])
+            for item in snap.leaf_commitments_json
+        ]
+        recomputed_root, _ = compute_merkle_root_and_proofs(commitments)
+        return {
+            "id": str(snap.id),
+            "ark_id": snap.ark_id,
+            "edition_tag": snap.edition_tag,
+            "stored_merkle_root_sha256": snap.merkle_root_sha256,
+            "recomputed_merkle_root_sha256": recomputed_root,
+            "verified": recomputed_root == snap.merkle_root_sha256,
+            "leaf_count": len(commitments),
+        }
+
+    @app.get("/api/v1/edition/summary")
+    def get_edition_summary(
+        session: Session = Depends(get_db_session),
+        container: AppStateContainer = Depends(get_container),
+    ) -> dict[str, Any]:
+        pub_assertions = int(
+            session.scalar(
+                select(func.count(Assertion.id)).where(
+                    Assertion.publication_state == PublicationState.PUBLISHED.value,
+                    Assertion.tombstoned_at.is_(None),
+                )
+            )
+            or 0
+        )
+        sources_count = int(
+            session.scalar(
+                select(func.count(SourceArtifact.id)).where(SourceArtifact.tombstoned_at.is_(None))
+            )
+            or 0
+        )
+        spans_count = int(session.scalar(select(func.count(EvidenceSpan.id))) or 0)
+        entities_count = int(
+            session.scalar(select(func.count(Entity.id)).where(Entity.tombstoned_at.is_(None)))
+            or 0
+        )
+        places_count = int(session.scalar(select(func.count(Place.id))) or 0)
+        datasets_count = int(session.scalar(select(func.count(StatisticalDataset.id))) or 0)
+        runs_count = int(session.scalar(select(func.count(AnalyticalRun.id))) or 0)
+        forecasts_count = int(session.scalar(select(func.count(ForecastRegistration.id))) or 0)
+        hypotheses_count = int(
+            session.scalar(select(func.count(ConnectionHypothesisRecord.id))) or 0
+        )
+        open_tasks_count = int(
+            session.scalar(
+                select(func.count(ResearchTask.id)).where(ResearchTask.status == "OPEN")
+            )
+            or 0
+        )
+        return {
+            "edition_tag": container.settings.edition_tag,
+            "llm_provider": container.settings.llm_provider,
+            "database_dialect": container.engine.dialect.name,
+            "counts": {
+                "sources": sources_count,
+                "evidence_spans": spans_count,
+                "entities": entities_count,
+                "places": places_count,
+                "published_assertions": pub_assertions,
+                "statistical_datasets": datasets_count,
+                "analytical_runs": runs_count,
+                "forecast_registrations": forecasts_count,
+                "connection_hypotheses": hypotheses_count,
+                "open_research_tasks": open_tasks_count,
+            },
         }
 
     return app

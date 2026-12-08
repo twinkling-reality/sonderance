@@ -148,8 +148,46 @@ def test_durable_job_queue_lifecycle_and_api_contracts(
         },
     )
     assert snap.status_code == 201
+    snap_verify = client.get(f"/api/v1/snapshots/{snap.json()['id']}/verify")
+    assert snap_verify.status_code == 200
+    assert snap_verify.json()["verified"] is True
+    assert snap_verify.json()["leaf_count"] == 2
     snap_cite = client.get("/api/v1/citations", params={"ark": snap.json()["ark_id"]})
     assert snap_cite.status_code == 200
+
+    # 2b. Compile persisted UnderstandingPlan, revise a cited assertion, and verify live STALE_DEPENDENCY banner
+    u_plan = client.post(
+        "/api/v1/understand",
+        json={
+            "query_text": "Trace verified historical lineage and primary witnesses",
+            "modality_hint": "relational",
+            "disclosure_depth": "contextual",
+            "focal_entity_id": ents[0]["id"],
+        },
+    )
+    assert u_plan.status_code == 200
+    plan_id = u_plan.json()["plan"]["plan_id"]
+    cited_ids = [
+        aid
+        for run in u_plan.json()["plan"]["narrative_runs"]
+        for aid in run.get("assertion_ids", [])
+    ]
+    assert len(cited_ids) >= 1
+    cited_asrt = next(a for a in assertions if a["id"] == cited_ids[0])
+    rev_resp = client.post(
+        f"/api/v1/assertions/{cited_ids[0]}/revise",
+        json={
+            "updated_summary_statement": cited_asrt["summary_statement"],
+            "revised_by": "lineage_audit_steward",
+            "reviewed_by": "editorial_board",
+            "change_rationale": "Archival collation check for lineage staleness test",
+        },
+    )
+    assert rev_resp.status_code == 200
+    stale_plan = client.get(f"/api/v1/understand/{plan_id}", params={"depth": "contextual"})
+    assert stale_plan.status_code == 200
+    assert stale_plan.json()["freshness_banner"]["status"] == "STALE_DEPENDENCY"
+    assert stale_plan.json()["freshness_banner"]["warning_active"] is True
 
     # 3. Verify CLI export & eval entrypoints
     monkeypatch.setenv("SONDERANCE_DATABASE_URL", db_url)

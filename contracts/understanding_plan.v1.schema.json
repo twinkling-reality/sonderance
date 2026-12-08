@@ -1,0 +1,1289 @@
+{
+  "$defs": {
+    "AbstentionDiagnosticBlock": {
+      "additionalProperties": false,
+      "description": "Methodological abstention diagnostic returned when ForecastEligibilityGate blocks projection.",
+      "properties": {
+        "block_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Block Id",
+          "type": "string"
+        },
+        "block_type": {
+          "const": "abstention_diagnostic",
+          "default": "abstention_diagnostic",
+          "title": "Block Type",
+          "type": "string"
+        },
+        "failed_gate": {
+          "enum": [
+            "GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS",
+            "GATE_2_ETHICAL_PERFORMATIVITY_AND_STIGMA_RISK",
+            "GATE_3_STRUCTURAL_REGIME_OR_TAXONOMY_BREAK",
+            "GATE_4_FAILED_OUT_OF_SAMPLE_CALIBRATION",
+            "GATE_5_PARTIAL_IDENTIFICATION_ONLY"
+          ],
+          "title": "Failed Gate",
+          "type": "string"
+        },
+        "fallback_bounds_block_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fallback Bounds Block Id"
+        },
+        "formal_obstruction_summary": {
+          "$ref": "#/$defs/AnchoredTextRun"
+        },
+        "min_disclosure_depth": {
+          "$ref": "#/$defs/DisclosureDepth",
+          "default": "summary"
+        },
+        "requested_target_description": {
+          "minLength": 1,
+          "title": "Requested Target Description",
+          "type": "string"
+        },
+        "unlock_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Unlock Requirements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "block_id",
+        "failed_gate",
+        "requested_target_description",
+        "formal_obstruction_summary",
+        "unlock_requirements"
+      ],
+      "title": "AbstentionDiagnosticBlock",
+      "type": "object"
+    },
+    "AnchoredTextRun": {
+      "additionalProperties": false,
+      "description": "Factual prose segment strictly anchored to verified assertions, spans, or run metrics.",
+      "properties": {
+        "assertion_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Assertion Ids",
+          "type": "array"
+        },
+        "epistemic_status": {
+          "$ref": "#/$defs/EpistemicBadge"
+        },
+        "evidence_span_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Span Ids",
+          "type": "array"
+        },
+        "metric_tokens": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MetricTokenPointer"
+          },
+          "title": "Metric Tokens",
+          "type": "array"
+        },
+        "min_disclosure_depth": {
+          "$ref": "#/$defs/DisclosureDepth",
+          "default": "summary"
+        },
+        "segment_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "template_text": {
+          "minLength": 1,
+          "title": "Template Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "template_text",
+        "epistemic_status"
+      ],
+      "title": "AnchoredTextRun",
+      "type": "object"
+    },
+    "ChannelEncoding": {
+      "additionalProperties": false,
+      "description": "Aesthetic-free semantic encoding of a verified column onto a visual channel.",
+      "properties": {
+        "denominator_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Denominator Note"
+        },
+        "field": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "semantic_type": {
+          "enum": [
+            "quantitative_measure",
+            "quantitative_rate_per_capita",
+            "temporal_instant",
+            "temporal_fuzzy_bound",
+            "nominal_category",
+            "ordinal_era",
+            "spatial_geometry_id",
+            "epistemic_stance"
+          ],
+          "title": "Semantic Type",
+          "type": "string"
+        },
+        "unit_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Label"
+        }
+      },
+      "required": [
+        "field",
+        "semantic_type"
+      ],
+      "title": "ChannelEncoding",
+      "type": "object"
+    },
+    "CrossViewSelection": {
+      "additionalProperties": false,
+      "description": "Declarative Mosaic/Vega-Lite-style interaction coupling across views.",
+      "properties": {
+        "bound_field": {
+          "minLength": 1,
+          "title": "Bound Field",
+          "type": "string"
+        },
+        "selection_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Selection Id",
+          "type": "string"
+        },
+        "source_block_id": {
+          "minLength": 1,
+          "title": "Source Block Id",
+          "type": "string"
+        },
+        "target_block_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Target Block Ids",
+          "type": "array"
+        },
+        "trigger_kind": {
+          "enum": [
+            "temporal_brush",
+            "entity_focus",
+            "spatial_region_select",
+            "sensitivity_slider"
+          ],
+          "title": "Trigger Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "selection_id",
+        "trigger_kind",
+        "source_block_id",
+        "target_block_ids",
+        "bound_field"
+      ],
+      "title": "CrossViewSelection",
+      "type": "object"
+    },
+    "DataBindingRef": {
+      "additionalProperties": false,
+      "description": "Declarative pointer to an immutable Kernel dataset, analytical run, or verified query.\n\nStrictly forbids raw inline numeric arrays (`extra=\"forbid\"`) so an LLM planner can never\nfabricate chart series, regression coefficients, or confidence bands.",
+      "properties": {
+        "binding_id": {
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "title": "Binding Id",
+          "type": "string"
+        },
+        "expected_content_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Expected Content Sha256",
+          "type": "string"
+        },
+        "filters": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FilterPredicate"
+          },
+          "title": "Filters",
+          "type": "array"
+        },
+        "projected_fields": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Projected Fields",
+          "type": "array"
+        },
+        "source_kind": {
+          "enum": [
+            "statistical_dataset_version",
+            "analytical_run_table",
+            "forecast_registration_bounds",
+            "temporal_assertion_query",
+            "spatial_assertion_query",
+            "entity_lineage_subgraph",
+            "contestation_evidence_matrix"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "spatial_crosswalk_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spatial Crosswalk Id"
+        },
+        "target_artifact_id": {
+          "format": "uuid",
+          "title": "Target Artifact Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "binding_id",
+        "source_kind",
+        "target_artifact_id",
+        "expected_content_sha256",
+        "projected_fields"
+      ],
+      "title": "DataBindingRef",
+      "type": "object"
+    },
+    "DisclosureDepth": {
+      "description": "Monotonic four-tier progressive disclosure hierarchy.",
+      "enum": [
+        "summary",
+        "contextual",
+        "scholarly",
+        "raw_evidence"
+      ],
+      "title": "DisclosureDepth",
+      "type": "string"
+    },
+    "EpistemicBadge": {
+      "description": "Top-level and segment-level epistemic status badges.",
+      "enum": [
+        "corroborated",
+        "contested",
+        "single_source_provisional",
+        "partially_identified_bounds",
+        "hypothesis_under_test",
+        "methodological_abstention"
+      ],
+      "title": "EpistemicBadge",
+      "type": "string"
+    },
+    "EvidentiaryDisputeBlock": {
+      "additionalProperties": false,
+      "description": "First-class representation of contested claims and conflicting primary witnesses.",
+      "properties": {
+        "block_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Block Id",
+          "type": "string"
+        },
+        "block_type": {
+          "const": "evidentiary_dispute",
+          "default": "evidentiary_dispute",
+          "title": "Block Type",
+          "type": "string"
+        },
+        "comparison_axes": {
+          "items": {
+            "enum": [
+              "primary_witness_proximity",
+              "institutional_custody_bias",
+              "corroborating_span_count",
+              "contradicting_span_count",
+              "temporal_recording_lag"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Comparison Axes",
+          "type": "array"
+        },
+        "competing_assertion_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Competing Assertion Ids",
+          "type": "array"
+        },
+        "data_binding_id": {
+          "minLength": 1,
+          "title": "Data Binding Id",
+          "type": "string"
+        },
+        "focal_question": {
+          "minLength": 1,
+          "title": "Focal Question",
+          "type": "string"
+        },
+        "min_disclosure_depth": {
+          "$ref": "#/$defs/DisclosureDepth",
+          "default": "summary"
+        }
+      },
+      "required": [
+        "block_id",
+        "focal_question",
+        "data_binding_id",
+        "competing_assertion_ids",
+        "comparison_axes"
+      ],
+      "title": "EvidentiaryDisputeBlock",
+      "type": "object"
+    },
+    "FilterPredicate": {
+      "additionalProperties": false,
+      "description": "Declarative filter bound to a server-validated parameter or interactive selection.",
+      "properties": {
+        "bound_param_key": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Bound Param Key",
+          "type": "string"
+        },
+        "field_name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Field Name",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "neq",
+            "in",
+            "gte",
+            "lte",
+            "between"
+          ],
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field_name",
+        "op",
+        "bound_param_key"
+      ],
+      "title": "FilterPredicate",
+      "type": "object"
+    },
+    "FreshnessBanner": {
+      "additionalProperties": false,
+      "description": "Live dependency freshness banner warning readers when upstream evidence/runs changed.",
+      "properties": {
+        "banner_message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Banner Message"
+        },
+        "stale_upstream_arks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Stale Upstream Arks",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/FreshnessStatus"
+        },
+        "warning_active": {
+          "default": false,
+          "title": "Warning Active",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "FreshnessBanner",
+      "type": "object"
+    },
+    "FreshnessStatus": {
+      "description": "Universal Lineage DAG freshness statuses surfaced to readers.",
+      "enum": [
+        "FRESH",
+        "STALE_DEPENDENCY",
+        "INVALIDATED_RETRACTED"
+      ],
+      "title": "FreshnessStatus",
+      "type": "string"
+    },
+    "GrammarVisualBlock": {
+      "additionalProperties": false,
+      "description": "Covers Chronological, Spatial, Statistical/Causal, and Forecast/Bounds visual views.",
+      "properties": {
+        "block_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Block Id",
+          "type": "string"
+        },
+        "block_type": {
+          "const": "grammar_visual",
+          "default": "grammar_visual",
+          "title": "Block Type",
+          "type": "string"
+        },
+        "data_binding_id": {
+          "minLength": 1,
+          "title": "Data Binding Id",
+          "type": "string"
+        },
+        "emits_selection_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Emits Selection Ids",
+          "type": "array"
+        },
+        "encodings": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ChannelEncoding"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "x",
+              "x_end",
+              "y",
+              "y_lower",
+              "y_upper",
+              "geometry",
+              "group",
+              "facet",
+              "stance"
+            ]
+          },
+          "title": "Encodings",
+          "type": "object"
+        },
+        "forbid_central_point_line": {
+          "default": false,
+          "title": "Forbid Central Point Line",
+          "type": "boolean"
+        },
+        "mark_intent": {
+          "enum": [
+            "temporal_event_spans",
+            "regime_annotated_series",
+            "choropleth_boundary_layer",
+            "did_event_study_coefficients",
+            "manski_bounds_bracket",
+            "quantile_dotplot",
+            "distribution_interval_strip"
+          ],
+          "title": "Mark Intent",
+          "type": "string"
+        },
+        "min_disclosure_depth": {
+          "$ref": "#/$defs/DisclosureDepth",
+          "default": "summary"
+        },
+        "modality": {
+          "enum": [
+            "chronological",
+            "spatial",
+            "statistical_causal",
+            "forecast_or_abstention"
+          ],
+          "title": "Modality",
+          "type": "string"
+        },
+        "sensitivity_parameter_field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sensitivity Parameter Field"
+        },
+        "title_semantic": {
+          "minLength": 1,
+          "title": "Title Semantic",
+          "type": "string"
+        },
+        "uncertainty_semantics": {
+          "$ref": "#/$defs/UncertaintySemantics"
+        }
+      },
+      "required": [
+        "block_id",
+        "modality",
+        "title_semantic",
+        "data_binding_id",
+        "mark_intent",
+        "encodings",
+        "uncertainty_semantics"
+      ],
+      "title": "GrammarVisualBlock",
+      "type": "object"
+    },
+    "LineageFreshnessManifest": {
+      "additionalProperties": false,
+      "description": "Exposes Universal Lineage DAG freshness and invalidation triggers transparently.",
+      "properties": {
+        "merkle_lineage_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Merkle Lineage Sha256",
+          "type": "string"
+        },
+        "overall_freshness": {
+          "$ref": "#/$defs/FreshnessStatus"
+        },
+        "revalidation_job_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revalidation Job Id"
+        },
+        "stale_upstream_triggers": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Stale Upstream Triggers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "merkle_lineage_sha256",
+        "overall_freshness"
+      ],
+      "title": "LineageFreshnessManifest",
+      "type": "object"
+    },
+    "MetricTokenPointer": {
+      "additionalProperties": false,
+      "description": "Server-interpolated scalar metric resolved deterministically from a verified Kernel object.",
+      "properties": {
+        "analytical_run_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Analytical Run Id"
+        },
+        "assertion_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assertion Id"
+        },
+        "dataset_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dataset Id"
+        },
+        "forecast_registration_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Forecast Registration Id"
+        },
+        "metric_name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Metric Name",
+          "type": "string"
+        },
+        "token_key": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$",
+          "title": "Token Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "token_key",
+        "metric_name"
+      ],
+      "title": "MetricTokenPointer",
+      "type": "object"
+    },
+    "QueryModality": {
+      "description": "Six canonical public understanding query modalities.",
+      "enum": [
+        "chronological",
+        "spatial",
+        "relational",
+        "evidentiary_dispute",
+        "statistical_causal",
+        "forecast_or_abstention"
+      ],
+      "title": "QueryModality",
+      "type": "string"
+    },
+    "RawEvidenceWitness": {
+      "additionalProperties": false,
+      "description": "Primary-source witness selector envelope unlocked strictly at `DisclosureDepth.RAW_EVIDENCE`.",
+      "properties": {
+        "char_end": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Char End"
+        },
+        "char_start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Char Start"
+        },
+        "copyright_status_uri": {
+          "title": "Copyright Status Uri",
+          "type": "string"
+        },
+        "evidence_span_id": {
+          "format": "uuid",
+          "title": "Evidence Span Id",
+          "type": "string"
+        },
+        "exact_quote": {
+          "title": "Exact Quote",
+          "type": "string"
+        },
+        "iiif_canvas_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Iiif Canvas Uri"
+        },
+        "iiif_xywh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Iiif Xywh"
+        },
+        "source_ark_id": {
+          "title": "Source Ark Id",
+          "type": "string"
+        },
+        "source_content_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Content Sha256",
+          "type": "string"
+        },
+        "source_title": {
+          "title": "Source Title",
+          "type": "string"
+        },
+        "source_uri": {
+          "title": "Source Uri",
+          "type": "string"
+        },
+        "span_ark_id": {
+          "title": "Span Ark Id",
+          "type": "string"
+        },
+        "span_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Span Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_span_id",
+        "span_ark_id",
+        "source_ark_id",
+        "source_title",
+        "source_uri",
+        "copyright_status_uri",
+        "exact_quote",
+        "span_sha256",
+        "source_content_sha256"
+      ],
+      "title": "RawEvidenceWitness",
+      "type": "object"
+    },
+    "RelationalSubgraphBlock": {
+      "additionalProperties": false,
+      "description": "Covers typed institutional/legal/actor lineage and falsifiable connection subgraphs.",
+      "properties": {
+        "allowed_connection_classes": {
+          "items": {
+            "enum": [
+              "INSTITUTIONAL_OR_LEGAL_LINEAGE",
+              "ACTOR_OR_CAPITAL_CONTINUITY",
+              "SPATIAL_BOUNDARY_PERSISTENCE",
+              "SHARED_CAUSAL_MECHANISM_HYPOTHESIS",
+              "COMPARATIVE_HISTORICAL_ANALOGY"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Allowed Connection Classes",
+          "type": "array"
+        },
+        "block_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Block Id",
+          "type": "string"
+        },
+        "block_type": {
+          "const": "relational_subgraph",
+          "default": "relational_subgraph",
+          "title": "Block Type",
+          "type": "string"
+        },
+        "data_binding_id": {
+          "minLength": 1,
+          "title": "Data Binding Id",
+          "type": "string"
+        },
+        "max_verified_hops": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Max Verified Hops",
+          "type": "integer"
+        },
+        "min_disclosure_depth": {
+          "$ref": "#/$defs/DisclosureDepth",
+          "default": "summary"
+        },
+        "require_contrast_and_negative_controls": {
+          "default": true,
+          "title": "Require Contrast And Negative Controls",
+          "type": "boolean"
+        },
+        "require_edge_evidence_counts": {
+          "default": true,
+          "title": "Require Edge Evidence Counts",
+          "type": "boolean"
+        },
+        "title_semantic": {
+          "minLength": 1,
+          "title": "Title Semantic",
+          "type": "string"
+        }
+      },
+      "required": [
+        "block_id",
+        "title_semantic",
+        "data_binding_id",
+        "max_verified_hops",
+        "allowed_connection_classes"
+      ],
+      "title": "RelationalSubgraphBlock",
+      "type": "object"
+    },
+    "ResolvedDataSlice": {
+      "additionalProperties": false,
+      "description": "Deterministically materialized, checksummed tabular or graph slice for a DataBindingRef.",
+      "properties": {
+        "binding_id": {
+          "title": "Binding Id",
+          "type": "string"
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "row_count": {
+          "minimum": 0,
+          "title": "Row Count",
+          "type": "integer"
+        },
+        "rows": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "slice_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Slice Sha256",
+          "type": "string"
+        },
+        "source_content_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Content Sha256",
+          "type": "string"
+        },
+        "source_kind": {
+          "enum": [
+            "statistical_dataset_version",
+            "analytical_run_table",
+            "forecast_registration_bounds",
+            "temporal_assertion_query",
+            "spatial_assertion_query",
+            "entity_lineage_subgraph",
+            "contestation_evidence_matrix"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "target_artifact_id": {
+          "format": "uuid",
+          "title": "Target Artifact Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "binding_id",
+        "source_kind",
+        "target_artifact_id",
+        "source_content_sha256",
+        "slice_sha256",
+        "columns",
+        "row_count",
+        "rows"
+      ],
+      "title": "ResolvedDataSlice",
+      "type": "object"
+    },
+    "ResolvedNarrativeSegment": {
+      "additionalProperties": false,
+      "description": "Interpolated factual narrative segment filtered to the active DisclosureDepth.",
+      "properties": {
+        "assertion_arks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Assertion Arks",
+          "type": "array"
+        },
+        "epistemic_status": {
+          "$ref": "#/$defs/EpistemicBadge"
+        },
+        "evidence_span_arks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Span Arks",
+          "type": "array"
+        },
+        "min_disclosure_depth": {
+          "$ref": "#/$defs/DisclosureDepth"
+        },
+        "rendered_text": {
+          "title": "Rendered Text",
+          "type": "string"
+        },
+        "resolved_metrics": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Resolved Metrics",
+          "type": "object"
+        },
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "min_disclosure_depth",
+        "rendered_text",
+        "epistemic_status"
+      ],
+      "title": "ResolvedNarrativeSegment",
+      "type": "object"
+    },
+    "UncertaintySemantics": {
+      "description": "Distinct uncertainty regimes preventing Gaussian/midpoint conflation.",
+      "enum": [
+        "none",
+        "sampling_confidence_interval",
+        "bayesian_credible_distribution",
+        "partial_identification_manski_bounds",
+        "historical_temporal_imprecision"
+      ],
+      "title": "UncertaintySemantics",
+      "type": "string"
+    },
+    "UnderstandingPlan": {
+      "additionalProperties": false,
+      "description": "Top-level Public Interaction & Generative Understanding Contract (`v1`).",
+      "properties": {
+        "active_disclosure_depth": {
+          "$ref": "#/$defs/DisclosureDepth"
+        },
+        "contract_version": {
+          "const": "sonderance.understanding_plan.v1",
+          "default": "sonderance.understanding_plan.v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "data_bindings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DataBindingRef"
+          },
+          "title": "Data Bindings",
+          "type": "array"
+        },
+        "edition_tag": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Edition Tag",
+          "type": "string"
+        },
+        "epistemic_headline_badge": {
+          "$ref": "#/$defs/EpistemicBadge"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "interactions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CrossViewSelection"
+          },
+          "title": "Interactions",
+          "type": "array"
+        },
+        "layout_intent": {
+          "enum": [
+            "single_focus_with_caveats",
+            "coordinated_spatial_chronicle",
+            "relational_constellation_dossier",
+            "evidentiary_dispute_triptych",
+            "econometric_identification_workbench",
+            "abstention_and_partial_bounds_brief"
+          ],
+          "title": "Layout Intent",
+          "type": "string"
+        },
+        "lineage_manifest": {
+          "$ref": "#/$defs/LineageFreshnessManifest"
+        },
+        "narrative_runs": {
+          "items": {
+            "$ref": "#/$defs/AnchoredTextRun"
+          },
+          "minItems": 1,
+          "title": "Narrative Runs",
+          "type": "array"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "planner_mode": {
+          "enum": [
+            "llm_verified_compiler",
+            "deterministic_template_compiler"
+          ],
+          "title": "Planner Mode",
+          "type": "string"
+        },
+        "primary_modality": {
+          "$ref": "#/$defs/QueryModality"
+        },
+        "query_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query Text"
+        },
+        "synthesis_ark_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Synthesis Ark Id"
+        },
+        "view_blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "abstention_diagnostic": "#/$defs/AbstentionDiagnosticBlock",
+                "evidentiary_dispute": "#/$defs/EvidentiaryDisputeBlock",
+                "grammar_visual": "#/$defs/GrammarVisualBlock",
+                "relational_subgraph": "#/$defs/RelationalSubgraphBlock"
+              },
+              "propertyName": "block_type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/GrammarVisualBlock"
+              },
+              {
+                "$ref": "#/$defs/RelationalSubgraphBlock"
+              },
+              {
+                "$ref": "#/$defs/EvidentiaryDisputeBlock"
+              },
+              {
+                "$ref": "#/$defs/AbstentionDiagnosticBlock"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "View Blocks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "plan_id",
+        "edition_tag",
+        "generated_at",
+        "planner_mode",
+        "primary_modality",
+        "active_disclosure_depth",
+        "epistemic_headline_badge",
+        "layout_intent",
+        "lineage_manifest",
+        "narrative_runs",
+        "view_blocks"
+      ],
+      "title": "UnderstandingPlan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Complete verified UnderstandingPlan + interpolated text + checksummed data slices.",
+  "properties": {
+    "freshness_banner": {
+      "$ref": "#/$defs/FreshnessBanner"
+    },
+    "plan": {
+      "$ref": "#/$defs/UnderstandingPlan"
+    },
+    "raw_evidence_witnesses": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RawEvidenceWitness"
+      },
+      "title": "Raw Evidence Witnesses",
+      "type": "array"
+    },
+    "requested_depth": {
+      "$ref": "#/$defs/DisclosureDepth"
+    },
+    "resolved_data_slices": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ResolvedDataSlice"
+      },
+      "title": "Resolved Data Slices",
+      "type": "object"
+    },
+    "response_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Response Sha256",
+      "type": "string"
+    },
+    "visible_interactions": {
+      "items": {
+        "$ref": "#/$defs/CrossViewSelection"
+      },
+      "title": "Visible Interactions",
+      "type": "array"
+    },
+    "visible_narrative_segments": {
+      "items": {
+        "$ref": "#/$defs/ResolvedNarrativeSegment"
+      },
+      "title": "Visible Narrative Segments",
+      "type": "array"
+    },
+    "visible_view_blocks": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "abstention_diagnostic": "#/$defs/AbstentionDiagnosticBlock",
+            "evidentiary_dispute": "#/$defs/EvidentiaryDisputeBlock",
+            "grammar_visual": "#/$defs/GrammarVisualBlock",
+            "relational_subgraph": "#/$defs/RelationalSubgraphBlock"
+          },
+          "propertyName": "block_type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/GrammarVisualBlock"
+          },
+          {
+            "$ref": "#/$defs/RelationalSubgraphBlock"
+          },
+          {
+            "$ref": "#/$defs/EvidentiaryDisputeBlock"
+          },
+          {
+            "$ref": "#/$defs/AbstentionDiagnosticBlock"
+          }
+        ]
+      },
+      "title": "Visible View Blocks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "requested_depth",
+    "plan",
+    "freshness_banner",
+    "visible_narrative_segments",
+    "visible_view_blocks",
+    "visible_interactions",
+    "resolved_data_slices",
+    "response_sha256"
+  ],
+  "title": "ResolvedUnderstandingResponse",
+  "type": "object"
+}

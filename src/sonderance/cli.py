@@ -1,4 +1,4 @@
-"""Command-line entrypoints for Sonderance API server, evaluation suite, and archival exporter."""
+"""Command-line entrypoints for Sonderance API, DurableJob worker, contract exporter, eval, and archival export."""
 
 from __future__ import annotations
 
@@ -8,12 +8,20 @@ from pathlib import Path
 
 import uvicorn
 
+from sonderance.api.contract_export import run_contract_cli
 from sonderance.config import get_settings
 from sonderance.evaluation import run_sonderance_eval_suite
 from sonderance.ingestion import load_foundational_public_domain_corpus
 from sonderance.kernel.cas import ContentAddressedStore
-from sonderance.kernel.db import Base, build_engine, build_session_factory, init_fts5_if_sqlite
+from sonderance.kernel.db import (
+    Base,
+    build_engine,
+    build_session_factory,
+    init_fts5_if_sqlite,
+    init_postgres_search_if_postgresql,
+)
 from sonderance.understanding import export_archival_edition, verify_archival_edition
+from sonderance.worker import run_worker_cli
 
 
 def run_api() -> None:
@@ -33,6 +41,7 @@ def run_api() -> None:
         engine = build_engine(settings.database_url)
         Base.metadata.create_all(engine)
         init_fts5_if_sqlite(engine)
+        init_postgres_search_if_postgresql(engine)
         session_factory = build_session_factory(engine)
         cas = ContentAddressedStore(settings.cas_dir)
         with session_factory() as session:
@@ -40,6 +49,16 @@ def run_api() -> None:
             session.commit()
 
     uvicorn.run("sonderance.api.app:create_app", factory=True, host=args.host, port=args.port)
+
+
+def run_worker() -> None:
+    """Start the Sonderance DurableJob background worker."""
+    raise SystemExit(run_worker_cli())
+
+
+def run_contracts() -> None:
+    """Export or verify OpenAPI 3.1, UnderstandingPlan v1 JSON Schema, and TypeScript types."""
+    run_contract_cli()
 
 
 def run_eval() -> None:
@@ -68,6 +87,7 @@ def run_export() -> None:
     engine = build_engine(settings.database_url)
     Base.metadata.create_all(engine)
     init_fts5_if_sqlite(engine)
+    init_postgres_search_if_postgresql(engine)
     session_factory = build_session_factory(engine)
     cas = ContentAddressedStore(settings.cas_dir)
 
@@ -85,6 +105,7 @@ def run_export() -> None:
                 "edition_tag": manifest.edition_tag,
                 "output_dir": str(args.output_dir),
                 "verified": report.is_valid,
+                "verified_file_count": report.verified_file_count,
                 "assertion_count": report.exported_assertion_count,
                 "dataset_count": report.exported_dataset_count,
             },

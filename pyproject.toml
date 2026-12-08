@@ -40,8 +40,10 @@ dev = [
 
 [project.scripts]
 sonderance-api = "sonderance.cli:run_api"
+sonderance-contracts = "sonderance.cli:run_contracts"
 sonderance-eval = "sonderance.cli:run_eval"
 sonderance-export = "sonderance.cli:run_export"
+sonderance-worker = "sonderance.cli:run_worker"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/sonderance"]

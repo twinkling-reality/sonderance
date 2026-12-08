@@ -25,6 +25,7 @@ from sonderance.discovery.prioritization import PriorityEthicsViolationError
 from sonderance.dynamics.measurement import MSEUnidentifiableSparsityError
 from sonderance.dynamics.specs import (
     DatasetValidationError,
+    DenominatorMismatchError,
     EcologicalFallacyError,
     ProhibitedEstimandError,
 )
@@ -170,6 +171,10 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(MSEUnidentifiableSparsityError)
     async def _handle_mse_err(_req: Request, exc: MSEUnidentifiableSparsityError) -> JSONResponse:
         return _json_err(422, "MSE_UNIDENTIFIABLE_SPARSITY", str(exc))
+
+    @app.exception_handler(DenominatorMismatchError)
+    async def _handle_denom_err(_req: Request, exc: DenominatorMismatchError) -> JSONResponse:
+        return _json_err(422, "DENOMINATOR_MISMATCH_VIOLATION", str(exc))
 
     @app.exception_handler(DatasetValidationError)
     async def _handle_ds_err(_req: Request, exc: DatasetValidationError) -> JSONResponse:

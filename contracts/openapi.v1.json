@@ -1,0 +1,5293 @@
+{
+  "components": {
+    "schemas": {
+      "AdjudicateContributionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "epistemic_relation_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpistemicRelationType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preserve_as_plural_disagreement": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preserve As Plural Disagreement"
+          }
+        },
+        "title": "AdjudicateContributionRequest",
+        "type": "object"
+      },
+      "AnalyticalEpistemicRung": {
+        "description": "5-Rung Statistical & Causal Epistemic Ladder.",
+        "enum": [
+          "RUNG_1_DESCRIPTIVE_OBSERVED",
+          "RUNG_2_CONDITIONAL_ASSOCIATION",
+          "RUNG_3_PREDICTIVE_NOWCAST_FORECAST",
+          "RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL",
+          "RUNG_5_GENERATIVE_SCENARIO_EXPLORATION"
+        ],
+        "title": "AnalyticalEpistemicRung",
+        "type": "string"
+      },
+      "AnalyticalSpec": {
+        "additionalProperties": false,
+        "description": "Top-level Declarative Analytical Specification AST.",
+        "properties": {
+          "boundary_harmonized": {
+            "default": false,
+            "title": "Boundary Harmonized",
+            "type": "boolean"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "denominator_harmonized": {
+            "default": false,
+            "title": "Denominator Harmonized",
+            "type": "boolean"
+          },
+          "epistemic_rung": {
+            "$ref": "#/components/schemas/AnalyticalEpistemicRung",
+            "default": "RUNG_1_DESCRIPTIVE_OBSERVED"
+          },
+          "estimand_label": {
+            "minLength": 3,
+            "title": "Estimand Label",
+            "type": "string"
+          },
+          "identification_assumptions": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Identification Assumptions",
+            "type": "array"
+          },
+          "institutional_mechanism": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institutional Mechanism"
+          },
+          "method_config": {
+            "discriminator": {
+              "mapping": {
+                "callaway_santanna_did": "#/components/schemas/CallawaySantAnnaDidConfig",
+                "eb_shrinkage": "#/components/schemas/EBShrinkageConfig",
+                "hawkes_contagion": "#/components/schemas/HawkesContagionConfig",
+                "manski_bounds": "#/components/schemas/ManskiBoundsConfig",
+                "mse_capture_recapture": "#/components/schemas/MSECaptureRecaptureConfig",
+                "pelt_breaks": "#/components/schemas/PeltBreaksConfig",
+                "spatial_moran": "#/components/schemas/SpatialMoranConfig",
+                "synthetic_did": "#/components/schemas/SyntheticDidConfig"
+              },
+              "propertyName": "method"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EBShrinkageConfig"
+              },
+              {
+                "$ref": "#/components/schemas/MSECaptureRecaptureConfig"
+              },
+              {
+                "$ref": "#/components/schemas/ManskiBoundsConfig"
+              },
+              {
+                "$ref": "#/components/schemas/PeltBreaksConfig"
+              },
+              {
+                "$ref": "#/components/schemas/HawkesContagionConfig"
+              },
+              {
+                "$ref": "#/components/schemas/CallawaySantAnnaDidConfig"
+              },
+              {
+                "$ref": "#/components/schemas/SyntheticDidConfig"
+              },
+              {
+                "$ref": "#/components/schemas/SpatialMoranConfig"
+              }
+            ],
+            "title": "Method Config"
+          },
+          "random_seed": {
+            "default": 42,
+            "title": "Random Seed",
+            "type": "integer"
+          },
+          "research_question": {
+            "minLength": 5,
+            "title": "Research Question",
+            "type": "string"
+          },
+          "strict_denominator_guard": {
+            "default": false,
+            "title": "Strict Denominator Guard",
+            "type": "boolean"
+          },
+          "target_inferential_level": {
+            "$ref": "#/components/schemas/TargetInferentialLevel",
+            "default": "AGGREGATE_ECOLOGICAL"
+          },
+          "treatment_variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Treatment Variable"
+          },
+          "unit_of_analysis": {
+            "default": "county-year",
+            "title": "Unit Of Analysis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "research_question",
+          "estimand_label",
+          "method_config"
+        ],
+        "title": "AnalyticalSpec",
+        "type": "object"
+      },
+      "CallawaySantAnnaDidConfig": {
+        "additionalProperties": false,
+        "description": "Callaway & Sant'Anna (2021) Doubly-Robust Staggered Difference-in-Differences.",
+        "properties": {
+          "anticipation_periods": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Anticipation Periods",
+            "type": "integer"
+          },
+          "bootstrap_iterations": {
+            "default": 299,
+            "maximum": 5000.0,
+            "minimum": 50.0,
+            "title": "Bootstrap Iterations",
+            "type": "integer"
+          },
+          "cohort_col": {
+            "default": "first_treat",
+            "title": "Cohort Col",
+            "type": "string"
+          },
+          "control_group": {
+            "default": "never_treated",
+            "enum": [
+              "never_treated",
+              "not_yet_treated"
+            ],
+            "title": "Control Group",
+            "type": "string"
+          },
+          "covariate_cols": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Covariate Cols",
+            "type": "array"
+          },
+          "honest_did_m_grid": {
+            "default": [
+              0.0,
+              0.25,
+              0.5,
+              1.0,
+              1.5,
+              2.0
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Honest Did M Grid",
+            "type": "array"
+          },
+          "honest_did_restriction": {
+            "default": "relative_magnitudes",
+            "enum": [
+              "relative_magnitudes",
+              "smoothness"
+            ],
+            "title": "Honest Did Restriction",
+            "type": "string"
+          },
+          "institutional_mechanism": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institutional Mechanism"
+          },
+          "method": {
+            "const": "callaway_santanna_did",
+            "default": "callaway_santanna_did",
+            "title": "Method",
+            "type": "string"
+          },
+          "outcome_col": {
+            "default": "outcome",
+            "title": "Outcome Col",
+            "type": "string"
+          },
+          "time_col": {
+            "default": "year",
+            "title": "Time Col",
+            "type": "string"
+          },
+          "treatment_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Treatment Col"
+          },
+          "unit_col": {
+            "default": "unit_id",
+            "title": "Unit Col",
+            "type": "string"
+          }
+        },
+        "title": "CallawaySantAnnaDidConfig",
+        "type": "object"
+      },
+      "ConnectionClass": {
+        "description": "Formal 5-class ontology for falsifiable historical connection hypotheses.",
+        "enum": [
+          "INSTITUTIONAL_OR_LEGAL_LINEAGE",
+          "ACTOR_OR_CAPITAL_CONTINUITY",
+          "SPATIAL_BOUNDARY_PERSISTENCE",
+          "SHARED_CAUSAL_MECHANISM_HYPOTHESIS",
+          "COMPARATIVE_HISTORICAL_ANALOGY"
+        ],
+        "title": "ConnectionClass",
+        "type": "string"
+      },
+      "ContributionType": {
+        "description": "All 19 canonical structured community and specialist contribution types.",
+        "enum": [
+          "EVIDENCE_SUBMISSION",
+          "SOURCE_DISCOVERY",
+          "TRANSCRIPTION",
+          "TRANSLATION",
+          "ENTITY_CORRECTION",
+          "HISTORICAL_CONTEXTUALIZATION",
+          "RELATIONSHIP_PROPOSAL",
+          "CONTRADICTION_REPORT",
+          "TESTIMONY_SUBMISSION",
+          "FAMILY_HISTORY_PRESERVATION",
+          "RESEARCH_QUESTION_SUBMISSION",
+          "DATASET_CONTRIBUTION",
+          "STATISTICAL_INVESTIGATION",
+          "REPRODUCIBILITY_REVIEW",
+          "METHODOLOGICAL_CRITICISM",
+          "HISTORICAL_INTERPRETATION",
+          "EXPERT_VERIFICATION",
+          "APPEAL",
+          "CORRECTION_REQUEST"
+        ],
+        "title": "ContributionType",
+        "type": "string"
+      },
+      "CreateEntityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "canonical_label": {
+            "minLength": 1,
+            "title": "Canonical Label",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "entity_type": {
+            "default": "PERSON",
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "is_living_person": {
+            "default": false,
+            "title": "Is Living Person",
+            "type": "boolean"
+          },
+          "is_synthetic": {
+            "default": false,
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "risk_tier": {
+            "$ref": "#/components/schemas/RiskTier",
+            "default": "R0_PUBLIC_ARCHIVAL"
+          },
+          "stewardship_communities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stewardship Communities",
+            "type": "array"
+          },
+          "wikidata_qid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wikidata Qid"
+          }
+        },
+        "required": [
+          "canonical_label"
+        ],
+        "title": "CreateEntityRequest",
+        "type": "object"
+      },
+      "CreateSnapshotRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "assertion_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Assertion Ids",
+            "type": "array"
+          },
+          "edition_tag": {
+            "default": "2026.12",
+            "title": "Edition Tag",
+            "type": "string"
+          },
+          "responsible_contributors": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Responsible Contributors",
+            "type": "array"
+          },
+          "title": {
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "assertion_ids",
+          "responsible_contributors"
+        ],
+        "title": "CreateSnapshotRequest",
+        "type": "object"
+      },
+      "CreateSourceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "copyright_status_uri": {
+            "default": "http://rightsstatements.org/vocab/NoC-US/1.0/",
+            "title": "Copyright Status Uri",
+            "type": "string"
+          },
+          "holding_institution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holding Institution"
+          },
+          "is_synthetic": {
+            "default": false,
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "language_code": {
+            "default": "en",
+            "title": "Language Code",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "title": "Metadata",
+            "type": "object"
+          },
+          "ocr_legibility_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Legibility Score"
+          },
+          "provenance_chain_root_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance Chain Root Id"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          },
+          "reported_edtf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Edtf"
+          },
+          "risk_tier": {
+            "$ref": "#/components/schemas/RiskTier",
+            "default": "R0_PUBLIC_ARCHIVAL"
+          },
+          "source_type": {
+            "default": "NEWSPAPER",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "stewardship_communities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stewardship Communities",
+            "type": "array"
+          },
+          "title": {
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          },
+          "tk_bc_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tk Bc Labels",
+            "type": "array"
+          },
+          "uri": {
+            "minLength": 4,
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri",
+          "title"
+        ],
+        "title": "CreateSourceRequest",
+        "type": "object"
+      },
+      "CreateStewardshipPolicyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "access_level": {
+            "default": "PUBLIC_OPEN",
+            "enum": [
+              "PUBLIC_OPEN",
+              "ATTRIBUTION_AND_WARNING_REQUIRED",
+              "COMMUNITY_STEWARD_GATED",
+              "EMBARGOED_OR_SACRED"
+            ],
+            "title": "Access Level",
+            "type": "string"
+          },
+          "community_name": {
+            "minLength": 2,
+            "title": "Community Name",
+            "type": "string"
+          },
+          "community_slug": {
+            "minLength": 2,
+            "title": "Community Slug",
+            "type": "string"
+          },
+          "forbid_generative_training": {
+            "default": false,
+            "title": "Forbid Generative Training",
+            "type": "boolean"
+          },
+          "preferred_terminology_scheme": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Terminology Scheme"
+          },
+          "require_trauma_content_gate": {
+            "default": false,
+            "title": "Require Trauma Content Gate",
+            "type": "boolean"
+          },
+          "required_attribution_notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Attribution Notice"
+          }
+        },
+        "required": [
+          "community_slug",
+          "community_name"
+        ],
+        "title": "CreateStewardshipPolicyRequest",
+        "type": "object"
+      },
+      "DisclosureDepth": {
+        "description": "Monotonic four-tier progressive disclosure hierarchy.",
+        "enum": [
+          "summary",
+          "contextual",
+          "scholarly",
+          "raw_evidence"
+        ],
+        "title": "DisclosureDepth",
+        "type": "string"
+      },
+      "EBShrinkageConfig": {
+        "additionalProperties": false,
+        "description": "Clayton & Kaldor (1987) Poisson-Gamma Empirical Bayes small-area rate stabilization.",
+        "properties": {
+          "count_col": {
+            "default": "count",
+            "title": "Count Col",
+            "type": "string"
+          },
+          "credible_level": {
+            "default": 0.95,
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Credible Level",
+            "type": "number"
+          },
+          "estimation_method": {
+            "default": "mle",
+            "enum": [
+              "mle",
+              "moments"
+            ],
+            "title": "Estimation Method",
+            "type": "string"
+          },
+          "method": {
+            "const": "eb_shrinkage",
+            "default": "eb_shrinkage",
+            "title": "Method",
+            "type": "string"
+          },
+          "population_col": {
+            "default": "population",
+            "title": "Population Col",
+            "type": "string"
+          },
+          "rate_multiplier": {
+            "default": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Rate Multiplier",
+            "type": "number"
+          },
+          "unit_col": {
+            "default": "unit_id",
+            "title": "Unit Col",
+            "type": "string"
+          }
+        },
+        "title": "EBShrinkageConfig",
+        "type": "object"
+      },
+      "EnqueueJobRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dedup_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dedup Key"
+          },
+          "job_type": {
+            "minLength": 2,
+            "title": "Job Type",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "job_type"
+        ],
+        "title": "EnqueueJobRequest",
+        "type": "object"
+      },
+      "EpistemicRelationType": {
+        "description": "6-way historical epistemic relation between assertions or source accounts.",
+        "enum": [
+          "INDEPENDENT_CORROBORATION",
+          "WIRE_OR_DERIVATIVE_REPRINT",
+          "COMPLEMENTARY_COVERAGE",
+          "TEMPORAL_UPDATE",
+          "SCOPE_DIVERGENCE",
+          "INTERPRETIVE_FRAMING_DIVERGENCE",
+          "GENUINE_FACTUAL_CONTRADICTION"
+        ],
+        "title": "EpistemicRelationType",
+        "type": "string"
+      },
+      "EvidentiaryStatus": {
+        "enum": [
+          "PRIMARY_CONTEMPORANEOUS",
+          "CORROBORATED_MULTI_SOURCE",
+          "SINGLE_SOURCE_UNCORROBORATED",
+          "RETROSPECTIVE_TESTIMONY_OR_MEMOIR",
+          "ALLEGED_UNVERIFIED",
+          "UNDER_ACTIVE_INVESTIGATION",
+          "CONTESTED_MULTI_PERSPECTIVE",
+          "HISTORICAL_CONSENSUS",
+          "REFUTED_BY_EVIDENCE",
+          "RETRACTED_BY_AUTHOR_OR_OUTLET",
+          "KNOWN_DISINFORMATION_OR_FABRICATION"
+        ],
+        "title": "EvidentiaryStatus",
+        "type": "string"
+      },
+      "ExtractCandidatesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "default_subject_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Subject Label"
+          },
+          "default_valid_edtf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Valid Edtf"
+          },
+          "detect_relations": {
+            "default": true,
+            "title": "Detect Relations",
+            "type": "boolean"
+          },
+          "subject_entity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Entity Id"
+          }
+        },
+        "title": "ExtractCandidatesRequest",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HawkesContagionConfig": {
+        "additionalProperties": false,
+        "description": "Covariate-adjusted Hawkes self-exciting point process with Ozaki O(N) likelihood.",
+        "properties": {
+          "covariate_cols": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Covariate Cols",
+            "type": "array"
+          },
+          "horizon_end": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon End"
+          },
+          "horizon_start": {
+            "default": 0.0,
+            "title": "Horizon Start",
+            "type": "number"
+          },
+          "method": {
+            "const": "hawkes_contagion",
+            "default": "hawkes_contagion",
+            "title": "Method",
+            "type": "string"
+          },
+          "timestamp_col": {
+            "default": "timestamp",
+            "title": "Timestamp Col",
+            "type": "string"
+          }
+        },
+        "title": "HawkesContagionConfig",
+        "type": "object"
+      },
+      "MSECaptureRecaptureConfig": {
+        "additionalProperties": false,
+        "description": "HRDAG Multiple Systems Estimation (Chapman K=2 & Poisson Log-Linear K=3).",
+        "properties": {
+          "cell_count_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell Count Col"
+          },
+          "confidence_level": {
+            "default": 0.95,
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Confidence Level",
+            "type": "number"
+          },
+          "list_columns": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 2,
+            "title": "List Columns",
+            "type": "array"
+          },
+          "method": {
+            "const": "mse_capture_recapture",
+            "default": "mse_capture_recapture",
+            "title": "Method",
+            "type": "string"
+          },
+          "selection_criterion": {
+            "default": "aicc",
+            "enum": [
+              "aicc",
+              "bic"
+            ],
+            "title": "Selection Criterion",
+            "type": "string"
+          }
+        },
+        "required": [
+          "list_columns"
+        ],
+        "title": "MSECaptureRecaptureConfig",
+        "type": "object"
+      },
+      "ManskiBoundsConfig": {
+        "additionalProperties": false,
+        "description": "Charles Manski Nonparametric Partial-Identification Bounds.",
+        "properties": {
+          "bound_kind": {
+            "default": "missing_data",
+            "enum": [
+              "missing_data",
+              "treatment_effect"
+            ],
+            "title": "Bound Kind",
+            "type": "string"
+          },
+          "gamma_grid": {
+            "default": [
+              0.15,
+              0.25,
+              0.5,
+              0.75,
+              1.0
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Gamma Grid",
+            "type": "array"
+          },
+          "method": {
+            "const": "manski_bounds",
+            "default": "manski_bounds",
+            "title": "Method",
+            "type": "string"
+          },
+          "miv_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Miv Col"
+          },
+          "mtr_direction": {
+            "default": "non_negative",
+            "enum": [
+              "non_negative",
+              "non_positive"
+            ],
+            "title": "Mtr Direction",
+            "type": "string"
+          },
+          "observed_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "observed",
+            "title": "Observed Col"
+          },
+          "outcome_col": {
+            "default": "outcome",
+            "title": "Outcome Col",
+            "type": "string"
+          },
+          "treatment_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Treatment Col"
+          },
+          "y_max": {
+            "default": 1.0,
+            "title": "Y Max",
+            "type": "number"
+          },
+          "y_min": {
+            "default": 0.0,
+            "title": "Y Min",
+            "type": "number"
+          }
+        },
+        "title": "ManskiBoundsConfig",
+        "type": "object"
+      },
+      "PeltBreaksConfig": {
+        "additionalProperties": false,
+        "description": "Exact PELT structural break detection + 4-Gate Measurement Attribution Protocol.",
+        "properties": {
+          "corroborating_modality_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corroborating Modality Col"
+          },
+          "cost_model": {
+            "default": "poisson_deviance",
+            "enum": [
+              "poisson_deviance",
+              "l2"
+            ],
+            "title": "Cost Model",
+            "type": "string"
+          },
+          "coverage_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Col"
+          },
+          "exposure_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "population",
+            "title": "Exposure Col"
+          },
+          "method": {
+            "const": "pelt_breaks",
+            "default": "pelt_breaks",
+            "title": "Method",
+            "type": "string"
+          },
+          "min_segment_size": {
+            "default": 2,
+            "minimum": 1.0,
+            "title": "Min Segment Size",
+            "type": "integer"
+          },
+          "negative_control_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Negative Control Col"
+          },
+          "penalty_scale": {
+            "default": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Penalty Scale",
+            "type": "number"
+          },
+          "time_col": {
+            "default": "year",
+            "title": "Time Col",
+            "type": "string"
+          },
+          "value_col": {
+            "default": "count",
+            "title": "Value Col",
+            "type": "string"
+          }
+        },
+        "title": "PeltBreaksConfig",
+        "type": "object"
+      },
+      "PublishAssertionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "competing_with_assertion_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competing With Assertion Id"
+          },
+          "epistemic_relation_type": {
+            "$ref": "#/components/schemas/EpistemicRelationType",
+            "default": "INTERPRETIVE_FRAMING_DIVERGENCE"
+          },
+          "evidentiary_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidentiaryStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preserve_as_plural_disagreement": {
+            "default": false,
+            "title": "Preserve As Plural Disagreement",
+            "type": "boolean"
+          },
+          "review_rationale": {
+            "default": "Verified against primary archival evidence spans.",
+            "title": "Review Rationale",
+            "type": "string"
+          },
+          "reviewer_id": {
+            "minLength": 2,
+            "title": "Reviewer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewer_id"
+        ],
+        "title": "PublishAssertionRequest",
+        "type": "object"
+      },
+      "PublishConnectionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_class": {
+            "$ref": "#/components/schemas/ConnectionClass"
+          },
+          "contradicting_assertion_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Contradicting Assertion Ids",
+            "type": "array"
+          },
+          "falsification_criteria": {
+            "minLength": 5,
+            "title": "Falsification Criteria",
+            "type": "string"
+          },
+          "from_entity_id": {
+            "format": "uuid",
+            "title": "From Entity Id",
+            "type": "string"
+          },
+          "proposed_mechanism": {
+            "minLength": 10,
+            "title": "Proposed Mechanism",
+            "type": "string"
+          },
+          "required_assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Assumptions",
+            "type": "array"
+          },
+          "structural_divergences": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Structural Divergences",
+            "type": "array"
+          },
+          "supporting_assertion_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Supporting Assertion Ids",
+            "type": "array"
+          },
+          "title": {
+            "minLength": 5,
+            "title": "Title",
+            "type": "string"
+          },
+          "to_entity_id": {
+            "format": "uuid",
+            "title": "To Entity Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_class",
+          "from_entity_id",
+          "to_entity_id",
+          "title",
+          "proposed_mechanism",
+          "supporting_assertion_ids",
+          "structural_divergences",
+          "falsification_criteria"
+        ],
+        "title": "PublishConnectionRequest",
+        "type": "object"
+      },
+      "QueryModality": {
+        "description": "Six canonical public understanding query modalities.",
+        "enum": [
+          "chronological",
+          "spatial",
+          "relational",
+          "evidentiary_dispute",
+          "statistical_causal",
+          "forecast_or_abstention"
+        ],
+        "title": "QueryModality",
+        "type": "string"
+      },
+      "RegisterDatasetRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator_methodology": {
+            "minLength": 3,
+            "title": "Denominator Methodology",
+            "type": "string"
+          },
+          "geographic_scope": {
+            "minLength": 2,
+            "title": "Geographic Scope",
+            "type": "string"
+          },
+          "is_synthetic": {
+            "default": false,
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "known_measurement_breaks": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Known Measurement Breaks",
+            "type": "array"
+          },
+          "license_uri": {
+            "default": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "title": "License Uri",
+            "type": "string"
+          },
+          "missingness_regime": {
+            "default": "MNAR",
+            "enum": [
+              "MCAR",
+              "MAR",
+              "MNAR"
+            ],
+            "title": "Missingness Regime",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "minItems": 1,
+            "title": "Rows",
+            "type": "array"
+          },
+          "slug": {
+            "minLength": 2,
+            "title": "Slug",
+            "type": "string"
+          },
+          "source_modality": {
+            "default": "ARCHIVAL_EXTRACTION",
+            "title": "Source Modality",
+            "type": "string"
+          },
+          "source_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Uri"
+          },
+          "temporal_coverage_edtf": {
+            "title": "Temporal Coverage Edtf",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "unit_of_analysis": {
+            "default": "county-year",
+            "title": "Unit Of Analysis",
+            "type": "string"
+          },
+          "universe_definition": {
+            "minLength": 3,
+            "title": "Universe Definition",
+            "type": "string"
+          },
+          "version": {
+            "default": "1.0.0",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "universe_definition",
+          "denominator_methodology",
+          "temporal_coverage_edtf",
+          "geographic_scope",
+          "rows"
+        ],
+        "title": "RegisterDatasetRequest",
+        "type": "object"
+      },
+      "RegisterForecastRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ascertainment_audited": {
+            "default": false,
+            "title": "Ascertainment Audited",
+            "type": "boolean"
+          },
+          "coverage_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Col"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "geographic_scope": {
+            "minLength": 2,
+            "title": "Geographic Scope",
+            "type": "string"
+          },
+          "has_unbridged_regime_break": {
+            "default": false,
+            "title": "Has Unbridged Regime Break",
+            "type": "boolean"
+          },
+          "horizon_periods": {
+            "default": 4,
+            "maximum": 24.0,
+            "minimum": 1.0,
+            "title": "Horizon Periods",
+            "type": "integer"
+          },
+          "model_family": {
+            "default": "damped_poisson_state",
+            "enum": [
+              "damped_poisson_state",
+              "linear_trend_glm"
+            ],
+            "title": "Model Family",
+            "type": "string"
+          },
+          "reporting_rate_bounds": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporting Rate Bounds"
+          },
+          "seasonal_period": {
+            "default": 1,
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "Seasonal Period",
+            "type": "integer"
+          },
+          "target_quantity": {
+            "minLength": 3,
+            "title": "Target Quantity",
+            "type": "string"
+          },
+          "time_col": {
+            "default": "year",
+            "title": "Time Col",
+            "type": "string"
+          },
+          "training_period": {
+            "minLength": 4,
+            "title": "Training Period",
+            "type": "string"
+          },
+          "value_col": {
+            "default": "count",
+            "title": "Value Col",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "target_quantity",
+          "geographic_scope",
+          "training_period"
+        ],
+        "title": "RegisterForecastRequest",
+        "type": "object"
+      },
+      "ResolveEntitiesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cannot_link_pairs": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Cannot Link Pairs",
+            "type": "array"
+          },
+          "entity_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Ids"
+          },
+          "match_threshold": {
+            "default": 0.72,
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Match Threshold",
+            "type": "number"
+          }
+        },
+        "title": "ResolveEntitiesRequest",
+        "type": "object"
+      },
+      "ReviewDecision": {
+        "description": "Structured evidentiary review decisions (never unweighted crowd upvotes).",
+        "enum": [
+          "APPROVE",
+          "DISPUTE",
+          "REQUEST_CHANGES",
+          "REJECT",
+          "REJECT_FABRICATION"
+        ],
+        "title": "ReviewDecision",
+        "type": "string"
+      },
+      "ReviseAssertionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "change_rationale": {
+            "minLength": 3,
+            "title": "Change Rationale",
+            "type": "string"
+          },
+          "epistemic_effective_edtf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Epistemic Effective Edtf"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "revised_by": {
+            "minLength": 2,
+            "title": "Revised By",
+            "type": "string"
+          },
+          "supporting_evidence_span_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supporting Evidence Span Ids"
+          },
+          "updated_summary_statement": {
+            "minLength": 3,
+            "title": "Updated Summary Statement",
+            "type": "string"
+          },
+          "updated_valid_edtf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated Valid Edtf"
+          }
+        },
+        "required": [
+          "updated_summary_statement",
+          "revised_by",
+          "change_rationale"
+        ],
+        "title": "ReviseAssertionRequest",
+        "type": "object"
+      },
+      "RiskTier": {
+        "description": "Monotonic governance risk tiers driving review gates, redaction, and publication guards.",
+        "enum": [
+          "R0_PUBLIC_ARCHIVAL",
+          "R1_HISTORICAL_INTERPRETATION",
+          "R2_SENSITIVE_TRAUMA_OR_CULTURAL",
+          "R3_LIVING_PERSON_OR_ACTIVE_LEGAL"
+        ],
+        "title": "RiskTier",
+        "type": "string"
+      },
+      "ScoreForecastRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "realized_values": {
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "title": "Realized Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "realized_values"
+        ],
+        "title": "ScoreForecastRequest",
+        "type": "object"
+      },
+      "SpatialMoranConfig": {
+        "additionalProperties": false,
+        "description": "Global Moran's I and Anselin (1995) Local Moran's I_i (LISA) spatial residual diagnostics.",
+        "properties": {
+          "fdr_alpha": {
+            "default": 0.05,
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fdr Alpha",
+            "type": "number"
+          },
+          "geojson_col": {
+            "default": "geojson_geometry",
+            "title": "Geojson Col",
+            "type": "string"
+          },
+          "inverse_distance_power": {
+            "default": 1.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 4.0,
+            "title": "Inverse Distance Power",
+            "type": "number"
+          },
+          "k_neighbors": {
+            "default": 4,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "K Neighbors",
+            "type": "integer"
+          },
+          "latitude_col": {
+            "default": "latitude",
+            "title": "Latitude Col",
+            "type": "string"
+          },
+          "longitude_col": {
+            "default": "longitude",
+            "title": "Longitude Col",
+            "type": "string"
+          },
+          "max_distance_km": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Distance Km"
+          },
+          "method": {
+            "const": "spatial_moran",
+            "default": "spatial_moran",
+            "title": "Method",
+            "type": "string"
+          },
+          "neighbors_col": {
+            "default": "neighbors",
+            "title": "Neighbors Col",
+            "type": "string"
+          },
+          "permutations": {
+            "default": 999,
+            "maximum": 5000.0,
+            "minimum": 99.0,
+            "title": "Permutations",
+            "type": "integer"
+          },
+          "unit_col": {
+            "default": "unit_id",
+            "title": "Unit Col",
+            "type": "string"
+          },
+          "value_col": {
+            "default": "value",
+            "title": "Value Col",
+            "type": "string"
+          },
+          "weight_scheme": {
+            "default": "knn",
+            "enum": [
+              "knn",
+              "inverse_distance",
+              "distance_band",
+              "geojson_queen",
+              "geojson_rook",
+              "neighbors_col"
+            ],
+            "title": "Weight Scheme",
+            "type": "string"
+          }
+        },
+        "title": "SpatialMoranConfig",
+        "type": "object"
+      },
+      "SubmitContributionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "conflict_of_interest_declaration": {
+            "default": "None declared",
+            "title": "Conflict Of Interest Declaration",
+            "type": "string"
+          },
+          "contribution_type": {
+            "$ref": "#/components/schemas/ContributionType"
+          },
+          "contributor_affiliation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contributor Affiliation"
+          },
+          "contributor_id": {
+            "minLength": 2,
+            "title": "Contributor Id",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "research_task_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Research Task Id"
+          },
+          "risk_tier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "contribution_type",
+          "contributor_id",
+          "payload"
+        ],
+        "title": "SubmitContributionRequest",
+        "type": "object"
+      },
+      "SubmitReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "conflict_of_interest_declaration": {
+            "default": "None declared",
+            "title": "Conflict Of Interest Declaration",
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ReviewDecision"
+          },
+          "evidentiary_rationale": {
+            "minLength": 5,
+            "title": "Evidentiary Rationale",
+            "type": "string"
+          },
+          "has_coi_conflict": {
+            "default": false,
+            "title": "Has Coi Conflict",
+            "type": "boolean"
+          },
+          "preserve_as_plural_disagreement": {
+            "default": false,
+            "title": "Preserve As Plural Disagreement",
+            "type": "boolean"
+          },
+          "reviewer_expertise_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewer Expertise Tags",
+            "type": "array"
+          },
+          "reviewer_id": {
+            "minLength": 2,
+            "title": "Reviewer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewer_id",
+          "decision",
+          "evidentiary_rationale"
+        ],
+        "title": "SubmitReviewRequest",
+        "type": "object"
+      },
+      "SyntheticDidConfig": {
+        "additionalProperties": false,
+        "description": "Arkhangelsky et al. (2021) Synthetic Difference-in-Differences (SDID).",
+        "properties": {
+          "institutional_mechanism": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institutional Mechanism"
+          },
+          "max_placebo_draws": {
+            "default": 200,
+            "maximum": 2000.0,
+            "minimum": 20.0,
+            "title": "Max Placebo Draws",
+            "type": "integer"
+          },
+          "method": {
+            "const": "synthetic_did",
+            "default": "synthetic_did",
+            "title": "Method",
+            "type": "string"
+          },
+          "outcome_col": {
+            "default": "outcome",
+            "title": "Outcome Col",
+            "type": "string"
+          },
+          "se_method": {
+            "default": "placebo",
+            "enum": [
+              "placebo",
+              "jackknife"
+            ],
+            "title": "Se Method",
+            "type": "string"
+          },
+          "time_col": {
+            "default": "year",
+            "title": "Time Col",
+            "type": "string"
+          },
+          "treatment_col": {
+            "default": "treated",
+            "title": "Treatment Col",
+            "type": "string"
+          },
+          "unit_col": {
+            "default": "unit_id",
+            "title": "Unit Col",
+            "type": "string"
+          }
+        },
+        "title": "SyntheticDidConfig",
+        "type": "object"
+      },
+      "TargetInferentialLevel": {
+        "description": "Target level of substantive inference declared by an AnalyticalSpec.",
+        "enum": [
+          "AGGREGATE_ECOLOGICAL",
+          "INSTITUTIONAL_POLICY",
+          "INDIVIDUAL_BEHAVIOR_OR_MOTIVE",
+          "INDIVIDUAL_RISK_SCORE",
+          "PATROL_OR_ENFORCEMENT_ALLOCATION"
+        ],
+        "title": "TargetInferentialLevel",
+        "type": "string"
+      },
+      "TombstoneReasonCode": {
+        "description": "COAR / DataCite aligned tombstone reason codes.",
+        "enum": [
+          "CONSENT_WITHDRAWN",
+          "LIVING_PERSON_PRIVACY_REDACTION",
+          "CULTURAL_PROTOCOL_RESTRICTION",
+          "PROVEN_FABRICATION_OR_DISINFORMATION",
+          "LEGAL_COMPLIANCE_REMOVAL"
+        ],
+        "title": "TombstoneReasonCode",
+        "type": "string"
+      },
+      "TombstoneRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "public_tombstone_note": {
+            "minLength": 5,
+            "title": "Public Tombstone Note",
+            "type": "string"
+          },
+          "reason_code": {
+            "$ref": "#/components/schemas/TombstoneReasonCode"
+          }
+        },
+        "required": [
+          "reason_code",
+          "public_tombstone_note"
+        ],
+        "title": "TombstoneRequest",
+        "type": "object"
+      },
+      "UnderstandApiRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "competing_assertion_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Competing Assertion Ids",
+            "type": "array"
+          },
+          "disclosure_depth": {
+            "$ref": "#/components/schemas/DisclosureDepth",
+            "default": "contextual"
+          },
+          "focal_analytical_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focal Analytical Run Id"
+          },
+          "focal_dataset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focal Dataset Id"
+          },
+          "focal_entity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focal Entity Id"
+          },
+          "focal_forecast_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focal Forecast Id"
+          },
+          "modality_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueryModality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parameter_bindings": {
+            "additionalProperties": true,
+            "title": "Parameter Bindings",
+            "type": "object"
+          },
+          "query_text": {
+            "minLength": 2,
+            "title": "Query Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query_text"
+        ],
+        "title": "UnderstandApiRequest",
+        "type": "object"
+      },
+      "UpsertR3CaseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "adjudicated_findings": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Adjudicated Findings",
+            "type": "array"
+          },
+          "alleged_motives": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Alleged Motives",
+            "type": "array"
+          },
+          "bias_motive_established_in_law": {
+            "default": false,
+            "title": "Bias Motive Established In Law",
+            "type": "boolean"
+          },
+          "documented_event_summary": {
+            "minLength": 5,
+            "title": "Documented Event Summary",
+            "type": "string"
+          },
+          "event_entity_id": {
+            "format": "uuid",
+            "title": "Event Entity Id",
+            "type": "string"
+          },
+          "official_charges": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Official Charges",
+            "type": "array"
+          },
+          "private_living_persons_redacted": {
+            "default": true,
+            "title": "Private Living Persons Redacted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "event_entity_id",
+          "documented_event_summary"
+        ],
+        "title": "UpsertR3CaseRequest",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Versioned, evidence-grounded historical knowledge, societal dynamics, partial-identification econometrics, and polycentric community stewardship.",
+    "title": "Sonderance Public Historical Intelligence & Societal Dynamics API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/assertions": {
+      "get": {
+        "operationId": "list_assertions_api_v1_assertions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "publication_state",
+            "required": false,
+            "schema": {
+              "default": "PUBLISHED",
+              "title": "Publication State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject_entity_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject Entity Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "temporal_edtf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Temporal Edtf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Assertions Api V1 Assertions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Assertions"
+      }
+    },
+    "/api/v1/assertions/{assertion_id}": {
+      "get": {
+        "operationId": "get_assertion_api_v1_assertions__assertion_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assertion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assertion Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Assertion Api V1 Assertions  Assertion Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Assertion"
+      }
+    },
+    "/api/v1/assertions/{assertion_id}/publish": {
+      "post": {
+        "operationId": "publish_assertion_endpoint_api_v1_assertions__assertion_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assertion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assertion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishAssertionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publish Assertion Endpoint Api V1 Assertions  Assertion Id  Publish Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Assertion Endpoint"
+      }
+    },
+    "/api/v1/assertions/{assertion_id}/revise": {
+      "post": {
+        "operationId": "revise_assertion_endpoint_api_v1_assertions__assertion_id__revise_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assertion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assertion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviseAssertionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Revise Assertion Endpoint Api V1 Assertions  Assertion Id  Revise Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revise Assertion Endpoint"
+      }
+    },
+    "/api/v1/assertions/{assertion_id}/tombstone": {
+      "post": {
+        "operationId": "tombstone_assertion_endpoint_api_v1_assertions__assertion_id__tombstone_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assertion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assertion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TombstoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Tombstone Assertion Endpoint Api V1 Assertions  Assertion Id  Tombstone Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tombstone Assertion Endpoint"
+      }
+    },
+    "/api/v1/assertions/{assertion_id}/versions/{version_number}": {
+      "get": {
+        "operationId": "get_assertion_pinned_version_api_v1_assertions__assertion_id__versions__version_number__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assertion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assertion Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_number",
+            "required": true,
+            "schema": {
+              "title": "Version Number",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Assertion Pinned Version Api V1 Assertions  Assertion Id  Versions  Version Number  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Assertion Pinned Version"
+      }
+    },
+    "/api/v1/citations": {
+      "get": {
+        "operationId": "get_citation_api_v1_citations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ark",
+            "required": true,
+            "schema": {
+              "minLength": 8,
+              "title": "Ark",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Citation Api V1 Citations Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Citation"
+      }
+    },
+    "/api/v1/community/contributions": {
+      "get": {
+        "operationId": "list_contributions_api_v1_community_contributions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Contributions Api V1 Community Contributions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Contributions"
+      },
+      "post": {
+        "operationId": "submit_contribution_endpoint_api_v1_community_contributions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitContributionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Submit Contribution Endpoint Api V1 Community Contributions Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Contribution Endpoint"
+      }
+    },
+    "/api/v1/community/contributions/{contribution_id}/adjudicate": {
+      "post": {
+        "operationId": "adjudicate_contribution_endpoint_api_v1_community_contributions__contribution_id__adjudicate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contribution_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contribution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjudicateContributionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Adjudicate Contribution Endpoint Api V1 Community Contributions  Contribution Id  Adjudicate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Adjudicate Contribution Endpoint"
+      }
+    },
+    "/api/v1/community/contributions/{contribution_id}/reviews": {
+      "post": {
+        "operationId": "submit_review_endpoint_api_v1_community_contributions__contribution_id__reviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contribution_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contribution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Submit Review Endpoint Api V1 Community Contributions  Contribution Id  Reviews Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Review Endpoint"
+      }
+    },
+    "/api/v1/community/r3-cases": {
+      "get": {
+        "operationId": "list_r3_cases_api_v1_community_r3_cases_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List R3 Cases Api V1 Community R3 Cases Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List R3 Cases"
+      },
+      "post": {
+        "operationId": "upsert_r3_case_endpoint_api_v1_community_r3_cases_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertR3CaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Upsert R3 Case Endpoint Api V1 Community R3 Cases Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upsert R3 Case Endpoint"
+      }
+    },
+    "/api/v1/community/stewardship-policies": {
+      "get": {
+        "operationId": "list_stewardship_policies_api_v1_community_stewardship_policies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Stewardship Policies Api V1 Community Stewardship Policies Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Stewardship Policies"
+      },
+      "post": {
+        "operationId": "create_stewardship_policy_endpoint_api_v1_community_stewardship_policies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStewardshipPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Stewardship Policy Endpoint Api V1 Community Stewardship Policies Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Stewardship Policy Endpoint"
+      }
+    },
+    "/api/v1/connections": {
+      "get": {
+        "operationId": "list_connections_api_v1_connections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Connections Api V1 Connections Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Connections"
+      }
+    },
+    "/api/v1/connections/discover": {
+      "post": {
+        "operationId": "discover_connections_endpoint_api_v1_connections_discover_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "seed_entity_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seed Entity Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Discover Connections Endpoint Api V1 Connections Discover Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Discover Connections Endpoint"
+      }
+    },
+    "/api/v1/connections/publish": {
+      "post": {
+        "operationId": "publish_connection_endpoint_api_v1_connections_publish_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishConnectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publish Connection Endpoint Api V1 Connections Publish Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Connection Endpoint"
+      }
+    },
+    "/api/v1/dynamics/datasets": {
+      "get": {
+        "operationId": "list_datasets_api_v1_dynamics_datasets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Datasets Api V1 Dynamics Datasets Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Datasets"
+      },
+      "post": {
+        "operationId": "create_dataset_endpoint_api_v1_dynamics_datasets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDatasetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Dataset Endpoint Api V1 Dynamics Datasets Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Dataset Endpoint"
+      }
+    },
+    "/api/v1/dynamics/datasets/{dataset_id}": {
+      "get": {
+        "operationId": "get_dataset_api_v1_dynamics_datasets__dataset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Dataset Api V1 Dynamics Datasets  Dataset Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Dataset"
+      }
+    },
+    "/api/v1/dynamics/forecasts": {
+      "get": {
+        "operationId": "list_forecasts_api_v1_dynamics_forecasts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dataset_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Forecasts Api V1 Dynamics Forecasts Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Forecasts"
+      },
+      "post": {
+        "operationId": "create_forecast_endpoint_api_v1_dynamics_forecasts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterForecastRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Forecast Endpoint Api V1 Dynamics Forecasts Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Forecast Endpoint"
+      }
+    },
+    "/api/v1/dynamics/forecasts/{forecast_id}": {
+      "get": {
+        "operationId": "get_forecast_endpoint_api_v1_dynamics_forecasts__forecast_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "forecast_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Forecast Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Forecast Endpoint Api V1 Dynamics Forecasts  Forecast Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Forecast Endpoint"
+      }
+    },
+    "/api/v1/dynamics/forecasts/{forecast_id}/score": {
+      "post": {
+        "operationId": "score_forecast_endpoint_api_v1_dynamics_forecasts__forecast_id__score_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "forecast_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Forecast Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScoreForecastRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Score Forecast Endpoint Api V1 Dynamics Forecasts  Forecast Id  Score Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Score Forecast Endpoint"
+      }
+    },
+    "/api/v1/dynamics/runs": {
+      "get": {
+        "operationId": "list_analysis_runs_api_v1_dynamics_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dataset_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "method_family",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Method Family"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Analysis Runs Api V1 Dynamics Runs Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Analysis Runs"
+      },
+      "post": {
+        "operationId": "run_analysis_endpoint_api_v1_dynamics_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticalSpec"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Run Analysis Endpoint Api V1 Dynamics Runs Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Analysis Endpoint"
+      }
+    },
+    "/api/v1/dynamics/runs/{run_id}": {
+      "get": {
+        "operationId": "get_analysis_run_api_v1_dynamics_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Analysis Run Api V1 Dynamics Runs  Run Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Analysis Run"
+      }
+    },
+    "/api/v1/edition/summary": {
+      "get": {
+        "operationId": "get_edition_summary_api_v1_edition_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Edition Summary Api V1 Edition Summary Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Edition Summary"
+      }
+    },
+    "/api/v1/entities": {
+      "get": {
+        "operationId": "list_entities_api_v1_entities_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "entity_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entity Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Entities Api V1 Entities Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Entities"
+      },
+      "post": {
+        "operationId": "create_entity_api_v1_entities_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEntityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Entity Api V1 Entities Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Entity"
+      }
+    },
+    "/api/v1/entities/resolve": {
+      "post": {
+        "operationId": "resolve_entities_endpoint_api_v1_entities_resolve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveEntitiesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resolve Entities Endpoint Api V1 Entities Resolve Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Entities Endpoint"
+      }
+    },
+    "/api/v1/entities/{entity_id}": {
+      "get": {
+        "operationId": "get_entity_api_v1_entities__entity_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Entity Api V1 Entities  Entity Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Entity"
+      }
+    },
+    "/api/v1/evidence/by-ark": {
+      "get": {
+        "description": "Resolve any ARK (assertion, revision, span, source, entity, dataset, run, forecast)\ninto a unified primary-source Evidence Drawer dossier + 5D epistemic badge + citations.",
+        "operationId": "get_evidence_dossier_by_ark_api_v1_evidence_by_ark_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ark",
+            "required": true,
+            "schema": {
+              "minLength": 8,
+              "title": "Ark",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Get Evidence Dossier By Ark Api V1 Evidence By Ark Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Evidence Dossier By Ark"
+      }
+    },
+    "/api/v1/graph/subgraph/{entity_id}": {
+      "get": {
+        "operationId": "get_entity_subgraph_api_v1_graph_subgraph__entity_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_hops",
+            "required": false,
+            "schema": {
+              "default": 2,
+              "maximum": 4,
+              "minimum": 1,
+              "title": "Max Hops",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Entity Subgraph Api V1 Graph Subgraph  Entity Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Entity Subgraph"
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health Check Api V1 Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check"
+      }
+    },
+    "/api/v1/jobs": {
+      "post": {
+        "operationId": "enqueue_job_endpoint_api_v1_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnqueueJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Enqueue Job Endpoint Api V1 Jobs Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enqueue Job Endpoint"
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "operationId": "get_job_endpoint_api_v1_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Job Endpoint Api V1 Jobs  Job Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Job Endpoint"
+      }
+    },
+    "/api/v1/jobs/{job_id}/cancel": {
+      "post": {
+        "operationId": "cancel_job_endpoint_api_v1_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Cancel Job Endpoint Api V1 Jobs  Job Id  Cancel Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Job Endpoint"
+      }
+    },
+    "/api/v1/places": {
+      "get": {
+        "operationId": "list_places_api_v1_places_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Places Api V1 Places Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Places"
+      }
+    },
+    "/api/v1/research-tasks": {
+      "get": {
+        "operationId": "list_research_tasks_api_v1_research_tasks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "OPEN",
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Research Tasks Api V1 Research Tasks Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Research Tasks"
+      }
+    },
+    "/api/v1/research-tasks/prioritize": {
+      "post": {
+        "operationId": "prioritize_research_tasks_api_v1_research_tasks_prioritize_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Prioritize Research Tasks Api V1 Research Tasks Prioritize Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Prioritize Research Tasks"
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "operationId": "search_knowledge_api_v1_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "temporal_edtf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Temporal Edtf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "allen_mode",
+            "required": false,
+            "schema": {
+              "default": "OVERLAPS",
+              "enum": [
+                "OVERLAPS",
+                "DEFINITELY_DURING",
+                "DEFINITELY_BEFORE",
+                "DEFINITELY_COOCCURS"
+              ],
+              "title": "Allen Mode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_lat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Lat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_lat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Lat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_lon",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Lon"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_lon",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Lon"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Search Knowledge Api V1 Search Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Knowledge"
+      }
+    },
+    "/api/v1/snapshots": {
+      "get": {
+        "operationId": "list_snapshots_api_v1_snapshots_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Snapshots Api V1 Snapshots Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Snapshots"
+      },
+      "post": {
+        "operationId": "create_snapshot_endpoint_api_v1_snapshots_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSnapshotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Snapshot Endpoint Api V1 Snapshots Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Snapshot Endpoint"
+      }
+    },
+    "/api/v1/snapshots/{snapshot_id}/verify": {
+      "get": {
+        "operationId": "verify_snapshot_merkle_endpoint_api_v1_snapshots__snapshot_id__verify_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snapshot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Snapshot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Verify Snapshot Merkle Endpoint Api V1 Snapshots  Snapshot Id  Verify Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Snapshot Merkle Endpoint"
+      }
+    },
+    "/api/v1/sources": {
+      "get": {
+        "operationId": "list_sources_api_v1_sources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Sources Api V1 Sources Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Sources"
+      },
+      "post": {
+        "operationId": "register_source_api_v1_sources_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSourceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Register Source Api V1 Sources Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register Source"
+      }
+    },
+    "/api/v1/sources/seed-curated": {
+      "post": {
+        "operationId": "seed_curated_corpus_api_v1_sources_seed_curated_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Seed Curated Corpus Api V1 Sources Seed Curated Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Seed Curated Corpus"
+      }
+    },
+    "/api/v1/sources/{source_id}": {
+      "get": {
+        "operationId": "get_source_api_v1_sources__source_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Source Api V1 Sources  Source Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Source"
+      }
+    },
+    "/api/v1/sources/{source_id}/extract": {
+      "post": {
+        "operationId": "extract_source_candidates_api_v1_sources__source_id__extract_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractCandidatesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Extract Source Candidates Api V1 Sources  Source Id  Extract Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Extract Source Candidates"
+      }
+    },
+    "/api/v1/sources/{source_id}/extract-multimodal": {
+      "post": {
+        "operationId": "extract_source_multimodal_candidates_api_v1_sources__source_id__extract_multimodal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractCandidatesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Extract Source Multimodal Candidates Api V1 Sources  Source Id  Extract Multimodal Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Extract Source Multimodal Candidates"
+      }
+    },
+    "/api/v1/spans/{span_id}": {
+      "get": {
+        "operationId": "get_evidence_span_detail_api_v1_spans__span_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "span_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Span Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Get Evidence Span Detail Api V1 Spans  Span Id  Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Evidence Span Detail"
+      }
+    },
+    "/api/v1/understand": {
+      "post": {
+        "operationId": "compile_and_resolve_understanding_api_v1_understand_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnderstandApiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Compile And Resolve Understanding Api V1 Understand Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compile And Resolve Understanding"
+      }
+    },
+    "/api/v1/understand/{plan_id}": {
+      "get": {
+        "operationId": "get_persisted_understanding_plan_api_v1_understand__plan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "depth",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DisclosureDepth",
+              "default": "contextual"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-communities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Communities"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-steward-roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Steward-Roles"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-acknowledge-trauma-gate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "true",
+              "title": "X-Acknowledge-Trauma-Gate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Persisted Understanding Plan Api V1 Understand  Plan Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Persisted Understanding Plan"
+      }
+    },
+    "/api/v1/vocabulary": {
+      "get": {
+        "operationId": "list_vocabulary_concepts_api_v1_vocabulary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scheme_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scheme Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Vocabulary Concepts Api V1 Vocabulary Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Vocabulary Concepts"
+      }
+    }
+  }
+}
