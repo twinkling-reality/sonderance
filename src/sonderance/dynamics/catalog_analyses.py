@@ -1,8 +1,9 @@
-"""Real-World Econometric & Spatial Synthesis Engine for Sonderance Catalog Datasets.
+"""Real-World Econometric, Spatial & Forecast-Abstention Synthesis Engine for Sonderance Catalog Datasets.
 
-Materializes five reproducible, cryptographically lineage-linked `AnalyticalRun`s directly
-over live-harvested public-domain quantitative panels and the multi-scale case classification
-catalog:
+Materializes five reproducible, cryptographically lineage-linked `AnalyticalRun`s and two
+Gate 1 `ForecastRegistration` abstention records (with Manski partial-identification
+fallback bounds) directly over live-harvested public-domain quantitative panels and the
+multi-scale case classification catalog:
 
 1. `ny_62_county_clayton_kaldor_eb_shrinkage_2024`:
    Clayton & Kaldor (1987) Poisson-Gamma Empirical Bayes small-area rate stabilization
@@ -25,6 +26,12 @@ catalog:
    HRDAG Multiple Systems Estimation (K=3 Fienberg-Cormack Poisson log-linear capture-
    recapture) over active non-tombstoned `CaseClassificationProfile` rows across
    (Judicial/Court Record, Contemporaneous Periodical Press, Government Commission/Statute).
+6. `nyc_nypd_borough_hate_crime_forecast_abstention` &
+   `ny_state_dcjs_hate_crime_forecast_abstention`:
+   5-Stage `ForecastEligibilityGate` pre-registered Gate 1 abstention records over complete
+   calendar years (NYC NYPD 2019-2025 excluding right-truncated Q1-Q3 2026; NY State DCJS
+   62-county 2010-2024) emitting nonparametric Manski fallback bounds across BJS NCVS
+   non-reporting regimes (`gamma` in `{0.35, 0.50, 0.65}`) with `forbid_central_point_line = True`.
 
 Zero `exec()`, `eval()`, or `pickle` is permitted anywhere in this module.
 """
@@ -34,7 +41,7 @@ from __future__ import annotations
 import math
 import uuid
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -44,6 +51,11 @@ from sqlalchemy.orm import Session
 
 import sonderance
 from sonderance.config import get_settings
+from sonderance.dynamics.forecasting import (
+    FailedForecastGateCode,
+    ForecastGateDecision,
+    evaluate_forecast_eligibility,
+)
 from sonderance.dynamics.longitudinal import (
     detect_and_attribute_structural_breaks,
     empirical_bayes_rate_shrinkage,
@@ -83,11 +95,12 @@ from sonderance.kernel.models import (
     AnalyticalRun,
     CaseClassificationProfile,
     Entity,
+    ForecastRegistration,
     StatisticalDataset,
 )
 
 # ---------------------------------------------------------------------------
-# Canonical Dataset Slugs, Analysis Keys, and Geographic Constants
+# Canonical Dataset Slugs, Analysis Keys, Forecast Keys, and Geographic Constants
 # ---------------------------------------------------------------------------
 
 NY_DCJS_DATASET_SLUG = "ny_state_dcjs_hate_crimes_by_county_2010_2024"
@@ -109,6 +122,17 @@ CATALOG_ANALYSIS_KEYS: tuple[str, ...] = (
     ANALYSIS_KEY_NYC_MANSKI_2019_2024,
     ANALYSIS_KEY_CATALOG_HRDAG_MSE,
 )
+
+FORECAST_KEY_NYC_NYPD_ABSTENTION = "nyc_nypd_borough_hate_crime_forecast_abstention"
+FORECAST_KEY_NY_DCJS_ABSTENTION = "ny_state_dcjs_hate_crime_forecast_abstention"
+
+CATALOG_FORECAST_KEYS: tuple[str, ...] = (
+    FORECAST_KEY_NYC_NYPD_ABSTENTION,
+    FORECAST_KEY_NY_DCJS_ABSTENTION,
+)
+
+# BJS NCVS documented police non-reporting regimes (unreported fraction gamma)
+_CATALOG_FORECAST_MANSKI_NON_REPORTING_GAMMAS: tuple[float, ...] = (0.35, 0.50, 0.65)
 
 NYC_FIVE_BOROUGH_FIPS: tuple[str, ...] = (
     "36005",  # Bronx
@@ -233,13 +257,27 @@ NYPD_HCTF_AND_COVID19_ADMIN_BREAKS: tuple[dict[str, Any], ...] = (
 
 
 @dataclass(frozen=True, slots=True)
+class CatalogForecastMaterializationReport:
+    """Summary of idempotent real-world catalog `ForecastRegistration` materialization."""
+
+    forecasts_by_key: dict[str, ForecastRegistration]
+    created_keys: tuple[str, ...]
+    reused_keys: tuple[str, ...]
+    skipped_missing_datasets: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class CatalogAnalysisMaterializationReport:
-    """Summary of idempotent real-world catalog `AnalyticalRun` materialization."""
+    """Summary of idempotent real-world catalog `AnalyticalRun` and forecast materialization."""
 
     runs_by_key: dict[str, AnalyticalRun]
     created_keys: tuple[str, ...]
     reused_keys: tuple[str, ...]
     skipped_missing_datasets: tuple[str, ...]
+    forecasts_by_key: dict[str, ForecastRegistration] = field(default_factory=dict)
+    created_forecast_keys: tuple[str, ...] = ()
+    reused_forecast_keys: tuple[str, ...] = ()
+    skipped_forecast_keys: tuple[str, ...] = ()
 
 
 # ---------------------------------------------------------------------------
@@ -1502,6 +1540,554 @@ def _materialize_catalog_hrdag_mse(
 
 
 # ---------------------------------------------------------------------------
+# Forecast Abstention Materialization (5-Stage Gate + Manski Fallback Bounds)
+# ---------------------------------------------------------------------------
+
+
+def _find_existing_forecast(
+    session: Session,
+    *,
+    dataset_id: uuid.UUID,
+    forecast_key: str,
+) -> ForecastRegistration | None:
+    """Return the latest non-retracted `ForecastRegistration` matching `forecast_key` on `dataset_id`."""
+    candidates = session.scalars(
+        select(ForecastRegistration)
+        .where(
+            ForecastRegistration.dataset_id == dataset_id,
+            ForecastRegistration.freshness_status != "INVALIDATED_RETRACTED",
+        )
+        .order_by(ForecastRegistration.preregistered_at.desc())
+    ).all()
+    for candidate in candidates:
+        spec = candidate.model_spec_json
+        if isinstance(spec, dict) and spec.get("forecast_key") == forecast_key:
+            return candidate
+    return None
+
+
+def _build_annual_manski_fallback_rows(
+    annual_counts: dict[int, float],
+    *,
+    complete_years: list[int],
+    gammas: tuple[float, ...] = _CATALOG_FORECAST_MANSKI_NON_REPORTING_GAMMAS,
+) -> list[dict[str, Any]]:
+    """Build deterministic annual Manski partial-identification fallback rows across BJS NCVS
+    non-reporting fraction regimes `gamma` (where reporting propensity is `1 - gamma`).
+    """
+    rows: list[dict[str, Any]] = []
+    for year in complete_years:
+        obs = float(annual_counts[year])
+        obs_int = int(round(obs))
+        for g in gammas:
+            reporting_rate = round(1.0 - g, 10)
+            mb = manski_missing_data_bounds(
+                mean_observed=1.0,
+                p_observed=reporting_rate,
+                y_min=0.0,
+                y_max=1.0,
+                observed_incidence=obs,
+                gamma_grid=(reporting_rate,),
+            )
+            pt = mb.reporting_sensitivity_grid[0]
+            lower_val = round(pt.lower_incidence, 2)
+            upper_val = round(pt.upper_incidence, 2)
+            rows.append(
+                {
+                    "period": year,
+                    "gamma": g,
+                    "observed_count": obs_int,
+                    "lower_bound": lower_val,
+                    "upper_bound": upper_val,
+                    "forbid_central_point_line": True,
+                    "horizon_or_period": f"{year} (gamma={g:.2f})",
+                    "gamma_lower": g,
+                    "gamma_upper": 1.0,
+                    "bound_lower": lower_val,
+                    "bound_upper": upper_val,
+                }
+            )
+    return rows
+
+
+def _persist_catalog_forecast_abstention(
+    session: Session,
+    *,
+    dataset: StatisticalDataset,
+    forecast_key: str,
+    target_quantity: str,
+    geographic_scope: str,
+    training_period: str,
+    horizon_periods: int,
+    decision: ForecastGateDecision,
+    abstention_rationale: str,
+    model_spec: dict[str, Any],
+    manski_bounds_fallback: list[dict[str, Any]],
+    invalidation_conditions: list[str],
+    limitations: list[str],
+) -> ForecastRegistration:
+    """Persist an immutable Gate 1 abstention `ForecastRegistration` with exact canonical
+    `preregistration_sha256` and `DATASET -> FORECAST` Universal Lineage DAG edge.
+    """
+    if (
+        decision.eligibility_gate_passed
+        or decision.failed_gate_code
+        != FailedForecastGateCode.GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS
+    ):
+        raise RuntimeError(
+            f"Expected deterministic GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS abstention "
+            f"for {forecast_key!r}, got passed={decision.eligibility_gate_passed}, "
+            f"failed_gate_code={decision.failed_gate_code!r}."
+        )
+
+    reg_id = new_uuid7()
+    settings = get_settings()
+    reg_ark = mint_ark(
+        ArkObjectKind.FORECAST,
+        reg_id,
+        naan=settings.ark_naan,
+        shoulder=settings.ark_shoulder,
+    )
+
+    clean_model_spec = _sanitize_jcs(model_spec)
+    baseline_comp: dict[str, Any] = (
+        _sanitize_jcs(
+            {
+                "candidate_crps": decision.scorecard.candidate_crps,
+                "seasonal_naive_crps": decision.scorecard.seasonal_naive_crps,
+                "drift_crps": decision.scorecard.drift_crps,
+            }
+        )
+        if decision.scorecard is not None
+        else {}
+    )
+    backtest_metrics: dict[str, Any] = (
+        _sanitize_jcs(decision.scorecard.model_dump(mode="json"))
+        if decision.scorecard is not None
+        else {}
+    )
+    clean_fc_intervals: list[dict[str, Any]] = _sanitize_jcs(
+        [iv.model_dump(mode="json") for iv in decision.forecast_intervals]
+    )
+    clean_manski_fb: list[dict[str, Any]] = _sanitize_jcs(manski_bounds_fallback)
+    failed_code = decision.failed_gate_code.value if decision.failed_gate_code else None
+
+    prereg_payload: dict[str, Any] = {
+        "forecast_id": str(reg_id),
+        "dataset_id": str(dataset.id),
+        "dataset_parquet_sha256": dataset.parquet_sha256,
+        "target_quantity": target_quantity,
+        "geographic_scope": geographic_scope,
+        "training_period": training_period,
+        "horizon_periods": horizon_periods,
+        "eligibility_gate_passed": decision.eligibility_gate_passed,
+        "failed_gate_code": failed_code,
+        "model_spec": clean_model_spec,
+        "forecast_intervals": clean_fc_intervals,
+        "manski_bounds_fallback": clean_manski_fb,
+    }
+    prereg_hash = canonical_sha256(prereg_payload)
+
+    record = ForecastRegistration(
+        id=reg_id,
+        ark_id=reg_ark,
+        dataset_id=dataset.id,
+        target_quantity=target_quantity,
+        geographic_scope=geographic_scope,
+        training_period=training_period,
+        horizon_periods=horizon_periods,
+        eligibility_gate_passed=decision.eligibility_gate_passed,
+        failed_gate_code=failed_code,
+        abstention_rationale=abstention_rationale,
+        model_spec_json=clean_model_spec,
+        baseline_comparison_json=baseline_comp,
+        backtest_metrics_json=backtest_metrics,
+        forecast_intervals_json=clean_fc_intervals,
+        manski_bounds_fallback_json=clean_manski_fb,
+        invalidation_conditions_json=list(dict.fromkeys(invalidation_conditions)),
+        limitations_json=list(dict.fromkeys(limitations)),
+        preregistration_sha256=prereg_hash,
+        freshness_status="FRESH",
+    )
+    session.add(record)
+    session.flush()
+
+    ds_node = register_lineage_node(
+        session,
+        node_kind="DATASET",
+        object_id=dataset.id,
+        ark_id=dataset.ark_id,
+        content_sha256=dataset.parquet_sha256,
+    )
+    fc_node = register_lineage_node(
+        session,
+        node_kind="FORECAST",
+        object_id=record.id,
+        ark_id=record.ark_id,
+        content_sha256=prereg_hash,
+    )
+    add_lineage_dependency(
+        session,
+        upstream_node_id=ds_node.id,
+        downstream_node_id=fc_node.id,
+        derivation_role="FORECAST_TRAINING_FRAME",
+    )
+    return record
+
+
+def _materialize_nyc_nypd_forecast_abstention(
+    session: Session,
+    cas: ContentAddressedStore,
+    *,
+    nypd_ds: StatisticalDataset,
+) -> tuple[ForecastRegistration, bool]:
+    existing = _find_existing_forecast(
+        session,
+        dataset_id=nypd_ds.id,
+        forecast_key=FORECAST_KEY_NYC_NYPD_ABSTENTION,
+    )
+    if existing is not None:
+        return existing, False
+
+    rows = cas.read_parquet_table(nypd_ds.parquet_sha256).to_pylist()
+    nyc_fips_set = set(NYC_FIVE_BOROUGH_FIPS)
+    annual_counts: dict[int, float] = {}
+    excluded_years_set: set[int] = set()
+    excluded_incident_count = 0
+
+    for row in rows:
+        yr = int(row["year"])
+        cnt = float(row["incident_count"])
+        raw_fips = row.get("county_fips")
+        if raw_fips is not None and str(raw_fips).zfill(5) not in nyc_fips_set:
+            continue
+
+        is_right_truncated = bool(row.get("is_partial_year_right_truncated", False)) or yr >= 2026
+        if is_right_truncated:
+            excluded_years_set.add(yr)
+            excluded_incident_count += int(round(cnt))
+            continue
+
+        if 2019 <= yr <= 2025:
+            annual_counts[yr] = annual_counts.get(yr, 0.0) + cnt
+
+    complete_years = sorted(annual_counts.keys())
+    if not complete_years:
+        raise ValueError(
+            f"No complete-year (2019-2025) observations found in dataset {nypd_ds.slug!r}."
+        )
+    excluded_years = sorted(excluded_years_set)
+    annual_values = [annual_counts[y] for y in complete_years]
+    total_complete_incidents = int(round(sum(annual_values)))
+
+    target_quantity = (
+        "NYC NYPD Five-Borough Police-Reported Hate Crime Complaints "
+        "(Complete-Year 2019-2025; Q1-Q3 2026 Right-Truncated)"
+    )
+    geographic_scope = (
+        "New York City (Five Boroughs: Bronx, Kings/Brooklyn, "
+        "New York/Manhattan, Queens, Richmond/Staten Island)"
+    )
+    training_period = f"{complete_years[0]}/{complete_years[-1]}"
+    horizon_periods = 3
+
+    decision = evaluate_forecast_eligibility(
+        annual_values,
+        target_quantity=target_quantity,
+        geographic_scope=geographic_scope,
+        source_modality=nypd_ds.source_modality,
+        ascertainment_audited=False,
+        reporting_rate_bounds=None,
+        periods=complete_years,
+        horizon_periods=horizon_periods,
+        seasonal_period=1,
+        model_family="damped_poisson_state",
+        dispersion_scale=1.0,
+        has_unbridged_regime_break=False,
+    )
+
+    manski_fallback_rows = _build_annual_manski_fallback_rows(
+        annual_counts,
+        complete_years=complete_years,
+    )
+
+    abstention_rationale = (
+        "ABSTAIN [GATE 1]: NYC NYPD five-borough administrative hate-crime complaints "
+        f"({nypd_ds.source_modality}, {nypd_ds.missingness_regime}) across complete calendar "
+        f"years {complete_years[0]}-{complete_years[-1]} ({total_complete_incidents} deduplicated "
+        "complaints) conflate latent victimization incidence Y*_it with unmeasured borough-level "
+        "reporting propensity p_it (Stoner et al. 2019; Knox, Lowe, & Mummolo 2020) and NYPD "
+        "Hate Crime Task Force (HCTF) classification and outreach shifts. Partial-year Q1-Q3 "
+        f"2026 observations ({excluded_years}, {excluded_incident_count} complaints) are "
+        "right-truncated and strictly excluded from the complete-year baseline. Emitting "
+        "nonparametric Manski partial-identification bounds across BJS NCVS non-reporting "
+        "regimes gamma in {0.35, 0.50, 0.65} with forbid_central_point_line=True."
+    )
+
+    model_spec: dict[str, Any] = {
+        "forecast_key": FORECAST_KEY_NYC_NYPD_ABSTENTION,
+        "model_family": "damped_poisson_state",
+        "seasonal_period": 1,
+        "dispersion_scale": 1.0,
+        "value_col": "incident_count",
+        "time_col": "year",
+        "ascertainment_audited": False,
+        "reporting_rate_bounds": None,
+        "output_mode": decision.output_mode.value,
+        "dataset_slug": nypd_ds.slug,
+        "dataset_parquet_sha256": nypd_ds.parquet_sha256,
+        "complete_years": complete_years,
+        "total_complete_year_incidents": total_complete_incidents,
+        "excluded_right_truncated_years": excluded_years,
+        "excluded_right_truncated_incident_count": excluded_incident_count,
+        "right_truncation_guard_enabled": True,
+        "manski_non_reporting_gamma_grid": list(_CATALOG_FORECAST_MANSKI_NON_REPORTING_GAMMAS),
+        "forbid_central_point_line": True,
+    }
+
+    invalidation_conditions = [
+        *decision.invalidation_conditions,
+        (
+            "Partial-year Q1-Q3 2026 right-truncation requires full 12-month calendar-year "
+            "completion before 2026 enters complete-year longitudinal baselines."
+        ),
+        (
+            "Unmeasured borough-level reporting propensity p_it prevents separating true "
+            "victimization dynamics from community reporting shifts without an independent "
+            "victimization survey or capture-recapture (MSE) ascertainment audit."
+        ),
+        (
+            "NYPD Hate Crime Task Force (HCTF) classification criteria, recording workflows, "
+            "or multi-arrest deduplication policy changes invalidate historical continuity."
+        ),
+    ]
+
+    limitations = [
+        *decision.limitations,
+        (
+            "PARTIAL_IDENTIFICATION_INVARIANT: forbid_central_point_line=True; Manski fallback "
+            "rows represent nonparametric ignorance regions across BJS NCVS non-reporting "
+            "regimes gamma in {0.35, 0.50, 0.65} with zero central point or trend line."
+        ),
+        (
+            f"Right-truncation guard excluded partial-year observations {excluded_years} "
+            f"({excluded_incident_count} complaints) prior to Gate 1 evaluation and Manski "
+            "fallback construction."
+        ),
+        (
+            "NYPD HCTF open-data complaints reflect police-classified bias incidents only and "
+            "exclude uncharged or contested cases without statutory bias charges."
+        ),
+    ]
+
+    record = _persist_catalog_forecast_abstention(
+        session,
+        dataset=nypd_ds,
+        forecast_key=FORECAST_KEY_NYC_NYPD_ABSTENTION,
+        target_quantity=target_quantity,
+        geographic_scope=geographic_scope,
+        training_period=training_period,
+        horizon_periods=horizon_periods,
+        decision=decision,
+        abstention_rationale=abstention_rationale,
+        model_spec=model_spec,
+        manski_bounds_fallback=manski_fallback_rows,
+        invalidation_conditions=invalidation_conditions,
+        limitations=limitations,
+    )
+    return record, True
+
+
+def _materialize_ny_dcjs_forecast_abstention(
+    session: Session,
+    cas: ContentAddressedStore,
+    *,
+    dcjs_ds: StatisticalDataset,
+) -> tuple[ForecastRegistration, bool]:
+    existing = _find_existing_forecast(
+        session,
+        dataset_id=dcjs_ds.id,
+        forecast_key=FORECAST_KEY_NY_DCJS_ABSTENTION,
+    )
+    if existing is not None:
+        return existing, False
+
+    rows = cas.read_parquet_table(dcjs_ds.parquet_sha256).to_pylist()
+    annual_counts: dict[int, float] = {}
+    observed_counties: set[str] = set()
+
+    for row in rows:
+        if bool(row.get("is_partial_year_right_truncated", False)):
+            continue
+        yr = int(row["year"])
+        cnt = float(row["total_incidents"])
+        annual_counts[yr] = annual_counts.get(yr, 0.0) + cnt
+        raw_fips = row.get("county_fips")
+        if raw_fips is not None:
+            observed_counties.add(str(raw_fips).zfill(5))
+
+    complete_years = sorted(annual_counts.keys())
+    if not complete_years:
+        raise ValueError(f"No complete-year observations found in dataset {dcjs_ds.slug!r}.")
+    annual_values = [annual_counts[y] for y in complete_years]
+    total_complete_incidents = int(round(sum(annual_values)))
+
+    target_quantity = "New York State DCJS 62-County Certified Hate Crime Incidents (2010-2024)"
+    geographic_scope = "New York State (62 Counties)"
+    training_period = f"{complete_years[0]}/{complete_years[-1]}"
+    horizon_periods = 3
+
+    decision = evaluate_forecast_eligibility(
+        annual_values,
+        target_quantity=target_quantity,
+        geographic_scope=geographic_scope,
+        source_modality=dcjs_ds.source_modality,
+        ascertainment_audited=False,
+        reporting_rate_bounds=None,
+        periods=complete_years,
+        horizon_periods=horizon_periods,
+        seasonal_period=1,
+        model_family="damped_poisson_state",
+        dispersion_scale=1.0,
+        has_unbridged_regime_break=False,
+    )
+
+    manski_fallback_rows = _build_annual_manski_fallback_rows(
+        annual_counts,
+        complete_years=complete_years,
+    )
+
+    abstention_rationale = (
+        "ABSTAIN [GATE 1]: New York State DCJS 62-county certified hate-crime totals "
+        f"({dcjs_ds.source_modality}, {dcjs_ds.missingness_regime}) across complete calendar "
+        f"years {complete_years[0]}-{complete_years[-1]} ({len(complete_years)} years; "
+        f"{total_complete_incidents} incidents) conflate latent statewide victimization Y*_it "
+        "with unmeasured county-level reporting propensity p_it, heterogeneous local law-"
+        "enforcement agency submission practices, and NYS Penal Law Article 485 classification "
+        "shifts (Stoner et al. 2019; Knox, Lowe, & Mummolo 2020). Emitting 15-year statewide "
+        "nonparametric Manski partial-identification bounds across BJS NCVS non-reporting "
+        "regimes gamma in {0.35, 0.50, 0.65} with forbid_central_point_line=True."
+    )
+
+    model_spec: dict[str, Any] = {
+        "forecast_key": FORECAST_KEY_NY_DCJS_ABSTENTION,
+        "model_family": "damped_poisson_state",
+        "seasonal_period": 1,
+        "dispersion_scale": 1.0,
+        "value_col": "total_incidents",
+        "time_col": "year",
+        "ascertainment_audited": False,
+        "reporting_rate_bounds": None,
+        "output_mode": decision.output_mode.value,
+        "dataset_slug": dcjs_ds.slug,
+        "dataset_parquet_sha256": dcjs_ds.parquet_sha256,
+        "complete_years": complete_years,
+        "county_count": len(observed_counties),
+        "total_complete_year_incidents": total_complete_incidents,
+        "manski_non_reporting_gamma_grid": list(_CATALOG_FORECAST_MANSKI_NON_REPORTING_GAMMAS),
+        "forbid_central_point_line": True,
+    }
+
+    invalidation_conditions = [
+        *decision.invalidation_conditions,
+        (
+            "Unmeasured county-by-year victim reporting propensity p_it and heterogeneous agency "
+            "participation across New York's 62 counties prevent parametric identification "
+            "without independent victimization survey or MSE corroboration."
+        ),
+        (
+            "NYS Penal Law Article 485 statutory amendments, DCJS UCR/NIBRS submission cutoffs, "
+            "or reattribution of County='Multiple' statewide agency incidents invalidate "
+            "historical comparability."
+        ),
+    ]
+
+    limitations = [
+        *decision.limitations,
+        (
+            "PARTIAL_IDENTIFICATION_INVARIANT: forbid_central_point_line=True; Manski fallback "
+            "rows represent nonparametric ignorance regions across BJS NCVS non-reporting "
+            "regimes gamma in {0.35, 0.50, 0.65} with zero central point or trend line."
+        ),
+        (
+            "Excludes multi-county statewide agency rows coded as County='Multiple' in upstream "
+            "NY DCJS records to preserve one-to-one 62-county FIPS coverage."
+        ),
+        (
+            "Annual statewide counts aggregate 62 counties with heterogeneous law-enforcement "
+            "reporting infrastructures and MNAR administrative missingness."
+        ),
+    ]
+
+    record = _persist_catalog_forecast_abstention(
+        session,
+        dataset=dcjs_ds,
+        forecast_key=FORECAST_KEY_NY_DCJS_ABSTENTION,
+        target_quantity=target_quantity,
+        geographic_scope=geographic_scope,
+        training_period=training_period,
+        horizon_periods=horizon_periods,
+        decision=decision,
+        abstention_rationale=abstention_rationale,
+        model_spec=model_spec,
+        manski_bounds_fallback=manski_fallback_rows,
+        invalidation_conditions=invalidation_conditions,
+        limitations=limitations,
+    )
+    return record, True
+
+
+def materialize_catalog_forecasts(
+    session: Session,
+    cas: ContentAddressedStore,
+) -> CatalogForecastMaterializationReport:
+    """Idempotently materialize Gate 1 `ForecastRegistration` abstention records with Manski
+    partial-identification fallback bounds for the real-world NYC NYPD and NY State DCJS panels.
+
+    Gracefully skips any forecast whose required `StatisticalDataset` is not yet loaded in
+    `session`, recording its key in `skipped_missing_datasets`.
+    """
+    forecasts_by_key: dict[str, ForecastRegistration] = {}
+    created_keys: list[str] = []
+    reused_keys: list[str] = []
+    skipped_keys: list[str] = []
+
+    nypd_ds = _latest_dataset_by_slug(session, NYC_NYPD_DATASET_SLUG)
+    dcjs_ds = _latest_dataset_by_slug(session, NY_DCJS_DATASET_SLUG)
+
+    # 1. NYC NYPD Five-Borough Complete-Year (2019-2025) Gate 1 Abstention
+    if nypd_ds is None:
+        skipped_keys.append(FORECAST_KEY_NYC_NYPD_ABSTENTION)
+    else:
+        nypd_fc, was_created = _materialize_nyc_nypd_forecast_abstention(
+            session,
+            cas,
+            nypd_ds=nypd_ds,
+        )
+        forecasts_by_key[FORECAST_KEY_NYC_NYPD_ABSTENTION] = nypd_fc
+        (created_keys if was_created else reused_keys).append(FORECAST_KEY_NYC_NYPD_ABSTENTION)
+
+    # 2. NY State DCJS 62-County (2010-2024) Gate 1 Abstention
+    if dcjs_ds is None:
+        skipped_keys.append(FORECAST_KEY_NY_DCJS_ABSTENTION)
+    else:
+        dcjs_fc, was_created = _materialize_ny_dcjs_forecast_abstention(
+            session,
+            cas,
+            dcjs_ds=dcjs_ds,
+        )
+        forecasts_by_key[FORECAST_KEY_NY_DCJS_ABSTENTION] = dcjs_fc
+        (created_keys if was_created else reused_keys).append(FORECAST_KEY_NY_DCJS_ABSTENTION)
+
+    return CatalogForecastMaterializationReport(
+        forecasts_by_key=forecasts_by_key,
+        created_keys=tuple(created_keys),
+        reused_keys=tuple(reused_keys),
+        skipped_missing_datasets=tuple(skipped_keys),
+    )
+
+
+# ---------------------------------------------------------------------------
 # Public Orchestrator Entrypoint
 # ---------------------------------------------------------------------------
 
@@ -1510,11 +2096,13 @@ def materialize_catalog_analytical_runs(
     session: Session,
     cas: ContentAddressedStore,
 ) -> CatalogAnalysisMaterializationReport:
-    """Idempotently materialize all five real-world catalog `AnalyticalRun`s with full lineage.
+    """Idempotently materialize all five real-world catalog `AnalyticalRun`s and two real-world
+    Gate 1 `ForecastRegistration` abstention records with full Universal Lineage DAG edges.
 
-    Gracefully skips any analysis whose required `StatisticalDataset` (or >=10 active case
-    classification profiles for HRDAG MSE) is not yet loaded in `session`, recording its key
-    in `skipped_missing_datasets` rather than crashing on minimal databases.
+    Gracefully skips any analysis or forecast whose required `StatisticalDataset` (or >=10
+    active case classification profiles for HRDAG MSE) is not yet loaded in `session`,
+    recording its key in `skipped_missing_datasets` / `skipped_forecast_keys` rather than
+    crashing on minimal databases.
     """
     runs_by_key: dict[str, AnalyticalRun] = {}
     created_keys: list[str] = []
@@ -1600,11 +2188,18 @@ def materialize_catalog_analytical_runs(
         runs_by_key[ANALYSIS_KEY_CATALOG_HRDAG_MSE] = mse_run
         (created_keys if was_created else reused_keys).append(ANALYSIS_KEY_CATALOG_HRDAG_MSE)
 
+    # 6. Real-World Gate 1 Forecast Abstentions (NYC NYPD & NY State DCJS)
+    forecast_report = materialize_catalog_forecasts(session, cas)
+
     return CatalogAnalysisMaterializationReport(
         runs_by_key=runs_by_key,
         created_keys=tuple(created_keys),
         reused_keys=tuple(reused_keys),
         skipped_missing_datasets=tuple(skipped_keys),
+        forecasts_by_key=forecast_report.forecasts_by_key,
+        created_forecast_keys=forecast_report.created_keys,
+        reused_forecast_keys=forecast_report.reused_keys,
+        skipped_forecast_keys=forecast_report.skipped_missing_datasets,
     )
 
 
@@ -1615,9 +2210,14 @@ __all__ = [
     "ANALYSIS_KEY_NY_EB_2024",
     "ANALYSIS_KEY_NY_MORAN_2024",
     "CATALOG_ANALYSIS_KEYS",
+    "CATALOG_FORECAST_KEYS",
     "CatalogAnalysisMaterializationReport",
+    "CatalogForecastMaterializationReport",
+    "FORECAST_KEY_NYC_NYPD_ABSTENTION",
+    "FORECAST_KEY_NY_DCJS_ABSTENTION",
     "MSE_CATALOG_CHANNELS",
     "NYC_FIVE_BOROUGH_FIPS",
     "NY_62_COUNTY_CONTIGUITY_ADJACENCY",
     "materialize_catalog_analytical_runs",
+    "materialize_catalog_forecasts",
 ]

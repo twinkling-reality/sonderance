@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import deque
 from pathlib import Path
+from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
@@ -17,11 +18,17 @@ from sonderance.dynamics import (
     ANALYSIS_KEY_NYC_MANSKI_2019_2024,
     ANALYSIS_KEY_NYC_PELT_2019_2025,
     CATALOG_ANALYSIS_KEYS,
+    CATALOG_FORECAST_KEYS,
+    FORECAST_KEY_NY_DCJS_ABSTENTION,
+    FORECAST_KEY_NYC_NYPD_ABSTENTION,
     NY_62_COUNTY_CONTIGUITY_ADJACENCY,
     NYC_FIVE_BOROUGH_FIPS,
     CatalogAnalysisMaterializationReport,
+    CatalogForecastMaterializationReport,
     build_spatial_weights,
     materialize_catalog_analytical_runs,
+    materialize_catalog_forecasts,
+    score_realized_forecast,
 )
 from sonderance.dynamics.specs import (
     MissingnessRegime,
@@ -46,11 +53,12 @@ from sonderance.kernel.case_taxonomy import (
 )
 from sonderance.kernel.db import Base, build_engine, build_session_factory, init_fts5_if_sqlite
 from sonderance.kernel.epistemic import AnalyticalEpistemicRung
-from sonderance.kernel.ids import ArkObjectKind, mint_ark, new_uuid7
+from sonderance.kernel.ids import ArkObjectKind, canonical_sha256, mint_ark, new_uuid7
 from sonderance.kernel.lineage import propagate_stale_dependency
 from sonderance.kernel.models import (
     AnalyticalRun,
     Entity,
+    ForecastRegistration,
     LineageEdge,
     LineageNode,
     StatisticalDataset,
@@ -160,14 +168,26 @@ def test_materialize_catalog_analytical_runs_gracefully_skips_on_empty_db(
         assert report.created_keys == ()
         assert report.reused_keys == ()
         assert report.skipped_missing_datasets == CATALOG_ANALYSIS_KEYS
+        assert report.forecasts_by_key == {}
+        assert report.created_forecast_keys == ()
+        assert report.reused_forecast_keys == ()
+        assert report.skipped_forecast_keys == CATALOG_FORECAST_KEYS
         assert session.scalar(select(func.count()).select_from(AnalyticalRun)) == 0
+        assert session.scalar(select(func.count()).select_from(ForecastRegistration)) == 0
+
+        fc_report = materialize_catalog_forecasts(session, cas)
+        assert isinstance(fc_report, CatalogForecastMaterializationReport)
+        assert fc_report.forecasts_by_key == {}
+        assert fc_report.created_keys == ()
+        assert fc_report.reused_keys == ()
+        assert fc_report.skipped_missing_datasets == CATALOG_FORECAST_KEYS
 
 
 def test_materialize_ny_eb_and_moran_fallback_without_census_county_dataset(
     db_and_cas: tuple[sessionmaker[Session], ContentAddressedStore],
 ) -> None:
-    """When only NY State DCJS is present, Analyses 1 & 2 run via DCJS population anchors
-    while Analyses 3, 4, and 5 skip gracefully without crashing."""
+    """When only NY State DCJS is present, Analyses 1 & 2 and the NY DCJS Gate 1 forecast
+    abstention run while NYC NYPD analyses/forecast and MSE skip gracefully without crashing."""
     session_factory, cas = db_and_cas
     dcjs_rows = pq.read_table(
         MANIFEST_DATA_DIR / "ny_state_dcjs_hate_crimes_by_county_2010_2024.parquet"
@@ -206,6 +226,12 @@ def test_materialize_ny_eb_and_moran_fallback_without_census_county_dataset(
             ANALYSIS_KEY_NYC_MANSKI_2019_2024,
             ANALYSIS_KEY_CATALOG_HRDAG_MSE,
         )
+        assert report.created_forecast_keys == (FORECAST_KEY_NY_DCJS_ABSTENTION,)
+        assert report.reused_forecast_keys == ()
+        assert report.skipped_forecast_keys == (FORECAST_KEY_NYC_NYPD_ABSTENTION,)
+        dcjs_fc = report.forecasts_by_key[FORECAST_KEY_NY_DCJS_ABSTENTION]
+        assert dcjs_fc.eligibility_gate_passed is False
+        assert dcjs_fc.failed_gate_code == "GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS"
         eb_run = report.runs_by_key[ANALYSIS_KEY_NY_EB_2024]
         assert eb_run.estimates_json["county_count"] == 62
         assert (
@@ -232,8 +258,11 @@ def test_materialize_catalog_analytical_runs_end_to_end_idempotency_and_lineage(
         session.commit()
 
         runs_before = int(session.scalar(select(func.count()).select_from(AnalyticalRun)) or 0)
+        forecasts_before = int(
+            session.scalar(select(func.count()).select_from(ForecastRegistration)) or 0
+        )
 
-        # Pass 1: Materialize all 5 real-world catalog AnalyticalRuns
+        # Pass 1: Materialize all 5 real-world catalog AnalyticalRuns + 2 Gate 1 ForecastRegistrations
         report_first = materialize_catalog_analytical_runs(session, cas)
         session.commit()
 
@@ -241,11 +270,18 @@ def test_materialize_catalog_analytical_runs_end_to_end_idempotency_and_lineage(
         assert report_first.created_keys == CATALOG_ANALYSIS_KEYS
         assert report_first.reused_keys == ()
         assert report_first.skipped_missing_datasets == ()
+        assert report_first.created_forecast_keys == CATALOG_FORECAST_KEYS
+        assert report_first.reused_forecast_keys == ()
+        assert report_first.skipped_forecast_keys == ()
 
         runs_after_first = int(
             session.scalar(select(func.count()).select_from(AnalyticalRun)) or 0
         )
+        forecasts_after_first = int(
+            session.scalar(select(func.count()).select_from(ForecastRegistration)) or 0
+        )
         assert runs_after_first == runs_before + 5
+        assert forecasts_after_first == forecasts_before + 2
 
         # Pass 2: Verify 100% deterministic idempotency (zero duplicate rows)
         report_second = materialize_catalog_analytical_runs(session, cas)
@@ -254,11 +290,18 @@ def test_materialize_catalog_analytical_runs_end_to_end_idempotency_and_lineage(
         assert report_second.created_keys == ()
         assert report_second.reused_keys == CATALOG_ANALYSIS_KEYS
         assert report_second.skipped_missing_datasets == ()
+        assert report_second.created_forecast_keys == ()
+        assert report_second.reused_forecast_keys == CATALOG_FORECAST_KEYS
+        assert report_second.skipped_forecast_keys == ()
 
         runs_after_second = int(
             session.scalar(select(func.count()).select_from(AnalyticalRun)) or 0
         )
+        forecasts_after_second = int(
+            session.scalar(select(func.count()).select_from(ForecastRegistration)) or 0
+        )
         assert runs_after_second == runs_after_first
+        assert forecasts_after_second == forecasts_after_first
 
         for key in CATALOG_ANALYSIS_KEYS:
             r1 = report_first.runs_by_key[key]
@@ -268,6 +311,14 @@ def test_materialize_catalog_analytical_runs_end_to_end_idempotency_and_lineage(
             assert r1.spec_sha256 == r2.spec_sha256
             assert r1.canonical_sha256 == r2.canonical_sha256
             assert r1.spec_ast_json["analysis_key"] == key
+
+        for fc_key in CATALOG_FORECAST_KEYS:
+            f1 = report_first.forecasts_by_key[fc_key]
+            f2 = report_second.forecasts_by_key[fc_key]
+            assert f1.id == f2.id
+            assert f1.ark_id == f2.ark_id
+            assert f1.preregistration_sha256 == f2.preregistration_sha256
+            assert f1.model_spec_json["forecast_key"] == fc_key
 
         # --- Analysis 1: NY 62-County Clayton-Kaldor EB Shrinkage (2024) ---
         eb_run = report_first.runs_by_key[ANALYSIS_KEY_NY_EB_2024]
@@ -442,7 +493,134 @@ def test_materialize_catalog_analytical_runs_end_to_end_idempotency_and_lineage(
         assert mse_run.dataset_id in mse_up["DATASET"]
         assert len(mse_up["CASE_PROFILE"]) >= 89
 
-        # Verify lineage staleness propagation from NY DCJS dataset to downstream runs (EB, Moran, Manski)
+        # --- Real-World Gate 1 Forecast Abstentions & Manski Fallback Bounds ---
+        nypd_fc = report_first.forecasts_by_key[FORECAST_KEY_NYC_NYPD_ABSTENTION]
+        dcjs_fc = report_first.forecasts_by_key[FORECAST_KEY_NY_DCJS_ABSTENTION]
+
+        def _assert_gate1_manski_abstention(
+            fc: ForecastRegistration,
+            *,
+            expected_ds: StatisticalDataset,
+            expected_key: str,
+            expected_periods: list[int],
+            expected_total_obs: int,
+        ) -> None:
+            assert fc.dataset_id == expected_ds.id
+            assert fc.eligibility_gate_passed is False
+            assert fc.failed_gate_code == "GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS"
+            assert fc.horizon_periods == 3
+            assert fc.training_period == f"{expected_periods[0]}/{expected_periods[-1]}"
+            assert fc.forecast_intervals_json == []
+            assert fc.model_spec_json["forecast_key"] == expected_key
+            assert fc.model_spec_json["forbid_central_point_line"] is True
+            assert fc.abstention_rationale is not None
+            assert len(fc.invalidation_conditions_json) >= 3
+
+            # Exact canonical pre-registration SHA-256 verification (matches forecasting.py)
+            expected_prereg_sha = canonical_sha256(
+                {
+                    "forecast_id": str(fc.id),
+                    "dataset_id": str(expected_ds.id),
+                    "dataset_parquet_sha256": expected_ds.parquet_sha256,
+                    "target_quantity": fc.target_quantity,
+                    "geographic_scope": fc.geographic_scope,
+                    "training_period": fc.training_period,
+                    "horizon_periods": fc.horizon_periods,
+                    "eligibility_gate_passed": fc.eligibility_gate_passed,
+                    "failed_gate_code": fc.failed_gate_code,
+                    "model_spec": fc.model_spec_json,
+                    "forecast_intervals": fc.forecast_intervals_json,
+                    "manski_bounds_fallback": fc.manski_bounds_fallback_json,
+                }
+            )
+            assert fc.preregistration_sha256 == expected_prereg_sha
+
+            rows = fc.manski_bounds_fallback_json
+            assert len(rows) == len(expected_periods) * 3
+            by_period: dict[int, dict[float, dict[str, Any]]] = {}
+            for row in rows:
+                period = int(row["period"])
+                gamma = float(row["gamma"])
+                obs = float(row["observed_count"])
+                lo = float(row["lower_bound"])
+                hi = float(row["upper_bound"])
+                assert row["forbid_central_point_line"] is True
+                assert lo == pytest.approx(round(obs, 2), abs=1e-9)
+                assert hi == pytest.approx(round(obs / (1.0 - gamma), 2), abs=1e-9)
+                assert lo < hi
+                assert float(row["bound_lower"]) == lo
+                assert float(row["bound_upper"]) == hi
+                assert float(row["gamma_lower"]) == gamma
+                by_period.setdefault(period, {})[gamma] = row
+
+            assert sorted(by_period.keys()) == expected_periods
+            total_obs = 0
+            for yr in expected_periods:
+                gamma_map = by_period[yr]
+                assert sorted(gamma_map.keys()) == [0.35, 0.50, 0.65]
+                u35 = float(gamma_map[0.35]["upper_bound"])
+                u50 = float(gamma_map[0.50]["upper_bound"])
+                u65 = float(gamma_map[0.65]["upper_bound"])
+                assert u35 < u50 < u65
+                total_obs += int(gamma_map[0.50]["observed_count"])
+            assert total_obs == expected_total_obs
+
+        _assert_gate1_manski_abstention(
+            nypd_fc,
+            expected_ds=nypd_ds,
+            expected_key=FORECAST_KEY_NYC_NYPD_ABSTENTION,
+            expected_periods=[2019, 2020, 2021, 2022, 2023, 2024, 2025],
+            expected_total_obs=3737,
+        )
+        # Zero right-truncated 2026 periods may enter NYC NYPD Manski fallback bounds
+        assert all(int(r["period"]) != 2026 for r in nypd_fc.manski_bounds_fallback_json)
+        assert nypd_fc.model_spec_json["excluded_right_truncated_years"] == [2026]
+        assert nypd_fc.model_spec_json["excluded_right_truncated_incident_count"] == 480
+        assert nypd_fc.abstention_rationale is not None
+        assert "2026" in nypd_fc.abstention_rationale
+        assert "HCTF" in nypd_fc.abstention_rationale
+        assert "p_it" in nypd_fc.abstention_rationale
+
+        _assert_gate1_manski_abstention(
+            dcjs_fc,
+            expected_ds=dcjs_ds,
+            expected_key=FORECAST_KEY_NY_DCJS_ABSTENTION,
+            expected_periods=list(range(2010, 2025)),
+            expected_total_obs=9934,
+        )
+
+        # Cryptographic preregistration integrity verified by score_realized_forecast
+        scored_nypd = score_realized_forecast(
+            session,
+            forecast_id=nypd_fc.id,
+            realized_values=[550.0, 560.0, 570.0],
+        )
+        assert scored_nypd.realized_evaluation_json == {
+            "status": "ABSTAINED_NO_POINT_FORECAST_SCORED",
+            "failed_gate_code": "GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS",
+        }
+
+        # Verify Universal Lineage DAG edges (DATASET -> FORECAST)
+        for fc_obj, expected_ds in ((nypd_fc, nypd_ds), (dcjs_fc, dcjs_ds)):
+            fc_node = session.scalar(
+                select(LineageNode).where(
+                    LineageNode.node_kind == "FORECAST",
+                    LineageNode.object_id == fc_obj.id,
+                )
+            )
+            assert fc_node is not None
+            assert fc_node.content_sha256 == fc_obj.preregistration_sha256
+            fc_edges = session.scalars(
+                select(LineageEdge).where(LineageEdge.downstream_node_id == fc_node.id)
+            ).all()
+            assert len(fc_edges) >= 1
+            up_ids = {
+                session.get(LineageNode, edge.upstream_node_id).object_id  # type: ignore[union-attr]
+                for edge in fc_edges
+            }
+            assert expected_ds.id in up_ids
+
+        # Verify lineage staleness propagation from NY DCJS dataset to downstream runs & forecast
         dcjs_node = session.scalar(
             select(LineageNode).where(
                 LineageNode.node_kind == "DATASET",
@@ -454,13 +632,49 @@ def test_materialize_catalog_analytical_runs_end_to_end_idempotency_and_lineage(
             session,
             trigger_node_id=dcjs_node.id,
             reason_code="TEST_UPSTREAM_REVISION",
-            reason_detail="Synthetic test verifying downstream catalog run staleness propagation.",
+            reason_detail="Synthetic test verifying downstream catalog run & forecast staleness propagation.",
         )
-        assert {eb_run.id, moran_run.id, manski_run.id}.issubset(set(affected))
+        assert {eb_run.id, moran_run.id, manski_run.id, dcjs_fc.id}.issubset(set(affected))
         assert eb_run.freshness_status == "STALE_DEPENDENCY"
         assert moran_run.freshness_status == "STALE_DEPENDENCY"
         assert manski_run.freshness_status == "STALE_DEPENDENCY"
+        assert dcjs_fc.freshness_status == "STALE_DEPENDENCY"
         assert pelt_run.freshness_status == "FRESH"
+        assert nypd_fc.freshness_status == "FRESH"
+
+        dcjs_fc_node = session.scalar(
+            select(LineageNode).where(
+                LineageNode.node_kind == "FORECAST",
+                LineageNode.object_id == dcjs_fc.id,
+            )
+        )
+        assert dcjs_fc_node is not None
+        assert dcjs_fc_node.freshness_status == "STALE_DEPENDENCY"
+
+        # Verify lineage staleness propagation from NYC NYPD dataset to NYPD forecast registration
+        nypd_node = session.scalar(
+            select(LineageNode).where(
+                LineageNode.node_kind == "DATASET",
+                LineageNode.object_id == nypd_ds.id,
+            )
+        )
+        assert nypd_node is not None
+        affected_nypd = propagate_stale_dependency(
+            session,
+            trigger_node_id=nypd_node.id,
+            reason_code="TEST_NYPD_REVISION",
+            reason_detail="Synthetic test verifying NYC NYPD forecast staleness propagation.",
+        )
+        assert {pelt_run.id, nypd_fc.id}.issubset(set(affected_nypd))
+        assert nypd_fc.freshness_status == "STALE_DEPENDENCY"
+        nypd_fc_node = session.scalar(
+            select(LineageNode).where(
+                LineageNode.node_kind == "FORECAST",
+                LineageNode.object_id == nypd_fc.id,
+            )
+        )
+        assert nypd_fc_node is not None
+        assert nypd_fc_node.freshness_status == "STALE_DEPENDENCY"
 
 
 # ===========================================================================
@@ -541,6 +755,7 @@ def test_hrdag_mse_handles_unidentifiable_sparsity_gracefully(
         session.commit()
 
         assert report.created_keys == (ANALYSIS_KEY_CATALOG_HRDAG_MSE,)
+        assert report.skipped_forecast_keys == CATALOG_FORECAST_KEYS
         mse_run = report.runs_by_key[ANALYSIS_KEY_CATALOG_HRDAG_MSE]
         assert mse_run.estimates_json["identifiable"] is False
         assert mse_run.estimates_json["total_prevalence_estimate"] is None
@@ -548,3 +763,92 @@ def test_hrdag_mse_handles_unidentifiable_sparsity_gracefully(
         assert any(
             "MSE_UNIDENTIFIABLE_SPARSITY_ABSTENTION" in lim for lim in mse_run.limitations_json
         )
+
+
+# ===========================================================================
+# 5. Forecast Right-Truncation Flag Guard & Retracted Forecast Re-Materialization
+# ===========================================================================
+
+
+def test_catalog_forecast_right_truncation_flag_and_retraction_recovery(
+    db_and_cas: tuple[sessionmaker[Session], ContentAddressedStore],
+) -> None:
+    """Verify explicit `is_partial_year_right_truncated` flag filtering and that retracted
+    (`INVALIDATED_RETRACTED`) registrations are not reused on subsequent materialization."""
+    session_factory, cas = db_and_cas
+    panel_rows = [
+        {
+            "year": 2023,
+            "county_fips": "36061",
+            "incident_count": 120,
+            "is_partial_year_right_truncated": False,
+        },
+        {
+            "year": 2024,
+            "county_fips": "36047",
+            "incident_count": 150,
+            "is_partial_year_right_truncated": False,
+        },
+        {
+            "year": 2025,
+            "county_fips": "36081",
+            "incident_count": 80,
+            "is_partial_year_right_truncated": True,
+        },
+        {
+            "year": 2026,
+            "county_fips": "36005",
+            "incident_count": 60,
+            "is_partial_year_right_truncated": False,
+        },
+    ]
+
+    with session_factory() as session:
+        register_statistical_dataset(
+            session,
+            cas,
+            slug="nyc_nypd_hate_crimes_borough_panel_2019_2026",
+            version="1.0.0",
+            title="NYC NYPD Partial-Year Flag Test Panel",
+            unit_of_analysis="borough_year",
+            universe_definition="Minimal test fixture for right-truncation flag filtering.",
+            denominator_methodology="2020 Decennial Census constant borough denominators.",
+            temporal_coverage_edtf="2023/2026",
+            geographic_scope="US-NYC-5-BOROUGHS",
+            source_modality=SourceModality.ADMINISTRATIVE_POLICE,
+            missingness_regime=MissingnessRegime.MNAR,
+            license_uri="http://rightsstatements.org/vocab/NoC-US/1.0/",
+            rows=panel_rows,
+            count_cols=("incident_count",),
+            boundary_harmonized=True,
+            denominator_harmonized=True,
+        )
+        session.commit()
+
+        first = materialize_catalog_forecasts(session, cas)
+        session.commit()
+        assert first.created_keys == (FORECAST_KEY_NYC_NYPD_ABSTENTION,)
+        assert first.skipped_missing_datasets == (FORECAST_KEY_NY_DCJS_ABSTENTION,)
+        fc1 = first.forecasts_by_key[FORECAST_KEY_NYC_NYPD_ABSTENTION]
+        periods_fc1 = sorted({int(r["period"]) for r in fc1.manski_bounds_fallback_json})
+        assert periods_fc1 == [2023, 2024]
+        assert fc1.model_spec_json["excluded_right_truncated_years"] == [2025, 2026]
+        assert fc1.model_spec_json["excluded_right_truncated_incident_count"] == 140
+
+        # Retract the existing registration; next pass must materialize a fresh record
+        fc1.freshness_status = "INVALIDATED_RETRACTED"
+        session.commit()
+
+        second = materialize_catalog_forecasts(session, cas)
+        session.commit()
+        assert second.created_keys == (FORECAST_KEY_NYC_NYPD_ABSTENTION,)
+        fc2 = second.forecasts_by_key[FORECAST_KEY_NYC_NYPD_ABSTENTION]
+        assert fc2.id != fc1.id
+        assert fc2.freshness_status == "FRESH"
+
+        # Third pass reuses the fresh non-retracted record idempotently
+        third = materialize_catalog_forecasts(session, cas)
+        assert third.created_keys == ()
+        assert third.reused_keys == (FORECAST_KEY_NYC_NYPD_ABSTENTION,)
+        assert third.forecasts_by_key[FORECAST_KEY_NYC_NYPD_ABSTENTION].id == fc2.id
+
