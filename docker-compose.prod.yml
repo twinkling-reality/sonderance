@@ -1,0 +1,127 @@
+# Hardened Production Compose Overlay for Sonderance
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml \
+#     --env-file .env.production up -d --build
+#
+# Security posture:
+#   - Only `caddy` publishes external ports (80/443); `postgres`, `api`, and `web`
+#     bind strictly internally (`expose` + isolated networks, loopback-only in base).
+#   - Fail-closed auth (`SONDERANCE_AUTH_MODE=enforced`), Ed25519/ORCID steward
+#     attestation (`SONDERANCE_REQUIRE_STEWARD_ATTESTATION=true`), synthetic ban
+#     (`SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false`), HSTS, structured JSON logs,
+#     `no-new-privileges:true`, and required production secrets (`:?required`).
+
+services:
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+    environment:
+      SONDERANCE_DOMAIN: ${SONDERANCE_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - sonderance_caddy_data:/data
+      - sonderance_caddy_config:/config
+      - sonderance_editions:/srv/sonderance/editions:ro
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - sonderance_edge
+
+  postgres:
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sonderance}
+      POSTGRES_DB: ${POSTGRES_DB:-sonderance}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    expose:
+      - "5432"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - sonderance_internal
+
+  api:
+    environment:
+      SONDERANCE_ENV: production
+      SONDERANCE_ALLOW_SYNTHETIC_RECORDS: "false"
+      SONDERANCE_AUTH_MODE: enforced
+      SONDERANCE_REQUIRE_STEWARD_ATTESTATION: "true"
+      SONDERANCE_TRUSTED_PROXY_HOPS: "1"
+      SONDERANCE_ENABLE_HSTS: "true"
+      SONDERANCE_STRUCTURED_JSON_LOGS: "true"
+      SONDERANCE_LLM_PROVIDER: ${SONDERANCE_LLM_PROVIDER:-none}
+      SONDERANCE_PUBLIC_BASE_URL: ${SONDERANCE_PUBLIC_BASE_URL:?required}
+      SONDERANCE_CORS_ORIGINS: '${SONDERANCE_CORS_ORIGINS:-["https://sonderance.example.org"]}'
+      SONDERANCE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sonderance}:${POSTGRES_PASSWORD:?required}@postgres:5432/${POSTGRES_DB:-sonderance}
+      SONDERANCE_CAS_DIR: /var/lib/sonderance/cas
+      SONDERANCE_SESSION_SIGNING_SECRET: ${SONDERANCE_SESSION_SIGNING_SECRET:?required}
+      SONDERANCE_ADMIN_API_TOKENS: ${SONDERANCE_ADMIN_API_TOKENS:?required}
+      SONDERANCE_STEWARD_API_TOKENS: '${SONDERANCE_STEWARD_API_TOKENS:-[]}'
+    expose:
+      - "8000"
+    volumes:
+      - sonderance_cas:/var/lib/sonderance/cas
+      - sonderance_backups:/var/lib/sonderance/backups
+      - sonderance_editions:/var/lib/sonderance/editions
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - sonderance_internal
+      - sonderance_edge
+
+  worker:
+    environment:
+      SONDERANCE_ENV: production
+      SONDERANCE_ALLOW_SYNTHETIC_RECORDS: "false"
+      SONDERANCE_AUTH_MODE: enforced
+      SONDERANCE_REQUIRE_STEWARD_ATTESTATION: "true"
+      SONDERANCE_TRUSTED_PROXY_HOPS: "1"
+      SONDERANCE_ENABLE_HSTS: "true"
+      SONDERANCE_STRUCTURED_JSON_LOGS: "true"
+      SONDERANCE_LLM_PROVIDER: ${SONDERANCE_LLM_PROVIDER:-none}
+      SONDERANCE_PUBLIC_BASE_URL: ${SONDERANCE_PUBLIC_BASE_URL:?required}
+      SONDERANCE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sonderance}:${POSTGRES_PASSWORD:?required}@postgres:5432/${POSTGRES_DB:-sonderance}
+      SONDERANCE_CAS_DIR: /var/lib/sonderance/cas
+      SONDERANCE_SESSION_SIGNING_SECRET: ${SONDERANCE_SESSION_SIGNING_SECRET:?required}
+      SONDERANCE_ADMIN_API_TOKENS: ${SONDERANCE_ADMIN_API_TOKENS:?required}
+      SONDERANCE_STEWARD_API_TOKENS: '${SONDERANCE_STEWARD_API_TOKENS:-[]}'
+    volumes:
+      - sonderance_cas:/var/lib/sonderance/cas
+      - sonderance_backups:/var/lib/sonderance/backups
+      - sonderance_editions:/var/lib/sonderance/editions
+    command: ["sonderance-worker", "--poll-interval", "2.0", "--enable-scheduler"]
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - sonderance_internal
+      - sonderance_edge
+
+  web:
+    expose:
+      - "8080"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - sonderance_edge
+
+networks:
+  # Public-facing edge network shared by Caddy, Nginx web, and backend services
+  sonderance_edge:
+    driver: bridge
+  # Segmented backend data network (not attached to caddy or web)
+  sonderance_internal:
+    driver: bridge
+
+volumes:
+  sonderance_caddy_data:
+  sonderance_caddy_config:
+  sonderance_editions:
+  sonderance_backups:

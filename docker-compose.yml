@@ -29,22 +29,27 @@ services:
     environment:
       SONDERANCE_ENV: production
       SONDERANCE_ALLOW_SYNTHETIC_RECORDS: "false"
+      SONDERANCE_AUTH_MODE: ${SONDERANCE_AUTH_MODE:-enforced}
+      SONDERANCE_TRUSTED_PROXY_HOPS: ${SONDERANCE_TRUSTED_PROXY_HOPS:-0}
       SONDERANCE_LLM_PROVIDER: ${SONDERANCE_LLM_PROVIDER:-none}
       SONDERANCE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sonderance}:${POSTGRES_PASSWORD:-sonderance}@postgres:5432/${POSTGRES_DB:-sonderance}
       SONDERANCE_CAS_DIR: /var/lib/sonderance/cas
       SONDERANCE_CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080","http://localhost:5173","http://127.0.0.1:5173"]'
+      SONDERANCE_ADMIN_API_TOKENS: '${SONDERANCE_ADMIN_API_TOKENS:-[]}'
+      SONDERANCE_STEWARD_API_TOKENS: '${SONDERANCE_STEWARD_API_TOKENS:-[]}'
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - sonderance_cas:/var/lib/sonderance/cas
     command: >
       sh -c "alembic upgrade head &&
-             sonderance-api --seed-curated --host 0.0.0.0 --port 8000"
+             sonderance-api --seed-curated --seed-bundled-manifests --host 0.0.0.0 --port 8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready')"]
       interval: 10s
       timeout: 5s
-      retries: 6
+      retries: 10
+      start_period: 30s
 
   worker:
     build:
@@ -57,6 +62,8 @@ services:
     environment:
       SONDERANCE_ENV: production
       SONDERANCE_ALLOW_SYNTHETIC_RECORDS: "false"
+      SONDERANCE_AUTH_MODE: ${SONDERANCE_AUTH_MODE:-enforced}
+      SONDERANCE_TRUSTED_PROXY_HOPS: ${SONDERANCE_TRUSTED_PROXY_HOPS:-0}
       SONDERANCE_LLM_PROVIDER: ${SONDERANCE_LLM_PROVIDER:-none}
       SONDERANCE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sonderance}:${POSTGRES_PASSWORD:-sonderance}@postgres:5432/${POSTGRES_DB:-sonderance}
       SONDERANCE_CAS_DIR: /var/lib/sonderance/cas
