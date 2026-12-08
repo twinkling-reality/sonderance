@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from sonderance.kernel.models import (
@@ -29,7 +30,7 @@ def register_lineage_node(
     ark_id: str,
     content_sha256: str,
 ) -> LineageNode:
-    """Idempotently register or update a node in the Universal Lineage DAG."""
+    """Idempotently and concurrency-safely register or update a node in the Universal Lineage DAG."""
     existing = session.scalar(
         select(LineageNode).where(
             LineageNode.node_kind == node_kind,
@@ -52,9 +53,27 @@ def register_lineage_node(
         content_sha256=content_sha256,
         freshness_status="FRESH",
     )
-    session.add(node)
-    session.flush()
-    return node
+    try:
+        with session.begin_nested():
+            session.add(node)
+            session.flush()
+        return node
+    except IntegrityError:
+        concurrent = session.scalar(
+            select(LineageNode).where(
+                LineageNode.node_kind == node_kind,
+                LineageNode.object_id == object_id,
+            )
+        )
+        if concurrent is None:
+            raise
+        concurrent.content_sha256 = content_sha256
+        concurrent.ark_id = ark_id
+        concurrent.freshness_status = "FRESH"
+        concurrent.stale_reason_json = None
+        concurrent.updated_at = datetime.now(UTC)
+        session.flush()
+        return concurrent
 
 
 def add_lineage_dependency(
@@ -82,9 +101,21 @@ def add_lineage_dependency(
         downstream_node_id=downstream_node_id,
         derivation_role=derivation_role,
     )
-    session.add(edge)
-    session.flush()
-    return edge
+    try:
+        with session.begin_nested():
+            session.add(edge)
+            session.flush()
+        return edge
+    except IntegrityError:
+        concurrent = session.scalar(
+            select(LineageEdge).where(
+                LineageEdge.upstream_node_id == upstream_node_id,
+                LineageEdge.downstream_node_id == downstream_node_id,
+            )
+        )
+        if concurrent is None:
+            raise
+        return concurrent
 
 
 def propagate_stale_dependency(
