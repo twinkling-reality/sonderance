@@ -8,22 +8,89 @@ on:
 
 jobs:
   verify:
-    name: Lint, Strict Typecheck, Migrations, Vertical Slices & Sonderance-Eval
+    name: Backend, PostgreSQL 16 Parity, Sonderance-Eval & Playwright Browser E2E
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sonderance
+          POSTGRES_PASSWORD: sonderance
+          POSTGRES_DB: sonderance_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sonderance -d sonderance_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v7.0.1
+
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.12"
-      - name: Install dependencies
+
+      - name: Install Python dependencies
         run: uv sync --dev --frozen
+
       - name: Ruff static lint
-        run: uv run ruff check src tests
-      - name: Mypy static type verification
+        run: uv run ruff check src tests migrations
+
+      - name: Mypy strict static type verification
         run: uv run mypy src tests
-      - name: Verify Alembic migrations
-        run: uv run alembic upgrade head && rm -rf ./var
-      - name: Execute unit, vertical-slice, and adversarial security tests
+
+      - name: Verify OpenAPI 3.1, UnderstandingPlan JSON Schema, and TypeScript contract parity
+        run: uv run sonderance-contracts --check
+
+      - name: Verify Alembic migrations on SQLite and PostgreSQL 16
+        run: |
+          uv run alembic upgrade head && rm -rf ./var
+          SONDERANCE_DATABASE_URL=postgresql+psycopg://sonderance:sonderance@127.0.0.1:5432/sonderance_test uv run alembic upgrade head
+          SONDERANCE_DATABASE_URL=postgresql+psycopg://sonderance:sonderance@127.0.0.1:5432/sonderance_test uv run alembic downgrade base
+
+      - name: Execute unit, PostgreSQL parity, vertical-slice, and adversarial security tests
+        env:
+          SONDERANCE_TEST_POSTGRES_URL: postgresql+psycopg://sonderance:sonderance@127.0.0.1:5432/sonderance_test
         run: uv run pytest -v
+
       - name: Execute Sonderance-Eval scientific benchmark suite
         run: uv run sonderance-eval
+
+      - name: Verify 30-year offline archival edition export and cryptographic manifest
+        run: uv run sonderance-export --output-dir ./artifacts_out/ci-edition --edition-tag 2026.12 && rm -rf ./artifacts_out ./var
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: ESLint frontend verification
+        working-directory: web
+        run: npm run lint
+
+      - name: TypeScript strict build verification
+        working-directory: web
+        run: npx tsc -b --noEmit
+
+      - name: Execute Vitest component unit tests
+        working-directory: web
+        run: npx vitest run
+
+      - name: Build production web bundle
+        working-directory: web
+        run: npm run build
+
+      - name: Install Playwright Chromium browser and system dependencies
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+
+      - name: Execute full-stack and offline archival Playwright E2E suite
+        working-directory: web
+        run: npx playwright test
