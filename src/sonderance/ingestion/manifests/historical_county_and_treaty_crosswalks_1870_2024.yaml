@@ -1,0 +1,628 @@
+manifest_slug: historical-county-and-treaty-crosswalks-1870-2024
+manifest_version: "2026.12.1"
+title: "Historical County Splits, 2022 Connecticut Planning-Region & 1868 Fort Bridger Treaty Crosswalks (1868-2024)"
+description: >-
+  Verified Public Domain spatial crosswalks and primary federal statutory witnesses harmonizing
+  longitudinal denominators across the June 6, 2022 Connecticut 8-county (09001..09015) to
+  9-planning-region (09110..09190) FIPS replacement (87 Fed. Reg. 34235), the 1875-1890 Wyoming
+  Territory Sweetwater/Fremont/Uinta county splits surrounding the 1885 Rock Springs Massacre, and
+  the July 3, 1868 Fort Bridger Eastern Shoshone and Bannock Treaty boundaries (15 Stat. 673).
+curator_attribution: "Sonderance Archival Research Collective"
+license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+created_edtf: "2026-12"
+
+skos_concepts:
+  - concept_slug: pycnophylactic-census-boundary-harmonization
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Mass-Conserving Longitudinal Census & Treaty Boundary Harmonization"
+    scope_note: >-
+      Prevents false structural breaks and denominator corruption when county FIPS regimes split or
+      retire (such as Wyoming Territory's 1884 Fremont County split or Connecticut's 2022
+      transition to Councils of Governments planning regions) while preserving overlapping
+      Indigenous treaty jurisdictions without erasure.
+    labels_xl:
+      - literal_form: "Mass-Conserving Longitudinal Census & Treaty Boundary Harmonization"
+        label_role: prefLabel
+        language_code: en
+
+places:
+  - key: connecticut_state_09
+    canonical_name: "State of Connecticut (FIPS 09)"
+    feature_class: A
+    spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+    latitude: 41.6032
+    longitude: -72.6877
+    uncertainty_radius_meters: 65000.0
+    valid_edtf: "1788/2026"
+
+  - key: sweetwater_county_wy_56037
+    canonical_name: "Sweetwater County, Wyoming (FIPS 56037)"
+    feature_class: A
+    spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+    latitude: 41.6595
+    longitude: -108.8794
+    uncertainty_radius_meters: 85000.0
+    valid_edtf: "1869/2026"
+
+  - key: wind_river_fort_bridger_treaty_domain
+    canonical_name: "1868 Fort Bridger Treaty Lands (Wind River & Fort Hall Shoshone-Bannock Territories)"
+    feature_class: L
+    spatial_precision: HISTORICAL_POLITY_OR_TERRITORY
+    latitude: 43.2800
+    longitude: -108.8500
+    uncertainty_radius_meters: 140000.0
+    valid_edtf: "1868-07-03/2026"
+    relations:
+      - parent_place_key: sweetwater_county_wy_56037
+        relation_type: OVERLAPS_INDIGENOUS_TERRITORY
+        valid_edtf: "1868-07-03/1905"
+
+sources:
+  - key: census_ct_planning_regions_87_fr_34235_2022
+    uri: "https://www.federalregister.gov/documents/2022/06/06/2022-12063/change-to-county-equivalents-in-the-state-of-connecticut"
+    title: "U.S. Census Bureau Final Notice: Change to County-Equivalents in the State of Connecticut, 87 Fed. Reg. 34235 (June 6, 2022)"
+    source_type: FEDERAL_REGISTER
+    holding_institution: "Office of the Federal Register / U.S. Census Bureau"
+    reported_edtf: "2022-06-06"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      87 FR 34235 (June 6, 2022). Notice of Final Decision: Change to County-Equivalents in the
+      State of Connecticut. The Census Bureau is adopting Connecticut's nine Councils of
+      Governments (Planning Regions, FIPS 09110 through 09190) to replace Connecticut's eight
+      historic counties (FIPS 09001 through 09015) as county-equivalent statistical entities for
+      all Census Bureau statistical programs effective with 2022 data releases.
+    metadata:
+      citation: "87 Fed. Reg. 34235"
+      document_number: "2022-12063"
+    spans:
+      - key: span_ct_2022_cog_county_equivalent_replacement
+        char_start: 133
+        char_end: 347
+        exact_quote: >-
+          adopting Connecticut's nine Councils of Governments (Planning Regions, FIPS 09110 through
+          09190) to replace Connecticut's eight historic counties (FIPS 09001 through 09015) as
+          county-equivalent statistical entities
+
+  - key: fort_bridger_treaty_15_stat_673_1868
+    uri: "https://www.govinfo.gov/content/pkg/STATUTE-15/pdf/STATUTE-15-Pg673.pdf"
+    title: "Treaty with the Eastern Band Shoshoni and Bannock (Fort Bridger Treaty), July 3, 1868, 15 Stat. 673"
+    source_type: TREATY
+    holding_institution: "U.S. Government Publishing Office / National Archives (RG 11, 15 Stat. 673)"
+    reported_edtf: "1868-07-03"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      TREATY WITH THE EASTERN BAND SHOSHONI AND BANNOCK, Concluded at Fort Bridger, Utah Territory,
+      July 3, 1868; Ratified February 16, 1869; Proclaimed February 24, 1869 (15 Stat. 673).
+      Article II sets apart the Wind River Valley district for the absolute and undisturbed use and
+      occupation of the Shoshonee Indians and guarantees a separate reservation for the Bannock
+      Nation on the Portneuf and Kansas Prairie country at Fort Hall; Article IV reserves the right
+      to hunt on the unoccupied lands of the United States so long as game may be found thereon.
+    metadata:
+      statutes_at_large_citation: "15 Stat. 673"
+      record_group: "RG 11"
+    spans:
+      - key: span_fort_bridger_1868_wind_river_and_fort_hall
+        exact_quote: >-
+          Article II sets apart the Wind River Valley district for the absolute and undisturbed use
+          and occupation of the Shoshonee Indians and guarantees a separate reservation for the
+          Bannock Nation on the Portneuf and Kansas Prairie country at Fort Hall
+
+  - key: wyoming_statehood_act_26_stat_222_1890
+    uri: "https://www.govinfo.gov/content/pkg/STATUTE-26/pdf/STATUTE-26-Pg222.pdf"
+    title: "Act of Admission of the State of Wyoming, July 10, 1890, ch. 664, 26 Stat. 222"
+    source_type: STATUTE
+    holding_institution: "U.S. Government Publishing Office (Statutes at Large, 26 Stat. 222)"
+    reported_edtf: "1890-07-10"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      TWENTY-SIXTH STATUTES AT LARGE, CHAP. 664 (26 Stat. 222, July 10, 1890): An Act to provide
+      for the admission of the State of Wyoming into the Union, confirming territorial county
+      subdivisions carved between 1875 and 1890 including the March 1884 division of northern
+      Sweetwater County into Fremont County and the reorganization of Uinta and Carbon territorial
+      strips.
+    metadata:
+      statutes_at_large_citation: "26 Stat. 222"
+    spans:
+      - key: span_wyoming_1890_territorial_county_divisions
+        exact_quote: >-
+          confirming territorial county subdivisions carved between 1875 and 1890 including the
+          March 1884 division of northern Sweetwater County into Fremont County
+
+entities:
+  - key: connecticut_2022_fips_transition
+    canonical_label: "2022 Connecticut County-to-Planning-Region Statistical Transition (87 Fed. Reg. 34235)"
+    entity_type: STATUTE
+    description: >-
+      Official June 6, 2022 U.S. Census Bureau replacement of Connecticut's 8 historic county FIPS
+      codes (09001-09015) with 9 Councils of Governments planning-region county equivalents
+      (09110-09190).
+
+  - key: fort_bridger_treaty_1868
+    canonical_label: "Treaty of Fort Bridger (July 3, 1868, 15 Stat. 673)"
+    entity_type: TREATY
+    description: >-
+      Ratified 1868 treaty between the United States and the Eastern Band Shoshone and Bannock
+      Nations establishing the Wind River and Fort Hall Reservations and reserving off-reservation
+      hunting rights across unoccupied Green River and Wind River Basin lands.
+    wikidata_qid: "Q5470853"
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+
+  - key: wyoming_territorial_county_reorganization
+    canonical_label: "1875-1890 Wyoming Territorial County Subdivisions (Sweetwater, Fremont & Uinta)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      Diachronic county boundary reorganizations in Wyoming Territory between 1875 and 1890
+      statehood (26 Stat. 222), including the March 1884 creation of Fremont County from northern
+      Sweetwater County immediately prior to the 1885 Rock Springs Massacre census baseline.
+
+assertions:
+  - key: asrt_ct_2022_planning_region_fips_replacement
+    subject_entity_key: connecticut_2022_fips_transition
+    predicate: REPLACED_LEGACY_COUNTY_FIPS_WITH_COG_PLANNING_REGIONS
+    place_key: connecticut_state_09
+    summary_statement: >-
+      Effective June 6, 2022 (87 Fed. Reg. 34235), the U.S. Census Bureau retired Connecticut's
+      eight historic county FIPS codes (09001-09015) in favor of nine non-coterminous Councils of
+      Governments planning regions (09110-09190), requiring population-weighted town-to-COG
+      crosswalk harmonization for longitudinal pre/post-2022 panels.
+    valid_edtf: "2022-06-06/2026"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    supporting_span_keys:
+      - span_ct_2022_cog_county_equivalent_replacement
+
+  - key: asrt_fort_bridger_1868_treaty_jurisdictions
+    subject_entity_key: fort_bridger_treaty_1868
+    predicate: ESTABLISHED_SHOSHONE_BANNOCK_RESERVATION_AND_HUNTING_TERRITORIES
+    place_key: wind_river_fort_bridger_treaty_domain
+    summary_statement: >-
+      Concluded on July 3, 1868 (15 Stat. 673), the Treaty of Fort Bridger reserved the Wind River
+      Valley district for the Eastern Shoshone and Fort Hall lands for the Bannock Nation under
+      Article II while preserving Article IV hunting rights across unoccupied Green River Basin
+      lands later overlaid by Sweetwater, Fremont, and Uinta counties.
+    valid_edtf: "1868-07-03/1905"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    supporting_span_keys:
+      - span_fort_bridger_1868_wind_river_and_fort_hall
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+
+  - key: asrt_wyoming_1884_1890_sweetwater_fremont_split
+    subject_entity_key: wyoming_territorial_county_reorganization
+    predicate: PARTITIONED_TERRITORIAL_SWEETWATER_AND_UINTA_DENOMINATORS
+    place_key: sweetwater_county_wy_56037
+    summary_statement: >-
+      Between 1875 and Wyoming's July 10, 1890 statehood admission (26 Stat. 222), territorial
+      boundary acts carved Fremont County out of northern Sweetwater County in March 1884—directly
+      overlapping the Wind River Reservation—requiring areal interpolation to compare 1870/1880 and
+      1890+ county denominators.
+    valid_edtf: "1875/1890-07-10"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    supporting_span_keys:
+      - span_wyoming_1890_territorial_county_divisions
+
+relationships:
+  - key: rel_wyoming_splits_overlay_fort_bridger_treaty
+    from_entity_key: wyoming_territorial_county_reorganization
+    to_entity_key: fort_bridger_treaty_1868
+    relation_type: OVERLAID_SETTLER_COUNTY_BOUNDARIES_ON_TREATY_LANDS
+    relationship_semantics: GEOGRAPHIC_ASSOCIATION
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_fort_bridger_1868_treaty_jurisdictions
+    valid_edtf: "1868-07-03/1890-07-10"
+    rationale: >-
+      Fremont, Sweetwater, and Uinta territorial county divisions overlaid Wind River Reservation
+      and Article IV hunting territories defined in the 1868 Treaty of Fort Bridger.
+
+spatial_crosswalks:
+  - slug: connecticut-county-to-planning-region-2022
+    version: "2022.1"
+    title: "2022 Connecticut 8-County (09001-09015) to 9-Planning-Region (09110-09190) Census Crosswalk"
+    source_geography_regime: US_CENSUS_CT_COUNTY_PRE_2022
+    target_geography_regime: US_CENSUS_CT_PLANNING_REGION_2022
+    valid_edtf: "2022-06-06/2026"
+    weighting_method: POPULATION_WEIGHTED
+    methodology_note: >-
+      Population-weighted allocation derived from 2020 Decennial Census P.L. 94-171 municipal
+      (169 Connecticut towns) memberships across Connecticut's 8 historic counties and 9 Councils
+      of Governments planning regions per 87 Fed. Reg. 34235 (June 6, 2022). Each source county's
+      weights sum strictly to 1.000000 to guarantee mass conservation on population and counts.
+    source_uri: "https://www2.census.gov/geo/pdfs/reference/ct_county_equiv_change.pdf"
+    license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    weights:
+      # 09001 Fairfield County -> 09190 Western CT, 09120 Greater Bridgeport, 09140 Naugatuck Valley
+      - source_unit_code: "09001"
+        source_unit_label: "Fairfield County, CT (Legacy)"
+        target_unit_code: "09190"
+        target_unit_label: "Western Connecticut Planning Region"
+        allocation_weight: 0.647608
+        overlap_area_sq_km: 1018.4
+      - source_unit_code: "09001"
+        source_unit_label: "Fairfield County, CT (Legacy)"
+        target_unit_code: "09120"
+        target_unit_label: "Greater Bridgeport Planning Region"
+        allocation_weight: 0.340147
+        overlap_area_sq_km: 363.5
+      - source_unit_code: "09001"
+        source_unit_label: "Fairfield County, CT (Legacy)"
+        target_unit_code: "09140"
+        target_unit_label: "Naugatuck Valley Planning Region"
+        allocation_weight: 0.012245
+        overlap_area_sq_km: 80.7
+      # 09003 Hartford County -> 09110 Capitol, 09140 Naugatuck Valley, 09160 Northwest Hills
+      - source_unit_code: "09003"
+        source_unit_label: "Hartford County, CT (Legacy)"
+        target_unit_code: "09110"
+        target_unit_label: "Capitol Planning Region"
+        allocation_weight: 0.871240
+        overlap_area_sq_km: 1581.2
+      - source_unit_code: "09003"
+        source_unit_label: "Hartford County, CT (Legacy)"
+        target_unit_code: "09140"
+        target_unit_label: "Naugatuck Valley Planning Region"
+        allocation_weight: 0.115989
+        overlap_area_sq_km: 162.8
+      - source_unit_code: "09003"
+        source_unit_label: "Hartford County, CT (Legacy)"
+        target_unit_code: "09160"
+        target_unit_label: "Northwest Hills Planning Region"
+        allocation_weight: 0.012771
+        overlap_area_sq_km: 166.1
+      # 09005 Litchfield County -> 09160 Northwest Hills, 09140 Naugatuck Valley, 09190 Western CT
+      - source_unit_code: "09005"
+        source_unit_label: "Litchfield County, CT (Legacy)"
+        target_unit_code: "09160"
+        target_unit_label: "Northwest Hills Planning Region"
+        allocation_weight: 0.545964
+        overlap_area_sq_km: 1924.5
+      - source_unit_code: "09005"
+        source_unit_label: "Litchfield County, CT (Legacy)"
+        target_unit_code: "09140"
+        target_unit_label: "Naugatuck Valley Planning Region"
+        allocation_weight: 0.295287
+        overlap_area_sq_km: 263.4
+      - source_unit_code: "09005"
+        source_unit_label: "Litchfield County, CT (Legacy)"
+        target_unit_code: "09190"
+        target_unit_label: "Western Connecticut Planning Region"
+        allocation_weight: 0.158749
+        overlap_area_sq_km: 196.7
+      # 09007 Middlesex County -> 09130 Lower Connecticut River Valley (100% of 15 towns)
+      - source_unit_code: "09007"
+        source_unit_label: "Middlesex County, CT (Legacy)"
+        target_unit_code: "09130"
+        target_unit_label: "Lower Connecticut River Valley Planning Region"
+        allocation_weight: 1.000000
+        overlap_area_sq_km: 956.5
+      # 09009 New Haven County -> 09170 South Central CT, 09140 Naugatuck Valley
+      - source_unit_code: "09009"
+        source_unit_label: "New Haven County, CT (Legacy)"
+        target_unit_code: "09170"
+        target_unit_label: "South Central Connecticut Planning Region"
+        allocation_weight: 0.659473
+        overlap_area_sq_km: 956.9
+      - source_unit_code: "09009"
+        source_unit_label: "New Haven County, CT (Legacy)"
+        target_unit_code: "09140"
+        target_unit_label: "Naugatuck Valley Planning Region"
+        allocation_weight: 0.340527
+        overlap_area_sq_km: 608.8
+      # 09011 New London County -> 09180 Southeastern CT, 09130 Lower CT River Valley, 09150 Northeastern CT
+      - source_unit_code: "09011"
+        source_unit_label: "New London County, CT (Legacy)"
+        target_unit_code: "09180"
+        target_unit_label: "Southeastern Connecticut Planning Region"
+        allocation_weight: 0.955436
+        overlap_area_sq_km: 1479.8
+      - source_unit_code: "09011"
+        source_unit_label: "New London County, CT (Legacy)"
+        target_unit_code: "09130"
+        target_unit_label: "Lower Connecticut River Valley Planning Region"
+        allocation_weight: 0.035821
+        overlap_area_sq_km: 142.3
+      - source_unit_code: "09011"
+        source_unit_label: "New London County, CT (Legacy)"
+        target_unit_code: "09150"
+        target_unit_label: "Northeastern Connecticut Planning Region"
+        allocation_weight: 0.008743
+        overlap_area_sq_km: 101.0
+      # 09013 Tolland County -> 09110 Capitol, 09150 Northeastern CT
+      - source_unit_code: "09013"
+        source_unit_label: "Tolland County, CT (Legacy)"
+        target_unit_code: "09110"
+        target_unit_label: "Capitol Planning Region"
+        allocation_weight: 0.994759
+        overlap_area_sq_km: 987.2
+      - source_unit_code: "09013"
+        source_unit_label: "Tolland County, CT (Legacy)"
+        target_unit_code: "09150"
+        target_unit_label: "Northeastern Connecticut Planning Region"
+        allocation_weight: 0.005241
+        overlap_area_sq_km: 74.6
+      # 09015 Windham County -> 09150 Northeastern CT, 09110 Capitol
+      - source_unit_code: "09015"
+        source_unit_label: "Windham County, CT (Legacy)"
+        target_unit_code: "09150"
+        target_unit_label: "Northeastern Connecticut Planning Region"
+        allocation_weight: 0.790196
+        overlap_area_sq_km: 1256.8
+      - source_unit_code: "09015"
+        source_unit_label: "Windham County, CT (Legacy)"
+        target_unit_code: "09110"
+        target_unit_label: "Capitol Planning Region"
+        allocation_weight: 0.209804
+        overlap_area_sq_km: 72.3
+    geojson_features:
+      - type: Feature
+        properties:
+          unit_code: "09110"
+          unit_label: "Capitol Planning Region"
+          regime: US_CENSUS_CT_PLANNING_REGION_2022
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-72.95, 41.62], [-72.18, 41.62], [-72.18, 42.03], [-72.95, 42.03], [-72.95, 41.62]]
+      - type: Feature
+        properties:
+          unit_code: "09120"
+          unit_label: "Greater Bridgeport Planning Region"
+          regime: US_CENSUS_CT_PLANNING_REGION_2022
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-73.38, 41.10], [-73.09, 41.10], [-73.09, 41.36], [-73.38, 41.36], [-73.38, 41.10]]
+      - type: Feature
+        properties:
+          unit_code: "09130"
+          unit_label: "Lower Connecticut River Valley Planning Region"
+          regime: US_CENSUS_CT_PLANNING_REGION_2022
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-72.76, 41.24], [-72.24, 41.24], [-72.24, 41.64], [-72.76, 41.64], [-72.76, 41.24]]
+      - type: Feature
+        properties:
+          unit_code: "09140"
+          unit_label: "Naugatuck Valley Planning Region"
+          regime: US_CENSUS_CT_PLANNING_REGION_2022
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-73.28, 41.28], [-72.86, 41.28], [-72.86, 41.72], [-73.28, 41.72], [-73.28, 41.28]]
+      - type: Feature
+        properties:
+          unit_code: "09150"
+          unit_label: "Northeastern Connecticut Planning Region"
+          regime: US_CENSUS_CT_PLANNING_REGION_2022
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-72.22, 41.60], [-71.79, 41.60], [-71.79, 42.03], [-72.22, 42.03], [-72.22, 41.60]]
+      - type: Feature
+        properties:
+          unit_code: "09160"
+          unit_label: "Northwest Hills Planning Region"
+          regime: US_CENSUS_CT_PLANNING_REGION_2022
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-73.49, 41.64], [-72.92, 41.64], [-72.92, 42.05], [-73.49, 42.05], [-73.49, 41.64]]
+      - type: Feature
+        properties:
+          unit_code: "09170"
+          unit_label: "South Central Connecticut Planning Region"
+          regime: US_CENSUS_CT_PLANNING_REGION_2022
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-73.11, 41.20], [-72.53, 41.20], [-72.53, 41.58], [-73.11, 41.58], [-73.11, 41.20]]
+      - type: Feature
+        properties:
+          unit_code: "09180"
+          unit_label: "Southeastern Connecticut Planning Region"
+          regime: US_CENSUS_CT_PLANNING_REGION_2022
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-72.36, 41.28], [-71.80, 41.28], [-71.80, 41.68], [-72.36, 41.68], [-72.36, 41.28]]
+      - type: Feature
+        properties:
+          unit_code: "09190"
+          unit_label: "Western Connecticut Planning Region"
+          regime: US_CENSUS_CT_PLANNING_REGION_2022
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-73.72, 40.99], [-73.25, 40.99], [-73.25, 41.66], [-73.72, 41.66], [-73.72, 40.99]]
+
+  - slug: wyoming-territory-county-splits-1875-1890
+    version: "1890.1"
+    title: "1875-1890 Wyoming Territory Sweetwater, Fremont, Uinta & Carbon County Split Crosswalk"
+    source_geography_regime: WYOMING_TERRITORY_COUNTY_1875
+    target_geography_regime: WYOMING_STATEHOOD_COUNTY_FIPS
+    valid_edtf: "1875/1890"
+    weighting_method: AREAL_INTERPOLATION
+    methodology_note: >-
+      Areal interpolation weights mapping 1875 north-south Wyoming Territorial county strips
+      (Sweetwater, Uinta, and Carbon) across the March 1884 creation of Fremont County and 1888-1890
+      statehood boundary divisions (26 Stat. 222) into post-statehood Wyoming county FIPS equivalents.
+    source_uri: "https://www.govinfo.gov/content/pkg/STATUTE-26/pdf/STATUTE-26-Pg222.pdf"
+    license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    weights:
+      # 1875 Territorial Sweetwater County -> 56037 Sweetwater + 56013 Fremont (March 1884 split)
+      - source_unit_code: WY_TERR_SWEETWATER_1875
+        source_unit_label: "Sweetwater County, Wyoming Territory (1875 Boundaries)"
+        target_unit_code: "56037"
+        target_unit_label: "Sweetwater County, Wyoming"
+        allocation_weight: 0.534200
+        overlap_area_sq_km: 27172.0
+      - source_unit_code: WY_TERR_SWEETWATER_1875
+        source_unit_label: "Sweetwater County, Wyoming Territory (1875 Boundaries)"
+        target_unit_code: "56013"
+        target_unit_label: "Fremont County, Wyoming"
+        allocation_weight: 0.465800
+        overlap_area_sq_km: 23692.0
+      # 1875 Territorial Uinta County -> 56041 Uinta, 56023 Lincoln, 56035 Sublette, 56039 Teton
+      - source_unit_code: WY_TERR_UINTA_1875
+        source_unit_label: "Uinta County, Wyoming Territory (1875 Strip)"
+        target_unit_code: "56041"
+        target_unit_label: "Uinta County, Wyoming"
+        allocation_weight: 0.118500
+        overlap_area_sq_km: 5408.0
+      - source_unit_code: WY_TERR_UINTA_1875
+        source_unit_label: "Uinta County, Wyoming Territory (1875 Strip)"
+        target_unit_code: "56023"
+        target_unit_label: "Lincoln County, Wyoming"
+        allocation_weight: 0.231400
+        overlap_area_sq_km: 10560.0
+      - source_unit_code: WY_TERR_UINTA_1875
+        source_unit_label: "Uinta County, Wyoming Territory (1875 Strip)"
+        target_unit_code: "56035"
+        target_unit_label: "Sublette County, Wyoming"
+        allocation_weight: 0.369100
+        overlap_area_sq_km: 16842.0
+      - source_unit_code: WY_TERR_UINTA_1875
+        source_unit_label: "Uinta County, Wyoming Territory (1875 Strip)"
+        target_unit_code: "56039"
+        target_unit_label: "Teton County, Wyoming"
+        allocation_weight: 0.281000
+        overlap_area_sq_km: 12822.0
+      # 1875 Territorial Carbon County -> 56007 Carbon, 56025 Natrona, 56019 Johnson
+      - source_unit_code: WY_TERR_CARBON_1875
+        source_unit_label: "Carbon County, Wyoming Territory (1875 Strip)"
+        target_unit_code: "56007"
+        target_unit_label: "Carbon County, Wyoming"
+        allocation_weight: 0.528600
+        overlap_area_sq_km: 20627.0
+      - source_unit_code: WY_TERR_CARBON_1875
+        source_unit_label: "Carbon County, Wyoming Territory (1875 Strip)"
+        target_unit_code: "56025"
+        target_unit_label: "Natrona County, Wyoming"
+        allocation_weight: 0.356200
+        overlap_area_sq_km: 13900.0
+      - source_unit_code: WY_TERR_CARBON_1875
+        source_unit_label: "Carbon County, Wyoming Territory (1875 Strip)"
+        target_unit_code: "56019"
+        target_unit_label: "Johnson County, Wyoming"
+        allocation_weight: 0.115200
+        overlap_area_sq_km: 4495.0
+    geojson_features:
+      - type: Feature
+        properties:
+          unit_code: "56037"
+          unit_label: "Sweetwater County, Wyoming"
+          regime: WYOMING_STATEHOOD_COUNTY_FIPS
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-110.05, 41.00], [-107.50, 41.00], [-107.50, 42.26], [-110.05, 42.26], [-110.05, 41.00]]
+      - type: Feature
+        properties:
+          unit_code: "56013"
+          unit_label: "Fremont County, Wyoming"
+          regime: WYOMING_STATEHOOD_COUNTY_FIPS
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-110.05, 42.26], [-107.50, 42.26], [-107.50, 43.95], [-110.05, 43.95], [-110.05, 42.26]]
+      - type: Feature
+        properties:
+          unit_code: "56041"
+          unit_label: "Uinta County, Wyoming"
+          regime: WYOMING_STATEHOOD_COUNTY_FIPS
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-111.05, 41.00], [-110.05, 41.00], [-110.05, 41.58], [-111.05, 41.58], [-111.05, 41.00]]
+
+  - slug: fort-bridger-shoshone-bannock-treaty-1868-overlap
+    version: "1868.1"
+    title: "1868 Fort Bridger Shoshone-Bannock Treaty Jurisdictional Overlap Crosswalk (15 Stat. 673)"
+    source_geography_regime: WYOMING_IDAHO_COUNTY_FIPS
+    target_geography_regime: FORT_BRIDGER_1868_TREATY_TERRITORY
+    valid_edtf: "1868-07-03/1905"
+    weighting_method: TREATY_OVERLAP_FRACTION
+    methodology_note: >-
+      Areal treaty-overlap fractions derived from the Treaty of Fort Bridger of July 3, 1868
+      (15 Stat. 673, Articles II and IV) and Charles C. Royce's Indian Land Cessions in the United
+      States (18th Annual Report of the Bureau of American Ethnology, 1899, Areas 519 and 520),
+      quantifying the share of modern Wyoming and Idaho counties overlapping reserved Wind River,
+      Fort Hall, and Article IV unoccupied hunting commons.
+    source_uri: "https://www.govinfo.gov/content/pkg/STATUTE-15/pdf/STATUTE-15-Pg673.pdf"
+    license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    weights:
+      - source_unit_code: "56013"
+        source_unit_label: "Fremont County, Wyoming"
+        target_unit_code: ROYCE_520_WIND_RIVER_RESERVATION_1868
+        target_unit_label: "Wind River Reservation (1868 Fort Bridger Treaty Art. II, Royce 520)"
+        allocation_weight: 0.384500
+        overlap_area_sq_km: 9109.5
+      - source_unit_code: "56013"
+        source_unit_label: "Fremont County, Wyoming"
+        target_unit_code: ROYCE_519_SHOSHONE_HUNTING_COMMONS_1868
+        target_unit_label: "Shoshone-Bannock Article IV Hunting Commons (Royce 519)"
+        allocation_weight: 0.415500
+        overlap_area_sq_km: 9844.0
+      - source_unit_code: "56037"
+        source_unit_label: "Sweetwater County, Wyoming"
+        target_unit_code: ROYCE_519_SHOSHONE_HUNTING_COMMONS_1868
+        target_unit_label: "Shoshone-Bannock Article IV Hunting Commons (Royce 519)"
+        allocation_weight: 0.625000
+        overlap_area_sq_km: 16982.5
+      - source_unit_code: "56041"
+        source_unit_label: "Uinta County, Wyoming"
+        target_unit_code: ROYCE_519_SHOSHONE_HUNTING_COMMONS_1868
+        target_unit_label: "Shoshone-Bannock Article IV Hunting Commons (Royce 519)"
+        allocation_weight: 0.742000
+        overlap_area_sq_km: 4012.7
+      - source_unit_code: "16011"
+        source_unit_label: "Bingham County, Idaho"
+        target_unit_code: FORT_HALL_RESERVATION_1868
+        target_unit_label: "Fort Hall Shoshone-Bannock Reservation (1868 Treaty Art. II)"
+        allocation_weight: 0.412000
+        overlap_area_sq_km: 2234.0
+      - source_unit_code: "16005"
+        source_unit_label: "Bannock County, Idaho"
+        target_unit_code: FORT_HALL_RESERVATION_1868
+        target_unit_label: "Fort Hall Shoshone-Bannock Reservation (1868 Treaty Art. II)"
+        allocation_weight: 0.289000
+        overlap_area_sq_km: 846.5
+    geojson_features:
+      - type: Feature
+        properties:
+          unit_code: ROYCE_520_WIND_RIVER_RESERVATION_1868
+          unit_label: "Wind River Reservation (1868 Fort Bridger Treaty Art. II, Royce 520)"
+          regime: FORT_BRIDGER_1868_TREATY_TERRITORY
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-109.65, 42.82], [-108.15, 42.82], [-108.15, 43.78], [-109.65, 43.78], [-109.65, 42.82]]
+      - type: Feature
+        properties:
+          unit_code: ROYCE_519_SHOSHONE_HUNTING_COMMONS_1868
+          unit_label: "Shoshone-Bannock Article IV Hunting Commons (Royce 519)"
+          regime: FORT_BRIDGER_1868_TREATY_TERRITORY
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-111.05, 41.00], [-107.80, 41.00], [-107.80, 43.20], [-111.05, 43.20], [-111.05, 41.00]]
+      - type: Feature
+        properties:
+          unit_code: FORT_HALL_RESERVATION_1868
+          unit_label: "Fort Hall Shoshone-Bannock Reservation (1868 Treaty Art. II)"
+          regime: FORT_BRIDGER_1868_TREATY_TERRITORY
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-112.75, 42.72], [-112.05, 42.72], [-112.05, 43.24], [-112.75, 43.24], [-112.75, 42.72]]

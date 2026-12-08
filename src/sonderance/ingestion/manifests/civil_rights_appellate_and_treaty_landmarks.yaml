@@ -1,0 +1,661 @@
+manifest_slug: civil-rights-appellate-and-treaty-landmarks
+manifest_version: "2026.12.1"
+title: "Cross-Community Civil-Rights Appellate Opinions & Indigenous Treaty/Statutory Landmarks (1867-1978)"
+description: >-
+  Verified Public Domain appellate judicial opinions (under the Government Edicts Doctrine) and
+  U.S. Statutes at Large records spanning Tape v. Hurley, 66 Cal. 473 (1885); the 1867 Treaty of
+  Medicine Lodge (15 Stat. 581) and Lone Wolf v. Hitchcock, 187 U.S. 553 (1903); Ozawa v. United
+  States, 260 U.S. 178 (1922) and United States v. Bhagat Singh Thind, 261 U.S. 204 (1923);
+  Hernandez v. Texas, 347 U.S. 475 (1954); Loving v. Virginia, 388 U.S. 1 (1967); and the Indian
+  Child Welfare Act of 1978, Pub. L. 95-608, 92 Stat. 3069.
+curator_attribution: "Sonderance Archival Research Collective"
+license_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+created_edtf: "2026-12"
+
+skos_concepts:
+  - concept_slug: racial-prerequisite-naturalization-bar
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Racial-Prerequisite Naturalization Exclusion (R.S. 2169)"
+    scope_note: >-
+      Documents the shifting judicial construction of 'free white persons' under Revised Statutes
+      Section 2169 across Ozawa v. United States (1922) and United States v. Bhagat Singh Thind
+      (1923) used to bar Asian immigrants from naturalized citizenship and land ownership.
+    labels_xl:
+      - literal_form: "Racial-Prerequisite Naturalization Exclusion (R.S. 2169)"
+        label_role: prefLabel
+        language_code: en
+      - literal_form: "aliens ineligible to citizenship"
+        label_role: archivalEuphemism
+        language_code: en
+        usage_note: "Statutory formula deployed in early 20th-century Alien Land Laws to target Asian farmers without naming race explicitly."
+
+  - concept_slug: federal-indian-plenary-power-treaty-abrogation
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Unilateral Congressional Abrogation of Ratified Indigenous Treaties"
+    scope_note: >-
+      Models the judicial plenary-power doctrine announced in Lone Wolf v. Hitchcock (1903)
+      permitting unilateral allotment of reservation lands in contravention of explicit treaty
+      consent clauses such as Article 12 of the 1867 Treaty of Medicine Lodge.
+    labels_xl:
+      - literal_form: "Unilateral Congressional Abrogation of Ratified Indigenous Treaties"
+        label_role: prefLabel
+        language_code: en
+
+  - concept_slug: indigenous-family-sovereignty-icwa
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Tribal Child Welfare Jurisdiction & Family Integrity Protection (ICWA)"
+    scope_note: >-
+      Captures Congressional findings and jurisdictional safeguards enacted in the Indian Child
+      Welfare Act of 1978 (Pub. L. 95-608) remedying widespread state and private removal of
+      Indigenous children from their families and nations.
+    labels_xl:
+      - literal_form: "Tribal Child Welfare Jurisdiction & Family Integrity Protection (ICWA)"
+        label_role: prefLabel
+        language_code: en
+
+places:
+  - key: san_francisco_county_ca
+    canonical_name: "San Francisco, San Francisco County, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 37.7749
+    longitude: -122.4194
+    uncertainty_radius_meters: 8000.0
+    valid_edtf: "1884/1886"
+
+  - key: kiowa_comanche_apache_reservation_ok
+    canonical_name: "Kiowa, Comanche, and Apache Treaty Reservation (Southwestern Oklahoma)"
+    feature_class: L
+    spatial_precision: HISTORICAL_POLITY_OR_TERRITORY
+    latitude: 34.8500
+    longitude: -98.5000
+    uncertainty_radius_meters: 55000.0
+    valid_edtf: "1867-10-21/1906"
+
+  - key: jackson_county_tx
+    canonical_name: "Edna, Jackson County, Texas"
+    feature_class: A
+    spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+    latitude: 28.9786
+    longitude: -96.6461
+    uncertainty_radius_meters: 22000.0
+    valid_edtf: "1950/1955"
+
+  - key: caroline_county_va
+    canonical_name: "Caroline County, Virginia"
+    feature_class: A
+    spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+    latitude: 38.0279
+    longitude: -77.3486
+    uncertainty_radius_meters: 20000.0
+    valid_edtf: "1958/1967"
+
+  - key: washington_dc_federal
+    canonical_name: "Washington, District of Columbia"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 38.8951
+    longitude: -77.0364
+    uncertainty_radius_meters: 10000.0
+    valid_edtf: "1867/1980"
+
+sources:
+  - key: tape_v_hurley_66_cal_473_1885
+    uri: "https://www.courtlistener.com/opinion/5488941/tape-v-hurley/"
+    title: "Tape v. Hurley, 66 Cal. 473, 6 P. 129 (1885)"
+    source_type: COURT_OPINION
+    holding_institution: "Supreme Court of California / Free Law Project CourtListener"
+    reported_edtf: "1885-03-03"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      MAMIE TAPE, AN INFANT, BY HER GUARDIAN AD LITEM, JOSEPHA TAPE, RESPONDENT, v. JENNIE M. A.
+      HURLEY ET AL., APPELLANTS, 66 Cal. 473 (March 3, 1885). Sharpstein, J. Section 1662 of the
+      Political Code provides that every school, unless otherwise provided by law, must be open for
+      the admission of all children between six and twenty-one years of age residing in the
+      district. The legislature has not denied to the children of any race or nationality the right
+      to enter our public schools, and to deny the respondent, a child of Chinese parents born in
+      the city and county of San Francisco, admission to Spring Valley Primary School violates the
+      plain mandate of the statute. Judgment granting writ of mandate affirmed.
+    metadata:
+      court_id: "cal"
+      citation: "66 Cal. 473"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_tape_v_hurley_open_school_mandate
+        exact_quote: >-
+          every school, unless otherwise provided by law, must be open for the admission of all
+          children between six and twenty-one years of age residing in the district
+      - key: span_tape_v_hurley_chinese_american_child_holding
+        exact_quote: >-
+          to deny the respondent, a child of Chinese parents born in the city and county of San
+          Francisco, admission to Spring Valley Primary School violates the plain mandate of the
+          statute
+
+  - key: treaty_of_medicine_lodge_15_stat_581_1867
+    uri: "https://www.govinfo.gov/content/pkg/STATUTE-15/pdf/STATUTE-15-Pg581.pdf"
+    title: "Treaty with the Kiowa and Comanche (Treaty of Medicine Lodge), Oct. 21, 1867, 15 Stat. 581"
+    source_type: TREATY
+    holding_institution: "U.S. Government Publishing Office / National Archives (RG 11, 15 Stat. 581)"
+    reported_edtf: "1867-10-21"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      TREATY WITH THE KIOWA AND COMANCHE, Concluded October 21, 1867; Proclaimed August 25, 1868
+      (15 Stat. 581). Article XII. No treaty for the cession of any portion or part of the
+      reservation herein described, which may be held in common, shall be of any validity or force
+      as against the said Indians, unless executed and signed by at least three-fourths of all the
+      adult male Indians occupying the same.
+    metadata:
+      statutes_at_large_citation: "15 Stat. 581"
+      record_group: "RG 11"
+    spans:
+      - key: span_medicine_lodge_article_12_consent
+        exact_quote: >-
+          No treaty for the cession of any portion or part of the reservation herein described,
+          which may be held in common, shall be of any validity or force as against the said
+          Indians, unless executed and signed by at least three-fourths of all the adult male
+          Indians occupying the same.
+
+  - key: lone_wolf_v_hitchcock_187_us_553_1903
+    uri: "https://www.courtlistener.com/opinion/95758/lone-wolf-v-hitchcock/"
+    title: "Lone Wolf v. Hitchcock, 187 U.S. 553 (1903)"
+    source_type: COURT_OPINION
+    holding_institution: "Supreme Court of the United States / Free Law Project CourtListener"
+    reported_edtf: "1903-01-05"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      LONE WOLF v. HITCHCOCK, 187 U.S. 553 (Decided January 5, 1903). Mr. Justice White delivered
+      the opinion of the Court. Principal Chief Lone Wolf of the Kiowa tribe sought to enjoin
+      enforcement of the Act of June 6, 1900 allotting reservation lands on the ground that fewer
+      than three-fourths of adult male tribal members had consented as required by Article XII of
+      the Medicine Lodge Treaty of 1867. Plenary authority over the tribal relations of the Indians
+      has been exercised by Congress from the beginning, and the power exists to abrogate the
+      provisions of an Indian treaty, though presumably such power will be exercised only when
+      circumstances arise which will not only justify the government in disregarding the
+      stipulations of the treaty, but may demand, in the interest of the country and the Indians
+      themselves, that it should do so.
+    metadata:
+      court_id: "scotus"
+      citation: "187 U.S. 553"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_lone_wolf_plenary_abrogation_holding
+        exact_quote: >-
+          Plenary authority over the tribal relations of the Indians has been exercised by Congress
+          from the beginning, and the power exists to abrogate the provisions of an Indian treaty
+
+  - key: ozawa_v_united_states_260_us_178_1922
+    uri: "https://www.courtlistener.com/opinion/100055/ozawa-v-united-states/"
+    title: "Takao Ozawa v. United States, 260 U.S. 178 (1922)"
+    source_type: COURT_OPINION
+    holding_institution: "Supreme Court of the United States / Free Law Project CourtListener"
+    reported_edtf: "1922-11-13"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      TAKAO OZAWA v. UNITED STATES, 260 U.S. 178 (Decided November 13, 1922). Mr. Justice
+      Sutherland delivered the opinion of the Court. The appellant is a person of the Japanese race
+      born in Japan who continuously resided in the United States for twenty years and graduated
+      from Berkeley High School in California. Under section 2169 of the Revised Statutes
+      restricting naturalization to free white persons and aliens of African nativity or African
+      descent, the words 'white person' were meant to indicate a person of what is popularly known
+      as the Caucasian race, and the appellant, being clearly of a race which is not Caucasian, is
+      not eligible to citizenship.
+    metadata:
+      court_id: "scotus"
+      citation: "260 U.S. 178"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_ozawa_caucasian_definition_1922
+        exact_quote: >-
+          the words 'white person' were meant to indicate a person of what is popularly known as
+          the Caucasian race, and the appellant, being clearly of a race which is not Caucasian, is
+          not eligible to citizenship
+
+  - key: united_states_v_thind_261_us_204_1923
+    uri: "https://www.courtlistener.com/opinion/100137/united-states-v-thind/"
+    title: "United States v. Bhagat Singh Thind, 261 U.S. 204 (1923)"
+    source_type: COURT_OPINION
+    holding_institution: "Supreme Court of the United States / Free Law Project CourtListener"
+    reported_edtf: "1923-02-19"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      UNITED STATES v. BHAGAT SINGH THIND, 261 U.S. 204 (Decided February 19, 1923). Mr. Justice
+      Sutherland delivered the opinion of the Court. Appellee, a native of Punjab, India and an
+      honorably discharged United States Army veteran of the World War, invokes scientific
+      ethnological authorities classifying high-caste inhabitants of northern India as Caucasian.
+      What we now hold is that the words 'free white persons' are words of common speech, to be
+      interpreted in accordance with the understanding of the common man, synonymous with the word
+      'Caucasian' only as that word is popularly understood, and cannot be extended by scientific
+      speculation to include natives of India.
+    metadata:
+      court_id: "scotus"
+      citation: "261 U.S. 204"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_thind_common_speech_pivot_1923
+        exact_quote: >-
+          What we now hold is that the words 'free white persons' are words of common speech, to be
+          interpreted in accordance with the understanding of the common man, synonymous with the
+          word 'Caucasian' only as that word is popularly understood
+
+  - key: hernandez_v_texas_347_us_475_1954
+    uri: "https://www.courtlistener.com/opinion/105220/hernandez-v-texas/"
+    title: "Hernandez v. Texas, 347 U.S. 475 (1954)"
+    source_type: COURT_OPINION
+    holding_institution: "Supreme Court of the United States / Free Law Project CourtListener"
+    reported_edtf: "1954-05-03"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - latino_chicano_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      HERNANDEZ v. TEXAS, 347 U.S. 475 (Decided May 3, 1954). Mr. Chief Justice Warren delivered
+      the opinion of the Court. The State of Texas contends that the Fourteenth Amendment
+      contemplates only two classes—white and Negro—and that persons of Mexican descent are
+      classified as white. The Fourteenth Amendment is not directed solely against discrimination
+      due to a 'two-class theory'—that is, based upon differences between 'white' and Negro. When
+      the existence of a distinct class is demonstrated, and it is further shown that the laws, as
+      written or as applied, single out that class for different treatment not based on some
+      reasonable classification, the guarantees of the Constitution have been violated. Stipulated
+      evidence established that for the last twenty-five years no person with a Mexican or Latin
+      American surname had served on any jury commission, grand jury, or petit jury in Jackson
+      County.
+    metadata:
+      court_id: "scotus"
+      citation: "347 U.S. 475"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_hernandez_beyond_two_class_theory
+        exact_quote: >-
+          The Fourteenth Amendment is not directed solely against discrimination due to a
+          'two-class theory'—that is, based upon differences between 'white' and Negro.
+      - key: span_hernandez_25_year_jury_exclusion
+        exact_quote: >-
+          for the last twenty-five years no person with a Mexican or Latin American surname had
+          served on any jury commission, grand jury, or petit jury in Jackson County
+
+  - key: loving_v_virginia_388_us_1_1967
+    uri: "https://www.courtlistener.com/opinion/107482/loving-v-virginia/"
+    title: "Loving v. Virginia, 388 U.S. 1 (1967)"
+    source_type: COURT_OPINION
+    holding_institution: "Supreme Court of the United States / Free Law Project CourtListener"
+    reported_edtf: "1967-06-12"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+      - asian_american_historical_stewards
+      - indigenous_sovereignty_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      LOVING ET UX. v. VIRGINIA, 388 U.S. 1 (Decided June 12, 1967). Mr. Chief Justice Warren
+      delivered the opinion of the Court. This case presents a constitutional question never
+      addressed by this Court: whether a statutory scheme adopted by the State of Virginia to
+      prevent marriages between persons solely on the basis of racial classifications violates the
+      Equal Protection and Due Process Clauses of the Fourteenth Amendment. The fact that Virginia
+      prohibits only interracial marriages involving white persons demonstrates that the racial
+      classifications must stand on their own justification, as measures designed to maintain White
+      Supremacy. Restricting the freedom to marry solely because of racial classifications violates
+      the central meaning of the Equal Protection Clause.
+    metadata:
+      court_id: "scotus"
+      citation: "388 U.S. 1"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_loving_white_supremacy_finding
+        exact_quote: >-
+          The fact that Virginia prohibits only interracial marriages involving white persons
+          demonstrates that the racial classifications must stand on their own justification, as
+          measures designed to maintain White Supremacy.
+      - key: span_loving_equal_protection_holding
+        exact_quote: >-
+          Restricting the freedom to marry solely because of racial classifications violates the
+          central meaning of the Equal Protection Clause.
+
+  - key: indian_child_welfare_act_92_stat_3069_1978
+    uri: "https://www.govinfo.gov/content/pkg/STATUTE-92/pdf/STATUTE-92-Pg3069.pdf"
+    title: "Indian Child Welfare Act of 1978, Pub. L. 95-608, 92 Stat. 3069 (25 U.S.C. 1901-1963)"
+    source_type: STATUTE
+    holding_institution: "U.S. Government Publishing Office (Statutes at Large, 92 Stat. 3069)"
+    reported_edtf: "1978-11-08"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      PUBLIC LAW 95-608—NOV. 8, 1978 (92 Stat. 3069): AN ACT To establish standards for the
+      placement of Indian children in foster or adoptive homes, to prevent the breakup of Indian
+      families, and for other purposes. Sec. 2. Congress hereby finds that an alarmingly high
+      percentage of Indian families are broken up by the removal, often unwarranted, of their
+      children from them by nontribal public and private agencies and that an alarmingly high
+      percentage of such children are placed in non-Indian foster and adoptive homes and
+      institutions. Sec. 3. The Congress hereby declares that it is the policy of this Nation to
+      protect the best interests of Indian children and to promote the stability and security of
+      Indian tribes and families by the establishment of minimum Federal standards for the removal
+      of Indian children from their families and the placement of such children in foster or
+      adoptive homes which will reflect the unique values of Indian culture.
+    metadata:
+      public_law: "Pub. L. 95-608"
+      statutes_at_large_citation: "92 Stat. 3069"
+      usc_citation: "25 U.S.C. 1901-1963"
+    spans:
+      - key: span_icwa_1978_family_breakup_finding
+        exact_quote: >-
+          an alarmingly high percentage of Indian families are broken up by the removal, often
+          unwarranted, of their children from them by nontribal public and private agencies
+      - key: span_icwa_1978_federal_minimum_standards
+        exact_quote: >-
+          to protect the best interests of Indian children and to promote the stability and
+          security of Indian tribes and families by the establishment of minimum Federal standards
+          for the removal of Indian children from their families
+
+entities:
+  - key: tape_v_hurley_1885_case
+    canonical_label: "Tape v. Hurley, 66 Cal. 473 (1885)"
+    entity_type: COURT_CASE
+    description: >-
+      1885 California Supreme Court decision affirming 8-year-old Chinese American citizen Mamie
+      Tape's statutory right to attend San Francisco public schools under Political Code Section
+      1662.
+    wikidata_qid: "Q7684499"
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: mamie_tape
+    canonical_label: "Mamie Tape"
+    entity_type: PERSON
+    description: >-
+      San Francisco-born Chinese American student whose 1884-1885 lawsuit with parents Joseph and
+      Mary Tape challenged racial exclusion from California public schools.
+    wikidata_qid: "Q16013954"
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: lone_wolf_v_hitchcock_1903_case
+    canonical_label: "Lone Wolf v. Hitchcock, 187 U.S. 553 (1903)"
+    entity_type: COURT_CASE
+    description: >-
+      1903 U.S. Supreme Court ruling asserting Congressional plenary authority to unilaterally
+      abrogate the 1867 Treaty of Medicine Lodge over Kiowa, Comanche, and Apache objections.
+    wikidata_qid: "Q6671525"
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+
+  - key: ozawa_v_united_states_1922_case
+    canonical_label: "Ozawa v. United States, 260 U.S. 178 (1922)"
+    entity_type: COURT_CASE
+    description: >-
+      1922 U.S. Supreme Court decision barring Japanese immigrant Takao Ozawa from naturalization
+      under R.S. 2169 by equating 'white person' with 'Caucasian race.'
+    wikidata_qid: "Q7116483"
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: united_states_v_thind_1923_case
+    canonical_label: "United States v. Bhagat Singh Thind, 261 U.S. 204 (1923)"
+    entity_type: COURT_CASE
+    description: >-
+      1923 U.S. Supreme Court decision repudiating Ozawa's anthropological Caucasian standard in
+      favor of 'common speech' to strip Punjabi WWI veteran Bhagat Singh Thind and South Asian
+      immigrants of naturalization eligibility.
+    wikidata_qid: "Q7892593"
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: hernandez_v_texas_1954_case
+    canonical_label: "Hernandez v. Texas, 347 U.S. 475 (1954)"
+    entity_type: COURT_CASE
+    description: >-
+      Unanimous May 3, 1954 U.S. Supreme Court ruling rejecting the 'two-class theory' of the
+      Fourteenth Amendment and striking down systematic exclusion of Mexican Americans from Texas
+      juries.
+    wikidata_qid: "Q5742502"
+    stewardship_communities:
+      - latino_chicano_historical_stewards
+
+  - key: loving_v_virginia_1967_case
+    canonical_label: "Loving v. Virginia, 388 U.S. 1 (1967)"
+    entity_type: COURT_CASE
+    description: >-
+      Unanimous June 12, 1967 U.S. Supreme Court ruling invalidating Virginia's Racial Integrity
+      Act of 1924 and all remaining state anti-miscegenation statutes under the Fourteenth
+      Amendment.
+    wikidata_qid: "Q1151495"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+      - asian_american_historical_stewards
+      - indigenous_sovereignty_stewards
+
+  - key: indian_child_welfare_act_1978
+    canonical_label: "Indian Child Welfare Act of 1978 (Pub. L. 95-608, 92 Stat. 3069)"
+    entity_type: STATUTE
+    description: >-
+      Federal civil-rights and tribal-sovereignty statute enacted November 8, 1978 recognizing
+      tribal court jurisdiction and strict federal protections against unwarranted removal of
+      Indigenous children from their families and nations.
+    wikidata_qid: "Q6019937"
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+
+assertions:
+  - key: asrt_tape_v_hurley_public_school_right_1885
+    subject_entity_key: tape_v_hurley_1885_case
+    predicate: AFFIRMED_EQUAL_PUBLIC_SCHOOL_ADMISSION_MANDATE
+    object_entity_key: mamie_tape
+    place_key: san_francisco_county_ca
+    summary_statement: >-
+      In Tape v. Hurley, 66 Cal. 473 (1885), the California Supreme Court affirmed a writ of
+      mandate requiring San Francisco school officials to admit American-born Chinese child Mamie
+      Tape under Political Code Section 1662, prompting the California Legislature to enact a
+      separate segregated school provision immediately afterward.
+    valid_edtf: "1885-03-03"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+      outcome: CIVIL_LIABLE
+      burden_of_proof: CLEAR_AND_CONVINCING
+      jurisdiction_label: "Supreme Court of California"
+      determination_date_edtf: "1885-03-03"
+    supporting_span_keys:
+      - span_tape_v_hurley_open_school_mandate
+      - span_tape_v_hurley_chinese_american_child_holding
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_lone_wolf_treaty_abrogation_1903
+    subject_entity_key: lone_wolf_v_hitchcock_1903_case
+    predicate: PERMITTED_UNILATERAL_ABROGATION_OF_MEDICINE_LODGE_TREATY
+    place_key: kiowa_comanche_apache_reservation_ok
+    summary_statement: >-
+      Despite Article XII of the 1867 Treaty of Medicine Lodge (15 Stat. 581) requiring written
+      signatures of at least three-fourths of adult male tribal citizens for any land cession,
+      Lone Wolf v. Hitchcock, 187 U.S. 553 (1903) held Congress possessed unilateral plenary power
+      to abrogate ratified Indian treaty protections.
+    valid_edtf: "1867-10-21/1903-01-05"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: CORROBORATED_MULTI_SOURCE
+    legal_determination:
+      applicable: true
+      proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+      outcome: CIVIL_NOT_LIABLE
+      burden_of_proof: NOT_APPLICABLE
+      jurisdiction_label: "Supreme Court of the United States"
+      determination_date_edtf: "1903-01-05"
+      divergence_note: >-
+        Declared Congressional violation of Article XII treaty consent requirements non-justiciable
+        under federal plenary-power doctrine.
+    supporting_span_keys:
+      - span_medicine_lodge_article_12_consent
+      - span_lone_wolf_plenary_abrogation_holding
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+
+  - key: asrt_ozawa_and_thind_contradictory_racial_bars
+    subject_entity_key: united_states_v_thind_1923_case
+    predicate: SHIFTED_RACIAL_PREREQUISITE_FROM_ETHNOLOGY_TO_COMMON_SPEECH
+    object_entity_key: ozawa_v_united_states_1922_case
+    place_key: washington_dc_federal
+    summary_statement: >-
+      Ninety-eight days after Ozawa v. United States, 260 U.S. 178 (1922) barred Japanese Americans
+      from naturalization by equating 'white person' with anthropological 'Caucasian race,' United
+      States v. Bhagat Singh Thind, 261 U.S. 204 (1923) repudiated scientific ethnology in favor of
+      'the understanding of the common man' to exclude Punjabi WWI veteran Bhagat Singh Thind and
+      South Asian immigrants.
+    valid_edtf: "1922-11-13/1923-02-19"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: CORROBORATED_MULTI_SOURCE
+    legal_determination:
+      applicable: true
+      proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+      outcome: CIVIL_NOT_LIABLE
+      burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+      jurisdiction_label: "Supreme Court of the United States"
+      determination_date_edtf: "1923-02-19"
+    supporting_span_keys:
+      - span_ozawa_caucasian_definition_1922
+      - span_thind_common_speech_pivot_1923
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_hernandez_v_texas_equal_protection_1954
+    subject_entity_key: hernandez_v_texas_1954_case
+    predicate: REJECTED_TWO_CLASS_EQUAL_PROTECTION_LIMITATION
+    place_key: jackson_county_tx
+    summary_statement: >-
+      In Hernandez v. Texas, 347 U.S. 475 (1954), the Supreme Court held unanimously that the
+      Fourteenth Amendment is not restricted to a white-and-Black 'two-class theory,' reversing a
+      conviction from Jackson County, Texas where zero Mexican-surnamed residents had served on any
+      jury commission, grand jury, or petit jury in twenty-five years.
+    valid_edtf: "1929/1954-05-03"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+      outcome: CONVICTION_VACATED_OR_PARDONED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Supreme Court of the United States"
+      determination_date_edtf: "1954-05-03"
+    supporting_span_keys:
+      - span_hernandez_beyond_two_class_theory
+      - span_hernandez_25_year_jury_exclusion
+    stewardship_communities:
+      - latino_chicano_historical_stewards
+
+  - key: asrt_loving_v_virginia_invalidated_antimiscegenation_1967
+    subject_entity_key: loving_v_virginia_1967_case
+    predicate: INVALIDATED_RACIAL_INTEGRITY_AND_ANTIMISCEGENATION_LAWS
+    place_key: caroline_county_va
+    summary_statement: >-
+      In Loving v. Virginia, 388 U.S. 1 (1967), the Supreme Court unanimously struck down
+      Virginia's Racial Integrity Act as an unconstitutional instrument designed to maintain White
+      Supremacy, securing the freedom to marry under the Fourteenth Amendment Equal Protection and
+      Due Process Clauses across Black, Indigenous, Asian American, and multiracial families.
+    valid_edtf: "1958/1967-06-12"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+      outcome: CONVICTION_VACATED_OR_PARDONED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Supreme Court of the United States"
+      determination_date_edtf: "1967-06-12"
+    supporting_span_keys:
+      - span_loving_white_supremacy_finding
+      - span_loving_equal_protection_holding
+    stewardship_communities:
+      - black_african_american_historical_stewards
+      - asian_american_historical_stewards
+      - indigenous_sovereignty_stewards
+
+  - key: asrt_icwa_1978_tribal_family_protection
+    subject_entity_key: indian_child_welfare_act_1978
+    predicate: ENACTED_TRIBAL_JURISDICTION_AGAINST_CHILD_REMOVAL
+    place_key: washington_dc_federal
+    summary_statement: >-
+      Enacted on November 8, 1978, the Indian Child Welfare Act (Pub. L. 95-608, 92 Stat. 3069)
+      documented alarmingly high rates of unwarranted removal of Indigenous children by nontribal
+      public and private agencies and established federal minimum standards and tribal court
+      jurisdiction to protect Indigenous children, families, and tribal continuity.
+    valid_edtf: "1978-11-08"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: LEGISLATIVE_OR_DIPLOMATIC_REPARATION
+      outcome: REPARATION_OR_INDEMNITY_ENACTED
+      burden_of_proof: HISTORICAL_COMMISSION_INQUIRY
+      jurisdiction_label: "95th United States Congress"
+      determination_date_edtf: "1978-11-08"
+    supporting_span_keys:
+      - span_icwa_1978_family_breakup_finding
+      - span_icwa_1978_federal_minimum_standards
+    stewardship_communities:
+      - indigenous_sovereignty_stewards
+
+relationships:
+  - key: rel_ozawa_to_thind_doctrinal_inversion
+    from_entity_key: ozawa_v_united_states_1922_case
+    to_entity_key: united_states_v_thind_1923_case
+    relation_type: INVERTED_RACIAL_CLASSIFICATION_RATIONALE_TO_PRESERVE_EXCLUSION
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: INTERPRETIVE_FRAMING_DIVERGENCE
+    backing_assertion_key: asrt_ozawa_and_thind_contradictory_racial_bars
+    valid_edtf: "1922-11-13/1923-02-19"
+    rationale: >-
+      Both opinions were authored by Justice George Sutherland within 98 days under R.S. 2169,
+      abandoning Ozawa's anthropological Caucasian criterion as soon as South Asian petitioner
+      Bhagat Singh Thind satisfied it.
+
+  - key: rel_hernandez_to_loving_fourteenth_amendment_lineage
+    from_entity_key: hernandez_v_texas_1954_case
+    to_entity_key: loving_v_virginia_1967_case
+    relation_type: EXPANDED_FOURTEENTH_AMENDMENT_ANTI_SUBORDINATION_DOCTRINE
+    relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_loving_v_virginia_invalidated_antimiscegenation_1967
+    valid_edtf: "1954-05-03/1967-06-12"
+    rationale: >-
+      Chief Justice Earl Warren authored both unanimous Fourteenth Amendment rulings dismantling
+      multi-community caste exclusions across jury service (Hernandez, 1954) and marriage (Loving, 1967).
+
+  - key: rel_lone_wolf_to_icwa_sovereignty_counterweight
+    from_entity_key: lone_wolf_v_hitchcock_1903_case
+    to_entity_key: indian_child_welfare_act_1978
+    relation_type: CONGRESSIONAL_TRUST_REMEDY_FOLLOWING_ASSIMILATION_ERA_DISPOSSESSION
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: TEMPORAL_UPDATE
+    backing_assertion_key: asrt_icwa_1978_tribal_family_protection
+    valid_edtf: "1903-01-05/1978-11-08"
+    rationale: >-
+      Contrasts the allotment- and boarding-school-era plenary dispossession sanctioned in Lone
+      Wolf (1903) with Congress's 1978 statutory recognition in ICWA that tribal survival requires
+      protecting Indigenous family and jurisdictional integrity.

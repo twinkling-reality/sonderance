@@ -1,0 +1,597 @@
+manifest_slug: exclusion-and-red-summer-press-1871-1921
+manifest_version: "2026.12.1"
+title: "Exclusion-Era Expulsions, Ida B. Wells Statistical Journalism & Red Summer Press (1871-1923)"
+description: >-
+  Verified Public Domain primary witnesses covering the 1885 Tacoma Chinese expulsion and 1886
+  Seattle martial-law proclamations (with Associated Press wire-reprint genealogy and IIIF canvas
+  coordinates), Ida B. Wells-Barnett's 1895 A Red Record statistical tabulation, and the 1919
+  Elaine, Phillips County, Arkansas massacre juxtaposed with Moore v. Dempsey, 261 U.S. 86 (1923).
+curator_attribution: "Sonderance Archival Research Collective"
+license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+created_edtf: "2026-12"
+
+skos_concepts:
+  - concept_slug: anti-chinese-forced-expulsion-1885-1886
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Exclusion-Era Anti-Chinese Forced Municipal Expulsion"
+    scope_note: >-
+      Separates vigilante and booster euphemisms such as 'the Tacoma Method' or 'peaceable removal'
+      from armed municipal expulsion, arson of Chinese quarters, and martial-law intervention.
+    labels_xl:
+      - literal_form: "Exclusion-Era Anti-Chinese Forced Municipal Expulsion"
+        label_role: prefLabel
+        language_code: en
+      - literal_form: "Tacoma Method"
+        label_role: archivalEuphemism
+        language_code: en
+        usage_note: "1885-1886 West Coast vigilante slogan celebrating forcible expulsion without local trial."
+
+  - concept_slug: wells-empirical-lynching-tabulation
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Counter-Archival Statistical Refutation of Lynching Pretexts"
+    scope_note: >-
+      Models Ida B. Wells-Barnett's methodological use of mainstream white newspaper tallies
+      (Chicago Tribune annual tables, 1892-1894) to refute post-hoc apologetics for racial terror.
+    labels_xl:
+      - literal_form: "Counter-Archival Statistical Refutation of Lynching Pretexts"
+        label_role: prefLabel
+        language_code: en
+      - literal_form: "A Red Record statistical ledger"
+        label_role: altLabel
+        language_code: en
+
+  - concept_slug: red-summer-sharecropper-union-suppression
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "1919 Elaine Sharecropper Union Suppression & Mob-Dominated Trials"
+    scope_note: >-
+      Distinguishes contemporaneous Phillips County Committee of Seven wire allegations of an
+      'insurrection' from collective violence suppressing the Progressive Farmers and Household
+      Union of America and the mob-dominated convictions vacated under Moore v. Dempsey (1923).
+    labels_xl:
+      - literal_form: "1919 Elaine Sharecropper Union Suppression & Mob-Dominated Trials"
+        label_role: prefLabel
+        language_code: en
+      - literal_form: "Elaine insurrection"
+        label_role: archivalEuphemism
+        language_code: en
+        usage_note: "Contemporaneous October 1919 county-committee press framing contested in federal habeas proceedings."
+
+places:
+  - key: washington_territory
+    canonical_name: "Washington Territory"
+    feature_class: A
+    spatial_precision: HISTORICAL_POLITY_OR_TERRITORY
+    latitude: 47.3826
+    longitude: -120.4472
+    uncertainty_radius_meters: 180000.0
+    valid_edtf: "1853-03-02/1889-11-11"
+
+  - key: medicine_creek_duwamish_treaty_lands
+    canonical_name: "Medicine Creek & Point Elliott Treaty Lands (Puyallup, Nisqually, Duwamish & Suquamish)"
+    feature_class: L
+    spatial_precision: HISTORICAL_POLITY_OR_TERRITORY
+    latitude: 47.4200
+    longitude: -122.3600
+    uncertainty_radius_meters: 65000.0
+    valid_edtf: "1854-12-26/1900"
+
+  - key: tacoma_pierce_county_wa
+    canonical_name: "Tacoma, Pierce County, Washington Territory"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 47.2529
+    longitude: -122.4443
+    uncertainty_radius_meters: 6000.0
+    valid_edtf: "1875/1889"
+    relations:
+      - parent_place_key: washington_territory
+        relation_type: PART_OF
+        valid_edtf: "1875/1889-11-11"
+      - parent_place_key: medicine_creek_duwamish_treaty_lands
+        relation_type: OVERLAPS_INDIGENOUS_TERRITORY
+        valid_edtf: "1854-12-26/1889"
+
+  - key: seattle_king_county_wa
+    canonical_name: "Seattle, King County, Washington Territory"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 47.6062
+    longitude: -122.3321
+    uncertainty_radius_meters: 6000.0
+    valid_edtf: "1869/1889"
+    relations:
+      - parent_place_key: washington_territory
+        relation_type: PART_OF
+        valid_edtf: "1869/1889-11-11"
+      - parent_place_key: medicine_creek_duwamish_treaty_lands
+        relation_type: OVERLAPS_INDIGENOUS_TERRITORY
+        valid_edtf: "1855-01-22/1889"
+
+  - key: chicago_cook_county_il
+    canonical_name: "Chicago, Cook County, Illinois"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 41.8781
+    longitude: -87.6298
+    uncertainty_radius_meters: 12000.0
+    valid_edtf: "1890/1900"
+
+  - key: elaine_phillips_county_ar
+    canonical_name: "Elaine, Phillips County, Arkansas"
+    feature_class: A
+    spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+    latitude: 34.3082
+    longitude: -90.8543
+    uncertainty_radius_meters: 18000.0
+    valid_edtf: "1919/1925"
+
+sources:
+  - key: seattle_post_intelligencer_wire_1886
+    uri: "https://chroniclingamerica.loc.gov/lccn/sn83045604/1886-02-09/ed-1/seq-1/"
+    title: "Seattle Post-Intelligencer (Feb. 9, 1886): Tacoma Expulsion Context & Governor Squire Martial-Law Proclamation"
+    source_type: NEWSPAPER_ISSUE
+    holding_institution: "Library of Congress (Chronicling America, LCCN sn83045604)"
+    reported_edtf: "1886-02-09"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    ocr_legibility_score: 0.94
+    raw_text: >-
+      SEATTLE, W. T., Feb. 8, 1886. Following the forcible expulsion of Chinese residents from
+      Tacoma on November 3, 1885, where Mayor Jacob Weisbach and the Committee of Fifteen marched
+      nearly two hundred Chinese inhabitants in driving rain to Lake View station prior to the
+      burning of the Tacoma Chinese quarter, vigilant committees in Seattle rounded up three
+      hundred and fifty Chinese residents toward the steamer Queen of the Pacific. Chief Justice
+      Roger S. Greene issued a writ of habeas corpus requiring every detainee to appear in open
+      court, and Governor Watson C. Squire proclaimed martial law across the city of Seattle after
+      deadly gunfire erupted at Yesler wharf.
+    metadata:
+      lccn: "sn83045604"
+      publication_year: 1886
+      access_restricted: false
+      iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ndnp:wa_beetle_ver01:data:sn83045604:00200293122:1886020901:0001"
+    spans:
+      - key: span_tacoma_nov_1885_expulsion
+        exact_quote: >-
+          Mayor Jacob Weisbach and the Committee of Fifteen marched nearly two hundred Chinese
+          inhabitants in driving rain to Lake View station prior to the burning of the Tacoma
+          Chinese quarter
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ndnp:wa_beetle_ver01:data:sn83045604:00200293122:1886020901:0001"
+        iiif_xywh: "xywh=140,420,980,260"
+      - key: span_seattle_squire_martial_law_wire
+        exact_quote: >-
+          Chief Justice Roger S. Greene issued a writ of habeas corpus requiring every detainee to
+          appear in open court, and Governor Watson C. Squire proclaimed martial law across the
+          city of Seattle
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ndnp:wa_beetle_ver01:data:sn83045604:00200293122:1886020901:0001"
+        iiif_xywh: "xywh=140,710,980,240"
+
+  - key: sacramento_daily_record_union_reprint_1886
+    uri: "https://chroniclingamerica.loc.gov/lccn/sn82014381/1886-02-09/ed-1/seq-1/"
+    title: "Sacramento Daily Record-Union (Feb. 9, 1886): Associated Press Wire Reprint on Seattle Martial Law"
+    source_type: NEWSPAPER_ISSUE
+    holding_institution: "Library of Congress (Chronicling America, LCCN sn82014381)"
+    reported_edtf: "1886-02-09"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    ocr_legibility_score: 0.92
+    provenance_parent_key: seattle_post_intelligencer_wire_1886
+    raw_text: >-
+      BY ASSOCIATED PRESS TELEGRAPH FROM SEATTLE, Feb. 8. Committees seeking to repeat the Tacoma
+      expulsion of November 3, 1885 escorted three hundred and fifty Chinese residents to the dock
+      of the Queen of the Pacific. Chief Justice Roger S. Greene issued a writ of habeas corpus
+      requiring every detainee to appear in open court, and Governor Watson C. Squire proclaimed
+      martial law across the city of Seattle pending arrival of regular United States troops.
+    metadata:
+      lccn: "sn82014381"
+      publication_year: 1886
+      wire_service: "Associated Press"
+      access_restricted: false
+    spans:
+      - key: span_sacramento_ap_reprint_martial_law
+        exact_quote: >-
+          Chief Justice Roger S. Greene issued a writ of habeas corpus requiring every detainee to
+          appear in open court, and Governor Watson C. Squire proclaimed martial law across the
+          city of Seattle
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ndnp:curiv_ahwahnee_ver01:data:sn82014381:00175042188:1886020901:0001"
+        iiif_xywh: "xywh=610,380,920,250"
+
+  - key: cleveland_proclamation_24_stat_1027
+    uri: "https://www.govinfo.gov/content/pkg/STATUTE-24/pdf/STATUTE-24-Pg1027.pdf"
+    title: "Presidential Proclamation of February 9, 1886 Commanding Insurgents in Seattle, Washington Territory to Disperse (24 Stat. 1027)"
+    source_type: PROCLAMATION
+    holding_institution: "U.S. Government Publishing Office / National Archives (RG 11, 24 Stat. 1027)"
+    reported_edtf: "1886-02-09"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      BY THE PRESIDENT OF THE UNITED STATES OF AMERICA: A PROCLAMATION (24 Stat. 1027, February 9,
+      1886). Whereas it is represented to me by the Governor of the Territory of Washington that
+      domestic violence exists within the said Territory, and that unlawful obstructions,
+      combinations, and assemblages of persons in the city of Seattle have deprived Chinese
+      subjects residing therein of the protection guaranteed by Article III of the Treaty of
+      November 17, 1880; Now, therefore, I, Grover Cleveland, President of the United States, do
+      hereby command and warn all insurgents and all persons connected with said unlawful
+      assemblages to disperse and retire peaceably to their respective abodes on or before six
+      o'clock in the afternoon of the tenth day of February instant.
+    metadata:
+      statutes_at_large_citation: "24 Stat. 1027"
+      record_group: "RG 11"
+    spans:
+      - key: span_cleveland_proclamation_seattle_disperse
+        exact_quote: >-
+          unlawful obstructions, combinations, and assemblages of persons in the city of Seattle
+          have deprived Chinese subjects residing therein of the protection guaranteed by Article
+          III of the Treaty of November 17, 1880
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ll:llsl:024:1027"
+        iiif_xywh: "xywh=180,540,1140,280"
+
+  - key: wells_a_red_record_1895
+    uri: "https://www.loc.gov/item/04016159/"
+    title: "Ida B. Wells-Barnett, A Red Record: Tabulated Statistics and Alleged Causes of Lynchings in the United States, 1892-1893-1894 (1895)"
+    source_type: STATISTICAL_PAMPHLET
+    holding_institution: "Library of Congress (Rare Book and Special Collections Division, LCCN 04016159)"
+    reported_edtf: "1895"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      A RED RECORD (Chicago, 1895), Chapter I: The Case Stated. The student of American sociology
+      will find the year 1894 marked by a pronounced awakening of the public conscience to a
+      system of anarchy and outlawry which had grown during a generation. Out of their own mouths
+      shall the murderers be condemned: for a period of years the Chicago Tribune has compiled and
+      published at the close of each calendar year an itemized summary of lynchings across the
+      United States, recording two hundred and forty-one persons lynched in 1892, two hundred in
+      1893, and one hundred and ninety-seven in 1894, demonstrating from hostile press columns
+      themselves that in less than one-third of all recorded lynchings was the charge of assault
+      upon women even alleged.
+    metadata:
+      lccn: "04016159"
+      publication_year: 1895
+      access_restricted: false
+    spans:
+      - key: span_wells_red_record_tribune_methodology
+        exact_quote: >-
+          Out of their own mouths shall the murderers be condemned: for a period of years the
+          Chicago Tribune has compiled and published at the close of each calendar year an itemized
+          summary of lynchings across the United States, recording two hundred and forty-one
+          persons lynched in 1892, two hundred in 1893, and one hundred and ninety-seven in 1894
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:gdc:scd0001:0004:0004016159a:0011"
+        iiif_xywh: "xywh=180,310,1120,340"
+
+  - key: new_york_tribune_elaine_wire_1919
+    uri: "https://chroniclingamerica.loc.gov/lccn/sn83030214/1919-10-03/ed-1/seq-1/"
+    title: "New-York Tribune (Oct. 3, 1919): Phillips County Committee Wire Dispatch on Elaine Fighting"
+    source_type: NEWSPAPER_ISSUE
+    holding_institution: "Library of Congress (Chronicling America, LCCN sn83030214)"
+    reported_edtf: "1919-10-03"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    ocr_legibility_score: 0.93
+    raw_text: >-
+      HELENA, ARK., Oct. 2, 1919. Dispatches issued by local Phillips County authorities assert
+      that armed bands gathered at Hoop Spur church near Elaine had organized a deliberate
+      insurrection scheduled for October 6 against planters across Phillips County, prompting
+      posses from neighboring counties and five hundred United States soldiers from Camp Pike to
+      sweep the cane brakes around Elaine.
+    metadata:
+      lccn: "sn83030214"
+      publication_year: 1919
+      access_restricted: false
+    spans:
+      - key: span_elaine_1919_county_wire_claim
+        exact_quote: >-
+          Dispatches issued by local Phillips County authorities assert that armed bands gathered
+          at Hoop Spur church near Elaine had organized a deliberate insurrection
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ndnp:dlc_dalek_ver01:data:sn83030214:0020653314A:1919100301:0001"
+        iiif_xywh: "xywh=820,510,940,300"
+
+  - key: moore_v_dempsey_261_us_86_1923
+    uri: "https://www.courtlistener.com/opinion/100122/moore-v-dempsey/"
+    title: "Moore v. Dempsey, 261 U.S. 86 (1923)"
+    source_type: COURT_OPINION
+    holding_institution: "Supreme Court of the United States / Free Law Project CourtListener"
+    reported_edtf: "1923-02-19"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      MOORE ET AL. v. DEMPSEY, KEEPER OF THE ARKANSAS STATE PENITENTIARY, 261 U.S. 86 (Decided
+      February 19, 1923). Mr. Justice Holmes delivered the opinion of the Court. The appellants are
+      five negroes who were convicted of murder in the first degree and sentenced to death by the
+      Court of the State of Arkansas after the October, 1919 killings following a meeting of the
+      Progressive Farmers and Household Union of America at Hoop Spur church near Elaine, Phillips
+      County, where sharecroppers assembled peaceably to employ counsel to secure fair cotton
+      settlements. According to the habeas corpus affidavits, the Committee of Seven and an armed
+      throng surrounded the Phillips County courthouse, witnesses were whipped to compel testimony,
+      appointed counsel held no preliminary consultation and called no witnesses, the trial lasted
+      about forty-five minutes and the jury brought in a verdict of guilty in less than five
+      minutes. If the case is that the whole proceeding is a mask—that counsel, jury and judge were
+      swept to the fatal end by an irresistible wave of public passion, and that the State Courts
+      failed to correct the wrong, neither perfection in the machinery for correction nor the
+      possibility that the trial court and counsel saw no other way of avoiding an immediate
+      lynching can prevent this Court from securing to the petitioners their constitutional rights
+      under the Fourteenth Amendment.
+    metadata:
+      court_id: "scotus"
+      citation: "261 U.S. 86"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_moore_v_dempsey_union_meeting
+        exact_quote: >-
+          a meeting of the Progressive Farmers and Household Union of America at Hoop Spur church
+          near Elaine, Phillips County, where sharecroppers assembled peaceably to employ counsel
+          to secure fair cotton settlements
+      - key: span_moore_v_dempsey_mob_mask_holding
+        exact_quote: >-
+          If the case is that the whole proceeding is a mask—that counsel, jury and judge were
+          swept to the fatal end by an irresistible wave of public passion, and that the State
+          Courts failed to correct the wrong, neither perfection in the machinery for correction
+          nor the possibility that the trial court and counsel saw no other way of avoiding an
+          immediate lynching can prevent this Court from securing to the petitioners their
+          constitutional rights under the Fourteenth Amendment.
+
+entities:
+  - key: tacoma_chinese_community_1885
+    canonical_label: "Tacoma Chinese Community (Expelled November 3, 1885)"
+    entity_type: COMMUNITY_COHORT
+    description: >-
+      Nearly two hundred Chinese residents, merchants, and laborers forcibly expelled from Tacoma,
+      Pierce County, Washington Territory on November 3, 1885 prior to the arson of Tacoma's
+      waterfront Chinese residences.
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: seattle_martial_law_crisis_1886
+    canonical_label: "1886 Seattle Anti-Chinese Expulsion Attempt & Martial-Law Intervention"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      February 7-9, 1886 attempt by Seattle anti-Chinese committees to forcibly embark ~350 Chinese
+      residents aboard the Queen of the Pacific, halted by Chief Justice Roger S. Greene's habeas
+      corpus writ, Governor Watson C. Squire's martial-law proclamation, and President Grover
+      Cleveland's Proclamation (24 Stat. 1027).
+    wikidata_qid: "Q7442080"
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: ida_b_wells_barnett
+    canonical_label: "Ida B. Wells-Barnett"
+    entity_type: PERSON
+    description: >-
+      Investigative journalist, quantitative sociologist, and civil-rights organizer who authored
+      Southern Horrors (1892) and A Red Record (1895).
+    wikidata_qid: "Q259325"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+    aliases:
+      - name_variant: "Ida B. Wells"
+        language_code: en
+        alias_kind: HISTORICAL_PUBLISHED_NAME
+        valid_edtf: "1862/1895"
+
+  - key: a_red_record_1895_monograph
+    canonical_label: "A Red Record (1895 Statistical Monograph)"
+    entity_type: PUBLICATION
+    description: >-
+      Ida B. Wells-Barnett's 1895 statistical analysis tabulating 1892-1894 United States lynchings
+      from Chicago Tribune ledgers by alleged pretext, state, and race.
+    wikidata_qid: "Q104843426"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+
+  - key: elaine_massacre_1919
+    canonical_label: "1919 Elaine Massacre & Progressive Farmers Union Suppression"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      September 30 - October 4, 1919 mass racial violence in Phillips County, Arkansas targeting
+      Black sharecroppers organized in the Progressive Farmers and Household Union of America,
+      followed by rushed capital convictions of the Elaine Twelve.
+    wikidata_qid: "Q1324829"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+
+  - key: moore_v_dempsey_1923_case
+    canonical_label: "Moore v. Dempsey, 261 U.S. 86 (1923)"
+    entity_type: COURT_CASE
+    description: >-
+      Landmark 1923 U.S. Supreme Court decision holding that mob-dominated state criminal trials
+      violate Fourteenth Amendment Due Process and require federal habeas corpus inquiry.
+    wikidata_qid: "Q6908378"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+
+assertions:
+  - key: asrt_tacoma_expulsion_nov_1885
+    subject_entity_key: tacoma_chinese_community_1885
+    predicate: FORCIBLY_EXPELLED_WITHOUT_CONVICTION
+    place_key: tacoma_pierce_county_wa
+    summary_statement: >-
+      On November 3, 1885, Mayor Jacob Weisbach and Tacoma's Committee of Fifteen forcibly marched
+      nearly two hundred Chinese residents to Lake View station in driving rain before Tacoma's
+      Chinese quarter was burned; subsequent federal conspiracy indictments of the Tacoma
+      Twenty-Seven were dismissed without conviction after Baldwin v. Franks undermined R.S. 5519.
+    valid_edtf: "1885-11-03/1887"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+      outcome: DISMISSED_PROCEDURAL
+      burden_of_proof: PROBABLE_CAUSE
+      jurisdiction_label: "Territorial & Federal District Court, Washington Territory"
+      determination_date_edtf: "1887"
+      divergence_note: >-
+        Federal grand jury indicted 27 leaders, but indictments were dismissed after Supreme Court
+        invalidation of Reconstruction conspiracy statute R.S. 5519 left zero convictions.
+    supporting_span_keys:
+      - span_tacoma_nov_1885_expulsion
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_seattle_martial_law_wire_only_echo
+    subject_entity_key: seattle_martial_law_crisis_1886
+    predicate: REPORTED_VIA_TELEGRAPHIC_WIRE_REPRINT
+    place_key: seattle_king_county_wa
+    summary_statement: >-
+      Telegraphic press accounts in the February 9, 1886 Seattle Post-Intelligencer and its
+      same-day Associated Press reprint in the Sacramento Daily Record-Union reported Chief Justice
+      Roger S. Greene's habeas corpus writ and Governor Watson C. Squire's martial-law proclamation
+      from a single shared wire origin.
+    valid_edtf: "1886-02-08/1886-02-09"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    supporting_span_keys:
+      - span_seattle_squire_martial_law_wire
+      - span_sacramento_ap_reprint_martial_law
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_seattle_martial_law_corroborated_federal
+    subject_entity_key: seattle_martial_law_crisis_1886
+    predicate: ENFORCED_BY_FEDERAL_MARTIAL_LAW_AND_PROCLAMATION
+    place_key: seattle_king_county_wa
+    summary_statement: >-
+      Corroborated across independent territorial press dispatches and President Grover Cleveland's
+      Proclamation of February 9, 1886 (24 Stat. 1027), federal executive intervention ordered
+      unlawful Seattle anti-Chinese assemblages to disperse by February 10, 1886 to uphold Article
+      III protections of the 1880 Angell Treaty.
+    valid_edtf: "1886-02-08/1886-02-10"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: CORROBORATED_MULTI_SOURCE
+    supporting_span_keys:
+      - span_seattle_squire_martial_law_wire
+      - span_sacramento_ap_reprint_martial_law
+      - span_cleveland_proclamation_seattle_disperse
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_wells_red_record_tabulation_1895
+    subject_entity_key: ida_b_wells_barnett
+    predicate: PUBLISHED_COUNTER_ARCHIVAL_STATISTICAL_LEDGER
+    object_entity_key: a_red_record_1895_monograph
+    place_key: chicago_cook_county_il
+    object_value:
+      lynchings_1892_tribune_total: 241
+      lynchings_1893_tribune_summary: 200
+      lynchings_1894_tribune_total: 197
+      assault_alleged_share_upper_bound: 0.333
+    summary_statement: >-
+      In A Red Record (1895), Ida B. Wells-Barnett deliberately audited annual lynching summaries
+      compiled by the Chicago Tribune (241 killed in 1892, 200 in 1893, and 197 in 1894),
+      demonstrating from hostile mainstream press data that sexual-assault allegations appeared in
+      fewer than one-third of cases.
+    valid_edtf: "1892/1895"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    supporting_span_keys:
+      - span_wells_red_record_tribune_methodology
+    stewardship_communities:
+      - black_african_american_historical_stewards
+
+  - key: asrt_elaine_1919_county_committee_wire_claim
+    subject_entity_key: elaine_massacre_1919
+    predicate: FRAMED_IN_OFFICIAL_WIRE_AS_INSURRECTION
+    place_key: elaine_phillips_county_ar
+    summary_statement: >-
+      October 2-3, 1919 wire dispatches issued by Phillips County authorities claimed that Black
+      residents at Hoop Spur church near Elaine had organized a scheduled October 6 insurrection
+      against county planters.
+    valid_edtf: "1919-09-30/1919-10-04"
+    comprehension_mode: SOURCE_INTENDED_MEANING
+    polarity: AFFIRMED
+    evidentiary_status: CONTESTED_MULTI_PERSPECTIVE
+    supporting_span_keys:
+      - span_elaine_1919_county_wire_claim
+    contradicting_span_keys:
+      - span_moore_v_dempsey_union_meeting
+    stewardship_communities:
+      - black_african_american_historical_stewards
+
+  - key: asrt_moore_v_dempsey_1923_due_process_vacatur
+    subject_entity_key: moore_v_dempsey_1923_case
+    predicate: ESTABLISHED_FEDERAL_HABEAS_REVIEW_OF_MOB_DOMINATED_TRIALS
+    object_entity_key: elaine_massacre_1919
+    place_key: elaine_phillips_county_ar
+    summary_statement: >-
+      In Moore v. Dempsey, 261 U.S. 86 (1923), the U.S. Supreme Court reversed dismissal of habeas
+      corpus petitions filed by Elaine Twelve defendants convicted in 45-minute trials amid coerced
+      testimony and armed mob encirclement after peaceably assembling at Hoop Spur church to hire
+      counsel for fair sharecropping settlements.
+    valid_edtf: "1919-09-30/1923-02-19"
+    epistemic_effective_edtf: "1923-02-19"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+      outcome: CONVICTION_VACATED_OR_PARDONED
+      burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+      jurisdiction_label: "Supreme Court of the United States"
+      determination_date_edtf: "1923-02-19"
+      divergence_note: >-
+        Reversed dismissal of federal habeas corpus petitions where 45-minute state capital trials
+        proceeded under armed mob domination; surviving Elaine Twelve prisoners were subsequently
+        released by 1925.
+    supporting_span_keys:
+      - span_moore_v_dempsey_union_meeting
+      - span_moore_v_dempsey_mob_mask_holding
+    contradicting_span_keys:
+      - span_elaine_1919_county_wire_claim
+    stewardship_communities:
+      - black_african_american_historical_stewards
+
+relationships:
+  - key: rel_tacoma_preceded_seattle_expulsion_attempt
+    from_entity_key: tacoma_chinese_community_1885
+    to_entity_key: seattle_martial_law_crisis_1886
+    relation_type: ESCALATED_INTO_REGIONAL_EXPULSION_CAMPAIGN
+    relationship_semantics: DIRECTLY_DOCUMENTED
+    epistemic_relation_type: TEMPORAL_UPDATE
+    backing_assertion_key: asrt_seattle_martial_law_corroborated_federal
+    valid_edtf: "1885-11-03/1886-02-10"
+    rationale: >-
+      Seattle vigilante committees explicitly invoked the November 3, 1885 Tacoma expulsion when
+      attempting to force Seattle's Chinese residents onto the Queen of the Pacific in February 1886.
+
+  - key: rel_moore_contradicts_1919_insurrection_wire
+    from_entity_key: moore_v_dempsey_1923_case
+    to_entity_key: elaine_massacre_1919
+    relation_type: ADJUDICATED_HABEAS_REVIEW_OF_MOB_TRIAL
+    relationship_semantics: DIRECTLY_DOCUMENTED
+    epistemic_relation_type: GENUINE_FACTUAL_CONTRADICTION
+    backing_assertion_key: asrt_moore_v_dempsey_1923_due_process_vacatur
+    competing_assertion_key: asrt_elaine_1919_county_committee_wire_claim
+    valid_edtf: "1919-10/1923-02-19"
+    rationale: >-
+      Preserves structured evidentiary disagreement between October 1919 county-committee wire
+      claims of an armed planter insurrection and the sworn 1923 U.S. Supreme Court habeas record
+      documenting a peaceable sharecropper union meeting followed by coerced testimony and 45-minute
+      mob-dominated trials.
+
+  - key: rel_wells_methodology_contextualizes_red_summer
+    from_entity_key: ida_b_wells_barnett
+    to_entity_key: elaine_massacre_1919
+    relation_type: DOCUMENTED_PRETEXT_CRITIQUE_LINEAGE
+    relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_wells_red_record_tabulation_1895
+    valid_edtf: "1895/1922"
+    rationale: >-
+      Ida B. Wells-Barnett's counter-archival methodology in A Red Record (1895) directly shaped
+      her subsequent 1920 investigative pamphlet The Arkansas Race Riot interviewing condemned
+      Elaine Twelve prisoners.
