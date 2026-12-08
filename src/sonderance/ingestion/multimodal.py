@@ -1278,10 +1278,14 @@ def _verify_and_ground_candidates(
 
     # Select active backend: force deterministic offline backend when llm_provider == 'none'
     active_backend: MultimodalVlmBackendProtocol
-    if vlm_backend is None or settings.llm_provider.strip().lower() == "none":
+    if settings.llm_provider.strip().lower() == "none":
         active_backend = DeterministicLayoutHtrBackend()
-    else:
+    elif vlm_backend is not None:
         active_backend = vlm_backend
+    else:
+        from sonderance.ingestion.vlm_providers import build_multimodal_vlm_backend
+
+        active_backend = build_multimodal_vlm_backend(settings)
 
     sanitized_page_input = SanitizedMultimodalPageInput(
         source_title=source.title,
@@ -1619,11 +1623,14 @@ def ingest_quarantined_multimodal_candidates(
         content_sha256=source.content_sha256,
     )
 
-    extractor_id = (
-        DeterministicLayoutHtrBackend.backend_id
-        if (vlm_backend is None or settings.llm_provider.strip().lower() == "none")
-        else vlm_backend.backend_id
-    )
+    if settings.llm_provider.strip().lower() == "none":
+        extractor_id = DeterministicLayoutHtrBackend.backend_id
+    elif vlm_backend is not None:
+        extractor_id = vlm_backend.backend_id
+    else:
+        from sonderance.ingestion.vlm_providers import build_multimodal_vlm_backend
+
+        extractor_id = build_multimodal_vlm_backend(settings).backend_id
 
     created_spans: list[EvidenceSpan] = []
     created_alignments: list[IiifSpanAlignment] = []

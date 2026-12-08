@@ -47,6 +47,12 @@ from sonderance.understanding.contracts import (
     UnderstandingPlan,
     ViewBlock,
 )
+from sonderance.understanding.llm_planners import (
+    PlannerFallbackReceipt,
+    VerifiedHttpUnderstandingPlanner,
+    build_grounded_catalog_context,
+    build_understanding_planner,
+)
 
 __all__ = [
     "RO_CRATE_1_2_CONTEXT",
@@ -70,6 +76,7 @@ __all__ = [
     "LineageFreshnessManifest",
     "MetricTokenPointer",
     "PlanVerificationError",
+    "PlannerFallbackReceipt",
     "QueryModality",
     "RawEvidenceWitness",
     "RelationalSubgraphBlock",
@@ -81,7 +88,10 @@ __all__ = [
     "UnderstandingPlan",
     "UnderstandingPlannerProtocol",
     "UnderstandingQuery",
+    "VerifiedHttpUnderstandingPlanner",
     "ViewBlock",
+    "build_grounded_catalog_context",
+    "build_understanding_planner",
     "export_archival_edition",
     "resolve_understanding_plan",
     "verify_archival_edition",

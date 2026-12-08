@@ -46,6 +46,16 @@ from sonderance.ingestion.adapters import (
     persist_source_artifact,
     select_applicable_census_taxonomy_breaks,
 )
+from sonderance.ingestion.batch_manifests import (
+    BatchCollectionManifest,
+    BatchIngestionReport,
+    BatchManifestValidationError,
+    QuarantinedManifestItem,
+    execute_batch_manifest,
+    list_bundled_manifests,
+    load_bundled_manifest,
+    load_manifest_file,
+)
 from sonderance.ingestion.entity_resolution import (
     AMBIGUOUS_CANDIDATE,
     CANNOT_LINK_DISTINCT_HOMONYM,
@@ -102,6 +112,21 @@ from sonderance.ingestion.security import (
     detect_living_person_pii,
     inspect_and_sanitize_archival_text,
     redact_living_person_pii,
+)
+from sonderance.ingestion.spatial_crosswalks import (
+    CrosswalkHarmonizationResult,
+    CrosswalkWeightSpec,
+    GeoJsonFeatureSpec,
+    SpatialCrosswalkSpec,
+    SpatialCrosswalkValidationError,
+    apply_crosswalk_to_rows,
+    harmonize_dataset_via_crosswalk,
+    register_spatial_crosswalk,
+)
+from sonderance.ingestion.vlm_providers import (
+    AnthropicMultimodalVlmBackend,
+    OpenAiCompatibleMultimodalVlmBackend,
+    build_multimodal_vlm_backend,
 )
 
 __all__ = [
@@ -198,4 +223,23 @@ __all__ = [
     "score_entity_pair",
     "score_ocr_degradation",
     "select_applicable_census_taxonomy_breaks",
+    "AnthropicMultimodalVlmBackend",
+    "BatchCollectionManifest",
+    "BatchIngestionReport",
+    "BatchManifestValidationError",
+    "CrosswalkHarmonizationResult",
+    "CrosswalkWeightSpec",
+    "GeoJsonFeatureSpec",
+    "OpenAiCompatibleMultimodalVlmBackend",
+    "QuarantinedManifestItem",
+    "SpatialCrosswalkSpec",
+    "SpatialCrosswalkValidationError",
+    "apply_crosswalk_to_rows",
+    "build_multimodal_vlm_backend",
+    "execute_batch_manifest",
+    "harmonize_dataset_via_crosswalk",
+    "list_bundled_manifests",
+    "load_bundled_manifest",
+    "load_manifest_file",
+    "register_spatial_crosswalk",
 ]

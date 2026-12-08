@@ -61,6 +61,7 @@ from sonderance.kernel.models import (
     Place,
     PlaceLocation,
     SourceArtifact,
+    SpatialCrosswalk,
     StatisticalDataset,
     SynthesisArtifact,
 )
@@ -897,6 +898,23 @@ class KernelPlanVerifier:
                                     f"DataBindingRef {binding.binding_id!r} CAS Parquet check "
                                     f"failed: {exc}"
                                 )
+                if binding.spatial_crosswalk_id is not None:
+                    xwalk = session.get(SpatialCrosswalk, binding.spatial_crosswalk_id)
+                    if xwalk is None:
+                        violations.append(
+                            f"DataBindingRef {binding.binding_id!r} references missing "
+                            f"SpatialCrosswalk {binding.spatial_crosswalk_id}."
+                        )
+                    else:
+                        xw_syn = _check_synthetic_guard(
+                            allow_synthetic=syn_ok,
+                            record_label=f"SpatialCrosswalk {xwalk.ark_id}",
+                            record_id=xwalk.id,
+                            is_synthetic_flag=xwalk.is_synthetic,
+                            uri=xwalk.source_uri,
+                        )
+                        if xw_syn:
+                            violations.append(xw_syn)
             except PlanVerificationError as exc:
                 violations.extend(exc.violations)
 
@@ -1595,13 +1613,34 @@ def _resolve_single_binding(
     else:
         raise PlanVerificationError(f"Unsupported source_kind: {binding.source_kind!r}")
 
+    out_cols: tuple[str, ...] = binding.projected_fields
+    if binding.spatial_crosswalk_id is not None and rows:
+        from sonderance.ingestion.spatial_crosswalks import apply_crosswalk_to_rows
+
+        candidate_unit_cols = ("unit_id", "source_unit_code", "county_fips", "fips", "place_code")
+        chosen_unit_col = next(
+            (c for c in candidate_unit_cols if c in rows[0]),
+            binding.projected_fields[0],
+        )
+        rows = apply_crosswalk_to_rows(
+            session,
+            crosswalk_id=binding.spatial_crosswalk_id,
+            rows=rows,
+            unit_col=chosen_unit_col,
+        )
+        if rows:
+            extra_cols = tuple(
+                k for k in rows[0] if k not in set(binding.projected_fields)
+            )
+            out_cols = binding.projected_fields + extra_cols
+
     return ResolvedDataSlice(
         binding_id=binding.binding_id,
         source_kind=binding.source_kind,
         target_artifact_id=binding.target_artifact_id,
         source_content_sha256=src_sha,
         slice_sha256=canonical_sha256(rows),
-        columns=binding.projected_fields,
+        columns=out_cols,
         row_count=len(rows),
         rows=tuple(rows),
     )
