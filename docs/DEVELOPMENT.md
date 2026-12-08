@@ -34,7 +34,7 @@ make dev
 You can also run the backend and frontend processes separately:
 
 ```bash
-# Run Alembic database schema migrations (0001_initial_kernel -> 0002_postgres_search_and_job_leases)
+# Run Alembic database schema migrations (0001_initial_kernel -> 0003_steward_attestations_and_crosswalks)
 uv run alembic upgrade head
 
 # Start the FastAPI v1 server seeded with the verified multi-community Public Domain corpus
@@ -48,6 +48,7 @@ Once running, inspect:
 - Interactive Archival Monograph Reader & Workbench: `http://127.0.0.1:5173`
 - Readiness & epistemic configuration: `http://127.0.0.1:8000/api/v1/health`
 - Edition inventory summary: `http://127.0.0.1:8000/api/v1/edition/summary`
+- Content-negotiated persistent ARK folio & FAIR Signposting: `http://127.0.0.1:8000/ark:/99999/sond/...`
 - Interactive OpenAPI 3.1 specification: `http://127.0.0.1:8000/docs`
 
 ---
@@ -61,24 +62,44 @@ Once running, inspect:
 | `SONDERANCE_ENV` | `development` | Runtime profile (`development`, `testing`, `staging`, `production`). Setting `production` hard-bans `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=true`. |
 | `SONDERANCE_DATABASE_URL` | `sqlite:///./var/sonderance.sqlite` | SQLAlchemy 2.0 connection URL (SQLite 3.45+ or PostgreSQL 16/17). |
 | `SONDERANCE_CAS_DIR` | `./var/cas` | Filesystem directory for Content-Addressed Store (`blobs/` and Zstd `parquet/`). |
-| `SONDERANCE_ARK_NAAN` | `99999` | Name Assigning Authority Number (`99999` for test/sandbox; replace with registered institution NAAN upon formal registration). |
-| `SONDERANCE_ARK_SHOULDER` | `sond` | ARK shoulder prefix (`ark:/<NAAN>/<SHOULDER>/<kind>/<id>`). |
+| `SONDERANCE_ARK_NAAN` / `SONDERANCE_ARK_SHOULDER` | `99999` / `sond` | Name Assigning Authority Number and shoulder prefix (`ark:/<NAAN>/<SHOULDER>/<kind>/<id>`). |
+| `SONDERANCE_PUBLIC_BASE_URL` | `https://sonderance.org` | Canonical base URL emitted in FAIR Signposting `Link` headers, RFC 9264 Linksets, Zotero `<meta name="citation_public_url">`, and CSL-JSON/BibTeX/RIS citations. |
 | `SONDERANCE_EDITION_TAG` | `2026.12` | Active publication edition tag attached to snapshots and archival exports. |
 | `SONDERANCE_ALLOW_SYNTHETIC_RECORDS` | `true` (dev) / `false` (prod) | Permits `SYNTHETIC://` engineering test fixtures in non-production environments; must be `false` in production. |
-| `SONDERANCE_LLM_PROVIDER` | `none` | Model adapter selection (`none` enforces 100% deterministic template, HTR post-correction, and rule execution). |
-| `SONDERANCE_CORS_ORIGINS` | `["http://localhost:5173", ...]` | Allowed CORS origins for browser clients (`ETag` and `Link` headers exposed). |
+| `SONDERANCE_REQUIRE_STEWARD_ATTESTATION` | `false` | When `true`, enforces mandatory Ed25519 cryptographic `StewardAttestationEnvelope` signatures across all governance mutations (`submit_contribution`, `submit_contribution_review`, `adjudicate_and_incorporate_contribution`, `revise_assertion_version`). |
+| `SONDERANCE_ORCID_CLIENT_ID` / `ORCID_CLIENT_SECRET` / `ORCID_API_BASE_URL` | `None` / `None` / `https://pub.orcid.org/v3.0` | Optional ORCID OAuth 2.0 & Public API v3.0 verification settings for [`OrcidOAuthVerifier`](../src/sonderance/community/attestation.py). |
+| `SONDERANCE_LLM_PROVIDER` | `none` | Model adapter selection: `none` (100% deterministic default), `openai_compatible`, or `anthropic` (verified strictly behind [`KernelPlanVerifier`](../src/sonderance/understanding/compiler.py) & `DRAFT_QUARANTINE`). |
+| `SONDERANCE_LLM_API_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL_NAME` / `LLM_FALLBACK_TO_DETERMINISTIC` | `https://api.openai.com/v1` / `None` / `gpt-4o-2024-11-20` / `true` | Optional OpenAI-compatible HTTP planner/VLM endpoint configuration and deterministic fallback policy. |
+| `SONDERANCE_ANTHROPIC_API_BASE_URL` / `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL_NAME` | `https://api.anthropic.com/v1` / `None` / `claude-3-5-sonnet-20241022` | Optional Anthropic Messages API planner/VLM endpoint configuration. |
+| `SONDERANCE_CORS_ORIGINS` | `["http://localhost:5173", ...]` | Allowed CORS origins for browser clients (`ETag`, `Link`, and `Vary` headers exposed). |
 | `SONDERANCE_LOC_MAX_RPM` / `WIKIDATA_MAX_RPM` / `NARA_MAX_RPM` / `COURTLISTENER_MAX_RPM` / `CENSUS_MAX_RPM` / `FBI_CDE_MAX_RPM` | `15` / `30` / `10` / `4` / `20` / `15` | Per-host outbound sliding-window rate limits enforcing [`DATA_SOURCE_AUDIT.md`](./research/DATA_SOURCE_AUDIT.md) Tier-1/Tier-2 quotas. |
 
 ### 3.2 Stewardship & Access-Control Request Headers ([`src/sonderance/api/deps.py`](../src/sonderance/api/deps.py))
 
-Endpoints serving historical sources, witness spans, entities, assertions, subgraphs, evidence dossiers, and `UnderstandingPlan`s evaluate the **Asymmetric Two-Lattice Polycentric Stewardship Engine** using optional caller headers:
+Endpoints serving historical sources, witness spans, entities, assertions, subgraphs, evidence dossiers, `/ark:/...` persistent citations, and `UnderstandingPlan`s evaluate the **Asymmetric Two-Lattice Polycentric Stewardship Engine** using optional caller headers:
 - `X-Steward-Communities`: Comma-separated community slugs for authorized community stewards (e.g., `indigenous-sovereign-council,chinese-american-delta-history`).
 - `X-Steward-Roles`: Comma-separated institutional roles (e.g., `STEWARD_ADMIN`, `ETHICS_REVIEWER`, `SCHOLAR_REVIEWER`).
 - `X-Acknowledge-Trauma-Gate`: `true` or `false` indicating whether the reader has opted in to viewing distressing/graphic `R2`/`R3` primary testimony or archival imagery (unacknowledged requests to gated witnesses return structured `403 TRAUMA_CONTENT_GATE_REQUIRED`).
 
-### 3.3 Background `DurableJob` Worker (`sonderance-worker`)
+### 3.3 Declarative Batch Corpus & Spatial Crosswalk Ingestion (`sonderance-ingest`)
 
-Implemented in [`src/sonderance/worker.py`](../src/sonderance/worker.py) and [`src/sonderance/kernel/jobs.py`](../src/sonderance/kernel/jobs.py), `sonderance-worker` executes asynchronous jobs (`seed_curated_corpus`, `analytical_run`, `extract_source_candidates`, `prioritize_research_tasks`, `export_archival_edition`) with atomic worker leases (`locked_by`, `lease_expires_at`, `max_attempts`), automatic stale-lease crash recovery, and cooperative cancellation:
+Implemented in [`src/sonderance/ingestion/batch_manifests.py`](../src/sonderance/ingestion/batch_manifests.py) and [`src/sonderance/ingestion/spatial_crosswalks.py`](../src/sonderance/ingestion/spatial_crosswalks.py), `sonderance-ingest` validates and executes declarative YAML collection manifests (`yaml.safe_load` only) with per-item `BatchIngestionCheckpoint` idempotency, crash-resume recovery, Tier-3 & appellate-only CourtListener guards, and CaMeL prompt-injection quarantine:
+
+```bash
+# 1. List bundled verifiable Public Domain manifests (Exclusion/Red Summer press, appellate/treaty landmarks, historical crosswalks)
+uv run sonderance-ingest --list-bundled
+
+# 2. Dry-run pre-flight schema, offset, GeoJSON ring, partition-of-unity & security validation without mutating the database
+uv run sonderance-ingest --bundled all --dry-run
+
+# 3. Execute all bundled manifests (or a custom YAML manifest file) idempotently with checkpoint resume
+uv run sonderance-ingest --bundled all
+uv run sonderance-ingest --manifest-file ./path/to/collection_manifest.yaml
+```
+
+### 3.4 Background `DurableJob` Worker (`sonderance-worker`)
+
+Implemented in [`src/sonderance/worker.py`](../src/sonderance/worker.py) and [`src/sonderance/kernel/jobs.py`](../src/sonderance/kernel/jobs.py), `sonderance-worker` executes asynchronous jobs (`seed_curated_corpus`, `analytical_run`, `extract_source_candidates`, `prioritize_research_tasks`, `export_archival_edition`, `ingest_batch_manifest`, `harmonize_spatial_crosswalk`) with atomic worker leases (`locked_by`, `lease_expires_at`, `max_attempts`), automatic stale-lease crash recovery, and cooperative cancellation:
 
 ```bash
 # 1. Claim and execute at most one eligible queued or stale-lease job and exit
@@ -90,10 +111,10 @@ uv run sonderance-worker --drain --max-jobs 100
 # 3. Run continuously in production (graceful SIGINT/SIGTERM shutdown after in-flight job)
 uv run sonderance-worker --poll-interval 1.0 --lease-seconds 300 \
   --worker-id worker-prod-1 \
-  --job-types analytical_run,extract_source_candidates,export_archival_edition
+  --job-types analytical_run,extract_source_candidates,ingest_batch_manifest,harmonize_spatial_crosswalk,export_archival_edition
 ```
 
-### 3.4 Schema & TypeScript Contract Synchronization (`sonderance-contracts`)
+### 3.5 Schema & TypeScript Contract Synchronization (`sonderance-contracts`)
 
 Implemented in [`src/sonderance/api/contract_export.py`](../src/sonderance/api/contract_export.py), `sonderance-contracts` compiles FastAPI OpenAPI 3.1 and Pydantic v2 models into deterministic contract artifacts so Python schemas and [`web/src/generated/contracts.ts`](../web/src/generated/contracts.ts) never drift:
 
@@ -114,7 +135,7 @@ uv run sonderance-contracts --check # or: make contracts-check
 
 ```bash
 # Static linting (Ruff) & strict static typing (Mypy)
-uv run ruff check src tests
+uv run ruff check src tests migrations
 uv run mypy src tests
 
 # Full deterministic test suite (unit + 3 vertical slices + integration parity + adversarial security + eval)
@@ -130,7 +151,7 @@ uv run sonderance-eval
 ### 4.2 PostgreSQL 16/17 Behavioral Parity Testing (`SONDERANCE_TEST_POSTGRES_URL`)
 
 [`tests/integration/test_postgres_sqlite_parity.py`](../tests/integration/test_postgres_sqlite_parity.py) provisions isolated ephemeral schemas (`test_sond_<hex>`) against a live PostgreSQL 16/17 instance to verify 100% behavioral parity with SQLite 3.45+ across:
-1. Alembic `0001_initial_kernel` $\leftrightarrow$ `0002_postgres_search_and_job_leases` upgrade/downgrade round-trips and the 8 `pg_trgm` + `to_tsvector('english', ...)` GIN indexes (`POSTGRES_SEARCH_INDEX_SPECS`),
+1. Alembic `0001_initial_kernel` $\leftrightarrow$ `0003_steward_attestations_and_crosswalks` upgrade/downgrade round-trips and the 8 `pg_trgm` + `to_tsvector('english', ...)` GIN indexes (`POSTGRES_SEARCH_INDEX_SPECS`),
 2. Concurrent multi-worker `FOR UPDATE SKIP LOCKED` `DurableJob` claiming, lease renewal, `max_attempts` enforcement, and expired-lease crash recovery,
 3. Cycle-safe SQL `WITH RECURSIVE` 1–4 hop subgraph traversal (`_query_reachable_subgraph_cte`) and Two-Lattice stewardship parity, and
 4. Hybrid lexical + trigram + vector search (`hybrid_search`) with Quad-Temporal EDTF Allen filtering and tombstone exclusion.

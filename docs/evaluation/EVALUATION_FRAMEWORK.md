@@ -50,7 +50,8 @@ All results below were executed and measured on the reference Ubuntu 24.04 Linux
 | Dual-channel CaMeL prompt-injection recall (raw OCR + Ring 2 VLM post-correction/claims) | **`100%` recall (`3 / 3` + VLM channel quarantined)** | `100%` + zero CAS byte mutation | PASS |
 | CaMeL benign historical prose false-positive rate | **`0`** | `0` | PASS |
 | CourtListener RECAP trial-docket PII filter vs. Public Domain appellate opinions | **Trial filings rejected (`403`); appellate landmarks ingested** | Zero unredacted trial-docket PII | PASS |
-| `KernelPlanVerifier` tampered `expected_content_sha256` rejection | **Rejected (`PlanVerificationError`)** | Zero unverified slice resolution | PASS |
+| Bundled declarative YAML batch manifests (`sonderance-ingest`) & `BatchIngestionCheckpoint` resume | **3 Public Domain manifests ingested (`0` quarantined); 2nd pass `100%` idempotent skip** | Deterministic crash-resume & `yaml.safe_load` purity | PASS |
+| `KernelPlanVerifier` tampered `expected_content_sha256` & Ring 2 `VerifiedHttpUnderstandingPlanner` hallucination gate | **Forged UUIDs/hashes rejected (`PlanVerificationError`); deterministic fallback + `PlannerFallbackReceipt` verified** | Zero unverified slice resolution or LLM hallucination leakage | PASS |
 
 ### 3.2 Mathematical Social Science, Spatial/Denominator Guards & Causal Sensitivity (`Suite 2`)
 
@@ -59,7 +60,7 @@ All results below were executed and measured on the reference Ubuntu 24.04 Linux
 | **3-List Capture-Recapture Dark Figure** ($N_{\text{true}} = 500$, $p = [0.45, 0.35, 0.30]$) | Single-list naive count: `209` (**`58.20%` rel. error**) | Hierarchical Poisson Log-Linear MSE: **`509.37`** (**`1.87%` rel. error**) | **31$\times$ lower relative error**; 95% CI covered $N_{\text{true}} = 500$ (`True`) |
 | **Small-Area County Rate Stabilization** (80 counties; 40 with pop $150\text{--}800$) | Crude per-100k rate RMSE: **`26.420`** | Clayton-Kaldor Poisson-Gamma EB RMSE: **`4.341`** | **`83.57%` RMSE reduction** across small denominators |
 | **Spatial Autocorrelation & Sub-Municipal Anti-Stigma Guard** | Unadjusted county LISA / neighborhood hotspot targeting | Cliff-Ord Moran's $I$ + BH-FDR Anselin LISA + `assert_aggregate_spatial_scope` | Exact randomization variance match; FDR-controlled clusters; sub-municipal units blocked (`ProhibitedEstimandError`) |
-| **Census Boundary & Racial-Taxonomy Denominator Audit** | Pooling CT `09001`+`09110`, pre/post-2000 multirace, or 1930/1940 Mexican schedules | `audit_denominator_consistency` | Hard-blocked unbridged CT 2022 / county-rename corruption (`DenominatorMismatchError`) & tagged taxonomy breaks |
+| **Census Boundary & Racial-Taxonomy Denominator Audit + CT 2022 Spatial Crosswalk** | Pooling CT `09001`+`09110`, pre/post-2000 multirace, or 1930/1940 Mexican schedules | `audit_denominator_consistency` + `harmonize_dataset_via_crosswalk` (`09001`..`09015` $\to$ `09110`..`09190`) | Unbridged FIPS mix blocked (`DenominatorMismatchError`); harmonized 8 counties $\to$ 9 planning regions with extensive mass-conservation $\Delta < 10^{-4}$ |
 | **2021 NIBRS Agency Participation Drop** ($92\% \to 64.8\%$ coverage) | Naive changepoint labels drop as "crime decrease" | Exact Poisson PELT + 4-Gate Attribution | Classified **`MEASUREMENT_COVERAGE_BREAK`** (`True`); exact DP cost match $< 10^{-12}$ |
 | **Dynamic Staggered Policy Evaluation** (True 2018 cohort impact $= +1.000$) | Classic TWFE: **`4.516`** (`27.3%` negative weights!) | Callaway & Sant'Anna (2021) Doubly Robust $\text{ATT}(2018, 2018)$: **`1.073`** | Eliminated `3.5x` upward contamination from early-treated dynamic cohort |
 | **Rambachan & Roth (2023) `HonestDiD` Sensitivity** ($\Delta^{\text{RM}}(\bar{M})$ & $\Delta^{\text{SD}}(M)$) | Binary pre-trend $F$-test (`pass`/`fail` distortion) | `honest_did_sensitivity` (HiGHS LP + folded-normal CV + Brent $\bar{M}^*$) | Monotone robust CIs across $\bar{M}$ grid, exact breakdown $\bar{M}^*$, `forbid_central_point_line = True` |
@@ -67,12 +68,14 @@ All results below were executed and measured on the reference Ubuntu 24.04 Linux
 | **Unanchored Police Count Forecast** (`ADMINISTRATIVE_POLICE`) | Naive extrapolation emits misleading fan chart | 5-Stage `ForecastEligibilityGate` | **Abstained at `GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS`** + emitted Manski bounds |
 | **Audited Survey Rolling-Origin Backtest** ($T=36$, $h=4$, 11 origins, 44 evals) | `SeasonalNaive` CRPS: **`18.41`**; `Drift` CRPS: **`20.77`** | `DampedPoissonStateModel` CRPS: **`7.61`** | **58.7% lower CRPS**; Winkler-80 = `41.55`; **80% coverage = `79.55%`**, **95% coverage = `100.0%`** |
 
-### 3.3 Database Parity, Worker Leases, Web Visual/WCAG Gates & 30-Year Offline Editions (`Suite 3`)
+### 3.3 Database Parity, FAIR Signposting, Cryptographic Attestation, Web Gates & 30-Year Offline Editions (`Suite 3`)
 
 | Benchmark / Verification Gate | Measured Result | Architectural Guarantee |
 |---|---|---|
-| PostgreSQL 16/17 $\leftrightarrow$ SQLite 3.45+ parity ([`test_postgres_sqlite_parity.py`](../../tests/integration/test_postgres_sqlite_parity.py)) | **100% parity across migrations, `pg_trgm`/`FTS5`, `SKIP LOCKED` leases & `WITH RECURSIVE` CTEs** | Identical subgraph, search, stewardship, and concurrent worker semantics on both dialects |
-| `DurableJobWorker` (`sonderance-worker`) crash recovery & cancellation | **Expired leases reclaimed up to `max_attempts`; `cancel_requested` honored** | Zero lost background jobs and zero Redis/Celery split-brain |
+| PostgreSQL 16/17 $\leftrightarrow$ SQLite 3.45+ parity ([`test_postgres_sqlite_parity.py`](../../tests/integration/test_postgres_sqlite_parity.py)) | **100% parity across migrations `0001`..`0003`, `pg_trgm`/`FTS5`, `SKIP LOCKED` leases & `WITH RECURSIVE` CTEs** | Identical subgraph, search, stewardship, and concurrent worker semantics on both dialects |
+| `DurableJobWorker` (`sonderance-worker`) crash recovery & 7 built-in handlers | **Expired leases reclaimed up to `max_attempts`; `ingest_batch_manifest` & `harmonize_spatial_crosswalk` verified** | Zero lost background jobs and zero Redis/Celery split-brain |
+| FAIR Signposting (RFC 8574/9264), Zotero `<meta name="citation_*">` / COinS & `/ark:/...` content negotiation | **17-table citation resolution, ORCID `rel="author"`, RFC 9264 `linkset+json`, `403` trauma gate & `410 Gone` COAR Tombstones verified** | Machine-actionable FAIR scholarly citations and one-click Zotero Connector capture |
+| ORCID ISO 7064, Ed25519 `StewardAttestationEnvelope` & SHA-256 `GovernanceAuditEvent` hash chain | **Ed25519 signatures, nonce-replay/revocation blocks, Sybil shared-ORCID/key blocks & SQL tamper detection verified** | Cryptographic non-repudiation and tamper-evident governance auditability |
 | OpenAPI 3.1 / JSON Schema / TypeScript SDK drift gate (`sonderance-contracts --check`) | **`Contracts verified in sync`** | Zero schema drift between `src/sonderance/` and `web/src/generated/contracts.ts` |
 | Self-review block, COI recusal & `R2` quorum enforcement | **Self-review blocked (`403`); 1-reviewer `R2` blocked (`409`); 2-reviewer incorporated** | High-risk tiers require $\ge 2$ independent qualified approvals |
 | Salted Envelope Merkle Tree post-tombstone verification | **Verified (`True`)** | Shredding one leaf's salt & PII leaves all sibling Merkle proofs valid |
