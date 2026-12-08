@@ -1,0 +1,505 @@
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+const repoRoot = path.resolve(__dirname, '../..')
+
+test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification', () => {
+  test('1. one-click primary-source traceability, L0-L3 monotonic disclosure, forecast abstention, and live lineage staleness', async ({
+    page,
+  }) => {
+    await page.goto('/')
+
+    await expect(page.getByTestId('staleness-banner')).toBeVisible()
+    await expect(page.locator('.narrative-segment').first()).toBeVisible()
+
+    // Opt in to R2/R3 primary archival witness viewing for full custody & IIIF inspection
+    const traumaToggle = page.getByTestId('trauma-gate-toggle')
+    if ((await traumaToggle.getAttribute('aria-pressed')) !== 'true') {
+      await traumaToggle.click()
+      await expect(traumaToggle).toHaveAttribute('aria-pressed', 'true')
+    }
+
+    // Click an inline narrative citation badge -> opens Primary-Source Split-Screen Evidence Drawer
+    const firstNarrativeBadge = page
+      .locator('.narrative-segment')
+      .first()
+      .getByTestId('citation-badge')
+      .first()
+    await firstNarrativeBadge.click()
+
+    const drawer = page.getByTestId('evidence-drawer')
+    await expect(drawer).toBeVisible()
+
+    // Verify SourceArtifact custody metadata (CAS SHA-256 digest & holding institution)
+    await expect(drawer).toContainText('CAS SHA-256 Digest:')
+    await expect(drawer).toContainText('Holding Institution:')
+    await expect(drawer.locator('code').first()).toHaveText(/^[0-9a-f]{16}/i)
+
+    // Verify verbatim EvidenceSpan exact_quote
+    const exactQuote = drawer.getByTestId('evidence-exact-quote')
+    await expect(exactQuote).toBeVisible()
+    const quoteText = (await exactQuote.textContent())?.trim() ?? ''
+    expect(quoteText.length).toBeGreaterThan(15)
+
+    // Verify IIIF 3.0 scan region viewer with xywh crop coordinates
+    const iiifViewer = drawer.getByTestId('iiif-region-viewer')
+    await expect(iiifViewer).toBeVisible()
+    await expect(iiifViewer).toContainText(/xywh=\d+,\d+,\d+,\d+/)
+    await expect(iiifViewer.locator('svg[role="img"]')).toBeVisible()
+
+    // Verify 5D epistemic state vector decomposition
+    const epistemicVector = drawer.getByTestId('epistemic-5d-vector')
+    await expect(epistemicVector).toBeVisible()
+    await expect(epistemicVector).toContainText('1. Comprehension Mode')
+    await expect(epistemicVector).toContainText('2. Polarity')
+    await expect(epistemicVector).toContainText('3. Evidentiary Status')
+    await expect(epistemicVector).toContainText('5. Corroboration & Calibration')
+
+    // Verify copyable BibTeX / CSL-JSON / ARK cryptographic citation receipt
+    const receipt = drawer.getByTestId('citation-receipt')
+    await expect(receipt).toBeVisible()
+    await expect(receipt.locator('pre')).toContainText('@')
+
+    await receipt.getByRole('tab', { name: 'CSL-JSON' }).click()
+    await expect(receipt.locator('pre')).toContainText('"id"')
+
+    await receipt.getByRole('tab', { name: 'ARK Receipt' }).click()
+    await expect(receipt.locator('pre')).toContainText('"source_content_sha256"')
+
+    await drawer.locator('#close-evidence-drawer-btn').click()
+    await expect(page.getByTestId('evidence-drawer')).toHaveCount(0)
+
+    // Switch progressive disclosure monotonically from L0 (summary) through L3 (raw_evidence)
+    const switcher = page.getByTestId('disclosure-depth-switcher')
+    await expect(switcher).toBeVisible()
+
+    await switcher.locator('#disclosure-tab-summary').click()
+    await expect(switcher.locator('#disclosure-tab-summary')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await expect(page.getByTestId('raw-evidence-witnesses-panel')).toHaveCount(0)
+    const l0Count = await page.locator('.narrative-segment').count()
+    expect(l0Count).toBeGreaterThanOrEqual(1)
+
+    await switcher.locator('#disclosure-tab-contextual').click()
+    await expect(switcher.locator('#disclosure-tab-contextual')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    const l1Count = await page.locator('.narrative-segment').count()
+    expect(l1Count).toBeGreaterThanOrEqual(l0Count)
+
+    await switcher.locator('#disclosure-tab-scholarly').click()
+    await expect(switcher.locator('#disclosure-tab-scholarly')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    const l2Count = await page.locator('.narrative-segment').count()
+    expect(l2Count).toBeGreaterThanOrEqual(l1Count)
+
+    await switcher.locator('#disclosure-tab-raw_evidence').click()
+    await expect(switcher.locator('#disclosure-tab-raw_evidence')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    const l3Count = await page.locator('.narrative-segment').count()
+    expect(l3Count).toBeGreaterThanOrEqual(l2Count)
+
+    const rawWitnessPanel = page.getByTestId('raw-evidence-witnesses-panel')
+    await expect(rawWitnessPanel).toBeVisible()
+    expect(await rawWitnessPanel.locator('article').count()).toBeGreaterThanOrEqual(1)
+
+    // Verify EpistemicAbstentionCard on unanchored police-incident forecast abstention query
+    await page.locator('#exemplar-forecast_or_abstention-btn').click()
+    const abstentionCard = page.getByTestId('epistemic-abstention-card')
+    await expect(abstentionCard).toBeVisible()
+    await expect(abstentionCard).toContainText('5-Stage ForecastEligibilityGate Refusal')
+    await expect(page.getByTestId('manski-bounds-chart').first()).toHaveAttribute(
+      'data-forbid-central-line',
+      'true',
+    )
+
+    // Verify live StalenessBanner (STALE_DEPENDENCY) after triggering upstream assertion revision
+    await page.locator('#exemplar-relational-btn').click()
+    const stalenessBanner = page.getByTestId('staleness-banner')
+    await expect(stalenessBanner).toContainText('Lineage DAG: FRESH')
+
+    await stalenessBanner.locator('#simulate-upstream-revision-btn').click()
+    await expect(stalenessBanner).toContainText('Lineage DAG: STALE_DEPENDENCY')
+    await expect(stalenessBanner).toContainText('Stale Upstream Dependency Warning:')
+    await expect(stalenessBanner.locator('#recompile-fresh-plan-btn')).toBeVisible()
+  })
+
+  test('2. strict Manski partial-identification grammar, gamma slider, quantile dotplot, EB shrinkage, and PELT 2021 NIBRS break', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.getByTestId('nav-dynamics').click()
+
+    const manskiSvg = page.getByTestId('manski-bounds-chart').first()
+    await expect(manskiSvg).toBeVisible()
+    await expect(manskiSvg).toHaveAttribute('data-forbid-central-line', 'true')
+
+    // Inspect rendered SVG DOM inside [data-testid="manski-bounds-chart"]:
+    // Upper & lower bracket rects/groups MUST exist; ZERO central <path>, <polyline>, <line>, or <circle> elements may exist!
+    const bracketGroupCount = await manskiSvg.locator('g[role="group"]').count()
+    expect(bracketGroupCount).toBeGreaterThanOrEqual(3)
+    expect(await manskiSvg.locator('g[role="group"] rect').count()).toBeGreaterThanOrEqual(
+      bracketGroupCount * 3,
+    )
+    await expect(manskiSvg.locator('path')).toHaveCount(0)
+    await expect(manskiSvg.locator('polyline')).toHaveCount(0)
+    await expect(manskiSvg.locator('line')).toHaveCount(0)
+    await expect(manskiSvg.locator('circle')).toHaveCount(0)
+
+    // Interact with [data-testid="manski-gamma-slider"] and verify dynamic sensitivity response
+    const gammaSlider = page.getByTestId('manski-gamma-slider').first()
+    await expect(gammaSlider).toBeVisible()
+    const manskiFigure = page.locator('figure').filter({ has: manskiSvg }).first()
+    const initialControlsText = (await manskiFigure.locator('.chart-controls-bar').textContent()) ?? ''
+
+    const maxAttr = Number((await gammaSlider.getAttribute('max')) ?? '1')
+    expect(maxAttr).toBeGreaterThan(0)
+    await gammaSlider.fill(String(maxAttr))
+    await expect(manskiFigure.locator('.chart-controls-bar')).not.toHaveText(initialControlsText)
+
+    // Confirm zero central line elements remain after slider update
+    await expect(manskiSvg.locator('path')).toHaveCount(0)
+    await expect(manskiSvg.locator('polyline')).toHaveCount(0)
+    await expect(manskiSvg.locator('line')).toHaveCount(0)
+    await expect(manskiSvg.locator('circle')).toHaveCount(0)
+
+    // Verify Kay (2016) discrete frequency quantile dotplot
+    const dotplotSvg = page.getByTestId('quantile-dotplot')
+    await expect(dotplotSvg).toBeVisible()
+    const dots20Count = await dotplotSvg.locator('circle').count()
+    expect(dots20Count).toBeGreaterThanOrEqual(20)
+
+    await page.getByRole('button', { name: '50 Dots (2% each)' }).click()
+    const dots50Count = await dotplotSvg.locator('circle').count()
+    expect(dots50Count).toBeGreaterThan(dots20Count)
+
+    // Verify Clayton-Kaldor Empirical Bayes small-area shrinkage chart
+    const ebChart = page.getByTestId('eb-shrinkage-chart')
+    await expect(ebChart).toBeVisible()
+
+    // Verify PELT 4-Gate structural break marker & 2021 SRS-to-NIBRS MEASUREMENT_COVERAGE_BREAK attribution
+    const peltMarkers = page.getByTestId('pelt-break-marker')
+    await expect(peltMarkers.first()).toBeVisible()
+    const peltFigure = page.locator('figure').filter({ has: page.getByTestId('pelt-break-chart') })
+    await expect(peltFigure).toContainText('MEASUREMENT_COVERAGE_BREAK')
+    await expect(peltFigure).toContainText('2021')
+  })
+
+  test('3. R2 trauma content gate, quadripartite legal-scope banners, subgraph & connection divergences, and collective intelligence quorum/Merkle proof', async ({
+    page,
+  }) => {
+    await page.goto('/')
+
+    // Confirm trauma gate starts unacknowledged (false)
+    const traumaToggle = page.getByTestId('trauma-gate-toggle')
+    await expect(traumaToggle).toHaveAttribute('aria-pressed', 'false')
+
+    // Navigate to Chronicle & Subgraph and click an R2 trauma-gated historical record
+    await page.getByTestId('nav-explorer').click()
+    await expect(page.getByTestId('provenance-subgraph-svg')).toBeVisible()
+
+    const r2AssertionCard = page
+      .locator('article')
+      .filter({ hasText: /R2/ })
+      .filter({ has: page.getByTestId('citation-badge') })
+      .first()
+    await expect(r2AssertionCard).toBeVisible()
+    await r2AssertionCard.getByTestId('citation-badge').first().click()
+
+    // Verify trauma content gate interstitial blocks raw verbatim quote display
+    const drawer = page.getByTestId('evidence-drawer')
+    await expect(drawer).toBeVisible()
+    const gateCard = drawer.getByTestId('trauma-content-gate')
+    await expect(gateCard).toBeVisible()
+    await expect(drawer.getByTestId('evidence-exact-quote')).toHaveCount(0)
+
+    // Click opt-in acknowledgment button -> verbatim primary witness loads cleanly
+    await gateCard.locator('#acknowledge-trauma-gate-btn').click()
+    await expect(drawer.getByTestId('trauma-content-gate')).toHaveCount(0)
+    await expect(drawer.getByTestId('evidence-exact-quote')).toBeVisible()
+    const loadedQuote = (await drawer.getByTestId('evidence-exact-quote').textContent())?.trim() ?? ''
+    expect(loadedQuote.length).toBeGreaterThan(15)
+
+    await drawer.locator('#close-evidence-drawer-btn').click()
+    await expect(page.getByTestId('evidence-drawer')).toHaveCount(0)
+
+    // Verify multi-hop Provenance Subgraph rendering & hop switching
+    const subgraphSvg = page.getByTestId('provenance-subgraph-svg')
+    expect(await subgraphSvg.locator('circle').count()).toBeGreaterThanOrEqual(2)
+    await page.locator('#subgraph-hop-3-btn').click()
+    await expect(subgraphSvg).toBeVisible()
+
+    // Verify competing historical interpretations side-by-side & ConnectionHypothesis (>= 3 divergences)
+    await expect(
+      page.getByRole('heading', {
+        name: /Competing Historical Accounts/i,
+      }),
+    ).toBeVisible()
+
+    const divergencesBlock = page.getByTestId('connection-divergences').first()
+    await expect(divergencesBlock).toBeVisible()
+    const divergenceItems = await divergencesBlock.locator('li').count()
+    expect(divergenceItems).toBeGreaterThanOrEqual(3)
+
+    // Navigate to Stewardship & Quorum (Section IV)
+    await page.getByTestId('nav-community').click()
+
+    // Verify LegalScopeBanner separates documented event, charges, alleged motives, and adjudicated findings
+    const legalBanners = page.getByTestId('legal-scope-banner')
+    await expect(legalBanners.first()).toBeVisible()
+    await expect(legalBanners.first()).toContainText('1. Documented Event Summary')
+    await expect(legalBanners.first()).toContainText('2. Official Charging Instruments')
+    await expect(legalBanners.first()).toContainText('3. Attributed Alleged Motives')
+    await expect(legalBanners.first()).toContainText('4. Adjudicated Legal Findings')
+    await expect(page.locator('#main-monograph-content')).toContainText('NO_BILL_RETURNED')
+
+    // Submit a structured contribution and verify self-review is blocked (SELF_REVIEW_FORBIDDEN)
+    await page.locator('#contributor-id-input').fill('e2e_archival_contributor')
+    await page.locator('#submit-contribution-btn').click()
+
+    const govBanner = page.getByTestId('governance-error-banner')
+    await expect(govBanner).toBeVisible()
+    await expect(govBanner).toContainText('CONTRIBUTION_RECORDED')
+
+    await page.locator('#test-self-review-block-btn').click()
+    await expect(page.locator('#reviewer-id-input')).toHaveValue('e2e_archival_contributor')
+    await page.locator('#submit-independent-review-btn').click()
+    await expect(govBanner).toContainText('SELF_REVIEW_FORBIDDEN')
+
+    // Verify live Salted RFC 6962 Merkle PublicationSnapshot cryptographic verification
+    const verifySnapBtn = page.getByTestId('verify-merkle-snapshot-btn').first()
+    await expect(verifySnapBtn).toBeVisible()
+    await verifySnapBtn.click()
+
+    const merkleProof = page.getByTestId('merkle-verification-proof').first()
+    await expect(merkleProof).toBeVisible()
+    await expect(merkleProof).toContainText('RFC 6962 Salted Merkle Proof Verified (100% Match)')
+  })
+
+  test('4. WCAG 2.1 AA axe-core accessibility audit and keyboard navigation', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByTestId('staleness-banner')).toBeVisible()
+
+    const assertZeroWcagViolations = async (viewLabel: string) => {
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze()
+      const actionableViolations = results.violations.filter((v) =>
+        ['critical', 'serious', 'moderate'].includes(v.impact ?? ''),
+      )
+      expect(
+        actionableViolations,
+        `WCAG 2.1 AA violations in ${viewLabel}: ${JSON.stringify(actionableViolations, null, 2)}`,
+      ).toEqual([])
+    }
+
+    // 1. Understanding Reader view
+    await assertZeroWcagViolations('Understanding Reader')
+
+    // 2. Keyboard navigation: Tab focus progression, Enter to open Evidence Drawer, Escape to close
+    await page.keyboard.press('Tab')
+    const firstFocusedTag = await page.evaluate(() => document.activeElement?.tagName ?? '')
+    expect(['BUTTON', 'A', 'INPUT', 'SELECT']).toContain(firstFocusedTag)
+
+    // Opt in trauma gate via keyboard Enter so primary witness drawer opens cleanly
+    const traumaToggle = page.getByTestId('trauma-gate-toggle')
+    await traumaToggle.focus()
+    await page.keyboard.press('Enter')
+    await expect(traumaToggle).toHaveAttribute('aria-pressed', 'true')
+
+    const citationBadge = page
+      .locator('.narrative-segment')
+      .first()
+      .getByTestId('citation-badge')
+      .first()
+    await citationBadge.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('evidence-drawer')).toBeVisible()
+
+    // Audit open Evidence Drawer for WCAG 2.1 AA compliance
+    await assertZeroWcagViolations('Open Primary-Source Evidence Drawer')
+
+    // Press Escape to close Evidence Drawer
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('evidence-drawer')).toHaveCount(0)
+
+    // 3. Quantitative Grammar view
+    await page.getByTestId('nav-dynamics').click()
+    await expect(page.getByTestId('manski-bounds-chart').first()).toBeVisible()
+    await assertZeroWcagViolations('Quantitative Grammar')
+
+    // 4. Chronicle & Subgraph view
+    await page.getByTestId('nav-explorer').click()
+    await expect(page.getByTestId('provenance-subgraph-svg')).toBeVisible()
+    await assertZeroWcagViolations('Chronicle & Subgraph')
+
+    // 5. Stewardship & Quorum view
+    await page.getByTestId('nav-community').click()
+    await expect(page.getByTestId('legal-scope-banner').first()).toBeVisible()
+    await assertZeroWcagViolations('Stewardship & Quorum')
+  })
+
+  test('5. 30-year offline static Pet Rock archival edition via file:// with zero backend server', async ({
+    browser,
+  }) => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sonderance-petrock-e2e-'))
+    const dbPath = path.join(tmpRoot, 'petrock_seed.sqlite')
+    const casDir = path.join(tmpRoot, 'cas')
+    const editionDir = path.join(tmpRoot, 'edition-2026-12')
+
+    const exportEnv = {
+      ...process.env,
+      SONDERANCE_ENV: 'testing',
+      SONDERANCE_DATABASE_URL: `sqlite:///${dbPath}`,
+      SONDERANCE_CAS_DIR: casDir,
+      SONDERANCE_LLM_PROVIDER: 'none',
+    }
+
+    try {
+      // Seed isolated corpus and export 30-year static Pet-Rock archival edition via CLI
+      execFileSync(
+        'uv',
+        [
+          'run',
+          'python',
+          '-c',
+          [
+            'from sonderance.config import get_settings',
+            'from sonderance.ingestion import load_foundational_public_domain_corpus',
+            'from sonderance.kernel.cas import ContentAddressedStore',
+            'from sonderance.kernel.db import Base, build_engine, build_session_factory, init_fts5_if_sqlite',
+            's = get_settings()',
+            'e = build_engine(s.database_url)',
+            'Base.metadata.create_all(e)',
+            'init_fts5_if_sqlite(e)',
+            'sf = build_session_factory(e)',
+            'cas = ContentAddressedStore(s.cas_dir)',
+            'with sf() as sess:',
+            '    load_foundational_public_domain_corpus(sess, cas)',
+            '    sess.commit()',
+          ].join('\n'),
+        ],
+        { cwd: repoRoot, env: exportEnv, stdio: 'pipe' },
+      )
+
+      const exportStdout = execFileSync(
+        'uv',
+        [
+          'run',
+          'sonderance-export',
+          '--output-dir',
+          editionDir,
+          '--edition-tag',
+          '2026.12-petrock',
+        ],
+        { cwd: repoRoot, env: exportEnv, encoding: 'utf-8' },
+      )
+      const exportSummary = JSON.parse(exportStdout) as {
+        verified: boolean
+        assertion_count: number
+      }
+      expect(exportSummary.verified).toBe(true)
+      expect(exportSummary.assertion_count).toBeGreaterThanOrEqual(20)
+
+      const indexFileUrl = pathToFileURL(path.join(editionDir, 'index.html')).href
+
+      // Open isolated offline browser context blocking all http/https network requests
+      const context = await browser.newContext()
+      const externalRequests: string[] = []
+      await context.route(/^https?:\/\//i, async (route) => {
+        externalRequests.push(route.request().url())
+        await route.abort()
+      })
+
+      const page = await context.newPage()
+      await page.goto(indexFileUrl)
+
+      await expect(page.locator('#edition-tag-badge')).toHaveText('2026.12-petrock')
+      await expect(page.locator('.offline-pill')).toContainText('100% OFFLINE LONGEVITY')
+
+      // 1. Offline search & filtering
+      await page.locator('#kind-filter').selectOption('ASSERTION')
+      await page.locator('#search-input').fill('Rosenwald')
+      await expect(page.locator('#search-status-line')).toContainText('matching "Rosenwald"')
+
+      const rosenwaldCard = page.locator('article.card[data-record-kind="ASSERTION"]').first()
+      await expect(rosenwaldCard).toBeVisible()
+      await expect(rosenwaldCard).toContainText('Rosenwald')
+
+      // 2. Click assertion witness button -> inspect verbatim EvidenceSpan quote & IIIF xywh region preview
+      await rosenwaldCard.locator('.inspect-span-btn').first().click()
+      await expect(page.locator('#panel-witnesses')).toBeVisible()
+
+      const ackBtn = page.locator('#ack-trauma-span-btn')
+      if ((await ackBtn.count()) > 0) {
+        await ackBtn.click()
+      }
+
+      const witnessPane = page.locator('#witness-detail-pane')
+      await expect(witnessPane.locator('blockquote.diplomatic-quote mark')).toContainText(
+        'Rosenwald',
+      )
+      await expect(witnessPane.locator('.iiif-preview-box svg[role="img"]')).toBeVisible()
+      await expect(witnessPane.locator('.iiif-preview-box')).toContainText(/xywh=170,400,1150,245/)
+      await expect(witnessPane.locator('#witness-citation-preview')).toContainText('@misc')
+
+      // 3. Offline Quantitative & Manski Bounds tab: [data-forbid-central-line="true"] with zero central line
+      await page.locator('#tab-btn-quantitative').click()
+      await expect(page.locator('#panel-quantitative')).toBeVisible()
+
+      const offlineManskiSvg = page
+        .locator('svg[data-chart-kind="manski-bounds"][data-forbid-central-line="true"]')
+        .first()
+      await expect(offlineManskiSvg).toBeVisible()
+      expect(await offlineManskiSvg.locator('g.manski-bracket').count()).toBeGreaterThanOrEqual(3)
+      await expect(offlineManskiSvg.locator('path')).toHaveCount(0)
+      await expect(offlineManskiSvg.locator('polyline')).toHaveCount(0)
+      await expect(offlineManskiSvg.locator('circle')).toHaveCount(0)
+
+      // 4. Cryptographic Integrity Audit tab: MANIFEST.sha256 digests, Merkle proofs & SubtleCrypto file check
+      await page.locator('#tab-btn-integrity').click()
+      await expect(page.locator('#panel-integrity')).toBeVisible()
+
+      const manifestTable = page.locator('#manifest-digests-table-wrap')
+      await expect(manifestTable).toContainText('archive.sqlite')
+      await expect(manifestTable).toContainText('knowledge_graph.jsonld')
+      await expect(manifestTable).toContainText('index.html')
+
+      const merkleList = page.locator('#merkle-snapshots-list')
+      await expect(merkleList).toContainText('Salted Merkle Root (RFC 6962):')
+      await merkleList.locator('.verify-merkle-btn').first().click()
+      await expect(merkleList.locator('.verify-row.verify-pass').first()).toContainText('VERIFIED:')
+
+      // Verify local MANIFEST.sha256 + archive.sqlite directly inside the offline browser SubtleCrypto auditor
+      await page
+        .locator('#integrity-file-input')
+        .setInputFiles([
+          path.join(editionDir, 'MANIFEST.sha256'),
+          path.join(editionDir, 'archive.sqlite'),
+        ])
+      await expect(page.locator('#verification-results')).toContainText('VERIFIED MATCH')
+      await expect(page.locator('#verification-results')).toContainText('archive.sqlite')
+
+      // Confirm zero external HTTP/HTTPS requests were attempted by the offline archival reader
+      expect(externalRequests).toEqual([])
+
+      await context.close()
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true })
+    }
+  })
+})
