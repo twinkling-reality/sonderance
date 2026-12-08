@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from sonderance.discovery.catalog_hypotheses import (
+    CatalogHypothesisMaterializationReport,
+    materialize_cross_community_hypotheses,
+)
 from sonderance.discovery.connections import (
     ConnectionClass,
     ConnectionEpistemicViolationError,
@@ -39,6 +43,7 @@ from sonderance.discovery.search import (
 __all__ = [
     "ALLOWED_PRIORITY_FACTOR_KEYS",
     "AllenFilterMode",
+    "CatalogHypothesisMaterializationReport",
     "CompetingAssertionSummary",
     "ConnectionClass",
     "ConnectionEpistemicViolationError",
@@ -60,6 +65,7 @@ __all__ = [
     "execute_negative_control_query",
     "explore_entity_subgraph",
     "hybrid_search",
+    "materialize_cross_community_hypotheses",
     "scan_knowledge_gaps_and_prioritize_tasks",
     "sync_fts5_knowledge_index",
     "validate_and_publish_connection_hypothesis",

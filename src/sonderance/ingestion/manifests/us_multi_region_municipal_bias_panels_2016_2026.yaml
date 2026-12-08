@@ -1,0 +1,116 @@
+# Verified Public-Domain Declarative Batch Manifest (Live Multi-Region Municipal & County Open-Data Harvest)
+# HarvestReceipt[1]: source_system=montgomery_county_md_mcpd_open_data fetched_at_iso=2026-12-08T19:39:06Z http_status=200 record_count=2340 response_sha256=a664f6f80c1335922ba5f156d9c0666da0aa5d1cd1d519f4a4b2ff9924b3eeac request_uri=https://data.montgomerycountymd.gov/api/views/7bhj-887p/rows.csv?accessType=DOWNLOAD
+# HarvestReceipt[2]: source_system=austin_tx_apd_open_data fetched_at_iso=2026-12-08T19:39:08Z http_status=200 record_count=328 response_sha256=22374a4ffb95b1f56b0b84f7b49217bf7b980f7175dba8ec8a32e8dc07ec361e request_uri=https://datahub.austintexas.gov/api/views/t99n-5ib4/rows.csv?accessType=DOWNLOAD
+# HarvestReceipt[3]: source_system=bloomington_in_bpd_open_data fetched_at_iso=2026-12-08T19:39:09Z http_status=200 record_count=47 response_sha256=19399af6507dd23bd1727fe50256d6c8ffed3a7b1ab52106dd07bf1110d056ca request_uri=https://data.bloomington.in.gov/api/views/vzyb-ttns/rows.csv?accessType=DOWNLOAD
+manifest_slug: us-multi-region-municipal-bias-panels-2016-2026
+manifest_version: 1.0.0
+title: U.S. Multi-Region Municipal & County Police Bias-Incident and Hate-Crime Panels (2016-2026)
+description: Live-harvested Public Domain zero-PII multi-region administrative open-data panel combining
+  three official .gov Socrata law-enforcement portals across distinct U.S. subregions — Montgomery County,
+  Maryland Police Department Bias Incidents (Mid-Atlantic, FIPS 24031, 2016-2026), City of Austin, Texas
+  Police Department Hate Crimes (West South Central, Travis County FIPS 48453, 2017-2026), and City of
+  Bloomington, Indiana Police Department Hate Crimes (East North Central, Monroe County FIPS 18105,
+  2016-2025) — aggregated strictly at jurisdiction-year-bias granularity with 2020 Decennial Census
+  county population denominators and explicit reporting_scope_regime separation so analysts never
+  falsely equate criminal-plus-non-criminal bias logs with criminal-only hate crime ledgers.
+curator_attribution: Sonderance Archival & Quantitative Research Collective
+license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+created_edtf: 2026-12
+statistical_datasets:
+- slug: us_multi_region_municipal_bias_panels_2016_2026
+  version: 1.0.0
+  title: U.S. Multi-Region Municipal & County Police Bias-Incident and Hate-Crime Zero-PII Panel (Montgomery
+    County MD, Austin/Travis County TX, Bloomington/Monroe County IN; 2016-2026)
+  unit_of_analysis: jurisdiction_year_bias_category
+  universe_definition: Zero-PII aggregated administrative counts across three official municipal/county
+    law-enforcement open-data portals totaling 2,709 deduplicated incidents across 179 jurisdiction-year-bias
+    cells — (1) Montgomery County, Maryland Police Department (MCPD, Socrata 7bhj-887p, FIPS 24031; 2,340
+    raw rows deduplicated by ID to 2,338 unique criminal AND non-criminal bias incidents across 2016-01-01
+    through 2026-11-23), (2) City of Austin, Texas Police Department (APD, Socrata t99n-5ib4, Travis
+    County FIPS 48453; 328 raw rows deduplicated by Incident Number to 325 unique criminal hate crimes
+    across 2017-01-01 through 2026-11-12), and (3) City of Bloomington, Indiana Police Department (BPD,
+    Socrata vzyb-ttns, Monroe County FIPS 18105; 47 raw rows deduplicated by case_number to 46 unique
+    criminal hate crimes across 2016-02-06 through 2025-10-21). All individual incident/case identifiers,
+    exact calendar dates, patrol sectors, districts, ZIP codes, and suspect/victim demographic micro-fields
+    are stripped prior to persistence.
+  denominator_methodology: Each jurisdiction is linked by exact 5-digit county FIPS (24031 Montgomery
+    County MD, 48453 Travis County TX, 18105 Monroe County IN) to live-harvested 2020 Decennial Census
+    P.L. 94-171 county resident population denominators from us_county_decennial_denominators_2010_2020.parquet
+    (county_total_population_2020, county_asian_alone_pop_2020, county_black_alone_pop_2020, and
+    county_hispanic_pop_2020), held as constant decennial anchors across 2016-2026. All raw portal bias
+    labels are mapped deterministically into eight mutually exclusive macro categories (ANTI_JEWISH,
+    ANTI_BLACK, ANTI_ASIAN, ANTI_HISPANIC_LATINO, ANTI_LGBTQ, ANTI_ISLAMIC_ARAB_SIKH, ANTI_WHITE, and
+    ANTI_OTHER_OR_MULTI_BIAS); incidents recording two or more distinct macro bias categories (via MCPD
+    Bias Code + Bias Code_2 or APD semicolon/slash multi-bias entries) are assigned exclusively to
+    ANTI_OTHER_OR_MULTI_BIAS so incident_count sums exactly to unique incidents without double-counting.
+  temporal_coverage_edtf: 2016/2026
+  geographic_scope: US-MULTI-REGION-MD-24031-TX-48453-IN-18105
+  source_modality: ADMINISTRATIVE_POLICE
+  license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  missingness_regime: MNAR
+  known_measurement_breaks:
+  - year: 2016
+    edtf: 2016/2026
+    code: REPORTING_SCOPE_REGIME_INCOMPARABILITY_MCPD_VS_APD_BPD
+    description: CRITICAL COMPARABILITY GUARDRAIL — Montgomery County Police Department (reporting_scope_regime='MCPD_CRIMINAL_AND_NONCRIMINAL_BIAS_INCIDENTS')
+      logs BOTH statutory criminal bias offenses AND non-criminal bias incidents (including flyers left
+      behind, non-criminal verbal/written slurs, and social-media reports), whereas Austin Police Department
+      (reporting_scope_regime='APD_CRIMINAL_HATE_CRIMES_ONLY') and Bloomington Police Department
+      (reporting_scope_regime='BPD_CRIMINAL_HATE_CRIMES_ONLY') publish strictly criminal hate-crime
+      investigations. Analysts MUST NEVER compare raw counts or per-capita rates directly across
+      reporting_scope_regime values; cross-jurisdiction inference must be stratified within regime or
+      analyzed via within-jurisdiction trend indices only.
+  - year: 2026
+    edtf: 2026-01/2026-11
+    code: 2026_PARTIAL_YEAR_RIGHT_TRUNCATION
+    description: Year 2026 observations (flagged is_partial_year_right_truncated=True) are right-truncated
+      relative to full calendar years — Montgomery County MD covers through 2026-11-23 (209 incidents),
+      Austin TX covers through 2026-11-12 (25 incidents), and Bloomington IN currently terminates on
+      2025-10-21 with zero 2026 records published as of harvest. Do not compare raw 2026 totals against
+      12-month prior-year counts without exposure adjustment.
+  - year: 2016
+    edtf: 2016/2026
+    code: MUNICIPAL_VS_COUNTY_DENOMINATOR_BOUNDARY_OFFSET
+    description: Montgomery County Police Department holds county-wide primary jurisdiction aligned
+      closely with Montgomery County FIPS 24031, whereas Austin Police Department and Bloomington Police
+      Department serve municipal boundaries embedded inside Travis County (FIPS 48453) and Monroe County
+      (FIPS 18105) respectively (with Austin also extending marginally into Williamson and Hays counties
+      while Travis County excludes non-Austin municipalities/unincorporated sheriff areas). County-level
+      2020 Census denominators provide standardized county-FIPS linkage rather than exact municipal
+      police-district catchment populations.
+  - year: 2023
+    edtf: 2023/2024
+    code: MCPD_2023_2024_VOLUME_SURGE_AND_UNCODED_BIAS_ROWS
+    description: Montgomery County MD recorded a sharp step increase in logged bias incidents in 2023
+      (466) and 2024 (485) relative to 2016-2022 (93-160/year), reflecting both heightened community
+      incidence and expanded non-criminal school/community reporting intake (MNAR). Additionally, 7 MCPD
+      records (4 in 2025, 3 in 2026) have blank upstream Bias Code fields and are preserved under
+      ANTI_OTHER_OR_MULTI_BIAS rather than dropped.
+  - year: 2016
+    edtf: 2016/2026
+    code: INCIDENT_DEDUPLICATION_AND_DELAYED_OR_MISSING_DATE_HANDLING
+    description: Upstream Socrata exports contain multi-offense or duplicate incident rows (2 duplicate
+      IDs in MCPD; 3 duplicated Incident Numbers in APD including delayed-report case 2026-9005322 whose
+      Date of Incident occurred in 2025-02-17 and is attributed to occurrence year 2025; 1 duplicated
+      case_number B16-33336 in BPD). One Bloomington record (B23-17084, Anti-Asian) omits the calendar
+      date field in the upstream CSV; its occurrence year (2023) is recovered deterministically from
+      the BPD case-number prefix ('B23-'), which exhibits 100% agreement with non-null dates across all
+      46 dated BPD rows.
+  - year: 2020
+    edtf: '2020'
+    code: 2020_CENSUS_TOPDOWN_DAS_CONSTANT_COUNTY_DENOMINATORS
+    description: County demographic denominators are anchored to 2020 Decennial Census P.L. 94-171 counts
+      (subject to TopDown Differential Privacy Disclosure Avoidance System noise) and held constant
+      across 2016-2026.
+  population_cols:
+  - county_total_population_2020
+  - county_asian_alone_pop_2020
+  - county_black_alone_pop_2020
+  - county_hispanic_pop_2020
+  count_cols:
+  - incident_count
+  boundary_harmonized: true
+  denominator_harmonized: true
+  source_uri: https://data.montgomerycountymd.gov/api/views/7bhj-887p/rows.csv?accessType=DOWNLOAD
+  rows_parquet_file: data/us_multi_region_municipal_bias_panels_2016_2026.parquet
+  rows_parquet_sha256: cccd408154300c560cd2ebca2543ffe4730ace1fa10f6abb5d1ab5f1bee2c655
