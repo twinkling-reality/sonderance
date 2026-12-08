@@ -5,6 +5,7 @@ VanderWeele-Ding E-Values, Rosenbaum Gamma), and Unified Reproducible Analytical
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal
@@ -17,6 +18,10 @@ from sqlalchemy.orm import Session
 
 import sonderance
 from sonderance.config import get_settings
+from sonderance.dynamics.honest_did import (
+    HonestDidSensitivityResult,
+    honest_did_sensitivity,
+)
 from sonderance.dynamics.longitudinal import (
     detect_and_attribute_structural_breaks,
     empirical_bayes_rate_shrinkage,
@@ -27,6 +32,11 @@ from sonderance.dynamics.measurement import (
     manski_missing_data_bounds,
     manski_treatment_bounds,
 )
+from sonderance.dynamics.spatial_diagnostics import (
+    audit_denominator_consistency,
+    build_spatial_weights,
+    spatial_autocorrelation_diagnostics,
+)
 from sonderance.dynamics.specs import (
     AnalyticalSpec,
     CallawaySantAnnaDidConfig,
@@ -35,6 +45,8 @@ from sonderance.dynamics.specs import (
     ManskiBoundsConfig,
     MSECaptureRecaptureConfig,
     PeltBreaksConfig,
+    SourceModality,
+    SpatialMoranConfig,
     SyntheticDidConfig,
     validate_analytical_spec,
 )
@@ -102,6 +114,9 @@ class CallawaySantAnnaResult(FrozenCausalModel):
     group_time_effects: tuple[CohortTimeATT, ...]
     event_study: tuple[DynamicEventStudyPoint, ...]
     warnings: tuple[str, ...]
+    event_study_nonref_times: tuple[int, ...] = ()
+    event_study_vcov: tuple[tuple[float, ...], ...] = ()
+    honest_did: HonestDidSensitivityResult | None = None
 
 
 def _parse_cohort_value(raw_val: Any, max_period: int) -> int | None:
@@ -206,10 +221,13 @@ def callaway_santanna_staggered_did(
     bootstrap_iterations: int = 299,
     confidence_level: float = 0.95,
     random_seed: int = 42,
+    honest_did_restriction: Literal["relative_magnitudes", "smoothness"] = "relative_magnitudes",
+    honest_did_m_grid: Sequence[float] = (0.0, 0.25, 0.5, 1.0, 1.5, 2.0),
 ) -> CallawaySantAnnaResult:
     """Estimate cohort-time ATT(g,t) and dynamic event-study effects via Callaway & Sant'Anna
     (2021) / Sant'Anna & Zhao (2020) Doubly-Robust DiD with Mammen multiplier wild bootstrap,
-    joint pre-trend Wald test, and classic TWFE negative-weight diagnostic comparison.
+    joint pre-trend Wald test, Rambachan & Roth (2023) HonestDiD sensitivity bounds, and
+    classic TWFE negative-weight diagnostic comparison.
     """
     if not rows:
         raise ValueError("Panel rows cannot be empty.")
@@ -535,6 +553,27 @@ def callaway_santanna_staggered_did(
         rank_pre = 0
         wald_pval = 1.0
 
+    # Rambachan & Roth (2023) HonestDiD pre-trend sensitivity via influence-function joint VCOV
+    es_cov_mat = (es_psi_mat.T @ es_psi_mat) / (n_units**2)
+    es_vcov_tuples = tuple(tuple(float(v) for v in row) for row in es_cov_mat)
+    pre_es_pos = [idx for idx, rel_e in enumerate(rel_times_unique) if rel_e < ref_e]
+    post_es_pos = [idx for idx, rel_e in enumerate(rel_times_unique) if rel_e >= 0]
+
+    honest_did_res: HonestDidSensitivityResult | None = None
+    if pre_es_pos and post_es_pos:
+        ordered_es_pos = [*pre_es_pos, *post_es_pos]
+        b_pre_es = [es_atts[idx] for idx in pre_es_pos]
+        b_post_es = [es_atts[idx] for idx in post_es_pos]
+        sig_es_sub = es_cov_mat[np.ix_(ordered_es_pos, ordered_es_pos)]
+        honest_did_res = honest_did_sensitivity(
+            b_pre_es,
+            b_post_es,
+            sig_es_sub,
+            restriction=honest_did_restriction,
+            m_grid=honest_did_m_grid,
+            alpha=1.0 - confidence_level,
+        )
+
     return CallawaySantAnnaResult(
         overall_att=overall_att,
         overall_se=overall_se,
@@ -555,6 +594,9 @@ def callaway_santanna_staggered_did(
         group_time_effects=tuple(gt_results),
         event_study=tuple(es_points),
         warnings=tuple(dict.fromkeys(warnings_list)),
+        event_study_nonref_times=tuple(rel_times_unique),
+        event_study_vcov=es_vcov_tuples,
+        honest_did=honest_did_res,
     )
 
 
@@ -1098,11 +1140,12 @@ def rosenbaum_gamma_sensitivity(
 
 
 class SensitivitySuiteResult(FrozenCausalModel):
-    """Unified formal unmeasured-confounding sensitivity report."""
+    """Unified formal unmeasured-confounding and parallel-trends sensitivity report."""
 
     cinelli_hazlett: CinelliHazlettResult | None = None
     e_value: EValueResult | None = None
     rosenbaum: RosenbaumSensitivityResult | None = None
+    honest_did: HonestDidSensitivityResult | None = None
 
 
 def sensitivity_analysis(
@@ -1116,13 +1159,20 @@ def sensitivity_analysis(
     rr_ci_upper: float | None = None,
     pair_differences: Sequence[float] | NDArray[Any] | None = None,
     gamma_grid: Sequence[float] = (1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0),
+    beta_pre: Sequence[float] | NDArray[Any] | None = None,
+    beta_post: Sequence[float] | NDArray[Any] | None = None,
+    event_study_vcov: Sequence[Sequence[float]] | NDArray[Any] | None = None,
+    honest_did_l_vec: Sequence[float] | NDArray[Any] | None = None,
+    honest_did_restriction: Literal["relative_magnitudes", "smoothness"] = "relative_magnitudes",
+    honest_did_m_grid: Sequence[float] = (0.0, 0.25, 0.5, 1.0, 1.5, 2.0),
 ) -> SensitivitySuiteResult:
     """Execute applicable formal sensitivity analyses (Cinelli-Hazlett RV, VanderWeele-Ding
-    E-values, and Rosenbaum matched-pair Gamma bounds).
+    E-values, Rosenbaum matched-pair Gamma bounds, and Rambachan-Roth HonestDiD bounds).
     """
     ch_res: CinelliHazlettResult | None = None
     ev_res: EValueResult | None = None
     rb_res: RosenbaumSensitivityResult | None = None
+    hd_res: HonestDidSensitivityResult | None = None
 
     if t_statistic is not None and degrees_of_freedom is not None:
         ch_res = cinelli_hazlett_ovb_bounds(
@@ -1136,17 +1186,28 @@ def sensitivity_analysis(
         rb_res = rosenbaum_gamma_sensitivity(
             pair_differences, gamma_grid=gamma_grid, alpha=alpha
         )
+    if beta_pre is not None and beta_post is not None and event_study_vcov is not None:
+        hd_res = honest_did_sensitivity(
+            beta_pre,
+            beta_post,
+            event_study_vcov,
+            l_vec=honest_did_l_vec,
+            restriction=honest_did_restriction,
+            m_grid=honest_did_m_grid,
+            alpha=alpha,
+        )
 
-    if ch_res is None and ev_res is None and rb_res is None:
+    if ch_res is None and ev_res is None and rb_res is None and hd_res is None:
         raise ValueError(
             "sensitivity_analysis requires at least one of (t_statistic, degrees_of_freedom), "
-            "risk_ratio, or pair_differences."
+            "risk_ratio, pair_differences, or (beta_pre, beta_post, event_study_vcov)."
         )
 
     return SensitivitySuiteResult(
         cinelli_hazlett=ch_res,
         e_value=ev_res,
         rosenbaum=rb_res,
+        honest_did=hd_res,
     )
 
 
@@ -1191,6 +1252,18 @@ def execute_analytical_run(
     # Verify cryptographic SHA-256 of Parquet frame in CAS before reading rows
     arrow_table = cas.read_parquet_table(dataset.parquet_sha256)
     rows = arrow_table.to_pylist()
+
+    # Audit Census boundary/FIPS and racial-taxonomy denominator consistency
+    is_harm_modality = dataset.source_modality == SourceModality.CENSUS_HARMONIZED_PANEL.value
+    denom_audit = audit_denominator_consistency(
+        rows,
+        denominator_methodology=dataset.denominator_methodology,
+        temporal_coverage_edtf=dataset.temporal_coverage_edtf,
+        known_measurement_breaks=dataset.known_measurement_breaks_json,
+        boundary_harmonized=spec.boundary_harmonized or is_harm_modality,
+        denominator_harmonized=spec.denominator_harmonized or is_harm_modality,
+        strict=spec.strict_denominator_guard,
+    )
 
     cfg = spec.method_config
     estimates: dict[str, Any]
@@ -1405,6 +1478,8 @@ def execute_analytical_run(
             anticipation_periods=cfg.anticipation_periods,
             bootstrap_iterations=cfg.bootstrap_iterations,
             random_seed=spec.random_seed,
+            honest_did_restriction=cfg.honest_did_restriction,
+            honest_did_m_grid=cfg.honest_did_m_grid,
         )
         df_approx = max(2, cs.n_units - 2)
         ovb = cinelli_hazlett_ovb_bounds(cs.overall_t_stat, df_approx)
@@ -1421,6 +1496,8 @@ def execute_analytical_run(
             "simultaneous_crit_value": cs.simultaneous_crit_value,
         }
         sensitivity = {"cinelli_hazlett_ovb": ovb.model_dump(mode="json")}
+        if cs.honest_did is not None:
+            sensitivity["honest_did"] = cs.honest_did.model_dump(mode="json")
         diagnostics = {
             "pretrend_wald_stat": cs.pretrend_wald_stat,
             "pretrend_wald_df": cs.pretrend_wald_df,
@@ -1461,8 +1538,113 @@ def execute_analytical_run(
             "zeta_unit_reg": sd.zeta_unit_reg,
             "zeta_time_reg": sd.zeta_time_reg,
         }
+
+    elif isinstance(cfg, SpatialMoranConfig):
+        sorted_rows = sorted(rows, key=lambda r: str(r[cfg.unit_col]))
+        sp_unit_ids = [str(r[cfg.unit_col]) for r in sorted_rows]
+        sp_vals = [float(r[cfg.value_col]) for r in sorted_rows]
+
+        if cfg.weight_scheme in ("geojson_queen", "geojson_rook"):
+            polys: list[Mapping[str, Any]] = []
+            for r in sorted_rows:
+                raw_geom = r[cfg.geojson_col]
+                parsed_geom = (
+                    json.loads(raw_geom) if isinstance(raw_geom, str) else raw_geom
+                )
+                if not isinstance(parsed_geom, Mapping):
+                    raise ValueError(
+                        f"Column {cfg.geojson_col!r} must contain GeoJSON objects or JSON strings."
+                    )
+                polys.append(parsed_geom)
+            contiguity_mode: Literal["queen", "rook"] = (
+                "queen" if cfg.weight_scheme == "geojson_queen" else "rook"
+            )
+            sp_weights = build_spatial_weights(
+                unit_ids=sp_unit_ids,
+                polygons_geojson=polys,
+                contiguity=contiguity_mode,
+            )
+        elif cfg.weight_scheme == "neighbors_col":
+            nbr_map: dict[str, list[str]] = {}
+            for uid, r in zip(sp_unit_ids, sorted_rows, strict=True):
+                raw_nbrs = r.get(cfg.neighbors_col)
+                if raw_nbrs is None:
+                    nbr_map[uid] = []
+                elif isinstance(raw_nbrs, str):
+                    stripped_nb = raw_nbrs.strip()
+                    if stripped_nb.startswith("["):
+                        nbr_map[uid] = [str(x) for x in json.loads(stripped_nb)]
+                    else:
+                        nbr_map[uid] = [
+                            tok.strip() for tok in stripped_nb.split(",") if tok.strip()
+                        ]
+                elif isinstance(raw_nbrs, Sequence):
+                    nbr_map[uid] = [str(x) for x in raw_nbrs]
+                else:
+                    raise ValueError(
+                        f"Column {cfg.neighbors_col!r} must contain neighbor lists or strings."
+                    )
+            sp_weights = build_spatial_weights(
+                unit_ids=sp_unit_ids,
+                neighbors_map=nbr_map,
+            )
+        else:
+            centroid_scheme: Literal["knn", "inverse_distance", "distance_band"] = (
+                "knn"
+                if cfg.weight_scheme == "knn"
+                else (
+                    "inverse_distance"
+                    if cfg.weight_scheme == "inverse_distance"
+                    else "distance_band"
+                )
+            )
+            sp_weights = build_spatial_weights(
+                unit_ids=sp_unit_ids,
+                latitudes=[float(r[cfg.latitude_col]) for r in sorted_rows],
+                longitudes=[float(r[cfg.longitude_col]) for r in sorted_rows],
+                weight_scheme=centroid_scheme,
+                k_neighbors=cfg.k_neighbors,
+                max_distance_km=cfg.max_distance_km,
+                inverse_distance_power=cfg.inverse_distance_power,
+            )
+
+        sp_res = spatial_autocorrelation_diagnostics(
+            sp_vals,
+            sp_weights,
+            unit_ids=sp_unit_ids,
+            unit_of_analysis=dataset.unit_of_analysis or spec.unit_of_analysis,
+            target_inferential_level=spec.target_inferential_level,
+            fdr_alpha=cfg.fdr_alpha,
+            permutations=cfg.permutations,
+            random_seed=spec.random_seed,
+        )
+        estimates = {
+            "morans_i": sp_res.global_moran.morans_i,
+            "expected_i": sp_res.global_moran.expected_i,
+            "cluster_counts": sp_res.cluster_counts,
+            "lisa_units": [u.model_dump(mode="json") for u in sp_res.lisa_units],
+        }
+        uncertainty = {
+            "var_randomization": sp_res.global_moran.var_randomization,
+            "std_error": sp_res.global_moran.std_error,
+            "z_score": sp_res.global_moran.z_score,
+            "p_value_normal": sp_res.global_moran.p_value_normal,
+            "p_value_permutation": sp_res.global_moran.p_value_permutation,
+            "fdr_alpha": sp_res.fdr_alpha,
+        }
+        diagnostics = {
+            "weight_scheme_used": sp_weights.scheme_used,
+            "s0": sp_weights.s0,
+            "island_units": list(sp_res.island_units),
+            "permutations": sp_res.global_moran.permutations,
+        }
+        limitations.extend(sp_res.warnings)
+
     else:
         raise ValueError(f"Unsupported method configuration: {type(cfg)!r}")
+
+    diagnostics["denominator_audit"] = denom_audit.model_dump(mode="json")
+    limitations.extend(denom_audit.warnings)
 
     clean_spec = _sanitize_jcs(spec.model_dump(mode="json"))
     clean_estimates = _sanitize_jcs(estimates)

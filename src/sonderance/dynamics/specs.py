@@ -50,6 +50,12 @@ class DatasetValidationError(ValueError):
     """Raised when a quantitative panel fails measurement, denominator, or EDTF validation."""
 
 
+class DenominatorMismatchError(DatasetValidationError):
+    """Raised when a panel contains unbridged Census boundary/FIPS regime mixes or
+    unharmonized racial-category denominator discontinuities under strict validation.
+    """
+
+
 class MissingnessRegime(StrEnum):
     """Rubin (1976) missing-data mechanism taxonomy."""
 
@@ -177,6 +183,17 @@ class CallawaySantAnnaDidConfig(FrozenSpecModel):
     anticipation_periods: int = Field(default=0, ge=0)
     bootstrap_iterations: int = Field(default=299, ge=50, le=5000)
     institutional_mechanism: str | None = None
+    honest_did_restriction: Literal["relative_magnitudes", "smoothness"] = "relative_magnitudes"
+    honest_did_m_grid: tuple[float, ...] = (0.0, 0.25, 0.5, 1.0, 1.5, 2.0)
+
+    @model_validator(mode="after")
+    def validate_honest_did_grid(self) -> CallawaySantAnnaDidConfig:
+        if not self.honest_did_m_grid:
+            raise ValueError("honest_did_m_grid cannot be empty.")
+        for m in self.honest_did_m_grid:
+            if not math.isfinite(m) or m < 0.0:
+                raise ValueError(f"honest_did_m_grid values must be finite and >= 0, got {m}.")
+        return self
 
 
 class SyntheticDidConfig(FrozenSpecModel):
@@ -192,6 +209,31 @@ class SyntheticDidConfig(FrozenSpecModel):
     institutional_mechanism: str | None = None
 
 
+class SpatialMoranConfig(FrozenSpecModel):
+    """Global Moran's I and Anselin (1995) Local Moran's I_i (LISA) spatial residual diagnostics."""
+
+    method: Literal["spatial_moran"] = "spatial_moran"
+    unit_col: str = "unit_id"
+    value_col: str = "value"
+    weight_scheme: Literal[
+        "knn",
+        "inverse_distance",
+        "distance_band",
+        "geojson_queen",
+        "geojson_rook",
+        "neighbors_col",
+    ] = "knn"
+    latitude_col: str = "latitude"
+    longitude_col: str = "longitude"
+    geojson_col: str = "geojson_geometry"
+    neighbors_col: str = "neighbors"
+    k_neighbors: int = Field(default=4, ge=1, le=50)
+    max_distance_km: float | None = Field(default=None, gt=0.0)
+    inverse_distance_power: float = Field(default=1.0, gt=0.0, le=4.0)
+    permutations: int = Field(default=999, ge=99, le=5000)
+    fdr_alpha: float = Field(default=0.05, gt=0.0, lt=1.0)
+
+
 MethodSpec = Annotated[
     EBShrinkageConfig
     | MSECaptureRecaptureConfig
@@ -199,7 +241,8 @@ MethodSpec = Annotated[
     | PeltBreaksConfig
     | HawkesContagionConfig
     | CallawaySantAnnaDidConfig
-    | SyntheticDidConfig,
+    | SyntheticDidConfig
+    | SpatialMoranConfig,
     Field(discriminator="method"),
 ]
 
@@ -218,6 +261,9 @@ class AnalyticalSpec(FrozenSpecModel):
     identification_assumptions: tuple[str, ...] = ()
     method_config: MethodSpec
     random_seed: int = 42
+    strict_denominator_guard: bool = False
+    boundary_harmonized: bool = False
+    denominator_harmonized: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -429,12 +475,21 @@ def validate_analytical_spec(
     # 6. Epistemic Rung Coherence Guard: Descriptive methods cannot claim Rung 4 Causal status
     if (
         spec.epistemic_rung == AnalyticalEpistemicRung.RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL
-        and spec.method_config.method in {"eb_shrinkage", "mse_capture_recapture", "pelt_breaks"}
+        and spec.method_config.method
+        in {"eb_shrinkage", "mse_capture_recapture", "pelt_breaks", "spatial_moran"}
     ):
         raise ProhibitedEstimandError(
             f"EPISTEMIC_LADDER_VIOLATION: Descriptive/measurement method "
             f"{spec.method_config.method!r} cannot claim RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL."
         )
+
+    # 7. Spatial Moran / LISA Anti-Stigma Granularity Guard (Lum & Isaac 2016):
+    # Spatial cluster diagnostics run strictly at county, state, or regional aggregate ecological
+    # jurisdictions for residual dependence testing, never sub-municipal neighborhood targeting.
+    if isinstance(spec.method_config, SpatialMoranConfig):
+        from sonderance.dynamics.spatial_diagnostics import assert_aggregate_spatial_scope
+
+        assert_aggregate_spatial_scope(effective_unit, spec.target_inferential_level)
 
     return spec
 
@@ -463,6 +518,9 @@ def register_statistical_dataset(
     known_measurement_breaks: list[dict[str, Any]] | None = None,
     population_cols: Sequence[str] | None = None,
     count_cols: Sequence[str] | None = None,
+    boundary_harmonized: bool = False,
+    denominator_harmonized: bool = False,
+    strict_denominator_guard: bool = False,
     is_synthetic: bool = False,
     source_uri: str | None = None,
     dataset_id: uuid.UUID | None = None,
@@ -570,6 +628,37 @@ def register_statistical_dataset(
                     f"Row {idx} count {ccol}={cval!r} must be non-negative (>= 0) and finite."
                 )
 
+    # 4B. Census boundary/FIPS & racial-taxonomy denominator-consistency guard
+    from sonderance.dynamics.spatial_diagnostics import audit_denominator_consistency
+
+    effective_breaks: list[dict[str, Any]] = list(known_measurement_breaks or [])
+    denom_audit = audit_denominator_consistency(
+        rows,
+        denominator_methodology=denominator_methodology,
+        temporal_coverage_edtf=temporal_coverage_edtf,
+        known_measurement_breaks=effective_breaks,
+        population_cols=effective_pop_cols if effective_pop_cols else None,
+        boundary_harmonized=boundary_harmonized
+        or (modality_str == SourceModality.CENSUS_HARMONIZED_PANEL.value),
+        denominator_harmonized=denominator_harmonized
+        or (modality_str == SourceModality.CENSUS_HARMONIZED_PANEL.value),
+        strict=strict_denominator_guard,
+    )
+    if denom_audit.has_corrupted_fips_mix:
+        raise DenominatorMismatchError("; ".join(denom_audit.warnings))
+    if not denom_audit.is_consistent:
+        for iss in denom_audit.issues:
+            effective_breaks.append(
+                {
+                    "auto_audit_warning": True,
+                    "code": iss.code.value,
+                    "severity": iss.severity,
+                    "affected_years": list(iss.affected_years),
+                    "affected_units": list(iss.affected_units),
+                    "description": iss.message,
+                }
+            )
+
     # 5. Write deterministic Zstd Parquet frame into CAS
     pq_sha256, pq_relpath, pq_schema = cas.put_parquet_rows(rows)
 
@@ -593,7 +682,7 @@ def register_statistical_dataset(
         geographic_scope=geographic_scope,
         source_modality=modality_str,
         missingness_regime=regime_str,
-        known_measurement_breaks_json=list(known_measurement_breaks or []),
+        known_measurement_breaks_json=effective_breaks,
         license_uri=license_uri,
         parquet_sha256=pq_sha256,
         parquet_cas_relpath=pq_relpath,
