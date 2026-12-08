@@ -5,6 +5,19 @@ Denominator-Mismatch Guards, and Gated Probabilistic Forecasting.
 
 from __future__ import annotations
 
+from sonderance.dynamics.catalog_analyses import (
+    ANALYSIS_KEY_CATALOG_HRDAG_MSE,
+    ANALYSIS_KEY_NY_EB_2024,
+    ANALYSIS_KEY_NY_MORAN_2024,
+    ANALYSIS_KEY_NYC_MANSKI_2019_2024,
+    ANALYSIS_KEY_NYC_PELT_2019_2025,
+    CATALOG_ANALYSIS_KEYS,
+    MSE_CATALOG_CHANNELS,
+    NY_62_COUNTY_CONTIGUITY_ADJACENCY,
+    NYC_FIVE_BOROUGH_FIPS,
+    CatalogAnalysisMaterializationReport,
+    materialize_catalog_analytical_runs,
+)
 from sonderance.dynamics.causal import (
     CallawaySantAnnaResult,
     CinelliHazlettResult,
@@ -122,13 +135,20 @@ from sonderance.dynamics.specs import (
 )
 
 __all__ = [
+    "ANALYSIS_KEY_CATALOG_HRDAG_MSE",
+    "ANALYSIS_KEY_NY_EB_2024",
+    "ANALYSIS_KEY_NY_MORAN_2024",
+    "ANALYSIS_KEY_NYC_MANSKI_2019_2024",
+    "ANALYSIS_KEY_NYC_PELT_2019_2025",
     "AnalyticalSpec",
     "AttributedStructuralBreak",
     "BreakClassification",
+    "CATALOG_ANALYSIS_KEYS",
     "CT_LEGACY_COUNTY_FIPS",
     "CT_POST2022_PLANNING_REGION_FIPS",
     "CallawaySantAnnaDidConfig",
     "CallawaySantAnnaResult",
+    "CatalogAnalysisMaterializationReport",
     "CinelliHazlettResult",
     "CohortTimeATT",
     "DEFAULT_ADMIN_MEASUREMENT_BREAKS",
@@ -160,8 +180,9 @@ __all__ = [
     "LinearTrendGLM",
     "LisaClusterKind",
     "LisaUnitResult",
-    "MSEResult",
+    "MSE_CATALOG_CHANNELS",
     "MSECaptureRecaptureConfig",
+    "MSEResult",
     "MSEUnidentifiableSparsityError",
     "ManskiBoundsConfig",
     "ManskiForecastFallbackBound",
@@ -169,6 +190,8 @@ __all__ = [
     "ManskiTreatmentBoundsResult",
     "MethodSpec",
     "MissingnessRegime",
+    "NY_62_COUNTY_CONTIGUITY_ADJACENCY",
+    "NYC_FIVE_BOROUGH_FIPS",
     "PeltBreaksConfig",
     "PoissonExposureDevianceCost",
     "ProhibitedEstimandError",
@@ -212,6 +235,7 @@ __all__ = [
     "local_morans_lisa",
     "manski_missing_data_bounds",
     "manski_treatment_bounds",
+    "materialize_catalog_analytical_runs",
     "register_forecast_request",
     "register_statistical_dataset",
     "rosenbaum_gamma_sensitivity",
