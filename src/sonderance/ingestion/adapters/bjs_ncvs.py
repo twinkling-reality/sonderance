@@ -17,6 +17,9 @@ from sonderance.ingestion.adapters.base import (
     SlidingWindowRateLimiter,
     persist_source_artifact,
 )
+from sonderance.ingestion.adapters.fbi_cde import (
+    build_dual_modality_fbi_ncvs_comparison_dataset,
+)
 from sonderance.ingestion.security import assert_domain_permitted
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.edtf import parse_edtf
@@ -24,6 +27,17 @@ from sonderance.kernel.epistemic import RiskTier
 from sonderance.kernel.ids import ArkObjectKind, canonical_json_bytes, mint_ark, new_uuid7
 from sonderance.kernel.lineage import add_lineage_dependency, register_lineage_node
 from sonderance.kernel.models import StatisticalDataset
+
+__all__ = [
+    "BjsNcvsAdapter",
+    "KNOWN_NCVS_MEASUREMENT_BREAKS",
+    "NCVS_PARQUET_SCHEMA",
+    "NcvsValidationError",
+    "build_dual_modality_fbi_ncvs_comparison_dataset",
+    "compute_weighted_nonreporting_summary",
+    "parse_ncvs_notify",
+    "validate_and_normalize_ncvs_row",
+]
 
 
 class NcvsValidationError(ValueError):

@@ -36,7 +36,19 @@ class Settings(BaseSettings):
     # Rate limits for outbound archival adapters (requests per minute)
     loc_max_rpm: int = 15
     wikidata_max_rpm: int = 30
+    nara_max_rpm: int = 10
+    courtlistener_max_rpm: int = 4
+    census_max_rpm: int = 20
+    fbi_cde_max_rpm: int = 15
     http_timeout_seconds: float = 15.0
+    cors_origins: tuple[str, ...] = (
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    )
     user_agent: str = (
         "SonderancePublicResearchPlatform/0.1 "
         "(https://github.com/twinkling-reality/sonderance; research-integrity)"

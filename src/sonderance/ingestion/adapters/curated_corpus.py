@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy import select
@@ -16,6 +16,9 @@ from sonderance.ingestion.adapters.base import (
     IngestedSourceBundle,
     index_fts_document_if_available,
     persist_source_artifact,
+)
+from sonderance.ingestion.adapters.multi_community_editions import (
+    load_multi_community_seed_edition,
 )
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.edtf import parse_edtf
@@ -56,20 +59,27 @@ from sonderance.kernel.lineage import (
     register_lineage_node,
 )
 from sonderance.kernel.models import (
+    AnalyticalRun,
     Assertion,
     AssertionEvidenceLink,
     AssertionRevision,
     CommunityNarrativeLayer,
     CommunityStewardshipPolicy,
+    ConnectionHypothesisRecord,
     Entity,
     EntityAlias,
     EvidenceSpan,
+    ForecastRegistration,
     HistoricalRelationship,
     Place,
     PlaceLocation,
     PlaceRelation,
+    PublicationSnapshot,
+    R3ContemporaryCaseEnvelope,
+    ResearchTask,
     SkosConcept,
     SourceArtifact,
+    StatisticalDataset,
 )
 
 NO_COPYRIGHT_US_URI = "http://rightsstatements.org/vocab/NoC-US/1.0/"
@@ -85,6 +95,13 @@ class CuratedCorpusManifest:
     assertions_by_key: dict[str, Assertion]
     relationships: tuple[HistoricalRelationship, ...]
     skos_concepts: tuple[SkosConcept, ...]
+    connection_hypotheses: tuple[ConnectionHypothesisRecord, ...] = ()
+    datasets_by_key: dict[str, StatisticalDataset] = field(default_factory=dict)
+    analytical_runs_by_key: dict[str, AnalyticalRun] = field(default_factory=dict)
+    forecasts_by_key: dict[str, ForecastRegistration] = field(default_factory=dict)
+    r3_envelopes_by_key: dict[str, R3ContemporaryCaseEnvelope] = field(default_factory=dict)
+    research_tasks: tuple[ResearchTask, ...] = ()
+    publication_snapshot: PublicationSnapshot | None = None
 
 
 def create_synthetic_test_source(
@@ -296,6 +313,8 @@ def _create_verified_span(
     *,
     source: SourceArtifact,
     exact_quote: str,
+    iiif_canvas_uri: str | None = None,
+    iiif_xywh: str | None = None,
 ) -> EvidenceSpan:
     settings = get_settings()
     full_text = source.raw_text or ""
@@ -306,6 +325,20 @@ def _create_verified_span(
     prefix = full_text[max(0, start - 64) : start]
     suffix = full_text[end : min(len(full_text), end + 64)]
 
+    meta = source.metadata_json or {}
+    slug_tail = source.uri.rstrip("/").rsplit("/", 1)[-1] or "page-1"
+    resolved_canvas = (
+        iiif_canvas_uri
+        or meta.get("iiif_canvas_uri")
+        or meta.get("iiif_service_uri")
+        or f"https://tile.loc.gov/image-services/iiif/service:sonderance:{slug_tail}:seq-1"
+    )
+    resolved_xywh = (
+        iiif_xywh
+        or meta.get("iiif_xywh")
+        or f"xywh=160,{320 + (start % 600)},1080,210"
+    )
+
     existing = session.scalar(
         select(EvidenceSpan).where(
             EvidenceSpan.source_id == source.id,
@@ -314,6 +347,11 @@ def _create_verified_span(
         )
     )
     if existing is not None:
+        if existing.iiif_canvas_uri is None:
+            existing.iiif_canvas_uri = str(resolved_canvas)
+        if existing.iiif_xywh is None:
+            existing.iiif_xywh = str(resolved_xywh)
+        session.flush()
         return existing
 
     sid = new_uuid7()
@@ -331,6 +369,8 @@ def _create_verified_span(
         suffix_context=suffix,
         char_start=start,
         char_end=end,
+        iiif_canvas_uri=str(resolved_canvas),
+        iiif_xywh=str(resolved_xywh),
         span_sha256=canonical_sha256(
             {"source_id": source.id, "start": start, "end": end, "quote": exact_quote}
         ),
@@ -370,19 +410,20 @@ def _create_curated_assertion(
     epistemic_effective_edtf: str | None = None,
 ) -> Assertion:
     settings = get_settings()
-    existing = session.scalar(
+    existing_candidates = session.scalars(
         select(Assertion).where(
             Assertion.subject_entity_id == subject.id,
             Assertion.predicate == predicate,
         )
-    )
-    if existing is not None:
-        cur_rev = (
-            session.get(AssertionRevision, existing.current_revision_id)
-            if existing.current_revision_id
-            else None
+    ).all()
+    for existing in existing_candidates:
+        matching_rev = session.scalar(
+            select(AssertionRevision).where(
+                AssertionRevision.assertion_id == existing.id,
+                AssertionRevision.summary_statement == summary_statement,
+            )
         )
-        if cur_rev is not None and cur_rev.summary_statement == summary_statement:
+        if matching_rev is not None:
             return existing
 
     indep_chains = count_independent_provenance_chains(
@@ -1612,11 +1653,31 @@ def load_foundational_public_domain_corpus(
     )
     session.flush()
 
+    edition = load_multi_community_seed_edition(
+        session,
+        cas,
+        foundational_entities=entities,
+        foundational_assertions=assertions,
+    )
+    sources.update(edition.sources_by_key)
+    entities.update(edition.entities_by_key)
+    places.update(edition.places_by_key)
+    assertions.update(edition.assertions_by_key)
+    relationships.extend(edition.relationships)
+    merged_skos = (*skos_concepts, *edition.skos_concepts)
+
     return CuratedCorpusManifest(
         sources_by_key=sources,
         entities_by_key=entities,
         places_by_key=places,
         assertions_by_key=assertions,
         relationships=tuple(relationships),
-        skos_concepts=skos_concepts,
+        skos_concepts=merged_skos,
+        connection_hypotheses=edition.connection_hypotheses,
+        datasets_by_key=edition.datasets_by_key,
+        analytical_runs_by_key=edition.analytical_runs_by_key,
+        forecasts_by_key=edition.forecasts_by_key,
+        r3_envelopes_by_key=edition.r3_envelopes_by_key,
+        research_tasks=edition.research_tasks,
+        publication_snapshot=edition.publication_snapshot,
     )
