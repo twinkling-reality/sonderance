@@ -75,15 +75,33 @@ from sonderance.understanding.static_viewer import STATIC_VIEWER_REQUIRED_FILES
 
 
 def test_adversarial_security_and_ethical_invariants(tmp_path: Path) -> None:
-    # 1. Production-mode synthetic leakage block
+    # 1. Production/staging fail-closed RBAC + synthetic leakage block
     prod_like_settings = Settings(
         env="staging",
         database_url=f"sqlite:///{tmp_path / 'sec.sqlite'}",
         cas_dir=tmp_path / "cas",
         allow_synthetic_records=False,
+        admin_api_tokens=("adversarial-sec-admin-token",),
     )
     app = create_app(prod_like_settings)
-    client = TestClient(app)
+
+    # Unauthenticated mutation must fail closed with 401 in staging/production
+    anon_client = TestClient(app)
+    anon_attempt = anon_client.post(
+        "/api/v1/sources",
+        json={
+            "uri": "https://www.loc.gov/item/unauth-attempt/",
+            "title": "Unauthenticated Write Attempt",
+        },
+    )
+    assert anon_attempt.status_code == 401
+    assert anon_attempt.json()["error"]["code"] == "AUTHENTICATION_REQUIRED"
+
+    # Even authenticated operators remain strictly bound by all constitutional invariants
+    client = TestClient(
+        app,
+        headers={"Authorization": "Bearer adversarial-sec-admin-token"},
+    )
 
     syn_attempt = client.post(
         "/api/v1/sources",

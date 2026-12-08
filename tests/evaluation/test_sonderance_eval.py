@@ -84,6 +84,9 @@ def test_sonderance_eval_suite_meets_all_scientific_gates() -> None:
     assert ci_pres["static_viewer_manifest_and_rocrate_verified"] is True
     assert ci_pres["static_viewer_canary_leak_count"] == 0
     assert ci_pres["static_viewer_external_cdn_count"] == 0
+    # Production RBAC/security headers and verified backup/restore gates
+    assert ci_pres["production_rbac_and_security_headers_verified"] is True
+    assert ci_pres["verified_backup_and_restore_roundtrip_ok"] is True
 
 
 def test_ring0_kernel_ast_zero_outer_module_imports() -> None:
@@ -101,6 +104,7 @@ def test_ring0_kernel_ast_zero_outer_module_imports() -> None:
         "dynamics",
         "evaluation",
         "ingestion",
+        "ops",
         "understanding",
         "worker",
     }

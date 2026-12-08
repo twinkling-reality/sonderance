@@ -5,9 +5,10 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -20,7 +21,14 @@ from sonderance.api.deps import (
     get_cas,
     get_container,
     get_db_session,
+    get_request_principal,
     register_exception_handlers,
+)
+from sonderance.api.observability import (
+    PROMETHEUS_CONTENT_TYPE,
+    MetricsRegistry,
+    ObservabilityMiddleware,
+    run_deep_readiness_check,
 )
 from sonderance.api.schemas import (
     AdjudicateContributionRequest,
@@ -49,6 +57,15 @@ from sonderance.api.schemas import (
     UpsertCaseProfileRequest,
     UpsertR3CaseRequest,
 )
+from sonderance.api.security import (
+    AuthenticatedPrincipal,
+    InMemoryRateLimiter,
+    ProductionSecurityMiddleware,
+    build_orcid_authorize_url,
+    clear_session_cookie,
+    exchange_orcid_callback_code,
+    set_session_cookie,
+)
 from sonderance.community import (
     adjudicate_and_incorporate_contribution,
     get_assertion_revision,
@@ -61,6 +78,7 @@ from sonderance.community import (
     upsert_r3_contemporary_case,
     verify_governance_audit_chain,
 )
+from sonderance.community.attestation import StewardAttestationError
 from sonderance.config import Settings, get_settings
 from sonderance.discovery import (
     AllenFilterMode,
@@ -252,6 +270,7 @@ def create_app(
     settings: Settings | None = None,
     *,
     auto_create_schema: bool = True,
+    orcid_http_client: httpx.Client | None = None,
 ) -> FastAPI:
     """Instantiate the Sonderance FastAPI v1 modular-monolith backend."""
     cfg = settings or get_settings()
@@ -262,6 +281,8 @@ def create_app(
         init_postgres_search_if_postgresql(engine)
     session_factory = build_session_factory(engine)
     cas = ContentAddressedStore(cfg.cas_dir)
+    metrics = MetricsRegistry()
+    rate_limiter = InMemoryRateLimiter()
 
     app = FastAPI(
         title="Sonderance Public Historical Intelligence & Societal Dynamics API",
@@ -271,30 +292,58 @@ def create_app(
             "partial-identification econometrics, and polycentric community stewardship."
         ),
     )
+    # Middleware order (Starlette wraps LIFO: last added is outermost):
+    # 1. ProductionSecurityMiddleware (innermost): body cap, rate limit, RBAC, security headers
+    # 2. ObservabilityMiddleware (middle): X-Request-ID, Prometheus metrics, JSON access logs
+    # 3. CORSMiddleware (outermost): preflight OPTIONS and browser CORS headers on all responses
+    app.add_middleware(
+        ProductionSecurityMiddleware,
+        settings=cfg,
+        rate_limiter=rate_limiter,
+        metrics=metrics,
+    )
+    app.add_middleware(
+        ObservabilityMiddleware,
+        settings=cfg,
+        metrics=metrics,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(cfg.cors_origins),
-        allow_credentials=False,
+        allow_credentials="*" not in cfg.cors_origins,
         allow_methods=["GET", "HEAD", "POST", "OPTIONS"],
         allow_headers=[
             "*",
+            "Authorization",
             "Content-Type",
+            "X-Request-ID",
             "X-Steward-Communities",
             "X-Steward-Roles",
             "X-Acknowledge-Trauma-Gate",
         ],
-        expose_headers=["ETag", "Link", "Vary"],
+        expose_headers=[
+            "ETag",
+            "Link",
+            "Vary",
+            "X-Request-ID",
+            "X-RateLimit-Limit",
+            "X-RateLimit-Remaining",
+            "X-RateLimit-Reset",
+            "Retry-After",
+        ],
     )
     app.state.container = AppStateContainer(
         settings=cfg,
         engine=engine,
         session_factory=session_factory,
         cas=cas,
+        metrics=metrics,
+        rate_limiter=rate_limiter,
     )
     register_exception_handlers(app)
 
     # -----------------------------------------------------------------------
-    # 1. Operational & Readiness
+    # 1. Operational, Readiness, Metrics & Authentication
     # -----------------------------------------------------------------------
     @app.get("/api/v1/health")
     def health_check(container: AppStateContainer = Depends(get_container)) -> dict[str, Any]:
@@ -302,12 +351,143 @@ def create_app(
             "status": "ok",
             "version": __version__,
             "env": container.settings.env,
+            "auth_mode": container.settings.effective_auth_mode,
             "edition_tag": container.settings.edition_tag,
             "database_dialect": container.engine.dialect.name,
             "llm_provider": container.settings.llm_provider,
             "zero_llm_read_path": True,
             "allow_synthetic_records": container.settings.allow_synthetic_records,
         }
+
+    @app.get("/api/v1/ready")
+    def readiness_check(container: AppStateContainer = Depends(get_container)) -> JSONResponse:
+        is_ready, payload = run_deep_readiness_check(container.engine, container.cas)
+        return JSONResponse(
+            status_code=200 if is_ready else 503,
+            content=payload,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.get("/api/v1/metrics", response_class=PlainTextResponse)
+    def prometheus_metrics(container: AppStateContainer = Depends(get_container)) -> PlainTextResponse:
+        if not container.settings.metrics_enabled:
+            raise HTTPException(status_code=404, detail="Metrics endpoint is disabled.")
+        return PlainTextResponse(
+            content=container.metrics.render_prometheus_text(),
+            media_type=PROMETHEUS_CONTENT_TYPE,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.get("/api/v1/auth/me")
+    def auth_me(
+        principal: AuthenticatedPrincipal = Depends(get_request_principal),
+        container: AppStateContainer = Depends(get_container),
+    ) -> dict[str, Any]:
+        cfg_cur = container.settings
+        return {
+            **principal.to_dict(),
+            "effective_auth_mode": cfg_cur.effective_auth_mode,
+            "orcid_oauth_configured": bool(
+                (cfg_cur.orcid_client_id or "").strip()
+                and (cfg_cur.orcid_redirect_uri or "").strip()
+                and (cfg_cur.session_signing_secret or "").strip()
+            ),
+        }
+
+    @app.get("/api/v1/auth/orcid/login")
+    def auth_orcid_login(container: AppStateContainer = Depends(get_container)) -> JSONResponse:
+        try:
+            authorize_url, state = build_orcid_authorize_url(container.settings)
+        except ValueError as exc:
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "error": {
+                        "code": "ORCID_OAUTH_NOT_CONFIGURED",
+                        "message": str(exc),
+                    }
+                },
+                headers={"Cache-Control": "no-store"},
+            )
+        return JSONResponse(
+            status_code=200,
+            content={
+                "authorize_url": authorize_url,
+                "state": state,
+            },
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.get("/api/v1/auth/orcid/callback")
+    def auth_orcid_callback(
+        code: str = Query(..., min_length=1),
+        state: str = Query(..., min_length=1),
+        session: Session = Depends(get_db_session),
+        container: AppStateContainer = Depends(get_container),
+    ) -> JSONResponse:
+        try:
+            principal, signed_token = exchange_orcid_callback_code(
+                session,
+                container.settings,
+                code=code,
+                state=state,
+                http_client=orcid_http_client,
+            )
+        except ValueError as exc:
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "error": {
+                        "code": "ORCID_OAUTH_NOT_CONFIGURED",
+                        "message": str(exc),
+                    }
+                },
+                headers={"Cache-Control": "no-store"},
+            )
+        except PermissionError as exc:
+            return JSONResponse(
+                status_code=403,
+                content={
+                    "error": {
+                        "code": "ORCID_AUTH_DENIED",
+                        "message": str(exc),
+                    }
+                },
+                headers={"Cache-Control": "no-store"},
+            )
+        except StewardAttestationError as exc:
+            return JSONResponse(
+                status_code=401,
+                content={
+                    "error": {
+                        "code": "ORCID_EXCHANGE_FAILED",
+                        "message": str(exc),
+                    }
+                },
+                headers={"Cache-Control": "no-store"},
+            )
+
+        resp = JSONResponse(
+            status_code=200,
+            content={
+                "authenticated": True,
+                "principal": principal.to_dict(),
+                "session_token": signed_token,
+            },
+            headers={"Cache-Control": "no-store"},
+        )
+        set_session_cookie(resp, signed_token, container.settings)
+        return resp
+
+    @app.post("/api/v1/auth/logout")
+    def auth_logout(container: AppStateContainer = Depends(get_container)) -> JSONResponse:
+        resp = JSONResponse(
+            status_code=200,
+            content={"authenticated": False, "logged_out": True},
+            headers={"Cache-Control": "no-store"},
+        )
+        clear_session_cookie(resp, container.settings)
+        return resp
 
     # -----------------------------------------------------------------------
     # 2. Sources, Curated Seed & Candidate Extraction

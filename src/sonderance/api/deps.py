@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exception_handlers import request_validation_exception_handler
@@ -12,6 +12,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from sonderance.api.observability import MetricsRegistry
+from sonderance.api.security import AccessRole, AuthenticatedPrincipal, InMemoryRateLimiter
 from sonderance.community.attestation import (
     OrcidValidationError,
     StewardAttestationError,
@@ -51,6 +53,8 @@ class AppStateContainer:
     engine: Engine
     session_factory: sessionmaker[Session]
     cas: ContentAddressedStore
+    metrics: MetricsRegistry = field(default_factory=MetricsRegistry)
+    rate_limiter: InMemoryRateLimiter = field(default_factory=InMemoryRateLimiter)
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +62,18 @@ class CallerStewardshipContext:
     communities: frozenset[str]
     roles: frozenset[str]
     acknowledged_trauma_gate: bool
+
+
+def get_request_principal(request: Request) -> AuthenticatedPrincipal:
+    """Return the verified request principal attached by ProductionSecurityMiddleware."""
+    principal = getattr(request.state, "principal", None)
+    if isinstance(principal, AuthenticatedPrincipal):
+        return principal
+    return AuthenticatedPrincipal(
+        actor_id="anonymous",
+        role=AccessRole.PUBLIC_READER,
+        auth_method="anonymous",
+    )
 
 
 def get_container(request: Request) -> AppStateContainer:

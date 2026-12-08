@@ -30,8 +30,10 @@ from typing import Any
 
 import httpx
 import numpy as np
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 
+from sonderance.api.app import create_app
 from sonderance.community import (
     ContributionType,
     GovernanceAttestationAction,
@@ -126,6 +128,11 @@ from sonderance.kernel.models import (
     R3ContemporaryCaseEnvelope,
     SpatialCrosswalk,
     StatisticalDataset,
+)
+from sonderance.ops import (
+    create_verified_backup,
+    restore_verified_backup,
+    verify_backup_bundle,
 )
 from sonderance.understanding import (
     DeterministicUnderstandingCompiler,
@@ -1366,6 +1373,83 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                     ):
                         static_external_cdn_leaks += 1
 
+        # 3E. Production Enforced RBAC, Hardened Security Headers & Prometheus Metrics Gate
+        sec_db_path = tmp_path / "eval_prod_sec.sqlite"
+        sec_cas_dir = tmp_path / "eval_prod_sec_cas"
+        sec_cas_dir.mkdir(parents=True, exist_ok=True)
+        sec_settings = Settings(
+            env="production",
+            database_url=f"sqlite:///{sec_db_path}",
+            cas_dir=sec_cas_dir,
+            allow_synthetic_records=False,
+            auth_mode="enforced",
+            admin_api_tokens=("eval-admin-token-001",),
+            steward_api_tokens=("eval-steward-token-001",),
+            session_signing_secret="sonderance-eval-signing-secret-0123456789abcdef",
+        )
+        sec_app = create_app(sec_settings)
+        with TestClient(sec_app) as sec_client:
+            r_ready = sec_client.get("/api/v1/ready")
+            r_unauth_write = sec_client.post(
+                "/api/v1/community/contributions",
+                json={
+                    "contribution_type": "CORRECTION_REQUEST",
+                    "contributor_id": "eval_anon",
+                    "payload": {"note": "must fail"},
+                },
+            )
+            r_steward_metrics = sec_client.get(
+                "/api/v1/metrics",
+                headers={"Authorization": "Bearer eval-steward-token-001"},
+            )
+            r_admin_metrics = sec_client.get(
+                "/api/v1/metrics",
+                headers={"Authorization": "Bearer eval-admin-token-001"},
+            )
+            production_rbac_and_security_headers_verified = (
+                r_ready.status_code == 200
+                and r_ready.json().get("ready") is True
+                and r_ready.headers.get("X-Content-Type-Options") == "nosniff"
+                and r_ready.headers.get("X-Frame-Options") == "DENY"
+                and "Strict-Transport-Security" in r_ready.headers
+                and "X-Request-ID" in r_ready.headers
+                and r_unauth_write.status_code == 401
+                and r_steward_metrics.status_code == 403
+                and r_admin_metrics.status_code == 200
+                and "sonderance_http_requests_total" in r_admin_metrics.text
+            )
+        sec_app.state.container.engine.dispose()
+
+        # 3F. Cryptographically Verified Database + CAS Backup/Restore & Bit-Rot Detection Gate
+        backup_dir = tmp_path / "eval_backup_bundle"
+        restored_db = tmp_path / "eval_restored.sqlite"
+        restored_cas = tmp_path / "eval_restored_cas"
+        backup_manifest = create_verified_backup(
+            database_url=settings.database_url,
+            cas_dir=cas_dir,
+            output_dir=backup_dir,
+            edition_tag="2026.12-eval",
+        )
+        backup_verify = verify_backup_bundle(backup_dir)
+        backup_restore = restore_verified_backup(
+            backup_dir,
+            target_sqlite_path=restored_db,
+            target_cas_dir=restored_cas,
+        )
+        # Flip 1 byte in database.sqlite to verify bit-rot rejection
+        tampered_dump = backup_dir / backup_manifest.database_dump_filename
+        tampered_bytes = bytearray(tampered_dump.read_bytes())
+        tampered_bytes[-1] ^= 0xFF
+        tampered_dump.write_bytes(bytes(tampered_bytes))
+        tampered_verify = verify_backup_bundle(backup_dir)
+        verified_backup_and_restore_roundtrip_ok = (
+            backup_verify.is_valid
+            and backup_manifest.cas_blob_count > 0
+            and backup_restore.restored_cas_blobs == backup_manifest.cas_blob_count
+            and backup_restore.verified_table_row_counts == backup_manifest.table_row_counts
+            and not tampered_verify.is_valid
+        )
+
         elapsed_s = time.perf_counter() - t0
 
         return {
@@ -1463,5 +1547,11 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 "static_viewer_manifest_and_rocrate_verified": static_viewer_manifest_and_rocrate_ok,
                 "static_viewer_canary_leak_count": static_canary_leaks,
                 "static_viewer_external_cdn_count": static_external_cdn_leaks,
+                "production_rbac_and_security_headers_verified": (
+                    production_rbac_and_security_headers_verified
+                ),
+                "verified_backup_and_restore_roundtrip_ok": (
+                    verified_backup_and_restore_roundtrip_ok
+                ),
             },
         }
