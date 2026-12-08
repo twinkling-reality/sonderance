@@ -27,11 +27,29 @@ class Settings(BaseSettings):
     ark_shoulder: str = "sond"
     edition_tag: str = "2026.12"
 
+    # Public persistent base URL used for FAIR Signposting Link headers and ARK landing sheets
+    public_base_url: str = "https://sonderance.org"
+
     # Anti-contamination safety switch: strictly forbidden in production
     allow_synthetic_records: bool = True
 
-    # Read path works deterministically with 'none'
+    # Governance cryptographic attestation gate (Ed25519 / ORCID steward signatures)
+    require_steward_attestation: bool = False
+    orcid_api_base_url: str = "https://pub.orcid.org/v3.0"
+    orcid_oauth_token_url: str = "https://orcid.org/oauth/token"
+    orcid_client_id: str | None = None
+    orcid_client_secret: str | None = None
+
+    # Read path works deterministically with 'none'; optional Ring 2 adapters remain behind KernelPlanVerifier & DRAFT_QUARANTINE
     llm_provider: str = "none"
+    llm_api_base_url: str = "https://api.openai.com/v1"
+    llm_api_key: str | None = None
+    llm_model_name: str = "gpt-4o-2024-08-06"
+    anthropic_api_base_url: str = "https://api.anthropic.com/v1"
+    anthropic_api_key: str | None = None
+    anthropic_model_name: str = "claude-3-5-sonnet-20241022"
+    llm_timeout_seconds: float = 30.0
+    llm_fallback_to_deterministic: bool = True
 
     # Rate limits for outbound archival adapters (requests per minute)
     loc_max_rpm: int = 15

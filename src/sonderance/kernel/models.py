@@ -876,3 +876,143 @@ class DurableJob(Base):
     updated_at: Mapped[datetime] = mapped_column(
         PortableDateTime, nullable=False, default=utcnow
     )
+
+
+class SpatialCrosswalk(Base):
+    """Historical county, planning-region, and Indigenous treaty boundary crosswalk metadata."""
+
+    __tablename__ = "spatial_crosswalks"
+    __table_args__ = (
+        UniqueConstraint("slug", "version", name="uq_spatial_crosswalk_slug_ver"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
+    ark_id: Mapped[str] = mapped_column(String(180), unique=True, nullable=False, index=True)
+    slug: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    version: Mapped[str] = mapped_column(String(32), nullable=False)
+    title: Mapped[str] = mapped_column(String(256), nullable=False)
+    source_geography_regime: Mapped[str] = mapped_column(String(96), nullable=False, index=True)
+    target_geography_regime: Mapped[str] = mapped_column(String(96), nullable=False, index=True)
+    valid_edtf: Mapped[str] = mapped_column(String(64), nullable=False)
+    weighting_method: Mapped[str] = mapped_column(String(64), nullable=False)
+    methodology_note: Mapped[str] = mapped_column(Text, nullable=False)
+    source_uri: Mapped[str] = mapped_column(String(512), nullable=False)
+    license_uri: Mapped[str] = mapped_column(String(256), nullable=False)
+    geojson_features_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        PortableJSON, nullable=False, default=list
+    )
+    canonical_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(
+        PortableDateTime, nullable=False, default=utcnow
+    )
+
+
+class SpatialCrosswalkWeight(Base):
+    """Source-to-target areal or population interpolation weight row inside a SpatialCrosswalk."""
+
+    __tablename__ = "spatial_crosswalk_weights"
+    __table_args__ = (
+        UniqueConstraint(
+            "crosswalk_id",
+            "source_unit_code",
+            "target_unit_code",
+            name="uq_crosswalk_src_tgt",
+        ),
+        Index("ix_crosswalk_weights_xwalk", "crosswalk_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
+    crosswalk_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("spatial_crosswalks.id"), nullable=False
+    )
+    source_unit_code: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    source_unit_label: Mapped[str] = mapped_column(String(180), nullable=False)
+    target_unit_code: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    target_unit_label: Mapped[str] = mapped_column(String(180), nullable=False)
+    allocation_weight: Mapped[float] = mapped_column(Float, nullable=False)
+    overlap_area_sq_km: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+
+class StewardIdentity(Base):
+    """Registered contributor/reviewer identity with optional ORCID iD and Ed25519 public key."""
+
+    __tablename__ = "steward_identities"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
+    actor_id: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
+    display_label: Mapped[str] = mapped_column(String(180), nullable=False)
+    attestation_mode: Mapped[str] = mapped_column(
+        String(48), nullable=False
+    )  # ORCID_VERIFIED, PSEUDONYMOUS_STEWARD_KEY, INSTITUTIONAL_ROLE
+    orcid_id: Mapped[str | None] = mapped_column(
+        String(32), unique=True, nullable=True, index=True
+    )
+    orcid_verified_at: Mapped[datetime | None] = mapped_column(PortableDateTime, nullable=True)
+    ed25519_public_key_hex: Mapped[str] = mapped_column(
+        String(64), unique=True, nullable=False, index=True
+    )
+    communities_json: Mapped[list[str]] = mapped_column(
+        PortableJSON, nullable=False, default=list
+    )
+    roles_json: Mapped[list[str]] = mapped_column(PortableJSON, nullable=False, default=list)
+    affiliation_institution: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    key_fingerprint_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(PortableDateTime, nullable=True)
+    revocation_reason: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    registered_at: Mapped[datetime] = mapped_column(
+        PortableDateTime, nullable=False, default=utcnow
+    )
+
+
+class GovernanceAuditEvent(Base):
+    """Append-only SHA-256 hash-chained governance and cryptographic attestation audit log."""
+
+    __tablename__ = "governance_audit_events"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
+    sequence_number: Mapped[int] = mapped_column(Integer, unique=True, nullable=False, index=True)
+    event_type: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    actor_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    target_ark_id: Mapped[str | None] = mapped_column(String(180), nullable=True, index=True)
+    attestation_mode: Mapped[str] = mapped_column(String(48), nullable=False)
+    ed25519_signature_hex: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    signed_nonce: Mapped[str | None] = mapped_column(String(96), unique=True, nullable=True)
+    payload_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    event_metadata_json: Mapped[dict[str, Any]] = mapped_column(
+        PortableJSON, nullable=False, default=dict
+    )
+    prev_event_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    event_sha256: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    occurred_at: Mapped[datetime] = mapped_column(
+        PortableDateTime, nullable=False, default=utcnow
+    )
+
+
+class BatchIngestionCheckpoint(Base):
+    """Idempotent per-item checkpoint ledger for declarative batch collection manifests."""
+
+    __tablename__ = "batch_ingestion_checkpoints"
+    __table_args__ = (
+        UniqueConstraint(
+            "manifest_slug",
+            "manifest_version",
+            "item_key",
+            name="uq_manifest_item_checkpoint",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
+    manifest_slug: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    manifest_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    manifest_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    item_key: Mapped[str] = mapped_column(String(180), nullable=False)
+    item_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    minted_ark_id: Mapped[str | None] = mapped_column(String(180), nullable=True)
+    detail_json: Mapped[dict[str, Any]] = mapped_column(
+        PortableJSON, nullable=False, default=dict
+    )
+    processed_at: Mapped[datetime] = mapped_column(
+        PortableDateTime, nullable=False, default=utcnow
+    )
