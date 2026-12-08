@@ -35,6 +35,7 @@ class ArkObjectKind(StrEnum):
     ASSERTION = "asrt"
     RELATIONSHIP = "rel"
     HYPOTHESIS = "hyp"
+    CASE_PROFILE = "cp"
     DATASET = "ds"
     ANALYTICAL_RUN = "run"
     FORECAST = "fcst"

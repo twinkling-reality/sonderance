@@ -24,7 +24,7 @@ Expands Sonderance's foundational Public Domain corpus across:
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy import select
@@ -61,6 +61,19 @@ from sonderance.ingestion.adapters.fbi_cde import (
     build_dual_modality_fbi_ncvs_comparison_dataset,
 )
 from sonderance.kernel.cas import ContentAddressedStore
+from sonderance.kernel.case_taxonomy import (
+    CaptureChannel,
+    CaseFeatureVector,
+    FieldObservabilityStatus,
+    HarmAndMechanismCategory,
+    InstitutionalActorCategory,
+    LegalTrackPosture,
+    MediaSalienceTier,
+    MissingnessAndRedactionRegime,
+    ScaleAndScopeStratum,
+    SettingDomain,
+    upsert_case_classification_profile,
+)
 from sonderance.kernel.citations import create_publication_snapshot
 from sonderance.kernel.edtf import parse_edtf
 from sonderance.kernel.epistemic import (
@@ -102,6 +115,7 @@ from sonderance.kernel.models import (
     Assertion,
     AssertionEvidenceLink,
     AssertionRevision,
+    CaseClassificationProfile,
     CommunityNarrativeLayer,
     CommunityStewardshipPolicy,
     ConnectionHypothesisRecord,
@@ -177,6 +191,7 @@ class MultiCommunityEditionBundle:
     r3_envelopes_by_key: dict[str, R3ContemporaryCaseEnvelope]
     research_tasks: tuple[ResearchTask, ...]
     publication_snapshot: PublicationSnapshot
+    case_profiles_by_key: dict[str, CaseClassificationProfile] = field(default_factory=dict)
 
 
 def _ensure_policy(
@@ -3095,6 +3110,13 @@ def load_multi_community_seed_edition(
             shoulder=settings.ark_shoulder,
         )
 
+    case_profiles = _register_foundational_case_classification_profiles(
+        session,
+        combined_entities={**foundational_entities, **entities},
+        naan=settings.ark_naan,
+        shoulder=settings.ark_shoulder,
+    )
+
     session.flush()
     return MultiCommunityEditionBundle(
         sources_by_key=sources,
@@ -3128,4 +3150,759 @@ def load_multi_community_seed_edition(
         },
         research_tasks=tuple(tasks),
         publication_snapshot=snapshot,
+        case_profiles_by_key=case_profiles,
     )
+
+
+def _all_observed_slots(
+    overrides: dict[str, FieldObservabilityStatus] | None = None,
+) -> dict[str, FieldObservabilityStatus]:
+    base: dict[str, FieldObservabilityStatus] = {
+        "temporal_anchor": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "spatial_anchor": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "affected_persons_or_community": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "harm_mechanism": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "setting_domain": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "actor_profile": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "official_response": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "legal_disposition": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "motive_evidence": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "primary_verbatim_quote": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "independent_corroboration": FieldObservabilityStatus.OBSERVED_VERIFIED,
+        "quantitative_context": FieldObservabilityStatus.OBSERVED_VERIFIED,
+    }
+    if overrides:
+        base.update(overrides)
+    return base
+
+
+def _register_foundational_case_classification_profiles(
+    session: Session,
+    *,
+    combined_entities: dict[str, Entity],
+    naan: str,
+    shoulder: str,
+) -> dict[str, CaseClassificationProfile]:
+    """Attach idempotent multi-factor `CaseClassificationProfile` vectors across all 5 communities."""
+    profile_specs: tuple[tuple[str, CaseFeatureVector], ...] = (
+        (
+            "la_chinese_massacre_1871",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE,
+                    HarmAndMechanismCategory.PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION,
+                    HarmAndMechanismCategory.JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION,
+                ),
+                primary_setting_domain=SettingDomain.STREET_OR_PUBLIC_SPACE,
+                actor_categories=(
+                    InstitutionalActorCategory.ORGANIZED_VIGILANTE_OR_MOB,
+                    InstitutionalActorCategory.STATE_OR_JUVENILE_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.PRE_STATUTORY_ERA_NO_HATE_CRIME_LAW,
+                media_salience_tier=MediaSalienceTier.S2_REGIONAL_MULTI_OUTLET,
+                missingness_regime=MissingnessAndRedactionRegime.SPARSE_SURVIVING_ARCHIVAL_TRACE,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "affected_persons_or_community": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                        "actor_profile": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                        "quantitative_context": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=18,
+                affected_persons_upper=19,
+                scope_and_completeness_note=(
+                    "Coroner inquest enumerates 18 lynched Chinese residents (including Dr. Gene Tong) "
+                    "while secondary reconstructions identify up to 19; People v. Crenshaw reversed convictions."
+                ),
+            ),
+        ),
+        (
+            "rock_springs_massacre",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.WORKPLACE_OR_COMMERCIAL_SITE,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE,
+                    HarmAndMechanismCategory.FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT,
+                    HarmAndMechanismCategory.PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION,
+                    HarmAndMechanismCategory.LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION,
+                ),
+                primary_setting_domain=SettingDomain.INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE,
+                actor_categories=(
+                    InstitutionalActorCategory.ORGANIZED_VIGILANTE_OR_MOB,
+                    InstitutionalActorCategory.LABOR_OR_TRADE_ASSOCIATION,
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                ),
+                legal_track_posture=LegalTrackPosture.COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS,
+                media_salience_tier=MediaSalienceTier.S2_REGIONAL_MULTI_OUTLET,
+                missingness_regime=MissingnessAndRedactionRegime.ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "actor_profile": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=43,
+                affected_persons_upper=700,
+                scope_and_completeness_note=(
+                    "28 killed and 15 wounded enumerated in Chinese diplomatic memorial (vs. 15 in initial AP wire), "
+                    "79 dwellings burned; Sweetwater Grand Jury returned NO_BILL while 24 Stat. 411 enacted indemnity."
+                ),
+            ),
+        ),
+        (
+            "tacoma_seattle_expulsions_1885_1886",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.REGIONAL_OR_MULTI_SITE_CAMPAIGN,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT,
+                    HarmAndMechanismCategory.PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION,
+                    HarmAndMechanismCategory.LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION,
+                ),
+                primary_setting_domain=SettingDomain.RESIDENTIAL_OR_NEIGHBORHOOD,
+                actor_categories=(
+                    InstitutionalActorCategory.ORGANIZED_VIGILANTE_OR_MOB,
+                    InstitutionalActorCategory.MUNICIPAL_COUNCIL_OR_LICENSING_BOARD,
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                ),
+                legal_track_posture=LegalTrackPosture.PRE_STATUTORY_ERA_NO_HATE_CRIME_LAW,
+                media_salience_tier=MediaSalienceTier.S2_REGIONAL_MULTI_OUTLET,
+                missingness_regime=MissingnessAndRedactionRegime.SPARSE_SURVIVING_ARCHIVAL_TRACE,
+                capture_channels=(
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "affected_persons_or_community": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                        "legal_disposition": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=700,
+                affected_persons_upper=1100,
+                scope_and_completeness_note=(
+                    "Organized civic committees expelled ~700 Tacoma Chinese residents (Nov. 1885) and "
+                    "attempted steamer expulsion in Seattle (Feb. 1886), recorded in NARA RG 60 and 24 Stat. 1027."
+                ),
+            ),
+        ),
+        (
+            "yick_wo_v_hopkins_1886",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.MUNICIPAL_OR_COUNTY_EPISODE,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.MUNICIPAL_LICENSING_ZONING_OR_HOUSING_EXCLUSION,
+                    HarmAndMechanismCategory.LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION,
+                ),
+                primary_setting_domain=SettingDomain.SMALL_BUSINESS_OR_SERVICE_WORKPLACE,
+                actor_categories=(
+                    InstitutionalActorCategory.MUNICIPAL_COUNCIL_OR_LICENSING_BOARD,
+                    InstitutionalActorCategory.MUNICIPAL_POLICE_OR_PROSECUTOR,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION,
+                media_salience_tier=MediaSalienceTier.S3_NATIONAL_OR_LANDMARK_SALIENCE,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                ),
+                field_observability=_all_observed_slots(),
+                affected_persons_lower=200,
+                affected_persons_upper=240,
+                scope_and_completeness_note=(
+                    "Complete published appellate record in 118 U.S. 356 documenting systematic permit "
+                    "denial against ~200 Chinese wooden-laundry operators vs. ~80 non-Chinese applicants."
+                ),
+            ),
+        ),
+        (
+            "us_v_wong_kim_ark_1898",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.INDIVIDUAL_OR_HOUSEHOLD_INCIDENT,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT,
+                ),
+                primary_setting_domain=SettingDomain.COURT_OR_ADMINISTRATIVE_FORUM,
+                actor_categories=(
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION,
+                media_salience_tier=MediaSalienceTier.S3_NATIONAL_OR_LANDMARK_SALIENCE,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                ),
+                field_observability=_all_observed_slots(),
+                affected_persons_lower=1,
+                affected_persons_upper=1,
+                scope_and_completeness_note=(
+                    "Full federal habeas and Supreme Court record (169 U.S. 649) arising from San Francisco "
+                    "customs detention of U.S.-born citizen Wong Kim Ark."
+                ),
+            ),
+        ),
+        (
+            "chinese_exclusion_act_1882",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION,
+                    HarmAndMechanismCategory.CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT,
+                ),
+                primary_setting_domain=SettingDomain.COURT_OR_ADMINISTRATIVE_FORUM,
+                actor_categories=(
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                ),
+                legal_track_posture=LegalTrackPosture.CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION,
+                media_salience_tier=MediaSalienceTier.S3_NATIONAL_OR_LANDMARK_SALIENCE,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                ),
+                field_observability=_all_observed_slots(),
+                affected_persons_lower=100000,
+                affected_persons_upper=300000,
+                scope_and_completeness_note=(
+                    "Federal statutory text (22 Stat. 58, §§ 1 & 14) fully preserved; aggregate excluded "
+                    "and paper-son interrogation cohorts span 1882-1943 NARA RG 85 customs ledgers."
+                ),
+            ),
+        ),
+        (
+            "executive_order_9066",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT,
+                    HarmAndMechanismCategory.CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT,
+                ),
+                primary_setting_domain=SettingDomain.DETENTION_CAMP_OR_BOARDING_INSTITUTION,
+                actor_categories=(
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS,
+                media_salience_tier=MediaSalienceTier.S3_NATIONAL_OR_LANDMARK_SALIENCE,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                    CaptureChannel.RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH,
+                ),
+                field_observability=_all_observed_slots(),
+                affected_persons_lower=119803,
+                affected_persons_upper=120313,
+                scope_and_completeness_note=(
+                    "Presidential order, WRA RG 210 rosters (~120,000 incarcerees), CWRIC commission "
+                    "findings, and Civil Liberties Act of 1988 (102 Stat. 903) redress ledger fully preserved."
+                ),
+            ),
+        ),
+        (
+            "topaz_camp",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.MUNICIPAL_OR_COUNTY_EPISODE,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT,
+                    HarmAndMechanismCategory.CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT,
+                ),
+                primary_setting_domain=SettingDomain.DETENTION_CAMP_OR_BOARDING_INSTITUTION,
+                actor_categories=(
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                ),
+                legal_track_posture=LegalTrackPosture.COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS,
+                media_salience_tier=MediaSalienceTier.S1_LOCAL_OR_ETHNIC_PRESS_ONLY,
+                missingness_regime=MissingnessAndRedactionRegime.ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION,
+                capture_channels=(
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "motive_evidence": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=8130,
+                affected_persons_upper=11212,
+                scope_and_completeness_note=(
+                    "Documented via camp newspaper Topaz Times and NARA RG 210 WRA camp rosters (8,130 peak "
+                    "population; 11,212 cumulative); WRA administrative files used euphemistic terminology."
+                ),
+            ),
+        ),
+        (
+            "fred_korematsu",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.INDIVIDUAL_OR_HOUSEHOLD_INCIDENT,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT,
+                    HarmAndMechanismCategory.CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT,
+                ),
+                primary_setting_domain=SettingDomain.COURT_OR_ADMINISTRATIVE_FORUM,
+                actor_categories=(
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS,
+                media_salience_tier=MediaSalienceTier.S3_NATIONAL_OR_LANDMARK_SALIENCE,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                ),
+                field_observability=_all_observed_slots(),
+                affected_persons_lower=1,
+                affected_persons_upper=1,
+                scope_and_completeness_note=(
+                    "1944 criminal exclusion conviction (323 U.S. 214) and 1983 writ of error coram nobis "
+                    "vacatur (584 F. Supp. 1406) exposing suppressed wartime intelligence files."
+                ),
+            ),
+        ),
+        (
+            "gong_lum_v_rice",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.INDIVIDUAL_OR_HOUSEHOLD_INCIDENT,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.EDUCATIONAL_OR_PUBLIC_ACCOMMODATION_SEGREGATION,
+                ),
+                primary_setting_domain=SettingDomain.SCHOOL_OR_CAMPUS,
+                actor_categories=(
+                    InstitutionalActorCategory.STATE_LEGISLATURE_OR_EXECUTIVE,
+                    InstitutionalActorCategory.STATE_OR_JUVENILE_COURT,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION,
+                media_salience_tier=MediaSalienceTier.S2_REGIONAL_MULTI_OUTLET,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "quantitative_context": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=1,
+                affected_persons_upper=1,
+                scope_and_completeness_note=(
+                    "Published appellate record (275 U.S. 78) on exclusion of nine-year-old Martha Lum from "
+                    "Rosedale Consolidated High School under § 207 of the 1890 Mississippi Constitution."
+                ),
+            ),
+        ),
+        (
+            "vincent_chin_and_us_v_ebens",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.INDIVIDUAL_OR_HOUSEHOLD_INCIDENT,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE,
+                    HarmAndMechanismCategory.JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION,
+                ),
+                primary_setting_domain=SettingDomain.STREET_OR_PUBLIC_SPACE,
+                actor_categories=(
+                    InstitutionalActorCategory.PRIVATE_INDIVIDUAL_OR_SMALL_GROUP,
+                    InstitutionalActorCategory.STATE_OR_JUVENILE_COURT,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.SPLIT_MULTI_TRACK_OR_MULTI_JURISDICTION,
+                media_salience_tier=MediaSalienceTier.S3_NATIONAL_OR_LANDMARK_SALIENCE,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                    CaptureChannel.RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH,
+                ),
+                field_observability=_all_observed_slots(),
+                affected_persons_lower=1,
+                affected_persons_upper=1,
+                scope_and_completeness_note=(
+                    "Split multi-track disposition fully documented across 1983 Wayne County manslaughter "
+                    "probation plea, 1984 federal 18 U.S.C. § 245 conviction, 1986 Sixth Circuit reversal "
+                    "(800 F.2d 1422), 1987 retrial acquittal, and civil wrongful-death settlement."
+                ),
+            ),
+        ),
+        (
+            "elaine_massacre_and_moore_v_dempsey",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.MUNICIPAL_OR_COUNTY_EPISODE,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE,
+                    HarmAndMechanismCategory.LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION,
+                    HarmAndMechanismCategory.JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION,
+                ),
+                primary_setting_domain=SettingDomain.RELIGIOUS_OR_COMMUNITY_INSTITUTION,
+                actor_categories=(
+                    InstitutionalActorCategory.ORGANIZED_VIGILANTE_OR_MOB,
+                    InstitutionalActorCategory.MUNICIPAL_POLICE_OR_PROSECUTOR,
+                    InstitutionalActorCategory.STATE_OR_JUVENILE_COURT,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.SPLIT_MULTI_TRACK_OR_MULTI_JURISDICTION,
+                media_salience_tier=MediaSalienceTier.S2_REGIONAL_MULTI_OUTLET,
+                missingness_regime=MissingnessAndRedactionRegime.SPARSE_SURVIVING_ARCHIVAL_TRACE,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "affected_persons_or_community": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                        "actor_profile": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                        "quantitative_context": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=100,
+                affected_persons_upper=240,
+                scope_and_completeness_note=(
+                    "NAACP investigation and Moore v. Dempsey (261 U.S. 86) vacated mob-dominated capital "
+                    "sentences of 12 Black sharecroppers, while official county records suppressed exact "
+                    "massacre fatalities (estimated 100-237+ killed; zero perpetrators prosecuted)."
+                ),
+            ),
+        ),
+        (
+            "tulsa_race_massacre_1921",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.MUNICIPAL_OR_COUNTY_EPISODE,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE,
+                    HarmAndMechanismCategory.PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION,
+                    HarmAndMechanismCategory.FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT,
+                ),
+                primary_setting_domain=SettingDomain.RESIDENTIAL_OR_NEIGHBORHOOD,
+                actor_categories=(
+                    InstitutionalActorCategory.ORGANIZED_VIGILANTE_OR_MOB,
+                    InstitutionalActorCategory.MUNICIPAL_POLICE_OR_PROSECUTOR,
+                    InstitutionalActorCategory.STATE_LEGISLATURE_OR_EXECUTIVE,
+                ),
+                legal_track_posture=LegalTrackPosture.COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS,
+                media_salience_tier=MediaSalienceTier.S3_NATIONAL_OR_LANDMARK_SALIENCE,
+                missingness_regime=MissingnessAndRedactionRegime.ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION,
+                capture_channels=(
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                    CaptureChannel.RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "affected_persons_or_community": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                        "quantitative_context": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=100,
+                affected_persons_upper=10000,
+                scope_and_completeness_note=(
+                    "2001 Oklahoma Commission confirmed 39 extant death certificates, 100-300 estimated "
+                    "fatalities, and >35 burned blocks displacing ~10,000 Greenwood residents; original "
+                    "1921 police and grand-jury files suffered decades of archival disappearance."
+                ),
+            ),
+        ),
+        (
+            "cherokee_freedmen_treaty_1866",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.REGIONAL_OR_MULTI_SITE_CAMPAIGN,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT,
+                ),
+                primary_setting_domain=SettingDomain.COURT_OR_ADMINISTRATIVE_FORUM,
+                actor_categories=(
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION,
+                media_salience_tier=MediaSalienceTier.S0_ARCHIVAL_TRACE_ONLY,
+                missingness_regime=MissingnessAndRedactionRegime.ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "quantitative_context": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=4000,
+                affected_persons_upper=25000,
+                scope_and_completeness_note=(
+                    "Article 9 of the 1866 Treaty (14 Stat. 799) guaranteed plenary citizenship, while "
+                    "Dawes Commission NARA RG 75 enrollment cards administratively partitioned 'Freedmen' "
+                    "from 'By Blood' rolls regardless of shared Indigenous ancestry."
+                ),
+            ),
+        ),
+        (
+            "federal_indian_boarding_schools",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT,
+                    HarmAndMechanismCategory.EDUCATIONAL_OR_PUBLIC_ACCOMMODATION_SEGREGATION,
+                ),
+                primary_setting_domain=SettingDomain.DETENTION_CAMP_OR_BOARDING_INSTITUTION,
+                actor_categories=(
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                ),
+                legal_track_posture=LegalTrackPosture.COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS,
+                media_salience_tier=MediaSalienceTier.S0_ARCHIVAL_TRACE_ONLY,
+                missingness_regime=MissingnessAndRedactionRegime.CULTURAL_PROTOCOL_RESTRICTED_SCOPE,
+                capture_channels=(
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                    CaptureChannel.RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "spatial_anchor": FieldObservabilityStatus.REDACTED_BY_LAW_OR_ETHICS,
+                        "affected_persons_or_community": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                        "quantitative_context": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=18000,
+                affected_persons_upper=100000,
+                scope_and_completeness_note=(
+                    "2022 DOI Federal Indian Boarding School Initiative Investigative Report identified "
+                    "408 federal schools and >=53 burial sites across NARA RG 75 records; unmarked burial "
+                    "coordinates are ethically restricted under Local Contexts TK_CS stewardship."
+                ),
+            ),
+        ),
+        (
+            "bracero_program_statutory_regime",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION,
+                ),
+                primary_setting_domain=SettingDomain.INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE,
+                actor_categories=(
+                    InstitutionalActorCategory.FEDERAL_EXECUTIVE_OR_MILITARY,
+                    InstitutionalActorCategory.LABOR_OR_TRADE_ASSOCIATION,
+                ),
+                legal_track_posture=LegalTrackPosture.CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION,
+                media_salience_tier=MediaSalienceTier.S1_LOCAL_OR_ETHNIC_PRESS_ONLY,
+                missingness_regime=MissingnessAndRedactionRegime.LANGUAGE_OR_IMMIGRATION_REPORTING_BARRIER,
+                capture_channels=(
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                    CaptureChannel.RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "legal_disposition": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                        "quantitative_context": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=450000,
+                affected_persons_upper=4600000,
+                scope_and_completeness_note=(
+                    "Pub. L. 82-78 governed ~4.6 million guestworker contracts (1942-1964); Spanish-language "
+                    "grievances, deportation retaliation risk, and unremitted 10% rural savings deductions "
+                    "created severe bilateral archival missingness."
+                ),
+            ),
+        ),
+        (
+            "mendez_v_westminster_1946_1947",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.MUNICIPAL_OR_COUNTY_EPISODE,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.EDUCATIONAL_OR_PUBLIC_ACCOMMODATION_SEGREGATION,
+                ),
+                primary_setting_domain=SettingDomain.SCHOOL_OR_CAMPUS,
+                actor_categories=(
+                    InstitutionalActorCategory.MUNICIPAL_COUNCIL_OR_LICENSING_BOARD,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION,
+                media_salience_tier=MediaSalienceTier.S2_REGIONAL_MULTI_OUTLET,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                ),
+                field_observability=_all_observed_slots(),
+                affected_persons_lower=5000,
+                affected_persons_upper=5000,
+                scope_and_completeness_note=(
+                    "Federal District Court (64 F. Supp. 544) and Ninth Circuit (161 F.2d 774) class action "
+                    "on behalf of ~5,000 Mexican-American students across four Orange County districts with "
+                    "NAACP, JACL, AJCongress, and ACLU amicus briefs."
+                ),
+            ),
+        ),
+        (
+            "rosenwald_hbcu_schools_coalition",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.REGIONAL_OR_MULTI_SITE_CAMPAIGN,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.EDUCATIONAL_OR_PUBLIC_ACCOMMODATION_SEGREGATION,
+                ),
+                primary_setting_domain=SettingDomain.SCHOOL_OR_CAMPUS,
+                actor_categories=(
+                    InstitutionalActorCategory.STATE_LEGISLATURE_OR_EXECUTIVE,
+                ),
+                legal_track_posture=LegalTrackPosture.NO_FORMAL_LEGAL_PROCEEDING_RECORDED,
+                media_salience_tier=MediaSalienceTier.S1_LOCAL_OR_ETHNIC_PRESS_ONLY,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "legal_disposition": FieldObservabilityStatus.NOT_APPLICABLE,
+                    }
+                ),
+                affected_persons_lower=663615,
+                affected_persons_upper=700000,
+                scope_and_completeness_note=(
+                    "Tuskegee Institute and Julius Rosenwald Fund ledgers enumerate 5,357 schools, shops, "
+                    "and teachers' homes constructed across 15 Jim Crow Southern states (1912-1932)."
+                ),
+            ),
+        ),
+        (
+            "refugee_holocaust_scholars_hbcus",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.WORKPLACE_OR_COMMERCIAL_SITE,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION,
+                    HarmAndMechanismCategory.EDUCATIONAL_OR_PUBLIC_ACCOMMODATION_SEGREGATION,
+                ),
+                primary_setting_domain=SettingDomain.SCHOOL_OR_CAMPUS,
+                actor_categories=(
+                    InstitutionalActorCategory.STATE_LEGISLATURE_OR_EXECUTIVE,
+                ),
+                legal_track_posture=LegalTrackPosture.NO_FORMAL_LEGAL_PROCEEDING_RECORDED,
+                media_salience_tier=MediaSalienceTier.S0_ARCHIVAL_TRACE_ONLY,
+                missingness_regime=MissingnessAndRedactionRegime.SPARSE_SURVIVING_ARCHIVAL_TRACE,
+                capture_channels=(
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                    CaptureChannel.RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "legal_disposition": FieldObservabilityStatus.NOT_APPLICABLE,
+                        "quantitative_context": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=50,
+                affected_persons_upper=75,
+                scope_and_completeness_note=(
+                    "HBCU faculty archives and oral histories document >50 displaced European Jewish scholars "
+                    "appointed across Tougaloo, Hampton, Philander Smith, Howard, and Fisk (1933-1955)."
+                ),
+            ),
+        ),
+        (
+            "shelley_v_kraemer_1948",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.MUNICIPAL_LICENSING_ZONING_OR_HOUSING_EXCLUSION,
+                ),
+                primary_setting_domain=SettingDomain.RESIDENTIAL_OR_NEIGHBORHOOD,
+                actor_categories=(
+                    InstitutionalActorCategory.PRIVATE_INDIVIDUAL_OR_SMALL_GROUP,
+                    InstitutionalActorCategory.STATE_OR_JUVENILE_COURT,
+                    InstitutionalActorCategory.FEDERAL_APPELLATE_OR_SUPREME_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION,
+                media_salience_tier=MediaSalienceTier.S3_NATIONAL_OR_LANDMARK_SALIENCE,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                ),
+                field_observability=_all_observed_slots(),
+                affected_persons_lower=2,
+                affected_persons_upper=100000,
+                scope_and_completeness_note=(
+                    "Complete Supreme Court record (334 U.S. 1) consolidating St. Louis Labadie Avenue and "
+                    "Detroit restrictive-covenant injunctions with multi-community NAACP, DOJ, AJCongress, "
+                    "AJCommittee, ADL, JACL, and American Indian Citizens League amici."
+                ),
+            ),
+        ),
+        (
+            "r3_shepard_byrd_public_exemplar",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.INDIVIDUAL_OR_HOUSEHOLD_INCIDENT,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.NON_LETHAL_BODILY_ASSAULT_OR_BATTERY,
+                ),
+                primary_setting_domain=SettingDomain.PUBLIC_TRANSIT_OR_CORRIDOR,
+                actor_categories=(
+                    InstitutionalActorCategory.PRIVATE_INDIVIDUAL_OR_SMALL_GROUP,
+                    InstitutionalActorCategory.MUNICIPAL_POLICE_OR_PROSECUTOR,
+                ),
+                legal_track_posture=LegalTrackPosture.STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED,
+                media_salience_tier=MediaSalienceTier.S1_LOCAL_OR_ETHNIC_PRESS_ONLY,
+                missingness_regime=MissingnessAndRedactionRegime.STATUTORY_JUVENILE_OR_LIVING_PERSON_REDACTION,
+                capture_channels=(
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "spatial_anchor": FieldObservabilityStatus.REDACTED_BY_LAW_OR_ETHICS,
+                        "affected_persons_or_community": FieldObservabilityStatus.REDACTED_BY_LAW_OR_ETHICS,
+                    }
+                ),
+                affected_persons_lower=1,
+                affected_persons_upper=1,
+                scope_and_completeness_note=(
+                    "Public federal 18 U.S.C. § 249(a)(1) judgment summary with living private survivor "
+                    "identifiers and exact street address lawfully redacted to municipal centroid; "
+                    "observed_dimension_ratio=1.0 confirms privacy redaction is not penalized as missingness."
+                ),
+            ),
+        ),
+    )
+
+    persisted: dict[str, CaseClassificationProfile] = {}
+    for ent_key, vec in profile_specs:
+        target_ent = combined_entities.get(ent_key)
+        if target_ent is None:
+            continue
+        persisted[ent_key] = upsert_case_classification_profile(
+            session,
+            event_entity_id=target_ent.id,
+            feature_vector=vec,
+            is_synthetic=False,
+            naan=naan,
+            shoulder=shoulder,
+        )
+    return persisted
+

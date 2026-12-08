@@ -516,6 +516,51 @@ class R3ContemporaryCaseEnvelope(Base):
     )
 
 
+class CaseClassificationProfile(Base):
+    """Multi-factor mathematical case taxonomy vector & heterogeneous record completeness profile."""
+
+    __tablename__ = "case_classification_profiles"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
+    ark_id: Mapped[str] = mapped_column(String(180), unique=True, nullable=False, index=True)
+    event_entity_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("entities.id"), unique=True, nullable=False, index=True
+    )
+    scale_stratum: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    primary_setting_domain: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    legal_track_posture: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    media_salience_tier: Mapped[str] = mapped_column(String(48), nullable=False, index=True)
+    missingness_regime: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    harm_mechanisms_json: Mapped[list[str]] = mapped_column(
+        PortableJSON, nullable=False, default=list
+    )
+    actor_categories_json: Mapped[list[str]] = mapped_column(
+        PortableJSON, nullable=False, default=list
+    )
+    capture_channels_json: Mapped[list[str]] = mapped_column(
+        PortableJSON, nullable=False, default=list
+    )
+    capture_signature: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    field_observability_json: Mapped[dict[str, str]] = mapped_column(
+        PortableJSON, nullable=False, default=dict
+    )
+    observed_dimension_ratio: Mapped[float] = mapped_column(Float, nullable=False)
+    record_uncertainty_entropy_bits: Mapped[float] = mapped_column(Float, nullable=False)
+    unobserved_dimension_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    redacted_dimension_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    affected_persons_lower: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    affected_persons_upper: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    scope_and_completeness_note: Mapped[str] = mapped_column(Text, nullable=False)
+    canonical_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(
+        PortableDateTime, nullable=False, default=utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        PortableDateTime, nullable=False, default=utcnow
+    )
+
+
 # ===========================================================================
 # PRIMITIVE 4 & 5: STATISTICAL DATASETS, ANALYTICAL RUNS & FORECAST LEDGER
 # ===========================================================================

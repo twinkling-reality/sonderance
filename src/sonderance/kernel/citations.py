@@ -34,6 +34,7 @@ from sonderance.kernel.models import (
     Assertion,
     AssertionEvidenceLink,
     AssertionRevision,
+    CaseClassificationProfile,
     ConnectionHypothesisRecord,
     ContributionRecord,
     Entity,
@@ -52,6 +53,27 @@ from sonderance.kernel.models import (
     SynthesisArtifact,
 )
 from sonderance.kernel.stewardship import evaluate_two_lattice_stewardship
+
+_ARK_MODEL_SPECS: tuple[tuple[ArkObjectKind, type[Any], str], ...] = (
+    (ArkObjectKind.ASSERTION, AssertionRevision, "assertion_revision"),
+    (ArkObjectKind.ASSERTION, Assertion, "assertion"),
+    (ArkObjectKind.SOURCE, SourceArtifact, "source_artifact"),
+    (ArkObjectKind.SPAN, EvidenceSpan, "evidence_span"),
+    (ArkObjectKind.ENTITY, Entity, "entity"),
+    (ArkObjectKind.PLACE, Place, "place"),
+    (ArkObjectKind.VOCAB, SkosConcept, "skos_concept"),
+    (ArkObjectKind.RELATIONSHIP, HistoricalRelationship, "historical_relationship"),
+    (ArkObjectKind.HYPOTHESIS, ConnectionHypothesisRecord, "connection_hypothesis"),
+    (ArkObjectKind.CASE_PROFILE, CaseClassificationProfile, "case_classification_profile"),
+    (ArkObjectKind.DATASET, StatisticalDataset, "statistical_dataset"),
+    (ArkObjectKind.ANALYTICAL_RUN, AnalyticalRun, "analytical_run"),
+    (ArkObjectKind.FORECAST, ForecastRegistration, "forecast_registration"),
+    (ArkObjectKind.TASK, ResearchTask, "research_task"),
+    (ArkObjectKind.CONTRIBUTION, ContributionRecord, "contribution_record"),
+    (ArkObjectKind.SNAPSHOT, PublicationSnapshot, "publication_snapshot"),
+    (ArkObjectKind.PLAN, SynthesisArtifact, "synthesis_artifact"),
+    (ArkObjectKind.DATASET, SpatialCrosswalk, "spatial_crosswalk"),
+)
 
 _DEFAULT_BASE_URL = "https://sonderance.org"
 _DEFAULT_LICENSE_URI = "https://www.apache.org/licenses/LICENSE-2.0"
@@ -1227,6 +1249,53 @@ def _lookup_citable_target(session: Session, ark_id: str) -> _ResolvedCitableTar
             extra_trauma_gate=False,
         )
 
+    # 18. CaseClassificationProfile
+    cprof = session.scalar(
+        select(CaseClassificationProfile).where(CaseClassificationProfile.ark_id == clean_ark)
+    )
+    if cprof is not None:
+        parent_ent = session.get(Entity, cprof.event_entity_id)
+        ent_label = parent_ent.canonical_label if parent_ent else str(cprof.event_entity_id)
+        is_tomb = parent_ent is not None and parent_ent.tombstoned_at is not None
+        ent_comms, ent_tiers, living_priv, ent_syn = _collect_entity_governance(
+            session, (cprof.event_entity_id,)
+        )
+        return _ResolvedCitableTarget(
+            ark_id=cprof.ark_id,
+            is_tombstoned=is_tomb,
+            tombstone_title=f"Tombstoned Case Classification Profile ({cprof.ark_id})",
+            tombstoned_at=parent_ent.tombstoned_at if parent_ent else None,
+            tombstone_reason=(
+                parent_ent.tombstone_reason
+                if parent_ent and parent_ent.tombstone_reason
+                else "REDACTED"
+            ),
+            item_type="report",
+            title=(
+                f"Multi-Factor Case Classification Profile: {ent_label} "
+                f"[{cprof.scale_stratum} · {cprof.media_salience_tier}]"
+            ),
+            authors=["Sonderance Case Taxonomy & Completeness Registry"],
+            issued_dt=cprof.created_at,
+            version="1",
+            sha256_digest=cprof.canonical_sha256,
+            methodology=(
+                f"Scale={cprof.scale_stratum}; LegalPosture={cprof.legal_track_posture}; "
+                f"Salience={cprof.media_salience_tier}; Missingness={cprof.missingness_regime}; "
+                f"CaptureSig={cprof.capture_signature}; "
+                f"ObservedRatio={cprof.observed_dimension_ratio:.4f}; "
+                f"EntropyBits={cprof.record_uncertainty_entropy_bits:.4f}"
+            ),
+            license_uri=_DEFAULT_LICENSE_URI,
+            synthetic_checks=[(cprof.is_synthetic, None, cprof.id), *ent_syn],
+            stewardship_communities=ent_comms,
+            tk_bc_labels=[],
+            risk_tier=_max_risk_tier(ent_tiers),
+            source_type=None,
+            is_living_private_person=living_priv,
+            extra_trauma_gate=False,
+        )
+
     raise KeyError(f"No citable Sonderance knowledge object found for ARK: {clean_ark}")
 
 
@@ -2017,3 +2086,32 @@ def resolve_ark_representation(
         body=body,
         headers=active_headers,
     )
+
+
+def resolve_ark_record(
+    session: Session,
+    ark_id: str,
+    *,
+    accept_header: str | None = None,
+    format_override: str | None = None,
+    base_url: str = _DEFAULT_BASE_URL,
+    caller_communities: frozenset[str] = frozenset(),
+    caller_roles: frozenset[str] = frozenset(),
+    acknowledged_trauma_gate: bool = True,
+    allow_synthetic: bool = True,
+) -> ResolvedArkPayload:
+    """Resolve any persistent Sonderance ARK identifier (including `CaseClassificationProfile`)
+    into its governance-checked, FAIR-Signposted `ResolvedArkPayload`.
+    """
+    return resolve_ark_representation(
+        session,
+        ark_id=ark_id,
+        accept_header=accept_header,
+        format_override=format_override,
+        base_url=base_url,
+        caller_communities=caller_communities,
+        caller_roles=caller_roles,
+        acknowledged_trauma_gate=acknowledged_trauma_gate,
+        allow_synthetic=allow_synthetic,
+    )
+

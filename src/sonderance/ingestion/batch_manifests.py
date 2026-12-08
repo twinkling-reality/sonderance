@@ -31,8 +31,15 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from sonderance.community import R3FirewallViolationError, upsert_r3_contemporary_case
 from sonderance.config import get_settings
-from sonderance.dynamics.specs import ProhibitedEstimandError
+from sonderance.dynamics.specs import (
+    DatasetValidationError,
+    MissingnessRegime,
+    ProhibitedEstimandError,
+    SourceModality,
+    register_statistical_dataset,
+)
 from sonderance.ingestion.adapters.base import (
     IngestedSourceBundle,
     index_fts_document_if_available,
@@ -52,6 +59,19 @@ from sonderance.ingestion.spatial_crosswalks import (
     register_spatial_crosswalk,
 )
 from sonderance.kernel.cas import ContentAddressedStore
+from sonderance.kernel.case_taxonomy import (
+    CaptureChannel,
+    CaseFeatureVector,
+    FieldObservabilityStatus,
+    HarmAndMechanismCategory,
+    InstitutionalActorCategory,
+    LegalTrackPosture,
+    MediaSalienceTier,
+    MissingnessAndRedactionRegime,
+    ScaleAndScopeStratum,
+    SettingDomain,
+    upsert_case_classification_profile,
+)
 from sonderance.kernel.edtf import EDTFParseError, parse_edtf
 from sonderance.kernel.epistemic import (
     ComprehensionMode,
@@ -101,6 +121,7 @@ from sonderance.kernel.models import (
     SkosConcept,
     SourceArtifact,
     SpatialCrosswalk,
+    StatisticalDataset,
 )
 
 MANIFESTS_DIR: Path = Path(__file__).resolve().parent / "manifests"
@@ -125,6 +146,8 @@ def _unwrap_manifest_domain_error(exc: ValidationError) -> None:
                     ProhibitedEstimandError,
                     SpatialCrosswalkValidationError,
                     BatchManifestValidationError,
+                    R3FirewallViolationError,
+                    DatasetValidationError,
                 ),
             ):
                 raise orig from exc
@@ -511,6 +534,178 @@ class ManifestRelationshipSpec(FrozenManifestModel):
         return self
 
 
+class ManifestCaseProfileSpec(FrozenManifestModel):
+    """Declarative multi-factor case taxonomy & 12-slot heterogeneous record completeness spec."""
+
+    key: str
+    event_entity_key: str | None = None
+    external_entity_canonical_label: str | None = None
+    scale_stratum: ScaleAndScopeStratum
+    harm_mechanisms: tuple[HarmAndMechanismCategory, ...]
+    primary_setting_domain: SettingDomain = SettingDomain.SETTING_UNOBSERVED
+    actor_categories: tuple[InstitutionalActorCategory, ...] = (
+        InstitutionalActorCategory.ACTOR_UNIDENTIFIED_IN_RECORD,
+    )
+    legal_track_posture: LegalTrackPosture = LegalTrackPosture.NO_FORMAL_LEGAL_PROCEEDING_RECORDED
+    media_salience_tier: MediaSalienceTier = MediaSalienceTier.S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+    missingness_regime: MissingnessAndRedactionRegime = (
+        MissingnessAndRedactionRegime.SPARSE_SURVIVING_ARCHIVAL_TRACE
+    )
+    capture_channels: tuple[CaptureChannel, ...]
+    field_observability: dict[str, FieldObservabilityStatus] = Field(default_factory=dict)
+    affected_persons_lower: int | None = None
+    affected_persons_upper: int | None = None
+    scope_and_completeness_note: str
+    is_synthetic: bool = False
+
+    def to_feature_vector(self) -> CaseFeatureVector:
+        """Compile declarative manifest spec into a validated Ring 0 `CaseFeatureVector`."""
+        return CaseFeatureVector(
+            scale_stratum=self.scale_stratum,
+            harm_mechanisms=self.harm_mechanisms,
+            primary_setting_domain=self.primary_setting_domain,
+            actor_categories=self.actor_categories,
+            legal_track_posture=self.legal_track_posture,
+            media_salience_tier=self.media_salience_tier,
+            missingness_regime=self.missingness_regime,
+            capture_channels=self.capture_channels,
+            field_observability=dict(self.field_observability),
+            affected_persons_lower=self.affected_persons_lower,
+            affected_persons_upper=self.affected_persons_upper,
+            scope_and_completeness_note=self.scope_and_completeness_note,
+        )
+
+    @model_validator(mode="after")
+    def validate_case_profile_spec(self) -> Self:
+        if not self.key.strip():
+            raise BatchManifestValidationError("ManifestCaseProfileSpec.key cannot be empty.")
+        has_internal = bool(self.event_entity_key and self.event_entity_key.strip())
+        has_external = bool(
+            self.external_entity_canonical_label and self.external_entity_canonical_label.strip()
+        )
+        if has_internal == has_external:
+            raise BatchManifestValidationError(
+                f"ManifestCaseProfileSpec {self.key!r} must specify exactly one of "
+                "`event_entity_key` or `external_entity_canonical_label`."
+            )
+        try:
+            self.to_feature_vector()
+        except ValueError as exc:
+            raise BatchManifestValidationError(
+                f"ManifestCaseProfileSpec {self.key!r} failed CaseFeatureVector validation: {exc}"
+            ) from exc
+        return self
+
+
+class ManifestR3CaseEnvelopeSpec(FrozenManifestModel):
+    """Declarative R3 contemporary case 4-part epistemic & minor-privacy firewall spec."""
+
+    key: str
+    event_entity_key: str
+    documented_event_summary: str
+    official_charges: tuple[dict[str, Any], ...] = ()
+    alleged_motives: tuple[dict[str, Any], ...] = ()
+    adjudicated_findings: tuple[dict[str, Any], ...] = ()
+    bias_motive_established_in_law: bool = False
+    private_living_persons_redacted: bool = True
+    disposition_verified_edtf: str = "2026-12"
+
+    @model_validator(mode="after")
+    def validate_r3_envelope_spec(self) -> Self:
+        if not self.key.strip() or not self.event_entity_key.strip():
+            raise BatchManifestValidationError(
+                "ManifestR3CaseEnvelopeSpec key and event_entity_key must be non-empty."
+            )
+        _validate_edtf_field(
+            self.disposition_verified_edtf,
+            field_name=f"R3CaseEnvelope[{self.key}].disposition_verified_edtf",
+        )
+        if not self.private_living_persons_redacted:
+            raise R3FirewallViolationError(
+                f"R3CaseEnvelope {self.key!r} requires private_living_persons_redacted=True "
+                "to protect living private individuals from doxxing and defamation per se."
+            )
+        if not self.documented_event_summary.strip():
+            raise R3FirewallViolationError(
+                f"R3CaseEnvelope {self.key!r} documented_event_summary cannot be empty."
+            )
+
+        for idx, ch in enumerate(self.official_charges):
+            if not ch:
+                raise R3FirewallViolationError(
+                    f"R3CaseEnvelope {self.key!r} official_charges[{idx}] cannot be empty."
+                )
+            if ch.get("is_minor_respondent") is True or ch.get("juvenile_proceeding") is True:
+                lower_keys = {str(k).strip().lower() for k in ch}
+                forbidden_minor_keys = lower_keys & {"full_legal_name", "suspect_name"}
+                if forbidden_minor_keys:
+                    raise R3FirewallViolationError(
+                        f"Minor-respondent doxxing violation in R3CaseEnvelope {self.key!r} "
+                        f"official_charges[{idx}]: forbidden PII field(s) "
+                        f"{sorted(forbidden_minor_keys)!r} present on juvenile/minor proceeding."
+                    )
+            if (
+                ch.get("bias_motive_established_in_law") is True
+                or ch.get("adjudicated_guilt") is True
+            ):
+                raise R3FirewallViolationError(
+                    f"R3CaseEnvelope {self.key!r} official_charges[{idx}] cannot assert "
+                    "adjudicated guilt or established bias motive in law."
+                )
+        return self
+
+
+class ManifestStatisticalDatasetSpec(FrozenManifestModel):
+    """Declarative quantitative panel / statistical dataset spec persisted as Zstd Parquet in CAS."""
+
+    slug: str
+    version: str
+    title: str
+    unit_of_analysis: str
+    universe_definition: str
+    denominator_methodology: str
+    temporal_coverage_edtf: str
+    geographic_scope: str
+    source_modality: SourceModality
+    license_uri: str = "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    missingness_regime: MissingnessRegime = MissingnessRegime.MNAR
+    known_measurement_breaks: tuple[dict[str, Any], ...] = ()
+    population_cols: tuple[str, ...] = ()
+    count_cols: tuple[str, ...] = ()
+    boundary_harmonized: bool = False
+    denominator_harmonized: bool = False
+    strict_denominator_guard: bool = False
+    source_uri: str | None = None
+    rows: tuple[dict[str, Any], ...]
+    is_synthetic: bool = False
+
+    @model_validator(mode="after")
+    def validate_dataset_spec(self) -> Self:
+        for attr in (
+            "slug",
+            "version",
+            "title",
+            "unit_of_analysis",
+            "universe_definition",
+            "denominator_methodology",
+            "geographic_scope",
+            "license_uri",
+        ):
+            if not getattr(self, attr).strip():
+                raise BatchManifestValidationError(
+                    f"ManifestStatisticalDatasetSpec.{attr} cannot be empty (slug={self.slug!r})."
+                )
+        _validate_edtf_field(
+            self.temporal_coverage_edtf,
+            field_name=f"StatisticalDataset[{self.slug}:{self.version}].temporal_coverage_edtf",
+        )
+        if not self.rows:
+            raise BatchManifestValidationError(
+                f"ManifestStatisticalDatasetSpec ({self.slug!r}, {self.version!r}) rows cannot be empty."
+            )
+        return self
+
+
 class BatchCollectionManifest(FrozenManifestModel):
     """Top-level declarative archival & spatial crosswalk batch ingestion manifest."""
 
@@ -528,6 +723,9 @@ class BatchCollectionManifest(FrozenManifestModel):
     assertions: tuple[ManifestAssertionSpec, ...] = ()
     relationships: tuple[ManifestRelationshipSpec, ...] = ()
     spatial_crosswalks: tuple[SpatialCrosswalkSpec, ...] = ()
+    case_profiles: tuple[ManifestCaseProfileSpec, ...] = ()
+    r3_case_envelopes: tuple[ManifestR3CaseEnvelopeSpec, ...] = ()
+    statistical_datasets: tuple[ManifestStatisticalDatasetSpec, ...] = ()
 
     @model_validator(mode="after")
     def validate_referential_integrity(self) -> Self:
@@ -707,6 +905,61 @@ class BatchCollectionManifest(FrozenManifestModel):
                     f"Duplicate spatial_crosswalk (slug, version)={pair!r} in manifest."
                 )
             seen_xwalks.add(pair)
+
+        # 8. Case classification profiles referential integrity & uniqueness
+        seen_cp_keys: set[str] = set()
+        seen_cp_targets: set[tuple[str, str]] = set()
+        for cp in self.case_profiles:
+            if cp.key in seen_cp_keys:
+                raise BatchManifestValidationError(
+                    f"Duplicate case_profile key {cp.key!r} in manifest."
+                )
+            seen_cp_keys.add(cp.key)
+            if cp.event_entity_key is not None and cp.event_entity_key.strip():
+                ent_k = cp.event_entity_key.strip()
+                if ent_k not in entity_keys:
+                    raise BatchManifestValidationError(
+                        f"CaseProfile {cp.key!r} references unknown event_entity_key {ent_k!r}."
+                    )
+                target_tag = ("internal", ent_k)
+            else:
+                assert cp.external_entity_canonical_label is not None
+                target_tag = ("external", cp.external_entity_canonical_label.strip())
+            if target_tag in seen_cp_targets:
+                raise BatchManifestValidationError(
+                    f"Duplicate case_profile target {target_tag!r} in manifest."
+                )
+            seen_cp_targets.add(target_tag)
+
+        # 9. R3 contemporary case envelopes referential integrity & uniqueness
+        seen_r3_keys: set[str] = set()
+        seen_r3_entities: set[str] = set()
+        for env in self.r3_case_envelopes:
+            if env.key in seen_r3_keys:
+                raise BatchManifestValidationError(
+                    f"Duplicate r3_case_envelope key {env.key!r} in manifest."
+                )
+            seen_r3_keys.add(env.key)
+            if env.event_entity_key not in entity_keys:
+                raise BatchManifestValidationError(
+                    f"R3CaseEnvelope {env.key!r} references unknown event_entity_key "
+                    f"{env.event_entity_key!r}."
+                )
+            if env.event_entity_key in seen_r3_entities:
+                raise BatchManifestValidationError(
+                    f"Duplicate r3_case_envelope event_entity_key {env.event_entity_key!r} in manifest."
+                )
+            seen_r3_entities.add(env.event_entity_key)
+
+        # 10. Unique statistical dataset (slug, version) pairs
+        seen_datasets: set[tuple[str, str]] = set()
+        for ds in self.statistical_datasets:
+            ds_pair = (ds.slug.strip(), ds.version.strip())
+            if ds_pair in seen_datasets:
+                raise BatchManifestValidationError(
+                    f"Duplicate statistical_dataset (slug, version)={ds_pair!r} in manifest."
+                )
+            seen_datasets.add(ds_pair)
 
         return self
 
@@ -1393,6 +1646,72 @@ def _persist_or_get_relationship(
     return rel
 
 
+def _resolve_case_profile_entity(
+    session: Session,
+    cp_spec: ManifestCaseProfileSpec,
+    *,
+    entities_by_key: dict[str, Entity],
+) -> Entity:
+    if cp_spec.event_entity_key is not None and cp_spec.event_entity_key.strip():
+        return entities_by_key[cp_spec.event_entity_key.strip()]
+    assert cp_spec.external_entity_canonical_label is not None
+    ext_label = cp_spec.external_entity_canonical_label.strip()
+    ext_ent = session.scalar(
+        select(Entity).where(
+            Entity.canonical_label == ext_label,
+            Entity.tombstoned_at.is_(None),
+        )
+    )
+    if ext_ent is None:
+        raise BatchManifestValidationError(
+            f"CaseProfile {cp_spec.key!r} external_entity_canonical_label {ext_label!r} "
+            "not found in database."
+        )
+    return ext_ent
+
+
+def _persist_or_get_statistical_dataset(
+    session: Session,
+    cas: ContentAddressedStore,
+    ds_spec: ManifestStatisticalDatasetSpec,
+    *,
+    allow_synthetic: bool,
+) -> StatisticalDataset:
+    existing_ds = session.scalar(
+        select(StatisticalDataset).where(
+            StatisticalDataset.slug == ds_spec.slug,
+            StatisticalDataset.version == ds_spec.version,
+        )
+    )
+    if existing_ds is not None:
+        return existing_ds
+    return register_statistical_dataset(
+        session,
+        cas,
+        slug=ds_spec.slug,
+        version=ds_spec.version,
+        title=ds_spec.title,
+        unit_of_analysis=ds_spec.unit_of_analysis,
+        universe_definition=ds_spec.universe_definition,
+        denominator_methodology=ds_spec.denominator_methodology,
+        temporal_coverage_edtf=ds_spec.temporal_coverage_edtf,
+        geographic_scope=ds_spec.geographic_scope,
+        source_modality=ds_spec.source_modality,
+        license_uri=ds_spec.license_uri,
+        rows=[dict(r) for r in ds_spec.rows],
+        missingness_regime=ds_spec.missingness_regime,
+        known_measurement_breaks=[dict(b) for b in ds_spec.known_measurement_breaks],
+        population_cols=ds_spec.population_cols or None,
+        count_cols=ds_spec.count_cols or None,
+        boundary_harmonized=ds_spec.boundary_harmonized,
+        denominator_harmonized=ds_spec.denominator_harmonized,
+        strict_denominator_guard=ds_spec.strict_denominator_guard,
+        is_synthetic=ds_spec.is_synthetic,
+        source_uri=ds_spec.source_uri,
+        allow_synthetic=allow_synthetic,
+    )
+
+
 def execute_batch_manifest(
     session: Session,
     cas: ContentAddressedStore,
@@ -1452,6 +1771,50 @@ def execute_batch_manifest(
         if not xw_spec.is_synthetic:
             assert_domain_permitted(xw_spec.source_uri)
 
+    for cp_spec in loaded.case_profiles:
+        cp_check_id = (
+            synthetic_uuid(f"case_profile:{cp_spec.key}")
+            if cp_spec.is_synthetic
+            else new_uuid7()
+        )
+        assert_synthetic_allowed(
+            is_synthetic=cp_spec.is_synthetic,
+            record_id=cp_check_id,
+            allow_synthetic=effective_allow_syn,
+        )
+        if (
+            not dry_run
+            and cp_spec.external_entity_canonical_label is not None
+            and cp_spec.external_entity_canonical_label.strip()
+        ):
+            ext_lbl = cp_spec.external_entity_canonical_label.strip()
+            ext_check = session.scalar(
+                select(Entity).where(
+                    Entity.canonical_label == ext_lbl,
+                    Entity.tombstoned_at.is_(None),
+                )
+            )
+            if ext_check is None:
+                raise BatchManifestValidationError(
+                    f"CaseProfile {cp_spec.key!r} external_entity_canonical_label {ext_lbl!r} "
+                    "not found in database."
+                )
+
+    for ds_spec in loaded.statistical_datasets:
+        ds_check_id = (
+            synthetic_uuid(f"{ds_spec.slug}:{ds_spec.version}")
+            if ds_spec.is_synthetic
+            else new_uuid7()
+        )
+        assert_synthetic_allowed(
+            is_synthetic=ds_spec.is_synthetic,
+            uri=ds_spec.source_uri,
+            record_id=ds_check_id,
+            allow_synthetic=effective_allow_syn,
+        )
+        if not ds_spec.is_synthetic and ds_spec.source_uri is not None:
+            assert_domain_permitted(ds_spec.source_uri)
+
     manifest_sha = canonical_sha256(loaded.model_dump(mode="json"))
     ordered_sources = _topological_sort_sources(loaded.sources)
 
@@ -1463,6 +1826,9 @@ def execute_batch_manifest(
         + len(loaded.assertions)
         + len(loaded.relationships)
         + len(loaded.spatial_crosswalks)
+        + len(loaded.case_profiles)
+        + len(loaded.r3_case_envelopes)
+        + len(loaded.statistical_datasets)
     )
 
     ingested_count = 0
@@ -1478,6 +1844,9 @@ def execute_batch_manifest(
         "assertions": 0,
         "relationships": 0,
         "spatial_crosswalks": 0,
+        "case_profiles": 0,
+        "r3_case_envelopes": 0,
+        "statistical_datasets": 0,
     }
 
     poisoned_source_keys: set[str] = set()
@@ -1549,6 +1918,9 @@ def execute_batch_manifest(
         counts_by_kind["places"] = len(loaded.places)
         counts_by_kind["entities"] = len(loaded.entities)
         counts_by_kind["spatial_crosswalks"] = len(loaded.spatial_crosswalks)
+        counts_by_kind["case_profiles"] = len(loaded.case_profiles)
+        counts_by_kind["r3_case_envelopes"] = len(loaded.r3_case_envelopes)
+        counts_by_kind["statistical_datasets"] = len(loaded.statistical_datasets)
 
         return BatchIngestionReport(
             manifest_slug=loaded.manifest_slug,
@@ -2100,6 +2472,179 @@ def execute_batch_manifest(
         )
         minted_arks[item_key] = xw_obj.ark_id
         counts_by_kind["spatial_crosswalks"] += 1
+        ingested_count += 1
+
+    # -----------------------------------------------------------------------
+    # 8. Multi-Factor Case Classification Profiles
+    # -----------------------------------------------------------------------
+    for cp_spec in loaded.case_profiles:
+        item_key = f"case_profile:{cp_spec.key}"
+        item_sha = canonical_sha256(cp_spec.model_dump(mode="json"))
+        cp = _get_verified_checkpoint(
+            session,
+            manifest_slug=loaded.manifest_slug,
+            manifest_version=loaded.manifest_version,
+            item_key=item_key,
+            expected_item_sha256=item_sha,
+        )
+        target_ent = _resolve_case_profile_entity(
+            session,
+            cp_spec,
+            entities_by_key=entities_by_key,
+        )
+        feature_vec = cp_spec.to_feature_vector()
+
+        if resume and cp is not None and cp.status == "INGESTED":
+            profile_obj = upsert_case_classification_profile(
+                session,
+                event_entity_id=target_ent.id,
+                feature_vector=feature_vec,
+                is_synthetic=cp_spec.is_synthetic,
+                allow_synthetic=effective_allow_syn,
+                naan=settings.ark_naan,
+                shoulder=settings.ark_shoulder,
+            )
+            minted_arks[item_key] = profile_obj.ark_id
+            skipped_idempotent_count += 1
+            continue
+
+        profile_obj = upsert_case_classification_profile(
+            session,
+            event_entity_id=target_ent.id,
+            feature_vector=feature_vec,
+            is_synthetic=cp_spec.is_synthetic,
+            allow_synthetic=effective_allow_syn,
+            naan=settings.ark_naan,
+            shoulder=settings.ark_shoulder,
+        )
+        _upsert_checkpoint(
+            session,
+            manifest_slug=loaded.manifest_slug,
+            manifest_version=loaded.manifest_version,
+            manifest_sha256=manifest_sha,
+            item_key=item_key,
+            item_sha256=item_sha,
+            status="INGESTED",
+            minted_ark_id=profile_obj.ark_id,
+            detail_json={
+                "event_entity_ark": target_ent.ark_id,
+                "scale_stratum": profile_obj.scale_stratum,
+                "capture_signature": profile_obj.capture_signature,
+                "observed_dimension_ratio": profile_obj.observed_dimension_ratio,
+            },
+        )
+        minted_arks[item_key] = profile_obj.ark_id
+        counts_by_kind["case_profiles"] += 1
+        ingested_count += 1
+
+    # -----------------------------------------------------------------------
+    # 9. R3 Contemporary Case Envelopes (Quadripartite Legal & Privacy Firewall)
+    # -----------------------------------------------------------------------
+    for env_spec in loaded.r3_case_envelopes:
+        item_key = f"r3_envelope:{env_spec.key}"
+        item_sha = canonical_sha256(env_spec.model_dump(mode="json"))
+        cp = _get_verified_checkpoint(
+            session,
+            manifest_slug=loaded.manifest_slug,
+            manifest_version=loaded.manifest_version,
+            item_key=item_key,
+            expected_item_sha256=item_sha,
+        )
+        target_ent = entities_by_key[env_spec.event_entity_key]
+
+        if resume and cp is not None and cp.status == "INGESTED":
+            upsert_r3_contemporary_case(
+                session,
+                event_entity_id=target_ent.id,
+                documented_event_summary=env_spec.documented_event_summary,
+                official_charges=env_spec.official_charges,
+                alleged_motives=env_spec.alleged_motives,
+                adjudicated_findings=env_spec.adjudicated_findings,
+                bias_motive_established_in_law=env_spec.bias_motive_established_in_law,
+                private_living_persons_redacted=env_spec.private_living_persons_redacted,
+            )
+            minted_arks[item_key] = target_ent.ark_id
+            skipped_idempotent_count += 1
+            continue
+
+        env_obj = upsert_r3_contemporary_case(
+            session,
+            event_entity_id=target_ent.id,
+            documented_event_summary=env_spec.documented_event_summary,
+            official_charges=env_spec.official_charges,
+            alleged_motives=env_spec.alleged_motives,
+            adjudicated_findings=env_spec.adjudicated_findings,
+            bias_motive_established_in_law=env_spec.bias_motive_established_in_law,
+            private_living_persons_redacted=env_spec.private_living_persons_redacted,
+        )
+        _upsert_checkpoint(
+            session,
+            manifest_slug=loaded.manifest_slug,
+            manifest_version=loaded.manifest_version,
+            manifest_sha256=manifest_sha,
+            item_key=item_key,
+            item_sha256=item_sha,
+            status="INGESTED",
+            minted_ark_id=target_ent.ark_id,
+            detail_json={
+                "envelope_id": str(env_obj.id),
+                "event_entity_ark": target_ent.ark_id,
+                "bias_motive_established_in_law": env_obj.bias_motive_established_in_law,
+                "disposition_verified_edtf": env_spec.disposition_verified_edtf,
+            },
+        )
+        minted_arks[item_key] = target_ent.ark_id
+        counts_by_kind["r3_case_envelopes"] += 1
+        ingested_count += 1
+
+    # -----------------------------------------------------------------------
+    # 10. Quantitative Panels & Statistical Datasets (Zstd Parquet in CAS)
+    # -----------------------------------------------------------------------
+    for ds_spec in loaded.statistical_datasets:
+        item_key = f"dataset:{ds_spec.slug}:{ds_spec.version}"
+        item_sha = canonical_sha256(ds_spec.model_dump(mode="json"))
+        cp = _get_verified_checkpoint(
+            session,
+            manifest_slug=loaded.manifest_slug,
+            manifest_version=loaded.manifest_version,
+            item_key=item_key,
+            expected_item_sha256=item_sha,
+        )
+        if resume and cp is not None and cp.status == "INGESTED":
+            ds_obj = _persist_or_get_statistical_dataset(
+                session,
+                cas,
+                ds_spec,
+                allow_synthetic=effective_allow_syn,
+            )
+            minted_arks[item_key] = ds_obj.ark_id
+            skipped_idempotent_count += 1
+            continue
+
+        ds_obj = _persist_or_get_statistical_dataset(
+            session,
+            cas,
+            ds_spec,
+            allow_synthetic=effective_allow_syn,
+        )
+        _upsert_checkpoint(
+            session,
+            manifest_slug=loaded.manifest_slug,
+            manifest_version=loaded.manifest_version,
+            manifest_sha256=manifest_sha,
+            item_key=item_key,
+            item_sha256=item_sha,
+            status="INGESTED",
+            minted_ark_id=ds_obj.ark_id,
+            detail_json={
+                "slug": ds_obj.slug,
+                "version": ds_obj.version,
+                "row_count": ds_obj.row_count,
+                "parquet_sha256": ds_obj.parquet_sha256,
+            },
+        )
+        minted_arks[item_key] = ds_obj.ark_id
+        counts_by_kind["statistical_datasets"] += 1
         ingested_count += 1
 
     session.flush()
