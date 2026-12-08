@@ -15,14 +15,19 @@ from sonderance.evaluation import run_sonderance_eval_suite
 from sonderance.ingestion import (
     BatchCollectionManifest,
     execute_batch_manifest,
+    harvest_caselaw_access_project_opinions,
+    harvest_federal_register_documents,
     harvest_loc_archival_search,
     harvest_nara_catalog_search,
+    harvest_ny_state_and_nyc_hate_crimes,
+    harvest_us_census_decennial_county_denominators,
     harvest_us_census_decennial_state_denominators,
     harvest_wikidata_entities,
     list_bundled_manifests,
     load_bundled_manifest,
     load_foundational_public_domain_corpus,
     load_manifest_file,
+    write_parquet_sidecar,
 )
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.db import (
@@ -197,25 +202,49 @@ def run_ingest() -> None:
 
 
 def run_harvest() -> None:
-    """Execute governed open-data harvests against U.S. Census, LoC, NARA, or Wikidata."""
+    """Execute governed open-data harvests against federal, state, municipal, judicial, or Wikidata APIs."""
     parser = argparse.ArgumentParser(
         description="Harvest verified open-data records with SHA-256 provenance receipts"
     )
     parser.add_argument(
         "--source",
-        choices=["census-state-denominators", "loc", "nara", "wikidata"],
+        choices=[
+            "census-state-denominators",
+            "census-county-denominators",
+            "ny-hate-crimes",
+            "caselaw-cap",
+            "federal-register",
+            "loc",
+            "nara",
+            "wikidata",
+        ],
         required=True,
         help="Open-data upstream source system to harvest",
     )
     parser.add_argument(
         "--years",
         default="2010,2020",
-        help="Comma-separated decennial Census years for census-state-denominators (default: 2010,2020)",
+        help="Comma-separated decennial Census years for Census harvests (default: 2010,2020)",
+    )
+    parser.add_argument(
+        "--state-fips",
+        default=None,
+        help="Optional comma-separated 2-digit state FIPS filter for census-county-denominators (e.g. 06,36)",
+    )
+    parser.add_argument(
+        "--case-paths",
+        default=None,
+        help="Comma-separated Caselaw Access Project relative JSON paths for caselaw-cap (e.g. us/334/cases/0410-01.json)",
+    )
+    parser.add_argument(
+        "--document-numbers",
+        default=None,
+        help="Comma-separated Federal Register document numbers for federal-register (e.g. 2024-06469,2022-12063)",
     )
     parser.add_argument(
         "--query",
         default=None,
-        help="Search query string for Library of Congress (loc) or NARA Catalog (nara)",
+        help="Search query string for Library of Congress (loc), NARA Catalog (nara), or Federal Register (federal-register)",
     )
     parser.add_argument(
         "--qids",
@@ -226,7 +255,7 @@ def run_harvest() -> None:
         "--max-items",
         type=int,
         default=5,
-        help="Maximum items to harvest for loc or nara (default: 5)",
+        help="Maximum items to harvest for loc, nara, or federal-register query mode (default: 5)",
     )
     parser.add_argument(
         "--output-json",
@@ -234,20 +263,69 @@ def run_harvest() -> None:
         default=None,
         help="Optional path to write harvested rows and SHA-256 receipts JSON",
     )
+    parser.add_argument(
+        "--output-parquet",
+        type=Path,
+        default=None,
+        help="Optional path to write a content-hashed Zstd Parquet sidecar for tabular harvests",
+    )
     args = parser.parse_args()
 
     rows: list[dict[str, object]]
     receipts_out: list[dict[str, object]]
-    if args.source == "census-state-denominators":
+    extra_payload: dict[str, object] = {}
+
+    if args.source in ("census-state-denominators", "census-county-denominators"):
         try:
             parsed_years = [int(y.strip()) for y in str(args.years).split(",") if y.strip()]
         except ValueError as exc:
             parser.error(f"Invalid --years integer list {args.years!r}: {exc}")
         if not parsed_years:
             parser.error("--years must specify at least one decennial Census year (2010,2020).")
-        c_rows, c_receipts = harvest_us_census_decennial_state_denominators(years=parsed_years)
+        if args.source == "census-state-denominators":
+            c_rows, c_receipts = harvest_us_census_decennial_state_denominators(years=parsed_years)
+        else:
+            parsed_states = (
+                [s.strip() for s in str(args.state_fips).split(",") if s.strip()]
+                if args.state_fips
+                else None
+            )
+            c_rows, c_receipts = harvest_us_census_decennial_county_denominators(
+                years=parsed_years,
+                state_fips=parsed_states,
+            )
         rows = list(c_rows)
         receipts_out = [r.to_dict() for r in c_receipts]
+    elif args.source == "ny-hate-crimes":
+        dcjs_rows, nyc_rows, ny_receipts = harvest_ny_state_and_nyc_hate_crimes()
+        rows = list(dcjs_rows)
+        extra_payload["nyc_nypd_count"] = len(nyc_rows)
+        extra_payload["nyc_nypd_rows"] = list(nyc_rows)
+        receipts_out = [r.to_dict() for r in ny_receipts]
+    elif args.source == "caselaw-cap":
+        if not args.case_paths or not str(args.case_paths).strip():
+            parser.error("--case-paths is required when --source=caselaw-cap.")
+        parsed_paths = [p.strip() for p in str(args.case_paths).split(",") if p.strip()]
+        if not parsed_paths:
+            parser.error("--case-paths must specify at least one relative CAP JSON path.")
+        cap_rows, cap_receipts = harvest_caselaw_access_project_opinions(case_paths=parsed_paths)
+        rows = list(cap_rows)
+        receipts_out = [r.to_dict() for r in cap_receipts]
+    elif args.source == "federal-register":
+        parsed_docs = (
+            [d.strip() for d in str(args.document_numbers).split(",") if d.strip()]
+            if args.document_numbers
+            else None
+        )
+        if not parsed_docs and (not args.query or not str(args.query).strip()):
+            parser.error("--document-numbers or --query is required when --source=federal-register.")
+        fr_rows, fr_receipts = harvest_federal_register_documents(
+            document_numbers=parsed_docs,
+            query=str(args.query) if args.query else None,
+            per_page=args.max_items,
+        )
+        rows = list(fr_rows)
+        receipts_out = [r.to_dict() for r in fr_receipts]
     elif args.source == "loc":
         if not args.query or not str(args.query).strip():
             parser.error("--query is required when --source=loc.")
@@ -276,12 +354,20 @@ def run_harvest() -> None:
         rows = list(w_rows)
         receipts_out = [w_receipt.to_dict()]
 
-    payload = {
+    parquet_meta: dict[str, str] | None = None
+    if args.output_parquet is not None and rows:
+        pq_path, pq_sha = write_parquet_sidecar(rows, args.output_parquet)
+        parquet_meta = {"path": str(pq_path), "sha256": pq_sha}
+
+    payload: dict[str, object] = {
         "source": args.source,
         "count": len(rows),
         "rows": rows,
+        **extra_payload,
         "receipts": receipts_out,
     }
+    if parquet_meta is not None:
+        payload["parquet_sidecar"] = parquet_meta
     rendered = json.dumps(payload, indent=2)
     if args.output_json is not None:
         args.output_json.parent.mkdir(parents=True, exist_ok=True)

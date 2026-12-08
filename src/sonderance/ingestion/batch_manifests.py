@@ -18,14 +18,17 @@ Enforces:
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Literal, Self
 from urllib.parse import urlsplit
 
+import pyarrow as pa
+import pyarrow.parquet as pq
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from sqlalchemy import select
@@ -126,6 +129,8 @@ from sonderance.kernel.models import (
 
 MANIFESTS_DIR: Path = Path(__file__).resolve().parent / "manifests"
 
+_YAML_SAFE_LOADER: type[Any] = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 _IIIF_XYWH_RE = re.compile(r"^(?:xywh=)?(?:pixel:|pct:)?\d+(?:\.\d+)?,\d+(?:\.\d+)?,\d+(?:\.\d+)?,\d+(?:\.\d+)?$")
 
 
@@ -655,6 +660,30 @@ class ManifestR3CaseEnvelopeSpec(FrozenManifestModel):
         return self
 
 
+def _validate_parquet_sidecar_relpath(relpath: str, *, slug: str, version: str) -> None:
+    if not relpath or relpath != relpath.strip():
+        raise BatchManifestValidationError(
+            f"ManifestStatisticalDatasetSpec ({slug!r}, {version!r}) rows_parquet_file cannot be "
+            "empty or have leading/trailing whitespace."
+        )
+    if "\x00" in relpath or "\\" in relpath or relpath.startswith("/"):
+        raise BatchManifestValidationError(
+            f"ManifestStatisticalDatasetSpec ({slug!r}, {version!r}) rows_parquet_file "
+            f"{relpath!r} must be a relative POSIX path without leading '/' or backslashes."
+        )
+    posix = PurePosixPath(relpath)
+    if posix.is_absolute() or ".." in posix.parts:
+        raise BatchManifestValidationError(
+            f"ManifestStatisticalDatasetSpec ({slug!r}, {version!r}) rows_parquet_file "
+            f"{relpath!r} must not contain '..' traversal segments or absolute paths."
+        )
+    if not relpath.endswith(".parquet") or posix.name == ".parquet":
+        raise BatchManifestValidationError(
+            f"ManifestStatisticalDatasetSpec ({slug!r}, {version!r}) rows_parquet_file "
+            f"{relpath!r} must end with '.parquet'."
+        )
+
+
 class ManifestStatisticalDatasetSpec(FrozenManifestModel):
     """Declarative quantitative panel / statistical dataset spec persisted as Zstd Parquet in CAS."""
 
@@ -676,7 +705,9 @@ class ManifestStatisticalDatasetSpec(FrozenManifestModel):
     denominator_harmonized: bool = False
     strict_denominator_guard: bool = False
     source_uri: str | None = None
-    rows: tuple[dict[str, Any], ...]
+    rows: tuple[dict[str, Any], ...] = ()
+    rows_parquet_file: str | None = None
+    rows_parquet_sha256: str | None = None
     is_synthetic: bool = False
 
     @model_validator(mode="after")
@@ -699,11 +730,104 @@ class ManifestStatisticalDatasetSpec(FrozenManifestModel):
             self.temporal_coverage_edtf,
             field_name=f"StatisticalDataset[{self.slug}:{self.version}].temporal_coverage_edtf",
         )
-        if not self.rows:
+        has_inline_rows = len(self.rows) > 0
+        has_sidecar_file = self.rows_parquet_file is not None
+        has_sidecar_sha = self.rows_parquet_sha256 is not None
+        has_any_sidecar = has_sidecar_file or has_sidecar_sha
+
+        if has_inline_rows and has_any_sidecar:
             raise BatchManifestValidationError(
-                f"ManifestStatisticalDatasetSpec ({self.slug!r}, {self.version!r}) rows cannot be empty."
+                f"ManifestStatisticalDatasetSpec ({self.slug!r}, {self.version!r}) cannot specify "
+                "both inline `rows` and Parquet sidecar fields (`rows_parquet_file` / `rows_parquet_sha256`)."
             )
+        if not has_inline_rows and not has_any_sidecar:
+            raise BatchManifestValidationError(
+                f"ManifestStatisticalDatasetSpec ({self.slug!r}, {self.version!r}) must specify "
+                "either non-empty inline `rows` or both `rows_parquet_file` and `rows_parquet_sha256`."
+            )
+        if has_sidecar_file != has_sidecar_sha:
+            raise BatchManifestValidationError(
+                f"ManifestStatisticalDatasetSpec ({self.slug!r}, {self.version!r}) must specify "
+                "both `rows_parquet_file` and `rows_parquet_sha256` together."
+            )
+        if has_sidecar_file and has_sidecar_sha:
+            assert self.rows_parquet_file is not None
+            assert self.rows_parquet_sha256 is not None
+            _validate_parquet_sidecar_relpath(
+                self.rows_parquet_file,
+                slug=self.slug,
+                version=self.version,
+            )
+            if not _SHA256_HEX_RE.match(self.rows_parquet_sha256):
+                raise BatchManifestValidationError(
+                    f"ManifestStatisticalDatasetSpec ({self.slug!r}, {self.version!r}) "
+                    f"rows_parquet_sha256 {self.rows_parquet_sha256!r} must be a lowercase "
+                    "64-character hex SHA-256 digest."
+                )
         return self
+
+
+def resolve_manifest_dataset_rows(
+    ds: ManifestStatisticalDatasetSpec,
+    *,
+    base_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Resolve inline rows or verify and load a content-hashed Zstd Parquet sidecar dataset."""
+    if ds.rows:
+        return [dict(r) for r in ds.rows]
+
+    if ds.rows_parquet_file is None or ds.rows_parquet_sha256 is None:
+        raise BatchManifestValidationError(
+            f"StatisticalDataset ({ds.slug!r}, {ds.version!r}) has neither inline rows nor "
+            "a complete Parquet sidecar reference."
+        )
+
+    _validate_parquet_sidecar_relpath(
+        ds.rows_parquet_file,
+        slug=ds.slug,
+        version=ds.version,
+    )
+    root = (base_dir or MANIFESTS_DIR).resolve()
+    candidate = (root / ds.rows_parquet_file).resolve()
+    if not candidate.is_relative_to(root):
+        raise BatchManifestValidationError(
+            f"StatisticalDataset ({ds.slug!r}, {ds.version!r}) sidecar path "
+            f"{ds.rows_parquet_file!r} escapes manifest root {str(root)!r}."
+        )
+    if not candidate.is_file():
+        raise BatchManifestValidationError(
+            f"StatisticalDataset ({ds.slug!r}, {ds.version!r}) Parquet sidecar file not found: "
+            f"{candidate}"
+        )
+
+    raw_bytes = candidate.read_bytes()
+    actual_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    if actual_sha256 != ds.rows_parquet_sha256:
+        raise BatchManifestValidationError(
+            f"StatisticalDataset ({ds.slug!r}, {ds.version!r}) Parquet sidecar SHA-256 mismatch "
+            f"for {ds.rows_parquet_file!r}: expected {ds.rows_parquet_sha256}, "
+            f"computed {actual_sha256}."
+        )
+
+    try:
+        table = pq.read_table(candidate)
+        loaded_rows = table.to_pylist()
+    except (OSError, pa.ArrowException, ValueError) as exc:
+        raise BatchManifestValidationError(
+            f"StatisticalDataset ({ds.slug!r}, {ds.version!r}) failed to read Parquet sidecar "
+            f"{ds.rows_parquet_file!r}: {exc}"
+        ) from exc
+
+    if (
+        not isinstance(loaded_rows, list)
+        or len(loaded_rows) == 0
+        or not all(isinstance(r, dict) for r in loaded_rows)
+    ):
+        raise BatchManifestValidationError(
+            f"StatisticalDataset ({ds.slug!r}, {ds.version!r}) Parquet sidecar "
+            f"{ds.rows_parquet_file!r} must contain a non-empty list of row records."
+        )
+    return loaded_rows
 
 
 class BatchCollectionManifest(FrozenManifestModel):
@@ -991,12 +1115,12 @@ class BatchIngestionReport:
 
 
 def load_manifest_file(path: Path) -> BatchCollectionManifest:
-    """Parse a declarative YAML batch manifest strictly via `yaml.safe_load` and validate it."""
+    """Parse a declarative YAML batch manifest strictly via safe YAML loading (`CSafeLoader`/`SafeLoader`)."""
     manifest_path = Path(path)
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Batch manifest file not found: {manifest_path}")
     raw_text = manifest_path.read_text(encoding="utf-8")
-    parsed = yaml.safe_load(raw_text)
+    parsed = yaml.load(raw_text, Loader=_YAML_SAFE_LOADER)
     if not isinstance(parsed, dict):
         raise BatchManifestValidationError(
             f"Expected YAML mapping at root of {manifest_path.name}, got {type(parsed).__name__}."
@@ -1676,6 +1800,8 @@ def _persist_or_get_statistical_dataset(
     ds_spec: ManifestStatisticalDatasetSpec,
     *,
     allow_synthetic: bool,
+    resolved_rows: list[dict[str, Any]] | None = None,
+    base_dir: Path | None = None,
 ) -> StatisticalDataset:
     existing_ds = session.scalar(
         select(StatisticalDataset).where(
@@ -1685,6 +1811,11 @@ def _persist_or_get_statistical_dataset(
     )
     if existing_ds is not None:
         return existing_ds
+    dataset_rows = (
+        resolved_rows
+        if resolved_rows is not None
+        else resolve_manifest_dataset_rows(ds_spec, base_dir=base_dir)
+    )
     return register_statistical_dataset(
         session,
         cas,
@@ -1698,7 +1829,7 @@ def _persist_or_get_statistical_dataset(
         geographic_scope=ds_spec.geographic_scope,
         source_modality=ds_spec.source_modality,
         license_uri=ds_spec.license_uri,
-        rows=[dict(r) for r in ds_spec.rows],
+        rows=dataset_rows,
         missingness_regime=ds_spec.missingness_regime,
         known_measurement_breaks=[dict(b) for b in ds_spec.known_measurement_breaks],
         population_cols=ds_spec.population_cols or None,
@@ -1720,11 +1851,17 @@ def execute_batch_manifest(
     resume: bool = True,
     dry_run: bool = False,
     allow_synthetic: bool | None = None,
+    manifest_base_dir: Path | None = None,
 ) -> BatchIngestionReport:
     """Validate and execute a declarative `BatchCollectionManifest` with full security gates
     and per-item `BatchIngestionCheckpoint` idempotency / crash-resume support.
     """
     loaded = load_manifest_file(manifest) if isinstance(manifest, Path) else manifest
+    effective_manifest_base_dir: Path | None = (
+        manifest_base_dir
+        if manifest_base_dir is not None
+        else (manifest.resolve().parent if isinstance(manifest, Path) else None)
+    )
     settings = get_settings()
     effective_allow_syn = (
         settings.allow_synthetic_records if allow_synthetic is None else allow_synthetic
@@ -1800,6 +1937,7 @@ def execute_batch_manifest(
                     "not found in database."
                 )
 
+    resolved_dataset_rows_by_pair: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for ds_spec in loaded.statistical_datasets:
         ds_check_id = (
             synthetic_uuid(f"{ds_spec.slug}:{ds_spec.version}")
@@ -1814,6 +1952,12 @@ def execute_batch_manifest(
         )
         if not ds_spec.is_synthetic and ds_spec.source_uri is not None:
             assert_domain_permitted(ds_spec.source_uri)
+        resolved_dataset_rows_by_pair[(ds_spec.slug, ds_spec.version)] = (
+            resolve_manifest_dataset_rows(
+                ds_spec,
+                base_dir=effective_manifest_base_dir,
+            )
+        )
 
     manifest_sha = canonical_sha256(loaded.model_dump(mode="json"))
     ordered_sources = _topological_sort_sources(loaded.sources)
@@ -2610,12 +2754,15 @@ def execute_batch_manifest(
             item_key=item_key,
             expected_item_sha256=item_sha,
         )
+        resolved_rows = resolved_dataset_rows_by_pair[(ds_spec.slug, ds_spec.version)]
         if resume and cp is not None and cp.status == "INGESTED":
             ds_obj = _persist_or_get_statistical_dataset(
                 session,
                 cas,
                 ds_spec,
                 allow_synthetic=effective_allow_syn,
+                resolved_rows=resolved_rows,
+                base_dir=effective_manifest_base_dir,
             )
             minted_arks[item_key] = ds_obj.ark_id
             skipped_idempotent_count += 1
@@ -2626,6 +2773,8 @@ def execute_batch_manifest(
             cas,
             ds_spec,
             allow_synthetic=effective_allow_syn,
+            resolved_rows=resolved_rows,
+            base_dir=effective_manifest_base_dir,
         )
         _upsert_checkpoint(
             session,

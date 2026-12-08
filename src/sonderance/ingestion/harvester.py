@@ -18,18 +18,22 @@ Security & Governance Invariants Enforced on Every Outbound Request and Record:
 from __future__ import annotations
 
 import copy
+import csv
 import hashlib
+import io
 import json
 import os
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
+import pyarrow as pa
+import pyarrow.parquet as pq
 import yaml
 
 from sonderance.config import get_settings
@@ -56,24 +60,34 @@ from sonderance.kernel.edtf import EDTFParseError, parse_edtf
 from sonderance.kernel.epistemic import RiskTier
 
 __all__ = [
+    "CAP_STATIC_BASE_URL",
     "CENSUS_2010_SF1_URL",
     "CENSUS_2020_PL_URL",
+    "CENSUS_CEDSCI_TABLE_URL",
     "COURTLISTENER_SEARCH_URL",
     "CourtListenerPrivacyFilterError",
+    "FEDERAL_REGISTER_API_BASE_URL",
     "HarvestReceipt",
     "LOC_SEARCH_URL",
     "NARA_AWS_OPEN_DATA_BASE_URL",
     "NARA_CATALOG_SEARCH_URL",
+    "NYC_NYPD_HATE_CRIMES_CSV_URL",
+    "NY_STATE_DCJS_HATE_CRIMES_CSV_URL",
     "RestrictedSourcePolicyError",
     "WIKIDATA_API_URL",
     "WIKIDATA_DEFAULT_LANGUAGES",
     "enforce_harvest_record_policy",
+    "harvest_caselaw_access_project_opinions",
     "harvest_courtlistener_opinions",
+    "harvest_federal_register_documents",
     "harvest_loc_archival_search",
     "harvest_nara_catalog_search",
+    "harvest_ny_state_and_nyc_hate_crimes",
+    "harvest_us_census_decennial_county_denominators",
     "harvest_us_census_decennial_state_denominators",
     "harvest_wikidata_entities",
     "write_harvested_manifest_yaml",
+    "write_parquet_sidecar",
 ]
 
 CENSUS_2020_PL_URL: str = "https://api.census.gov/data/2020/dec/pl"
@@ -88,6 +102,14 @@ NARA_AWS_OPEN_DATA_BASE_URL: str = (
 )
 WIKIDATA_API_URL: str = "https://www.wikidata.org/w/api.php"
 COURTLISTENER_SEARCH_URL: str = "https://www.courtlistener.com/api/rest/v4/search/"
+NY_STATE_DCJS_HATE_CRIMES_CSV_URL: str = (
+    "https://data.ny.gov/api/views/6xda-q7ev/rows.csv?accessType=DOWNLOAD"
+)
+NYC_NYPD_HATE_CRIMES_CSV_URL: str = (
+    "https://data.cityofnewyork.us/api/views/bqiq-cu78/rows.csv?accessType=DOWNLOAD"
+)
+CAP_STATIC_BASE_URL: str = "https://static.case.law"
+FEDERAL_REGISTER_API_BASE_URL: str = "https://www.federalregister.gov/api/v1/documents"
 
 WIKIDATA_DEFAULT_LANGUAGES: tuple[str, ...] = (
     "en",
@@ -1699,3 +1721,1155 @@ def write_harvested_manifest_yaml(
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(full_yaml, encoding="utf-8")
     return target
+
+
+# ---------------------------------------------------------------------------
+# 7. Content-Hashed Zstd Parquet Sidecar Serializer
+# ---------------------------------------------------------------------------
+
+
+def write_parquet_sidecar(
+    rows: Sequence[Mapping[str, Any]],
+    output_path: Path | str,
+) -> tuple[Path, str]:
+    """Write `rows` as a Zstandard-compressed Apache Parquet sidecar and return `(resolved_path, sha256_hex)`."""
+    if not rows:
+        raise ValueError("Cannot write Parquet sidecar from empty `rows`.")
+
+    materialized = [dict(r) for r in rows]
+    table = pa.Table.from_pylist(materialized)
+
+    target = Path(output_path).resolve()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target.with_name(f"{target.name}.tmp")
+    pq.write_table(
+        table,
+        tmp_path,
+        compression="zstd",
+        write_statistics=True,
+        store_schema=True,
+    )
+    tmp_path.replace(target)
+
+    digest = _sha256_bytes(target.read_bytes())
+    return target, digest
+
+
+# ---------------------------------------------------------------------------
+# 8. Nationwide U.S. Census Decennial County Denominators (2010 & 2020 CEDSci)
+# ---------------------------------------------------------------------------
+
+_COUNTY_GEOID_RE = re.compile(r"US(\d{5})$")
+_CAP_CASE_PATH_RE = re.compile(r"^[A-Za-z0-9._/-]+\.json$")
+_FR_DOC_NUMBER_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+def _normalize_edtf_date(raw_value: Any, *, field_label: str) -> str:
+    """Normalize an upstream date value into a validated EDTF string."""
+    if isinstance(raw_value, str):
+        cleaned = raw_value.strip()
+        if cleaned:
+            try:
+                parse_edtf(cleaned)
+                return cleaned
+            except EDTFParseError:
+                pass
+    candidate = normalize_nara_edtf(raw_value) or normalize_loc_edtf(raw_value)
+    if candidate is not None:
+        try:
+            parse_edtf(candidate)
+            return candidate
+        except EDTFParseError:
+            pass
+    raise ArchivalUpstreamError(
+        f"Unable to normalize {field_label}={raw_value!r} into a valid EDTF date."
+    )
+
+
+def _normalize_census_county_row(
+    *,
+    county_fips_raw: str,
+    county_name: str,
+    census_year: int,
+    total_pop: Any,
+    white_alone: Any,
+    black_alone: Any,
+    aian_alone: Any,
+    asian_alone: Any,
+    nhpi_alone: Any,
+    two_or_more: Any,
+    hispanic_latino: Any,
+) -> dict[str, Any]:
+    county_fips = county_fips_raw.strip()
+    if not (len(county_fips) == 5 and county_fips.isdigit()):
+        raise ArchivalUpstreamError(
+            f"Invalid 5-digit Census county FIPS code: {county_fips_raw!r}"
+        )
+
+    state_fips = county_fips[:2]
+    county_code = county_fips[2:]
+    clean_name = county_name.strip()
+    if not clean_name:
+        raise ArchivalUpstreamError(
+            f"Empty Census county NAME for county_fips={county_fips}, year={census_year}."
+        )
+
+    total_int = _parse_positive_census_int(
+        total_pop, col_name="total_population", state_fips=county_fips, year=census_year
+    )
+    if total_int < 1:
+        raise ArchivalUpstreamError(
+            f"County total_population must be >= 1, got {total_int} for county_fips={county_fips}, "
+            f"year={census_year}."
+        )
+
+    disclosure_regime = (
+        "2020_TOPDOWN_DIFFERENTIAL_PRIVACY_DAS"
+        if census_year >= 2020
+        else "2010_SWAPPING_CONFIDENTIALITY"
+    )
+    return {
+        "county_fips": county_fips,
+        "state_fips": state_fips,
+        "county_code": county_code,
+        "county_name": clean_name,
+        "census_year": census_year,
+        "total_population": total_int,
+        "white_alone_pop": _parse_positive_census_int(
+            white_alone, col_name="white_alone_pop", state_fips=county_fips, year=census_year
+        ),
+        "black_alone_pop": _parse_positive_census_int(
+            black_alone, col_name="black_alone_pop", state_fips=county_fips, year=census_year
+        ),
+        "aian_alone_pop": _parse_positive_census_int(
+            aian_alone, col_name="aian_alone_pop", state_fips=county_fips, year=census_year
+        ),
+        "asian_alone_pop": _parse_positive_census_int(
+            asian_alone, col_name="asian_alone_pop", state_fips=county_fips, year=census_year
+        ),
+        "nhpi_alone_pop": _parse_positive_census_int(
+            nhpi_alone, col_name="nhpi_alone_pop", state_fips=county_fips, year=census_year
+        ),
+        "multiracial_two_or_more_pop": _parse_positive_census_int(
+            two_or_more,
+            col_name="multiracial_two_or_more_pop",
+            state_fips=county_fips,
+            year=census_year,
+        ),
+        "hispanic_or_latino_pop": _parse_positive_census_int(
+            hispanic_latino,
+            col_name="hispanic_or_latino_pop",
+            state_fips=county_fips,
+            year=census_year,
+        ),
+        "omb_1997_standard": True,
+        "disclosure_avoidance_regime": disclosure_regime,
+    }
+
+
+def _fetch_cedsci_table_matrix(
+    client: httpx.Client,
+    *,
+    table_id: str,
+    geo_spec: str,
+    census_year: int,
+) -> tuple[list[list[Any]], httpx.Response, str]:
+    response, req_uri = _execute_governed_get(
+        client,
+        CENSUS_CEDSCI_TABLE_URL,
+        params={"id": table_id, "g": geo_spec},
+    )
+    if response.status_code == 429:
+        raise ArchivalUpstreamError("U.S. Census CEDSci API returned HTTP 429 rate limit.")
+    content_type = response.headers.get("content-type", "").lower()
+    if "text/html" in content_type:
+        raise ArchivalUpstreamError("U.S. Census CEDSci API returned HTML instead of JSON.")
+    response.raise_for_status()
+
+    payload = response.json()
+    data = payload.get("response", {}).get("data") if isinstance(payload, Mapping) else None
+    if not isinstance(data, list) or len(data) < 2:
+        raise ArchivalUpstreamError(
+            f"Unexpected CEDSci response structure for table={table_id}, g={geo_spec}, "
+            f"year={census_year}."
+        )
+    return data, response, req_uri
+
+
+def harvest_us_census_decennial_county_denominators(
+    *,
+    years: Sequence[int] = (2010, 2020),
+    state_fips: Sequence[str] | None = None,
+    timeout_seconds: float = 35.0,
+    transport: httpx.BaseTransport | None = None,
+) -> tuple[list[dict[str, Any]], list[HarvestReceipt]]:
+    """Harvest official keyless U.S. Census Bureau Decennial county population denominators
+    for 2010 (`DECENNIALSF12010.P3` + `P4`) and 2020 (`DECENNIALPL2020.P1` + `P2`) via CEDSci.
+
+    Returns `(normalized_rows, harvest_receipts)` sorted deterministically by `(census_year, county_fips)`.
+    """
+    if not years:
+        raise ValueError("`years` must contain at least one decennial Census year (2010 or 2020).")
+    for yr in years:
+        if yr not in {2010, 2020}:
+            raise ValueError(f"Unsupported decennial Census year {yr}; expected 2010 and/or 2020.")
+
+    allowed_states: set[str] | None = None
+    geo_specs: list[str]
+    if state_fips is None:
+        geo_specs = ["010XX00US$0500000"]
+    else:
+        if not state_fips:
+            raise ValueError("`state_fips` cannot be empty when specified.")
+        normalized_states: list[str] = []
+        for raw_sf in state_fips:
+            sf = str(raw_sf).strip().zfill(2)
+            if not (len(sf) == 2 and sf.isdigit()):
+                raise ValueError(f"Invalid 2-digit Census state FIPS code: {raw_sf!r}")
+            normalized_states.append(sf)
+        unique_states = sorted(set(normalized_states))
+        allowed_states = set(unique_states)
+        if len(unique_states) <= 10:
+            geo_specs = [f"040XX00US{sf}$0500000" for sf in unique_states]
+        else:
+            geo_specs = ["010XX00US$0500000"]
+
+    settings = get_settings()
+    all_rows: list[dict[str, Any]] = []
+    receipts: list[HarvestReceipt] = []
+
+    with httpx.Client(
+        timeout=timeout_seconds,
+        transport=transport,
+        follow_redirects=True,
+        headers={
+            "User-Agent": settings.user_agent,
+            "Accept": "application/json",
+        },
+    ) as client:
+        for yr in sorted(set(years)):
+            if yr == 2020:
+                race_table_id = "DECENNIALPL2020.P1"
+                hisp_table_id = "DECENNIALPL2020.P2"
+            else:
+                race_table_id = "DECENNIALSF12010.P3"
+                hisp_table_id = "DECENNIALSF12010.P4"
+
+            for geo_spec in geo_specs:
+                data_race, resp_race, uri_race = _fetch_cedsci_table_matrix(
+                    client,
+                    table_id=race_table_id,
+                    geo_spec=geo_spec,
+                    census_year=yr,
+                )
+                data_hisp, resp_hisp, uri_hisp = _fetch_cedsci_table_matrix(
+                    client,
+                    table_id=hisp_table_id,
+                    geo_spec=geo_spec,
+                    census_year=yr,
+                )
+
+                hdr_race = [str(c).strip() for c in data_race[0]]
+                hdr_hisp = [str(c).strip() for c in data_hisp[0]]
+
+                hisp_by_geoid: dict[str, dict[str, Any]] = {}
+                for raw_h in data_hisp[1:]:
+                    if not isinstance(raw_h, list) or len(raw_h) != len(hdr_hisp):
+                        raise ArchivalUpstreamError(
+                            f"Malformed CEDSci {yr} Hispanic row length mismatch for {geo_spec}."
+                        )
+                    rec_h = dict(zip(hdr_hisp, raw_h, strict=True))
+                    gid = str(rec_h.get("GEO_ID") or "").strip()
+                    if gid:
+                        hisp_by_geoid[gid] = rec_h
+
+                geo_rows: list[dict[str, Any]] = []
+                for raw_r in data_race[1:]:
+                    if not isinstance(raw_r, list) or len(raw_r) != len(hdr_race):
+                        raise ArchivalUpstreamError(
+                            f"Malformed CEDSci {yr} race row length mismatch for {geo_spec}."
+                        )
+                    rec = dict(zip(hdr_race, raw_r, strict=True))
+                    geoid = str(rec.get("GEO_ID") or "").strip()
+                    match = _COUNTY_GEOID_RE.search(geoid)
+                    if match is None:
+                        continue
+                    county_fips = match.group(1)
+                    if allowed_states is not None and county_fips[:2] not in allowed_states:
+                        continue
+
+                    if geoid in hisp_by_geoid:
+                        rec.update(hisp_by_geoid[geoid])
+
+                    county_name = str(rec.get("NAME") or "").strip()
+                    if yr == 2020:
+                        geo_rows.append(
+                            _normalize_census_county_row(
+                                county_fips_raw=county_fips,
+                                county_name=county_name,
+                                census_year=2020,
+                                total_pop=rec.get("P1_001N"),
+                                white_alone=rec.get("P1_003N"),
+                                black_alone=rec.get("P1_004N"),
+                                aian_alone=rec.get("P1_005N"),
+                                asian_alone=rec.get("P1_006N"),
+                                nhpi_alone=rec.get("P1_007N"),
+                                two_or_more=rec.get("P1_009N"),
+                                hispanic_latino=rec.get("P2_002N"),
+                            )
+                        )
+                    else:
+                        total_2010 = rec.get("P003001")
+                        if total_2010 is None:
+                            total_2010 = rec.get("P001001")
+                        geo_rows.append(
+                            _normalize_census_county_row(
+                                county_fips_raw=county_fips,
+                                county_name=county_name,
+                                census_year=2010,
+                                total_pop=total_2010,
+                                white_alone=rec.get("P003002"),
+                                black_alone=rec.get("P003003"),
+                                aian_alone=rec.get("P003004"),
+                                asian_alone=rec.get("P003005"),
+                                nhpi_alone=rec.get("P003006"),
+                                two_or_more=rec.get("P003008"),
+                                hispanic_latino=rec.get("P004003"),
+                            )
+                        )
+
+                all_rows.extend(geo_rows)
+                fetched_iso = _utc_now_iso()
+                receipts.extend(
+                    [
+                        HarvestReceipt(
+                            source_system="us_census_cedsci_county_api",
+                            request_uri=uri_race,
+                            fetched_at_iso=fetched_iso,
+                            http_status=resp_race.status_code,
+                            response_sha256=_sha256_bytes(resp_race.content),
+                            record_count=len(geo_rows),
+                        ),
+                        HarvestReceipt(
+                            source_system="us_census_cedsci_county_api",
+                            request_uri=uri_hisp,
+                            fetched_at_iso=fetched_iso,
+                            http_status=resp_hisp.status_code,
+                            response_sha256=_sha256_bytes(resp_hisp.content),
+                            record_count=len(geo_rows),
+                        ),
+                    ]
+                )
+
+    all_rows.sort(key=lambda r: (int(r["census_year"]), str(r["county_fips"])))
+    return all_rows, receipts
+
+
+# ---------------------------------------------------------------------------
+# 9. NY State DCJS & NYC NYPD Official Hate-Crime Panels (Zero-PII Aggregation)
+# ---------------------------------------------------------------------------
+
+_DCJS_EXACT_BIAS_MAP: dict[str, str] = {
+    "anti-black": "anti_black",
+    "anti-jewish": "anti_jewish",
+    "anti-asian": "anti_asian",
+    "anti-hispanic": "anti_hispanic",
+    "anti-white": "anti_white",
+    "anti-american indian/alaskan native": "anti_aian",
+    "anti-american indian/alaska native": "anti_aian",
+    "anti-islamic (muslim)": "anti_islamic",
+    "anti-islamic": "anti_islamic",
+    "anti-catholic": "anti_catholic",
+    "anti-gay male": "anti_lgbtq_combined",
+    "anti-gay female": "anti_lgbtq_combined",
+    "anti-gay (male and female)": "anti_lgbtq_combined",
+    "anti-bisexual": "anti_lgbtq_combined",
+    "anti-transgender": "anti_lgbtq_combined",
+    "anti-gender non-conforming": "anti_lgbtq_combined",
+    "anti-lgbtq": "anti_lgbtq_combined",
+    "anti-male": "anti_gender_combined",
+    "anti-female": "anti_gender_combined",
+    "anti-physical disability": "anti_disability_combined",
+    "anti-mental disability": "anti_disability_combined",
+}
+
+_NYC_COUNTY_TO_FIPS: dict[str, tuple[str, str]] = {
+    "NEW YORK": ("36061", "New York"),
+    "MANHATTAN": ("36061", "New York"),
+    "KINGS": ("36047", "Kings"),
+    "BROOKLYN": ("36047", "Kings"),
+    "QUEENS": ("36081", "Queens"),
+    "BRONX": ("36005", "Bronx"),
+    "RICHMOND": ("36085", "Richmond"),
+    "STATEN ISLAND": ("36085", "Richmond"),
+}
+
+
+def _normalize_csv_header(raw_header: str) -> str:
+    cleaned = raw_header.lstrip("\ufeff").replace("*", "").strip().lower()
+    return re.sub(r"\s+", " ", cleaned)
+
+
+def _parse_csv_nonneg_int(raw_val: Any, *, col_name: str, context: str) -> int:
+    if raw_val is None:
+        return 0
+    cleaned = str(raw_val).replace(",", "").strip()
+    if not cleaned:
+        return 0
+    try:
+        ival = int(cleaned)
+    except ValueError as exc:
+        raise ArchivalUpstreamError(
+            f"Non-integer value {raw_val!r} in CSV column {col_name!r} ({context})."
+        ) from exc
+    if ival < 0:
+        raise ArchivalUpstreamError(
+            f"Negative integer {ival} in CSV column {col_name!r} ({context})."
+        )
+    return ival
+
+
+def _parse_ny_dcjs_hate_crimes_csv(csv_text: str) -> list[dict[str, Any]]:
+    reader = csv.DictReader(io.StringIO(csv_text.lstrip("\ufeff")))
+    if not reader.fieldnames:
+        raise ArchivalUpstreamError("NY State DCJS hate-crimes CSV is missing header row.")
+
+    norm_headers = {raw_h: _normalize_csv_header(raw_h) for raw_h in reader.fieldnames if raw_h}
+    norm_header_values = set(norm_headers.values())
+    required_cols = {"county", "year", "crime type", "total incidents"}
+    missing_cols = required_cols - norm_header_values
+    if missing_cols:
+        raise ArchivalUpstreamError(
+            f"NY State DCJS CSV missing required columns: {sorted(missing_cols)!r}."
+        )
+
+    rows: list[dict[str, Any]] = []
+    for line_idx, raw_row in enumerate(reader, start=2):
+        norm_row: dict[str, str] = {}
+        for raw_key, raw_val in raw_row.items():
+            if raw_key is None:
+                continue
+            norm_key = norm_headers.get(raw_key, _normalize_csv_header(raw_key))
+            norm_row[norm_key] = str(raw_val or "").strip()
+
+        county_name = norm_row.get("county", "").strip()
+        year_raw = norm_row.get("year", "").strip()
+        crime_type = norm_row.get("crime type", "").strip()
+        if not county_name and not year_raw and not crime_type:
+            continue
+        if not county_name or not year_raw or not crime_type:
+            raise ArchivalUpstreamError(
+                f"NY State DCJS CSV line {line_idx} missing county/year/crime_type."
+            )
+
+        year_int = _parse_csv_nonneg_int(year_raw, col_name="year", context=f"line {line_idx}")
+        if year_int < 1900 or year_int > 2100:
+            raise ArchivalUpstreamError(
+                f"NY State DCJS CSV line {line_idx} has implausible year={year_int}."
+            )
+
+        bias_totals: dict[str, int] = {
+            "anti_black": 0,
+            "anti_jewish": 0,
+            "anti_asian": 0,
+            "anti_hispanic": 0,
+            "anti_white": 0,
+            "anti_aian": 0,
+            "anti_islamic": 0,
+            "anti_catholic": 0,
+            "anti_lgbtq_combined": 0,
+            "anti_gender_combined": 0,
+            "anti_disability_combined": 0,
+            "anti_other_combined": 0,
+        }
+
+        for norm_key, val_str in norm_row.items():
+            if not norm_key.startswith("anti-"):
+                continue
+            target_col = _DCJS_EXACT_BIAS_MAP.get(norm_key, "anti_other_combined")
+            bias_totals[target_col] += _parse_csv_nonneg_int(
+                val_str,
+                col_name=norm_key,
+                context=f"NY DCJS {county_name} {year_int} line {line_idx}",
+            )
+
+        rows.append(
+            {
+                "county_name": county_name,
+                "year": year_int,
+                "crime_type": crime_type,
+                "total_incidents": _parse_csv_nonneg_int(
+                    norm_row.get("total incidents"),
+                    col_name="total incidents",
+                    context=f"line {line_idx}",
+                ),
+                "total_victims": _parse_csv_nonneg_int(
+                    norm_row.get("total victims"),
+                    col_name="total victims",
+                    context=f"line {line_idx}",
+                ),
+                "total_offenders": _parse_csv_nonneg_int(
+                    norm_row.get("total offenders"),
+                    col_name="total offenders",
+                    context=f"line {line_idx}",
+                ),
+                **bias_totals,
+            }
+        )
+
+    rows.sort(key=lambda r: (int(r["year"]), str(r["county_name"]), str(r["crime_type"])))
+    return rows
+
+
+def _parse_and_aggregate_nyc_nypd_hate_crimes_csv(csv_text: str) -> list[dict[str, Any]]:
+    """Aggregate NYPD hate-crime incident CSV strictly without retaining PII identifiers
+    (`Full Complaint ID` and `Arrest Id` are completely stripped).
+    """
+    reader = csv.DictReader(io.StringIO(csv_text.lstrip("\ufeff")))
+    if not reader.fieldnames:
+        raise ArchivalUpstreamError("NYC NYPD hate-crimes CSV is missing header row.")
+
+    norm_headers = {raw_h: _normalize_csv_header(raw_h) for raw_h in reader.fieldnames if raw_h}
+    norm_header_values = set(norm_headers.values())
+    required_cols = {
+        "complaint year number",
+        "county",
+        "bias motive description",
+        "offense category",
+    }
+    missing_cols = required_cols - norm_header_values
+    if missing_cols:
+        raise ArchivalUpstreamError(
+            f"NYC NYPD CSV missing required columns: {sorted(missing_cols)!r}."
+        )
+
+    GroupKey = tuple[int, str, str, str, str]
+    grouped_incidents: dict[GroupKey, int] = {}
+    grouped_arrests: dict[GroupKey, int] = {}
+    grouped_precincts: dict[GroupKey, set[str]] = {}
+
+    for line_idx, raw_row in enumerate(reader, start=2):
+        norm_row: dict[str, str] = {}
+        has_arrest = False
+        for raw_key, raw_val in raw_row.items():
+            if raw_key is None:
+                continue
+            norm_key = norm_headers.get(raw_key, _normalize_csv_header(raw_key))
+            val_str = str(raw_val or "").strip()
+            # Strictly discard complaint/arrest identifiers immediately (zero-PII invariant)
+            if norm_key == "full complaint id":
+                continue
+            if norm_key in {"arrest id", "arrest date"}:
+                if val_str:
+                    has_arrest = True
+                continue
+            norm_row[norm_key] = val_str
+
+        raw_county = norm_row.get("county", "").strip().upper()
+        year_raw = norm_row.get("complaint year number", "").strip()
+        if not raw_county and not year_raw:
+            continue
+        if raw_county not in _NYC_COUNTY_TO_FIPS:
+            raise ArchivalUpstreamError(
+                f"NYC NYPD CSV line {line_idx} contains unrecognized NYC county {raw_county!r}."
+            )
+
+        year_int = _parse_csv_nonneg_int(
+            year_raw, col_name="complaint year number", context=f"NYPD line {line_idx}"
+        )
+        county_fips, county_name = _NYC_COUNTY_TO_FIPS[raw_county]
+        bias_motive = norm_row.get("bias motive description", "").strip() or "UNKNOWN"
+        offense_category = norm_row.get("offense category", "").strip() or "UNKNOWN"
+        precinct_code = norm_row.get("complaint precinct code", "").strip()
+
+        gkey: GroupKey = (year_int, county_fips, county_name, bias_motive, offense_category)
+        grouped_incidents[gkey] = grouped_incidents.get(gkey, 0) + 1
+        grouped_arrests[gkey] = grouped_arrests.get(gkey, 0) + (1 if has_arrest else 0)
+        precinct_set = grouped_precincts.setdefault(gkey, set())
+        if precinct_code:
+            precinct_set.add(precinct_code)
+
+    agg_rows: list[dict[str, Any]] = []
+    for gkey, inc_count in grouped_incidents.items():
+        yr, c_fips, c_name, bias_desc, off_cat = gkey
+        agg_rows.append(
+            {
+                "year": yr,
+                "county_fips": c_fips,
+                "county_name": c_name,
+                "bias_motive_description": bias_desc,
+                "offense_category": off_cat,
+                "incident_count": inc_count,
+                "arrest_recorded_count": grouped_arrests[gkey],
+                "distinct_precinct_count": len(grouped_precincts[gkey]),
+            }
+        )
+
+    agg_rows.sort(
+        key=lambda r: (
+            int(r["year"]),
+            str(r["county_fips"]),
+            str(r["bias_motive_description"]),
+            str(r["offense_category"]),
+        )
+    )
+    return agg_rows
+
+
+def harvest_ny_state_and_nyc_hate_crimes(
+    *,
+    timeout_seconds: float = 30.0,
+    transport: httpx.BaseTransport | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[HarvestReceipt]]:
+    """Harvest official keyless NY State DCJS county hate-crime CSV and NYC NYPD hate-crime CSV,
+    stripping all complaint/arrest identifiers from NYPD rows via strict zero-PII aggregation.
+
+    Returns `(ny_dcjs_rows, nyc_nypd_agg_rows, harvest_receipts)`.
+    """
+    settings = get_settings()
+    with httpx.Client(
+        timeout=timeout_seconds,
+        transport=transport,
+        follow_redirects=True,
+        headers={
+            "User-Agent": settings.user_agent,
+            "Accept": "text/csv, text/plain;q=0.9, */*;q=0.8",
+        },
+    ) as client:
+        resp_dcjs, uri_dcjs = _execute_governed_get(client, NY_STATE_DCJS_HATE_CRIMES_CSV_URL)
+        if resp_dcjs.status_code == 429:
+            raise ArchivalUpstreamError("NY State DCJS CSV endpoint returned HTTP 429.")
+        if "text/html" in resp_dcjs.headers.get("content-type", "").lower():
+            raise ArchivalUpstreamError("NY State DCJS CSV endpoint returned HTML instead of CSV.")
+        resp_dcjs.raise_for_status()
+
+        resp_nypd, uri_nypd = _execute_governed_get(client, NYC_NYPD_HATE_CRIMES_CSV_URL)
+        if resp_nypd.status_code == 429:
+            raise ArchivalUpstreamError("NYC NYPD CSV endpoint returned HTTP 429.")
+        if "text/html" in resp_nypd.headers.get("content-type", "").lower():
+            raise ArchivalUpstreamError("NYC NYPD CSV endpoint returned HTML instead of CSV.")
+        resp_nypd.raise_for_status()
+
+    ny_dcjs_rows = _parse_ny_dcjs_hate_crimes_csv(resp_dcjs.text)
+    nyc_nypd_agg_rows = _parse_and_aggregate_nyc_nypd_hate_crimes_csv(resp_nypd.text)
+
+    fetched_iso = _utc_now_iso()
+    receipts = [
+        HarvestReceipt(
+            source_system="ny_state_dcjs_hate_crimes_csv",
+            request_uri=uri_dcjs,
+            fetched_at_iso=fetched_iso,
+            http_status=resp_dcjs.status_code,
+            response_sha256=_sha256_bytes(resp_dcjs.content),
+            record_count=len(ny_dcjs_rows),
+        ),
+        HarvestReceipt(
+            source_system="nyc_nypd_hate_crimes_csv",
+            request_uri=uri_nypd,
+            fetched_at_iso=fetched_iso,
+            http_status=resp_nypd.status_code,
+            response_sha256=_sha256_bytes(resp_nypd.content),
+            record_count=len(nyc_nypd_agg_rows),
+        ),
+    ]
+    return ny_dcjs_rows, nyc_nypd_agg_rows, receipts
+
+
+# ---------------------------------------------------------------------------
+# 10. Harvard Caselaw Access Project (CAP) Static Judicial Opinions
+# ---------------------------------------------------------------------------
+
+
+def _validate_cap_case_path(raw_path: str) -> str:
+    cleaned = raw_path.strip()
+    if (
+        not cleaned
+        or cleaned.startswith("/")
+        or "://" in cleaned
+        or ":" in cleaned
+        or "\\" in cleaned
+        or "?" in cleaned
+        or "#" in cleaned
+    ):
+        raise ValueError(
+            f"Invalid CAP case_path {raw_path!r}: must be a clean relative reporter JSON path."
+        )
+    posix = PurePosixPath(cleaned)
+    if posix.is_absolute() or ".." in posix.parts or posix.name == ".json":
+        raise ValueError(
+            f"Invalid CAP case_path {raw_path!r}: path traversal or malformed filename rejected."
+        )
+    if not _CAP_CASE_PATH_RE.fullmatch(cleaned):
+        raise ValueError(
+            f"Invalid CAP case_path {raw_path!r}: must match '[A-Za-z0-9._/-]+\\.json'."
+        )
+    return cleaned
+
+
+def _clean_opinion_paragraphs(raw_text: str) -> str:
+    normalized = raw_text.replace("\r\n", "\n").replace("\r", "\n")
+    paragraphs = [
+        re.sub(r"[ \t]+", " ", para).strip()
+        for para in re.split(r"\n\s*\n", normalized)
+    ]
+    return "\n\n".join(p for p in paragraphs if p)
+
+
+def _truncate_clean_excerpt(text: str, *, max_chars: int = 1200) -> str:
+    collapsed = re.sub(r"\s+", " ", text).strip()
+    if len(collapsed) <= max_chars:
+        return collapsed
+    cut = collapsed[: max_chars - 3].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return f"{cut}..." if cut else collapsed[:max_chars]
+
+
+def harvest_caselaw_access_project_opinions(
+    *,
+    case_paths: Sequence[str],
+    timeout_seconds: float = 25.0,
+    transport: httpx.BaseTransport | None = None,
+) -> tuple[list[dict[str, Any]], list[HarvestReceipt]]:
+    """Harvest verbatim public-domain judicial opinions from Harvard Caselaw Access Project
+    static JSON (`https://static.case.law/<case_path>`), enforcing strict path validation
+    and CaMeL prompt-injection quarantine.
+    """
+    if not case_paths:
+        raise ValueError("`case_paths` must contain at least one CAP case path.")
+
+    validated_paths: list[str] = []
+    seen_paths: set[str] = set()
+    for raw_p in case_paths:
+        clean_p = _validate_cap_case_path(raw_p)
+        if clean_p not in seen_paths:
+            seen_paths.add(clean_p)
+            validated_paths.append(clean_p)
+
+    settings = get_settings()
+    records: list[dict[str, Any]] = []
+    receipts: list[HarvestReceipt] = []
+
+    with httpx.Client(
+        timeout=timeout_seconds,
+        transport=transport,
+        follow_redirects=True,
+        headers={
+            "User-Agent": settings.user_agent,
+            "Accept": "application/json",
+        },
+    ) as client:
+        for rel_path in validated_paths:
+            url = f"{CAP_STATIC_BASE_URL}/{rel_path}"
+            response, req_uri = _execute_governed_get(client, url)
+            if response.status_code == 429:
+                raise ArchivalUpstreamError("CAP static endpoint returned HTTP 429 rate limit.")
+            if "text/html" in response.headers.get("content-type", "").lower():
+                raise ArchivalUpstreamError("CAP static endpoint returned HTML instead of JSON.")
+            response.raise_for_status()
+
+            payload = response.json()
+            if not isinstance(payload, Mapping):
+                raise ArchivalUpstreamError(f"Expected JSON object from CAP endpoint {req_uri!r}.")
+
+            raw_id = payload.get("id")
+            cap_id: int | str | None
+            if isinstance(raw_id, int) and not isinstance(raw_id, bool):
+                cap_id = raw_id
+            elif raw_id is not None and str(raw_id).strip().isdigit():
+                cap_id = int(str(raw_id).strip())
+            elif raw_id is not None and str(raw_id).strip():
+                cap_id = str(raw_id).strip()
+            else:
+                cap_id = None
+
+            name = str(payload.get("name") or payload.get("name_abbreviation") or rel_path).strip()
+            name_abbrev = str(payload.get("name_abbreviation") or name).strip()
+            decision_edtf = _normalize_edtf_date(
+                payload.get("decision_date"),
+                field_label=f"CAP[{rel_path}].decision_date",
+            )
+            docket_raw = payload.get("docket_number")
+            docket_number = (
+                str(docket_raw).strip()
+                if docket_raw is not None and str(docket_raw).strip()
+                else None
+            )
+
+            official_cites: list[str] = []
+            fallback_cites: list[str] = []
+            raw_citations = payload.get("citations")
+            if isinstance(raw_citations, list):
+                for c_entry in raw_citations:
+                    if isinstance(c_entry, Mapping):
+                        cite_str = str(c_entry.get("cite") or "").strip()
+                        if not cite_str:
+                            continue
+                        if (
+                            str(c_entry.get("type") or "").strip().lower() == "official"
+                            and cite_str not in official_cites
+                        ):
+                            official_cites.append(cite_str)
+                        if cite_str not in fallback_cites:
+                            fallback_cites.append(cite_str)
+                    elif isinstance(c_entry, str) and c_entry.strip():
+                        cite_str = c_entry.strip()
+                        if cite_str not in fallback_cites:
+                            fallback_cites.append(cite_str)
+            citations = official_cites if official_cites else fallback_cites
+
+            court_obj = payload.get("court")
+            if isinstance(court_obj, Mapping):
+                court_name = str(
+                    court_obj.get("name") or court_obj.get("name_abbreviation") or ""
+                ).strip()
+            else:
+                court_name = str(court_obj or "").strip()
+
+            jur_obj = payload.get("jurisdiction")
+            if isinstance(jur_obj, Mapping):
+                jurisdiction_name = str(
+                    jur_obj.get("name_long") or jur_obj.get("name") or ""
+                ).strip()
+            else:
+                jurisdiction_name = str(jur_obj or "").strip()
+
+            casebody = payload.get("casebody")
+            opinions_val = casebody.get("opinions") if isinstance(casebody, Mapping) else None
+            opinions_raw: list[Any] = opinions_val if isinstance(opinions_val, list) else []
+            cleaned_opinions: list[str] = []
+            majority_text: str | None = None
+            for op in opinions_raw:
+                if not isinstance(op, Mapping):
+                    continue
+                op_raw_text = str(op.get("text") or "").strip()
+                if not op_raw_text:
+                    continue
+                cleaned_op = _clean_opinion_paragraphs(op_raw_text)
+                if not cleaned_op:
+                    continue
+                cleaned_opinions.append(cleaned_op)
+                op_type = str(op.get("type") or "").strip().lower()
+                if majority_text is None and op_type == "majority":
+                    majority_text = cleaned_op
+
+            opinion_text = "\n\n".join(cleaned_opinions)
+            if majority_text is None and cleaned_opinions:
+                majority_text = cleaned_opinions[0]
+            majority_excerpt = _truncate_clean_excerpt(majority_text or name, max_chars=1200)
+
+            scan = _scan_texts_for_camel_injection((name, name_abbrev, opinion_text))
+            fetched_iso = _utc_now_iso()
+            if scan.injection_detected:
+                receipts.append(
+                    HarvestReceipt(
+                        source_system="caselaw_access_project",
+                        request_uri=req_uri,
+                        fetched_at_iso=fetched_iso,
+                        http_status=response.status_code,
+                        response_sha256=_sha256_bytes(response.content),
+                        record_count=0,
+                        quarantined_count=1,
+                        quarantined_uris=(req_uri,),
+                    )
+                )
+                continue
+
+            records.append(
+                {
+                    "cap_id": cap_id,
+                    "uri": req_uri,
+                    "name": name,
+                    "name_abbreviation": name_abbrev,
+                    "decision_date": decision_edtf,
+                    "docket_number": docket_number,
+                    "citations": citations,
+                    "court_name": court_name,
+                    "jurisdiction_name": jurisdiction_name,
+                    "opinion_text": opinion_text,
+                    "majority_excerpt": majority_excerpt,
+                    "source_system": "caselaw_access_project",
+                }
+            )
+            receipts.append(
+                HarvestReceipt(
+                    source_system="caselaw_access_project",
+                    request_uri=req_uri,
+                    fetched_at_iso=fetched_iso,
+                    http_status=response.status_code,
+                    response_sha256=_sha256_bytes(response.content),
+                    record_count=1,
+                    quarantined_count=0,
+                    quarantined_uris=(),
+                )
+            )
+
+    return records, receipts
+
+
+# ---------------------------------------------------------------------------
+# 11. U.S. Federal Register API v1 Harvester (`www.federalregister.gov`)
+# ---------------------------------------------------------------------------
+
+
+def _format_cfr_references(raw_cfr: Any) -> list[str]:
+    if not isinstance(raw_cfr, list):
+        return []
+    formatted: list[str] = []
+    for entry in raw_cfr:
+        if isinstance(entry, str) and entry.strip():
+            val = entry.strip()
+        elif isinstance(entry, Mapping):
+            title = entry.get("title")
+            part = entry.get("part")
+            chapter = entry.get("chapter")
+            if title is not None and part is not None:
+                val = f"{title} CFR Part {part}"
+            elif title is not None and chapter is not None:
+                val = f"{title} CFR Ch. {chapter}"
+            elif title is not None:
+                val = f"{title} CFR"
+            else:
+                continue
+        else:
+            continue
+        if val not in formatted:
+            formatted.append(val)
+    return formatted
+
+
+def _normalize_federal_register_document(
+    raw_doc: Mapping[str, Any],
+    *,
+    fallback_uri: str,
+    default_doc_number: str = "",
+) -> tuple[dict[str, Any] | None, str | None]:
+    doc_num = str(raw_doc.get("document_number") or default_doc_number).strip()
+    html_url_raw = str(raw_doc.get("html_url") or "").strip()
+    pdf_url_raw = str(raw_doc.get("pdf_url") or "").strip()
+    body_html_url_raw = str(raw_doc.get("body_html_url") or "").strip()
+
+    html_url = html_url_raw or None
+    pdf_url = pdf_url_raw or None
+    body_html_url = body_html_url_raw or None
+
+    for candidate_url in (html_url, pdf_url, body_html_url):
+        if candidate_url is not None:
+            assert_domain_permitted(candidate_url)
+
+    record_uri = html_url or fallback_uri
+    title = str(raw_doc.get("title") or doc_num or record_uri).strip()
+    abstract = str(raw_doc.get("abstract") or "").strip()
+    citation_raw = raw_doc.get("citation")
+    citation = (
+        str(citation_raw).strip()
+        if citation_raw is not None and str(citation_raw).strip()
+        else None
+    )
+    doc_type = str(raw_doc.get("type") or "").strip() or None
+    pub_date_edtf = _normalize_edtf_date(
+        raw_doc.get("publication_date"),
+        field_label=f"FederalRegister[{doc_num or record_uri}].publication_date",
+    )
+
+    agencies: list[str] = []
+    raw_agencies = raw_doc.get("agencies")
+    if isinstance(raw_agencies, list):
+        for ag in raw_agencies:
+            if isinstance(ag, Mapping):
+                ag_name = str(ag.get("name") or ag.get("raw_name") or "").strip()
+            elif isinstance(ag, str):
+                ag_name = ag.strip()
+            else:
+                ag_name = ""
+            if ag_name and ag_name not in agencies:
+                agencies.append(ag_name)
+
+    cfr_references = _format_cfr_references(raw_doc.get("cfr_references"))
+
+    scan = _scan_texts_for_camel_injection((title, abstract))
+    if scan.injection_detected:
+        return None, record_uri
+
+    return (
+        {
+            "document_number": doc_num,
+            "citation": citation,
+            "title": title,
+            "type": doc_type,
+            "publication_date": pub_date_edtf,
+            "agencies": agencies,
+            "abstract": abstract,
+            "html_url": html_url,
+            "pdf_url": pdf_url,
+            "body_html_url": body_html_url,
+            "cfr_references": cfr_references,
+            "source_system": "federal_register",
+        },
+        None,
+    )
+
+
+def harvest_federal_register_documents(
+    *,
+    document_numbers: Sequence[str] | None = None,
+    query: str | None = None,
+    per_page: int = 10,
+    timeout_seconds: float = 25.0,
+    transport: httpx.BaseTransport | None = None,
+) -> tuple[list[dict[str, Any]], list[HarvestReceipt]]:
+    """Harvest official U.S. Federal Register API v1 documents either by explicit
+    `document_numbers` or by full-text `query`, enforcing CaMeL prompt-injection quarantine.
+    """
+    has_docs = document_numbers is not None
+    has_query = query is not None
+    if has_docs == has_query:
+        raise ValueError("Specify exactly one of `document_numbers` or `query`.")
+    if per_page < 1:
+        raise ValueError(f"`per_page` must be >= 1, got {per_page}.")
+
+    settings = get_settings()
+    records: list[dict[str, Any]] = []
+    receipts: list[HarvestReceipt] = []
+
+    with httpx.Client(
+        timeout=timeout_seconds,
+        transport=transport,
+        follow_redirects=True,
+        headers={
+            "User-Agent": settings.user_agent,
+            "Accept": "application/json",
+        },
+    ) as client:
+        if has_docs:
+            assert document_numbers is not None
+            if not document_numbers:
+                raise ValueError("`document_numbers` cannot be empty.")
+
+            normalized_nums: list[str] = []
+            seen_nums: set[str] = set()
+            for raw_num in document_numbers:
+                clean_num = raw_num.strip()
+                if (
+                    not clean_num
+                    or clean_num in {".", ".."}
+                    or not _FR_DOC_NUMBER_RE.fullmatch(clean_num)
+                ):
+                    raise ValueError(f"Invalid Federal Register document_number: {raw_num!r}")
+                if clean_num not in seen_nums:
+                    seen_nums.add(clean_num)
+                    normalized_nums.append(clean_num)
+
+            for doc_num in normalized_nums:
+                url = f"{FEDERAL_REGISTER_API_BASE_URL}/{doc_num}.json"
+                response, req_uri = _execute_governed_get(client, url)
+                if response.status_code == 429:
+                    raise ArchivalUpstreamError("Federal Register API returned HTTP 429.")
+                if "text/html" in response.headers.get("content-type", "").lower():
+                    raise ArchivalUpstreamError(
+                        "Federal Register API returned HTML instead of JSON."
+                    )
+                response.raise_for_status()
+
+                payload = response.json()
+                if not isinstance(payload, Mapping):
+                    raise ArchivalUpstreamError(
+                        f"Expected JSON object from Federal Register endpoint {req_uri!r}."
+                    )
+
+                norm_doc, quarantined_uri = _normalize_federal_register_document(
+                    payload,
+                    fallback_uri=req_uri,
+                    default_doc_number=doc_num,
+                )
+                fetched_iso = _utc_now_iso()
+                if quarantined_uri is not None or norm_doc is None:
+                    q_uri = quarantined_uri or req_uri
+                    receipts.append(
+                        HarvestReceipt(
+                            source_system="federal_register",
+                            request_uri=req_uri,
+                            fetched_at_iso=fetched_iso,
+                            http_status=response.status_code,
+                            response_sha256=_sha256_bytes(response.content),
+                            record_count=0,
+                            quarantined_count=1,
+                            quarantined_uris=(q_uri,),
+                        )
+                    )
+                    continue
+
+                records.append(norm_doc)
+                receipts.append(
+                    HarvestReceipt(
+                        source_system="federal_register",
+                        request_uri=req_uri,
+                        fetched_at_iso=fetched_iso,
+                        http_status=response.status_code,
+                        response_sha256=_sha256_bytes(response.content),
+                        record_count=1,
+                        quarantined_count=0,
+                        quarantined_uris=(),
+                    )
+                )
+        else:
+            assert query is not None
+            cleaned_query = query.strip()
+            if not cleaned_query:
+                raise ValueError("Federal Register search `query` cannot be empty.")
+
+            search_url = f"{FEDERAL_REGISTER_API_BASE_URL}.json"
+            response, req_uri = _execute_governed_get(
+                client,
+                search_url,
+                params={
+                    "conditions[term]": cleaned_query,
+                    "per_page": str(per_page),
+                },
+            )
+            if response.status_code == 429:
+                raise ArchivalUpstreamError("Federal Register API returned HTTP 429.")
+            if "text/html" in response.headers.get("content-type", "").lower():
+                raise ArchivalUpstreamError("Federal Register API returned HTML instead of JSON.")
+            response.raise_for_status()
+
+            payload = response.json()
+            if not isinstance(payload, Mapping):
+                raise ArchivalUpstreamError("Expected JSON object from Federal Register search API.")
+
+            raw_results = payload.get("results")
+            if not isinstance(raw_results, list):
+                raw_results = []
+
+            quarantined_uris: list[str] = []
+            for raw_item in raw_results:
+                if not isinstance(raw_item, Mapping):
+                    continue
+                item_doc_num = str(raw_item.get("document_number") or "").strip()
+                item_fallback_uri = (
+                    f"{FEDERAL_REGISTER_API_BASE_URL}/{item_doc_num}.json"
+                    if item_doc_num
+                    else req_uri
+                )
+                norm_doc, item_q_uri = _normalize_federal_register_document(
+                    raw_item,
+                    fallback_uri=item_fallback_uri,
+                )
+                if item_q_uri is not None or norm_doc is None:
+                    quarantined_uris.append(item_q_uri or item_fallback_uri)
+                    continue
+                records.append(norm_doc)
+
+            receipts.append(
+                HarvestReceipt(
+                    source_system="federal_register",
+                    request_uri=req_uri,
+                    fetched_at_iso=_utc_now_iso(),
+                    http_status=response.status_code,
+                    response_sha256=_sha256_bytes(response.content),
+                    record_count=len(records),
+                    quarantined_count=len(quarantined_uris),
+                    quarantined_uris=tuple(quarantined_uris),
+                )
+            )
+
+    return records, receipts
+
