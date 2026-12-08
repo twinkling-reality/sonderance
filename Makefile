@@ -1,5 +1,5 @@
 .PHONY: install lint typecheck test eval migrate run worker dev contracts contracts-check \
-        web-install web-lint web-typecheck web-test web-build e2e export verify clean
+        web-install web-lint web-typecheck web-test web-build e2e export backup verify clean
 
 install:
 	uv sync --dev
@@ -55,6 +55,9 @@ e2e:
 
 export:
 	uv run sonderance-export --output-dir ./artifacts_out/edition-2026-12 --edition-tag 2026.12
+
+backup:
+	uv run sonderance-backup create --output-dir ./artifacts_out/backup-$$(date -u +%Y%m%dT%H%M%SZ)
 
 verify: lint typecheck contracts-check test eval web-lint web-typecheck web-test web-build e2e
 

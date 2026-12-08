@@ -432,3 +432,136 @@ def run_export() -> None:
             indent=2,
         )
     )
+
+
+def run_backup() -> None:
+    """Create, cryptographically verify, or atomically restore a database + CAS backup bundle."""
+    from sonderance.ops import (
+        BackupIntegrityError,
+        create_verified_backup,
+        restore_verified_backup,
+        verify_backup_bundle,
+    )
+
+    parser = argparse.ArgumentParser(
+        description="Create, verify, or restore cryptographically verified Sonderance backups"
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_create = sub.add_parser(
+        "create",
+        help="Create and immediately verify a crash-consistent database + CAS backup bundle",
+    )
+    p_create.add_argument(
+        "--output-dir",
+        type=Path,
+        required=True,
+        help="Empty or new destination directory for the verified backup bundle",
+    )
+    p_create.add_argument(
+        "--edition-tag",
+        default=None,
+        help="Edition tag to record in backup_manifest.json (defaults to SONDERANCE_EDITION_TAG)",
+    )
+
+    p_verify = sub.add_parser(
+        "verify",
+        help="Verify cryptographic manifest, database dump, and CAS archive integrity",
+    )
+    p_verify.add_argument(
+        "--backup-dir",
+        type=Path,
+        required=True,
+        help="Path to the backup bundle directory containing backup_manifest.json",
+    )
+
+    p_restore = sub.add_parser(
+        "restore",
+        help="Verify and atomically restore a SQLite + CAS backup bundle",
+    )
+    p_restore.add_argument(
+        "--backup-dir",
+        type=Path,
+        required=True,
+        help="Path to the verified backup bundle directory",
+    )
+    p_restore.add_argument(
+        "--target-sqlite",
+        type=Path,
+        required=True,
+        help="Target SQLite database path to restore into",
+    )
+    p_restore.add_argument(
+        "--target-cas",
+        type=Path,
+        required=True,
+        help="Target CAS root directory to restore blobs into",
+    )
+    p_restore.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Allow overwriting an existing target SQLite database file",
+    )
+
+    args = parser.parse_args()
+
+    if args.command == "create":
+        settings = get_settings()
+        manifest = create_verified_backup(
+            database_url=settings.database_url,
+            cas_dir=settings.cas_dir,
+            output_dir=args.output_dir,
+            edition_tag=args.edition_tag or settings.edition_tag,
+        )
+        verification = verify_backup_bundle(args.output_dir)
+        print(
+            json.dumps(
+                {
+                    "manifest": manifest.model_dump(mode="json"),
+                    "verification": verification.model_dump(mode="json"),
+                },
+                indent=2,
+            )
+        )
+        if not verification.is_valid:
+            raise SystemExit(1)
+        return
+
+    if args.command == "verify":
+        verification = verify_backup_bundle(args.backup_dir)
+        print(json.dumps(verification.model_dump(mode="json"), indent=2))
+        if not verification.is_valid:
+            raise SystemExit(1)
+        return
+
+    try:
+        restore_report = restore_verified_backup(
+            args.backup_dir,
+            target_sqlite_path=args.target_sqlite,
+            target_cas_dir=args.target_cas,
+            overwrite=bool(args.overwrite),
+        )
+    except BackupIntegrityError as exc:
+        print(
+            json.dumps(
+                {
+                    "restored": False,
+                    "error": str(exc),
+                    "verification": (
+                        exc.report.model_dump(mode="json") if exc.report is not None else None
+                    ),
+                },
+                indent=2,
+            )
+        )
+        raise SystemExit(1) from exc
+
+    print(
+        json.dumps(
+            {
+                "restored": True,
+                "report": restore_report.model_dump(mode="json"),
+            },
+            indent=2,
+        )
+    )

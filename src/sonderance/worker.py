@@ -1,6 +1,7 @@
 """Stateless background DurableJob worker runtime with lease management, cooperative cancellation,
-and deterministic built-in handlers for corpus seeding, econometric runs, extraction, task
-prioritization, and 30-year archival edition export.
+idempotent recurring maintenance scheduler, and deterministic built-in handlers for corpus seeding,
+econometric runs, extraction, task prioritization, catalog intelligence materialization, verified
+backup, and 30-year archival edition export.
 """
 
 from __future__ import annotations
@@ -14,18 +15,21 @@ import socket
 import threading
 import uuid
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from types import FrameType
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from sonderance.config import Settings, get_settings
+from sonderance.discovery.catalog_hypotheses import materialize_cross_community_hypotheses
 from sonderance.discovery.prioritization import scan_knowledge_gaps_and_prioritize_tasks
 from sonderance.discovery.search import sync_fts5_knowledge_index
+from sonderance.dynamics import materialize_catalog_analytical_runs
 from sonderance.dynamics.causal import execute_analytical_run
 from sonderance.dynamics.specs import AnalyticalSpec
 from sonderance.ingestion import (
@@ -33,6 +37,7 @@ from sonderance.ingestion import (
     execute_batch_manifest,
     harmonize_dataset_via_crosswalk,
     ingest_extracted_candidates,
+    list_bundled_manifests,
     load_bundled_manifest,
     load_foundational_public_domain_corpus,
     load_manifest_file,
@@ -49,11 +54,17 @@ from sonderance.kernel.ids import new_uuid7
 from sonderance.kernel.jobs import (
     claim_next_job,
     complete_job,
+    enqueue_job,
     fail_job,
     renew_job_lease,
     update_job_progress,
 )
 from sonderance.kernel.models import DurableJob, Entity, SourceArtifact
+from sonderance.ops.backup import (
+    BackupIntegrityError,
+    create_verified_backup,
+    verify_backup_bundle,
+)
 from sonderance.understanding.archival_export import (
     DEFAULT_EDITION_LICENSE_URI,
     export_archival_edition,
@@ -68,6 +79,8 @@ BUILTIN_JOB_TYPES: tuple[str, ...] = (
     "export_archival_edition",
     "ingest_batch_manifest",
     "harmonize_spatial_crosswalk",
+    "materialize_catalog_intelligence",
+    "run_verified_backup",
 )
 
 
@@ -391,6 +404,278 @@ def _handle_harmonize_spatial_crosswalk(ctx: JobExecutionContext) -> dict[str, A
     }
 
 
+def _handle_materialize_catalog_intelligence(ctx: JobExecutionContext) -> dict[str, Any]:
+    execute_bundled = bool(ctx.payload.get("execute_bundled_manifests", True))
+    allow_synthetic = bool(ctx.payload.get("allow_synthetic", False))
+
+    ctx.report_progress(
+        15.0,
+        (
+            "Executing bundled declarative batch manifests"
+            if execute_bundled
+            else "Preparing catalog intelligence materialization"
+        ),
+    )
+
+    manifests_executed = 0
+    manifest_items_total = 0
+    manifest_items_ingested = 0
+    manifest_items_skipped = 0
+    manifest_items_quarantined = 0
+
+    if execute_bundled:
+        for manifest_path in list_bundled_manifests():
+            ctx.check_cancelled()
+            rep = execute_batch_manifest(
+                ctx.session,
+                ctx.cas,
+                manifest_path,
+                resume=True,
+                allow_synthetic=allow_synthetic,
+            )
+            manifests_executed += 1
+            manifest_items_total += rep.total_items
+            manifest_items_ingested += rep.ingested_count
+            manifest_items_skipped += rep.skipped_idempotent_count
+            manifest_items_quarantined += rep.quarantined_count
+
+    ctx.check_cancelled()
+    ctx.report_progress(50.0, "Materializing real-world catalog analytical runs")
+    runs_report = materialize_catalog_analytical_runs(ctx.session, ctx.cas)
+
+    ctx.check_cancelled()
+    ctx.report_progress(75.0, "Materializing cross-community falsifiable hypotheses")
+    hypotheses_report = materialize_cross_community_hypotheses(
+        ctx.session,
+        naan=ctx.settings.ark_naan,
+        shoulder=ctx.settings.ark_shoulder,
+    )
+
+    ctx.check_cancelled()
+    ctx.report_progress(95.0, "Synchronizing lexical search index")
+    fts_indexed_count = sync_fts5_knowledge_index(ctx.session)
+    ctx.check_cancelled()
+
+    return {
+        "execute_bundled_manifests": execute_bundled,
+        "allow_synthetic": allow_synthetic,
+        "manifests_executed_count": manifests_executed,
+        "manifest_items_total": manifest_items_total,
+        "manifest_items_ingested": manifest_items_ingested,
+        "manifest_items_skipped": manifest_items_skipped,
+        "manifest_items_quarantined": manifest_items_quarantined,
+        "analytical_runs_total": len(runs_report.runs_by_key),
+        "analytical_runs_created_count": len(runs_report.created_keys),
+        "analytical_runs_reused_count": len(runs_report.reused_keys),
+        "analytical_runs_skipped_count": len(runs_report.skipped_missing_datasets),
+        "hypotheses_total": len(hypotheses_report.hypotheses),
+        "hypotheses_created_count": hypotheses_report.created_count,
+        "hypotheses_reused_count": hypotheses_report.reused_count,
+        "hypotheses_skipped_count": hypotheses_report.skipped_missing_grounding_count,
+        "fts_indexed_count": fts_indexed_count,
+    }
+
+
+def _handle_run_verified_backup(ctx: JobExecutionContext) -> dict[str, Any]:
+    raw_output_dir = ctx.payload.get("output_dir")
+    if isinstance(raw_output_dir, str) and raw_output_dir.strip():
+        output_dir = Path(raw_output_dir.strip())
+    else:
+        timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        backup_root = ctx.cas.root_dir.parent / "backups"
+        output_dir = backup_root / f"backup-{timestamp}"
+        if output_dir.exists():
+            output_dir = backup_root / f"backup-{timestamp}-{ctx.job_id.hex[:8]}"
+
+    raw_edition_tag = ctx.payload.get("edition_tag")
+    edition_tag = (
+        str(raw_edition_tag).strip()
+        if isinstance(raw_edition_tag, str) and raw_edition_tag.strip()
+        else ctx.settings.edition_tag
+    )
+
+    bind = ctx.session.get_bind()
+    engine_url = getattr(getattr(bind, "engine", bind), "url", None)
+    database_url = (
+        str(engine_url.render_as_string(hide_password=False))
+        if engine_url is not None
+        else ctx.settings.database_url
+    )
+
+    ctx.report_progress(15.0, f"Creating verified database + CAS backup in {output_dir}")
+    ctx.session.commit()
+    manifest = create_verified_backup(
+        database_url=database_url,
+        cas_dir=ctx.cas.root_dir,
+        output_dir=output_dir,
+        edition_tag=edition_tag,
+    )
+    ctx.check_cancelled()
+
+    ctx.report_progress(75.0, "Verifying cryptographic backup bundle integrity")
+    ctx.session.commit()
+    report = verify_backup_bundle(output_dir)
+    if not report.is_valid:
+        raise BackupIntegrityError(
+            f"Backup verification failed for {output_dir}: {'; '.join(report.errors)}",
+            report=report,
+        )
+    ctx.check_cancelled()
+
+    return {
+        "backup_dir": str(output_dir),
+        "edition_tag": manifest.edition_tag,
+        "database_dialect": manifest.database_dialect,
+        "dump_format": manifest.dump_format,
+        "database_dump_filename": manifest.database_dump_filename,
+        "database_dump_sha256": manifest.database_dump_sha256,
+        "cas_archive_filename": manifest.cas_archive_filename,
+        "cas_archive_sha256": manifest.cas_archive_sha256,
+        "cas_blob_count": manifest.cas_blob_count,
+        "table_row_counts": dict(manifest.table_row_counts),
+        "manifest_payload_sha256": manifest.manifest_payload_sha256,
+        "verified": True,
+        "verified_files": report.verified_files,
+        "verified_cas_blobs": report.verified_cas_blobs,
+    }
+
+
+# ---------------------------------------------------------------------------
+# IDEMPOTENT MULTI-REPLICA RECURRING MAINTENANCE SCHEDULER
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class RecurringJobSchedule:
+    """Declarative recurring maintenance schedule evaluated idempotently across worker replicas."""
+
+    name: str
+    job_type: str
+    interval_seconds: int
+    payload: dict[str, Any] = field(default_factory=dict)
+    enabled: bool = True
+
+    def __post_init__(self) -> None:
+        if not self.name or not self.name.strip():
+            raise ValueError("RecurringJobSchedule.name must be a non-empty string")
+        if not self.job_type or not self.job_type.strip():
+            raise ValueError("RecurringJobSchedule.job_type must be a non-empty string")
+        if self.interval_seconds <= 0:
+            raise ValueError(
+                f"RecurringJobSchedule.interval_seconds must be > 0, got {self.interval_seconds}"
+            )
+
+
+DEFAULT_MAINTENANCE_SCHEDULES: tuple[RecurringJobSchedule, ...] = (
+    RecurringJobSchedule(
+        name="daily_materialize_catalog_intelligence",
+        job_type="materialize_catalog_intelligence",
+        interval_seconds=86_400,
+        payload={"execute_bundled_manifests": True, "allow_synthetic": False},
+        enabled=True,
+    ),
+    RecurringJobSchedule(
+        name="daily_prioritize_research_tasks",
+        job_type="prioritize_research_tasks",
+        interval_seconds=86_400,
+        payload={"persist": True},
+        enabled=True,
+    ),
+    RecurringJobSchedule(
+        name="daily_run_verified_backup",
+        job_type="run_verified_backup",
+        interval_seconds=86_400,
+        payload={},
+        enabled=True,
+    ),
+)
+
+
+def _normalize_utc(dt: datetime) -> datetime:
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
+
+
+def enqueue_due_scheduled_jobs(
+    session: Session,
+    schedules: Sequence[RecurringJobSchedule],
+    *,
+    now: datetime | None = None,
+) -> list[DurableJob]:
+    """Idempotently enqueue recurring maintenance jobs that are due as of `now`.
+
+    Safe across multi-replica worker fleets: skips any schedule whose `job_type` currently has
+    a `QUEUED` or `RUNNING` job or whose most recent `COMPLETED`/`FAILED` job occurred within
+    `interval_seconds` of `now`, and uses deterministic window deduplication inside a savepoint
+    to prevent concurrent duplicate enqueueing.
+    """
+    effective_now = _normalize_utc(now) if now is not None else datetime.now(UTC)
+    enqueued: list[DurableJob] = []
+
+    for sched in schedules:
+        if not sched.enabled:
+            continue
+
+        active_id = session.scalar(
+            select(DurableJob.id)
+            .where(
+                DurableJob.job_type == sched.job_type,
+                DurableJob.status.in_(("QUEUED", "RUNNING")),
+            )
+            .limit(1)
+        )
+        if active_id is not None:
+            continue
+
+        latest_finished = session.scalar(
+            select(DurableJob)
+            .where(
+                DurableJob.job_type == sched.job_type,
+                DurableJob.status.in_(("COMPLETED", "FAILED")),
+            )
+            .order_by(
+                DurableJob.updated_at.desc(),
+                DurableJob.created_at.desc(),
+                DurableJob.id.desc(),
+            )
+            .limit(1)
+        )
+        if latest_finished is not None:
+            last_ts = _normalize_utc(latest_finished.updated_at or latest_finished.created_at)
+            if (effective_now - last_ts).total_seconds() < sched.interval_seconds:
+                continue
+
+        last_marker = latest_finished.id.hex[:8] if latest_finished is not None else "init"
+        window_bucket = int(effective_now.timestamp()) // sched.interval_seconds
+        dedup_key = f"sched:{sched.name}:{last_marker}:{window_bucket}"[:128]
+        job_payload: dict[str, Any] = {"_schedule_name": sched.name, **sched.payload}
+
+        try:
+            with session.begin_nested():
+                existing = session.scalar(
+                    select(DurableJob).where(DurableJob.dedup_key == dedup_key)
+                )
+                if existing is not None and existing.status in {"QUEUED", "RUNNING"}:
+                    continue
+                job = enqueue_job(
+                    session,
+                    job_type=sched.job_type,
+                    payload=job_payload,
+                    dedup_key=dedup_key,
+                )
+                if now is not None:
+                    job.created_at = effective_now
+                    job.updated_at = effective_now
+                    session.flush()
+        except IntegrityError:
+            continue
+
+        enqueued.append(job)
+
+    return enqueued
+
+
 # ---------------------------------------------------------------------------
 # WORKER RUNTIME
 # ---------------------------------------------------------------------------
@@ -413,6 +698,7 @@ class DurableJobWorker:
         worker_id: str | None = None,
         lease_seconds: int = 300,
         job_types: Sequence[str] | None = None,
+        schedules: Sequence[RecurringJobSchedule] = (),
     ) -> None:
         if lease_seconds <= 0:
             raise ValueError(f"lease_seconds must be > 0, got {lease_seconds}")
@@ -424,6 +710,7 @@ class DurableJobWorker:
         self._job_types_filter: tuple[str, ...] | None = (
             tuple(job_types) if job_types is not None else None
         )
+        self._schedules: tuple[RecurringJobSchedule, ...] = tuple(schedules)
         self._stop_event = threading.Event()
         self._handlers: dict[str, Callable[..., Any]] = {}
 
@@ -435,6 +722,10 @@ class DurableJobWorker:
         self.register_handler("export_archival_edition", _handle_export_archival_edition)
         self.register_handler("ingest_batch_manifest", _handle_ingest_batch_manifest)
         self.register_handler("harmonize_spatial_crosswalk", _handle_harmonize_spatial_crosswalk)
+        self.register_handler(
+            "materialize_catalog_intelligence", _handle_materialize_catalog_intelligence
+        )
+        self.register_handler("run_verified_backup", _handle_run_verified_backup)
 
     @classmethod
     def from_settings(
@@ -444,6 +735,7 @@ class DurableJobWorker:
         worker_id: str | None = None,
         lease_seconds: int = 300,
         job_types: Sequence[str] | None = None,
+        schedules: Sequence[RecurringJobSchedule] = (),
         auto_create_schema: bool = True,
     ) -> DurableJobWorker:
         """Build a configured `DurableJobWorker` directly from runtime `Settings`."""
@@ -462,11 +754,16 @@ class DurableJobWorker:
             worker_id=worker_id,
             lease_seconds=lease_seconds,
             job_types=job_types,
+            schedules=schedules,
         )
 
     @property
     def registered_job_types(self) -> tuple[str, ...]:
         return tuple(self._handlers.keys())
+
+    @property
+    def schedules(self) -> tuple[RecurringJobSchedule, ...]:
+        return self._schedules
 
     @property
     def stop_requested(self) -> bool:
@@ -549,6 +846,10 @@ class DurableJobWorker:
         """Atomically claim and execute at most one eligible `DurableJob`."""
         claim_types: Sequence[str] | None = self._job_types_filter
         with self._session_factory() as claim_session:
+            if self._schedules:
+                enqueued = enqueue_due_scheduled_jobs(claim_session, self._schedules)
+                if enqueued:
+                    claim_session.commit()
             claimed = claim_next_job(
                 claim_session,
                 job_types=claim_types,
@@ -695,16 +996,26 @@ def run_worker_cli(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="Optional comma-separated subset of job_type names to process",
     )
+    parser.add_argument(
+        "--enable-scheduler",
+        action="store_true",
+        help="Enable idempotent built-in recurring maintenance schedules",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     selected_types: list[str] | None = None
     if args.job_types:
         selected_types = [t.strip() for t in str(args.job_types).split(",") if t.strip()]
 
+    active_schedules: Sequence[RecurringJobSchedule] = (
+        DEFAULT_MAINTENANCE_SCHEDULES if args.enable_scheduler else ()
+    )
+
     worker = DurableJobWorker.from_settings(
         worker_id=args.worker_id,
         lease_seconds=args.lease_seconds,
         job_types=selected_types,
+        schedules=active_schedules,
         auto_create_schema=True,
     )
 
