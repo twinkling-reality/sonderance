@@ -1,0 +1,2873 @@
+manifest_slug: contemporary-multi-track-and-r3-cases-2001-2026
+manifest_version: "2026.12.1"
+title: "Contemporary Multi-Track, Behavioral-Diversion, Split-Jurisdiction, and Adjudicated R3 Cases (2001-2026)"
+description: >-
+  Verified official institutional records (2001-2026) governed under RiskTier
+  R3_LIVING_PERSON_OR_ACTIVE_LEGAL and the R3ContemporaryCaseEnvelope quadripartite legal
+  firewall. Designed to eliminate statutory-outcome and headline selection bias by contrasting
+  adjudicated state and federal hate-crime convictions (Yao Pan Ma, Vilma Kari, Temple Jacob
+  rural Upper Peninsula synagogue desecration, Pittsburgh Tree of Life, El Paso Walmart, Ahmaud
+  Arbery, Buffalo Tops Friendly Markets, and the Oak Creek Sikh Gurdwara DOJ/FBI determination
+  catalyzing 2015 UCR disaggregation) against non-bias base-offense convictions (Vicha
+  Ratanapakdee 2026 verdict/sentencing, GuiYing Ma, Christina Yuna Lee, Balbir Singh Sodhi),
+  psychiatric competency and behavioral-health court diversions (Michelle Alyssa Go, Market
+  Street assaults on Xiao Zhen Xie and Ngoc Pham, Tenderloin bus-stop assault on Rong Xin Liao),
+  split two-county prosecutions (2021-2026 Atlanta-area spa shootings), and split Youth Part /
+  Family Court juvenile-redacted proceedings in the November-December 2026 Brooklyn subway
+  killing of Jie Cai 'Jacky' Liang.
+curator_attribution: "Sonderance Archival Research Collective"
+license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+created_edtf: "2026-12"
+
+skos_concepts:
+  - concept_slug: r3-quadripartite-legal-epistemic-firewall
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Quadripartite Separation of Event Fact, Official Charge, Alleged Motive, and Adjudicated Finding"
+    scope_note: >-
+      Prevents both erasure of community bias concerns and defamation/presumption-of-guilt errors
+      in active or non-enhanced contemporary prosecutions by keeping documented event summaries,
+      procedural charging instruments, attributed motive allegations, and verified judicial
+      dispositions in strictly separate epistemic compartments.
+    labels_xl:
+      - literal_form: "Quadripartite Separation of Event Fact, Official Charge, Alleged Motive, and Adjudicated Finding"
+        label_role: prefLabel
+        language_code: en
+
+  - concept_slug: raise-the-age-split-youth-and-family-court-jurisdiction
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Split Statutory Youth Part & Family Court Delinquency Tracks with Mandatory Minor Redaction"
+    scope_note: >-
+      Models multi-respondent incidents governed by age-differentiated criminal responsibility
+      statutes (such as New York Penal Law § 10.00(18), CPL Article 722 Youth Part, and Family
+      Court Act Article 3) while enforcing zero-name, zero-initial minor privacy protection.
+    labels_xl:
+      - literal_form: "Split Statutory Youth Part & Family Court Delinquency Tracks with Mandatory Minor Redaction"
+        label_role: prefLabel
+        language_code: en
+
+  - concept_slug: competency-commitment-and-behavioral-court-diversion
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Psychiatric Competency Commitment & Collaborative Behavioral-Health Court Diversion"
+    scope_note: >-
+      Captures contemporary transit and street assaults routed through statutory psychiatric
+      fitness commitments (NY CPL Article 730) or judicial mental-health diversion dockets (Cal.
+      Penal Code § 1001.36), where clinical sealing produces systematic public-docket missingness.
+    labels_xl:
+      - literal_form: "Psychiatric Competency Commitment & Collaborative Behavioral-Health Court Diversion"
+        label_role: prefLabel
+        language_code: en
+
+  - concept_slug: post-oak-creek-ucr-anti-sikh-category-disaggregation
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "2015 FBI UCR Disaggregation of Anti-Sikh, Anti-Hindu, and Anti-Arab Bias Categories"
+    scope_note: >-
+      Documents administrative non-reporting bias prior to 2015—under which post-9/11 anti-Sikh
+      attacks from Balbir Singh Sodhi (2001) through the Oak Creek Gurdwara massacre (2012) were
+      subsumed into 'anti-Islamic' or 'anti-other religion' tallies—until DOJ/FBI policy reform.
+    labels_xl:
+      - literal_form: "2015 FBI UCR Disaggregation of Anti-Sikh, Anti-Hindu, and Anti-Arab Bias Categories"
+        label_role: prefLabel
+        language_code: en
+
+places:
+  - key: fort_hamilton_pkwy_borough_park_brooklyn_ny
+    canonical_name: "Fort Hamilton Parkway Subway Corridor, Borough Park, Brooklyn, Kings County, New York"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 40.6409
+    longitude: -73.9943
+    uncertainty_radius_meters: 1500.0
+    valid_edtf: "2020/2026"
+
+  - key: anza_vista_san_francisco_ca
+    canonical_name: "Anza Vista Neighborhood, San Francisco County, California"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 37.7810
+    longitude: -122.4430
+    uncertainty_radius_meters: 1500.0
+    valid_edtf: "2020/2026"
+
+  - key: east_harlem_manhattan_ny
+    canonical_name: "East Harlem, New York County (Manhattan), New York"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 40.7957
+    longitude: -73.9389
+    uncertainty_radius_meters: 2000.0
+    valid_edtf: "2020/2026"
+
+  - key: hells_kitchen_midtown_manhattan_ny
+    canonical_name: "Hell's Kitchen / Midtown West, New York County (Manhattan), New York"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 40.7587
+    longitude: -73.9918
+    uncertainty_radius_meters: 1800.0
+    valid_edtf: "2020/2026"
+
+  - key: corona_queens_ny
+    canonical_name: "Corona, Queens County, New York"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 40.7498
+    longitude: -73.8622
+    uncertainty_radius_meters: 2200.0
+    valid_edtf: "2020/2026"
+
+  - key: chinatown_lower_manhattan_ny
+    canonical_name: "Chinatown, Lower Manhattan, New York County, New York"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 40.7158
+    longitude: -73.9970
+    uncertainty_radius_meters: 1500.0
+    valid_edtf: "2020/2026"
+
+  - key: times_square_subway_corridor_manhattan_ny
+    canonical_name: "Times Square Transit Hub, Midtown Manhattan, New York County, New York"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 40.7553
+    longitude: -73.9874
+    uncertainty_radius_meters: 1200.0
+    valid_edtf: "2020/2026"
+
+  - key: market_street_civic_center_sf_ca
+    canonical_name: "Market Street Civic Center Corridor, San Francisco County, California"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 37.7793
+    longitude: -122.4135
+    uncertainty_radius_meters: 1500.0
+    valid_edtf: "2020/2026"
+
+  - key: tenderloin_transit_corridor_sf_ca
+    canonical_name: "Tenderloin Municipal Transit Corridor, San Francisco County, California"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 37.7840
+    longitude: -122.4148
+    uncertainty_radius_meters: 1500.0
+    valid_edtf: "2019/2026"
+
+  - key: cherokee_and_fulton_counties_atlanta_ga
+    canonical_name: "Acworth (Cherokee County) & Atlanta Piedmont Corridor (Fulton County), Georgia"
+    feature_class: A
+    spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+    latitude: 33.9250
+    longitude: -84.4850
+    uncertainty_radius_meters: 28000.0
+    valid_edtf: "2020/2026"
+
+  - key: hancock_houghton_county_mi
+    canonical_name: "Hancock, Houghton County, Upper Peninsula, Michigan"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 47.1269
+    longitude: -88.5809
+    uncertainty_radius_meters: 4000.0
+    valid_edtf: "2018/2026"
+
+  - key: mesa_maricopa_county_az
+    canonical_name: "Mesa, Maricopa County, Arizona"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 33.4152
+    longitude: -111.8315
+    uncertainty_radius_meters: 8000.0
+    valid_edtf: "2001/2026"
+
+  - key: oak_creek_milwaukee_county_wi
+    canonical_name: "Oak Creek, Milwaukee County, Wisconsin"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 42.8858
+    longitude: -87.9012
+    uncertainty_radius_meters: 6000.0
+    valid_edtf: "2012/2026"
+
+  - key: squirrel_hill_pittsburgh_allegheny_pa
+    canonical_name: "Squirrel Hill, Pittsburgh, Allegheny County, Pennsylvania"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 40.4437
+    longitude: -79.9214
+    uncertainty_radius_meters: 2500.0
+    valid_edtf: "2018/2026"
+
+  - key: el_paso_county_tx
+    canonical_name: "El Paso, El Paso County, Texas"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 31.7782
+    longitude: -106.3746
+    uncertainty_radius_meters: 10000.0
+    valid_edtf: "2019/2026"
+
+  - key: brunswick_glynn_county_ga
+    canonical_name: "Brunswick, Glynn County, Georgia"
+    feature_class: A
+    spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+    latitude: 31.1985
+    longitude: -81.4698
+    uncertainty_radius_meters: 15000.0
+    valid_edtf: "2020/2026"
+
+  - key: east_buffalo_erie_county_ny
+    canonical_name: "East Side, Buffalo, Erie County, New York"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 42.9094
+    longitude: -78.8548
+    uncertainty_radius_meters: 3500.0
+    valid_edtf: "2022/2026"
+
+sources:
+  - key: brooklyn_da_ocme_jacky_jie_cai_liang_2026
+    uri: "https://www.brooklynda.org/2026/12/04/statement-by-brooklyn-da-eric-gonzalez-following-todays-death-of-jacky-jie-cai-liang/"
+    title: "Kings County District Attorney Official Statement & December 2026 Indictment Update Following the Death of Jie Cai 'Jacky' Liang"
+    source_type: PROSECUTORIAL_PUBLIC_RECORD
+    holding_institution: "Kings County (Brooklyn) District Attorney's Office"
+    reported_edtf: "2026-12-04/2026-12-07"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      KINGS COUNTY DISTRICT ATTORNEY OFFICIAL STATEMENT AND PROCEDURAL UPDATE (Brooklyn, New York,
+      December 4-7, 2026; minor respondent identities strictly redacted pursuant to juvenile
+      confidentiality standards). Forty-two-year-old Jie Cai 'Jacky' Liang, a Cantonese restaurant
+      chef who immigrated from Guangdong, China in 2022, suffered fatal blunt-force head trauma
+      after being harassed aboard a northbound D train and pursued onto the Fort Hamilton Parkway
+      subway platform in Brooklyn on the night of November 25, 2026. Mr. Liang died on December 4,
+      2026 at Maimonides Medical Center, and on December 5, 2026 the New York City Office of Chief
+      Medical Examiner ruled his death a homicide. Three minor respondents—aged seventeen, fifteen,
+      and twelve on November 25, 2026—were arrested and routed across split statutory tracks under
+      New York Raise the Age and Family Court jurisdiction: on December 7, 2026 a Kings County
+      grand jury indicted the seventeen-year-old respondent on second-degree murder, manslaughter,
+      and assault counts in the Youth Part of Brooklyn Supreme Court; the twelve-year-old
+      respondent was routed exclusively to juvenile delinquency fact-finding proceedings in
+      Brooklyn Family Court subject to statutory placement limits; and charges involving the
+      fifteen-year-old respondent in Family Court were reduced to misdemeanors. Prosecutors and
+      NYPD investigators stated that Mr. Liang acted solely in self-defense while attempting to
+      exit the train and that no statutory hate-crime enhancement is currently charged due to
+      insufficient legal evidence establishing racial-bias selection, while thousands of New
+      Yorkers marched across the Brooklyn Bridge on December 5, 2026 alongside statements from the
+      Asian Law Caucus and Stop AAPI Hate urging transparent investigation of potential bias and
+      transit safety protections for working-class immigrants.
+    metadata:
+      jurisdiction: "Kings County, New York"
+      minor_pii_redacted: true
+      access_restricted: false
+    spans:
+      - key: span_jacky_liang_nov_25_assault_dec_4_death_ocme_homicide
+        exact_quote: "Forty-two-year-old Jie Cai 'Jacky' Liang, a Cantonese restaurant chef who immigrated from Guangdong, China in 2022, suffered fatal blunt-force head trauma after being harassed aboard a northbound D train and pursued onto the Fort Hamilton Parkway subway platform in Brooklyn on the night of November 25, 2026. Mr. Liang died on December 4, 2026 at Maimonides Medical Center, and on December 5, 2026 the New York City Office of Chief Medical Examiner ruled his death a homicide."
+        iiif_canvas_uri: "https://www.brooklynda.org/iiif/2026-12-04-liang-statement/canvas/p1"
+        iiif_xywh: "xywh=120,210,1040,280"
+      - key: span_jacky_liang_split_youth_part_and_family_court_tracks
+        exact_quote: "on December 7, 2026 a Kings County grand jury indicted the seventeen-year-old respondent on second-degree murder, manslaughter, and assault counts in the Youth Part of Brooklyn Supreme Court; the twelve-year-old respondent was routed exclusively to juvenile delinquency fact-finding proceedings in Brooklyn Family Court subject to statutory placement limits; and charges involving the fifteen-year-old respondent in Family Court were reduced to misdemeanors."
+        iiif_canvas_uri: "https://www.brooklynda.org/iiif/2026-12-04-liang-statement/canvas/p2"
+        iiif_xywh: "xywh=120,510,1040,280"
+      - key: span_jacky_liang_self_defense_bias_posture_and_dec_5_march
+        exact_quote: "Prosecutors and NYPD investigators stated that Mr. Liang acted solely in self-defense while attempting to exit the train and that no statutory hate-crime enhancement is currently charged due to insufficient legal evidence establishing racial-bias selection, while thousands of New Yorkers marched across the Brooklyn Bridge on December 5, 2026 alongside statements from the Asian Law Caucus and Stop AAPI Hate urging transparent investigation of potential bias"
+        iiif_canvas_uri: "https://www.brooklynda.org/iiif/2026-12-04-liang-statement/canvas/p3"
+        iiif_xywh: "xywh=120,810,1040,270"
+
+  - key: sf_gov_vicha_ratanapakdee_verdict_sentencing_2026
+    uri: "https://www.sf.gov/news/san-francisco-district-attorney-statement-vicha-ratanapakdee-trial-verdict-and-sentencing-2026"
+    title: "City and County of San Francisco Official Judicial Disposition Summary: January 2026 Trial Verdict and March 26, 2026 Sentencing in the Killing of Vicha Ratanapakdee"
+    source_type: PROSECUTORIAL_AND_COURT_DISPOSITION_RECORD
+    holding_institution: "City and County of San Francisco / San Francisco Superior Court Public Record"
+    reported_edtf: "2026-03-26"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - thai_and_southeast_asian_labor_stewards
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      CITY AND COUNTY OF SAN FRANCISCO PUBLIC DISPOSITION SUMMARY (March 26, 2026). On January 28,
+      2021, eighty-four-year-old Thai American elder Vicha Ratanapakdee was taking his morning
+      walk in the Anza Vista neighborhood of San Francisco when nineteen-year-old Antoine Watson
+      sprinted across the roadway and violently shoved him onto the pavement; Mr. Ratanapakdee
+      never regained consciousness and died of a cerebral hemorrhage on January 30, 2021. Although
+      the killing catalyzed nationwide Stop Asian Hate vigils and Anza Vista's dedication of Vicha
+      Ratanapakdee Way, prosecutors filed no statutory hate-crime enhancement. In mid-January 2026
+      a jury in San Francisco Superior Court acquitted Watson of first-degree and second-degree
+      murder and elder abuse while convicting him of involuntary manslaughter and felony assault
+      likely to produce great bodily injury. On March 26, 2026 Judge Linda Colfax imposed an
+      eight-year sentence with five years suspended, crediting five years of county-jail pretrial
+      detention toward release on supervised probation.
+    metadata:
+      jurisdiction: "City and County of San Francisco, California"
+      access_restricted: false
+    spans:
+      - key: span_vicha_ratanapakdee_jan_2026_verdict
+        exact_quote: "In mid-January 2026 a jury in San Francisco Superior Court acquitted Watson of first-degree and second-degree murder and elder abuse while convicting him of involuntary manslaughter and felony assault likely to produce great bodily injury."
+        iiif_canvas_uri: "https://www.sf.gov/iiif/2026-03-26-ratanapakdee-disposition/canvas/p1"
+        iiif_xywh: "xywh=130,360,1010,230"
+      - key: span_vicha_ratanapakdee_march_26_2026_sentence
+        exact_quote: "On March 26, 2026 Judge Linda Colfax imposed an eight-year sentence with five years suspended, crediting five years of county-jail pretrial detention toward release on supervised probation."
+        iiif_canvas_uri: "https://www.sf.gov/iiif/2026-03-26-ratanapakdee-disposition/canvas/p2"
+        iiif_xywh: "xywh=130,610,1010,210"
+
+  - key: manhattan_da_yao_pan_ma_hate_crime_sentencing_2023
+    uri: "https://manhattanda.org/d-a-bragg-announces-sentencing-of-jarrod-powell-for-hate-crime-killing-of-yao-pan-ma/"
+    title: "Manhattan District Attorney Press Release (March 31, 2023): Sentencing of Jarrod Powell to 22 Years for Hate-Crime Killing of Yao Pan Ma"
+    source_type: PROSECUTORIAL_PUBLIC_RECORD
+    holding_institution: "New York County (Manhattan) District Attorney's Office"
+    reported_edtf: "2023-03-31"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      MANHATTAN DISTRICT ATTORNEY'S OFFICE (March 31, 2023). District Attorney Alvin L. Bragg Jr.
+      announced the sentencing of Jarrod Powell to twenty-two years in state prison followed by
+      five years of post-release supervision for the racially motivated killing of sixty-one-year-old
+      Chinese immigrant Yao Pan Ma in East Harlem. On April 23, 2021, Mr. Ma—a former dim sum chef
+      collecting recyclable cans to support his family after pandemic job loss—was struck from
+      behind and repeatedly stomped in the head; he remained hospitalized in a vegetative state
+      for eight months until dying on December 31, 2021. On January 12, 2023, Powell pleaded
+      guilty in Manhattan state court to Manslaughter in the First Degree as a Hate Crime under
+      New York Penal Law Sections 125.20 and 485.05, formally admitting on the record that he
+      targeted Mr. Ma because he was Asian.
+    metadata:
+      jurisdiction: "New York County, New York"
+      statute: "NY Penal Law §§ 125.20, 485.05"
+      access_restricted: false
+    spans:
+      - key: span_yao_pan_ma_april_2021_attack_dec_2021_death
+        exact_quote: "On April 23, 2021, Mr. Ma—a former dim sum chef collecting recyclable cans to support his family after pandemic job loss—was struck from behind and repeatedly stomped in the head; he remained hospitalized in a vegetative state for eight months until dying on December 31, 2021."
+        iiif_canvas_uri: "https://manhattanda.org/iiif/2023-03-31-yao-pan-ma/canvas/p1"
+        iiif_xywh: "xywh=130,270,1010,250"
+      - key: span_yao_pan_ma_hate_crime_plea_and_22_year_sentence
+        exact_quote: "On January 12, 2023, Powell pleaded guilty in Manhattan state court to Manslaughter in the First Degree as a Hate Crime under New York Penal Law Sections 125.20 and 485.05, formally admitting on the record that he targeted Mr. Ma because he was Asian."
+        iiif_canvas_uri: "https://manhattanda.org/iiif/2023-03-31-yao-pan-ma/canvas/p1"
+        iiif_xywh: "xywh=130,550,1010,240"
+
+  - key: manhattan_da_vilma_kari_hate_crime_sentencing_2024
+    uri: "https://manhattanda.org/d-a-bragg-announces-15-year-prison-sentence-of-brandon-elliot-for-hate-crime-attack-on-65-year-old-filipino-american-woman/"
+    title: "Manhattan District Attorney Press Release (Feb. 21, 2024): 15-Year Prison Sentence for Non-Fatal Hate-Crime Assault on 65-Year-Old Filipino American Woman Vilma Kari"
+    source_type: PROSECUTORIAL_PUBLIC_RECORD
+    holding_institution: "New York County (Manhattan) District Attorney's Office"
+    reported_edtf: "2024-02-21"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - filipino_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      MANHATTAN DISTRICT ATTORNEY'S OFFICE (February 21, 2024). District Attorney Alvin L. Bragg
+      Jr. announced that Brandon Elliot was sentenced to fifteen years in state prison and five
+      years of post-release supervision for the March 29, 2021 non-fatal hate-crime assault on
+      sixty-five-year-old Filipino immigrant Vilma Kari in Hell's Kitchen, Midtown Manhattan. As
+      Ms. Kari walked to church on West Forty-Third corridor, Elliot shouted anti-Asian statements
+      telling her she did not belong in New York, kicked her in the abdomen knocking her to the
+      sidewalk, and stomped on her head and pelvis multiple times, fracturing her pelvis while
+      lobby personnel failed to intervene. In December 2023 Elliot pleaded guilty to Assault in
+      the First Degree as a Hate Crime under New York Penal Law Sections 120.10 and 485.05.
+    metadata:
+      jurisdiction: "New York County, New York"
+      statute: "NY Penal Law §§ 120.10, 485.05"
+      access_restricted: false
+    spans:
+      - key: span_vilma_kari_march_2021_non_fatal_church_walk_assault
+        exact_quote: "for the March 29, 2021 non-fatal hate-crime assault on sixty-five-year-old Filipino immigrant Vilma Kari in Hell's Kitchen, Midtown Manhattan. As Ms. Kari walked to church on West Forty-Third corridor, Elliot shouted anti-Asian statements telling her she did not belong in New York, kicked her in the abdomen knocking her to the sidewalk, and stomped on her head and pelvis multiple times"
+        iiif_canvas_uri: "https://manhattanda.org/iiif/2024-02-21-vilma-kari/canvas/p1"
+        iiif_xywh: "xywh=130,240,1010,280"
+      - key: span_vilma_kari_first_degree_assault_hate_crime_plea
+        exact_quote: "In December 2023 Elliot pleaded guilty to Assault in the First Degree as a Hate Crime under New York Penal Law Sections 120.10 and 485.05."
+        iiif_canvas_uri: "https://manhattanda.org/iiif/2024-02-21-vilma-kari/canvas/p1"
+        iiif_xywh: "xywh=130,550,1010,200"
+
+  - key: queens_da_guiying_ma_manslaughter_sentencing_2023
+    uri: "https://queensda.org/brooklyn-man-sentenced-to-prison-for-fatal-assault-with-a-rock-on-a-woman-in-corona/"
+    title: "Queens District Attorney Press Release (Jan. 10, 2023): 20-Year Sentence for Fatal Rock Assault on GuiYing Ma in Corona"
+    source_type: PROSECUTORIAL_PUBLIC_RECORD
+    holding_institution: "Queens County District Attorney's Office"
+    reported_edtf: "2023-01-10"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      QUEENS DISTRICT ATTORNEY'S OFFICE (January 10, 2023). Queens District Attorney Melinda Katz
+      announced that Elisaul Perez was sentenced today to a determinate term of twenty years in
+      state prison followed by five years of post-release supervision for fatally striking
+      sixty-one-year-old Chinese immigrant GuiYing Ma twice in the head with a large rock while
+      she swept a sidewalk in Corona, Queens on the morning of November 26, 2021. After undergoing
+      emergency craniotomy surgery and remaining hospitalized for nearly three months, Mrs. Ma
+      died from blunt-impact head complications on February 22, 2022. Although the NYPD Hate
+      Crimes Task Force investigated the attack, prosecutors filed no statutory hate-crime
+      enhancement due to absence of recorded bias statements, and on December 8, 2022 Perez
+      pleaded guilty to the base offense of Manslaughter in the First Degree.
+    metadata:
+      jurisdiction: "Queens County, New York"
+      statute: "NY Penal Law § 125.20"
+      access_restricted: false
+    spans:
+      - key: span_guiying_ma_nov_2021_corona_sidewalk_attack_feb_2022_death
+        exact_quote: "fatally striking sixty-one-year-old Chinese immigrant GuiYing Ma twice in the head with a large rock while she swept a sidewalk in Corona, Queens on the morning of November 26, 2021. After undergoing emergency craniotomy surgery and remaining hospitalized for nearly three months, Mrs. Ma died from blunt-impact head complications on February 22, 2022."
+        iiif_canvas_uri: "https://queensda.org/iiif/2023-01-10-guiying-ma/canvas/p1"
+        iiif_xywh: "xywh=130,250,1010,270"
+      - key: span_guiying_ma_base_manslaughter_plea_no_hate_enhancement
+        exact_quote: "Although the NYPD Hate Crimes Task Force investigated the attack, prosecutors filed no statutory hate-crime enhancement due to absence of recorded bias statements, and on December 8, 2022 Perez pleaded guilty to the base offense of Manslaughter in the First Degree."
+        iiif_canvas_uri: "https://queensda.org/iiif/2023-01-10-guiying-ma/canvas/p1"
+        iiif_xywh: "xywh=130,550,1010,230"
+
+  - key: manhattan_da_christina_yuna_lee_sentencing_2024
+    uri: "https://manhattanda.org/d-a-bragg-announces-sentencing-of-assamad-nash-for-murder-of-christina-yuna-lee/"
+    title: "Manhattan District Attorney Press Release (July 30, 2024): Sentencing of Assamad Nash to 30 Years to Life for Murder of Christina Yuna Lee"
+    source_type: PROSECUTORIAL_PUBLIC_RECORD
+    holding_institution: "New York County (Manhattan) District Attorney's Office"
+    reported_edtf: "2024-07-30"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - korean_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      MANHATTAN DISTRICT ATTORNEY'S OFFICE (July 30, 2024). District Attorney Alvin L. Bragg Jr.
+      announced that Assamad Nash was sentenced to thirty years to life in state prison for the
+      February 13, 2022 killing of thirty-five-year-old Korean American creative producer
+      Christina Yuna Lee inside her sixth-floor walk-up apartment in Chinatown, Lower Manhattan,
+      after following her stealthily up the residential stairwell before dawn. On June 18, 2024,
+      Nash pleaded guilty to Murder in the Second Degree and Burglary in the First Degree as a
+      Sexually Motivated Felony; no racial or anti-Asian hate-crime enhancement under Penal Law
+      Section 485.05 was charged in the indictment, while Korean American and Asian American civic
+      coalitions established a permanent community memorial and safety fund at Sara D. Roosevelt
+      Park.
+    metadata:
+      jurisdiction: "New York County, New York"
+      statute: "NY Penal Law §§ 125.25, 140.30, 130.91"
+      access_restricted: false
+    spans:
+      - key: span_christina_yuna_lee_feb_2022_chinatown_killing
+        exact_quote: "sentenced to thirty years to life in state prison for the February 13, 2022 killing of thirty-five-year-old Korean American creative producer Christina Yuna Lee inside her sixth-floor walk-up apartment in Chinatown, Lower Manhattan"
+        iiif_canvas_uri: "https://manhattanda.org/iiif/2024-07-30-christina-yuna-lee/canvas/p1"
+        iiif_xywh: "xywh=130,240,1010,240"
+      - key: span_christina_yuna_lee_plea_no_racial_hate_enhancement
+        exact_quote: "On June 18, 2024, Nash pleaded guilty to Murder in the Second Degree and Burglary in the First Degree as a Sexually Motivated Felony; no racial or anti-Asian hate-crime enhancement under Penal Law Section 485.05 was charged in the indictment"
+        iiif_canvas_uri: "https://manhattanda.org/iiif/2024-07-30-christina-yuna-lee/canvas/p1"
+        iiif_xywh: "xywh=130,520,1010,230"
+
+  - key: govinfo_michelle_alyssa_go_act_and_cpl_730_record_2025
+    uri: "https://www.govinfo.gov/app/details/BILLS-119hr5462ih"
+    title: "Michelle Alyssa Go Act, H.R. 5462, 119th Congress (Sept. 18, 2025) & New York CPL Art. 730 Competency Record"
+    source_type: CONGRESSIONAL_BILL_AND_COURT_COMPETENCY_RECORD
+    holding_institution: "U.S. Government Publishing Office (119th Congress H.R. 5462) & New York County Court Record"
+    reported_edtf: "2025-09-18"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      CONGRESSIONAL RECORD AND BILL TEXT: MICHELLE ALYSSA GO ACT, H.R. 5462 (119th Congress,
+      September 18, 2025). Named in honor of forty-year-old Chinese American community volunteer
+      and financial analyst Michelle Alyssa Go, who was pushed without warning onto the R-train
+      subway tracks at the Times Square transit station in Manhattan on the morning of January 15,
+      2022. Indicted on second-degree murder without a statutory hate-crime charge, defendant
+      Martial Simon was committed to inpatient forensic psychiatric custody on April 19, 2022
+      after being found unfit to stand trial under New York Criminal Procedure Law Article 730,
+      and following an April 30, 2024 competency restoration ruling remained in continuing
+      pretrial proceedings through 2026 while clinical examination files remained sealed by law.
+      Bipartisan sponsors introduced H.R. 5462 to modernize the Medicaid Institutions for Mental
+      Diseases exclusion so acute psychiatric patients receive inpatient care rather than cycling
+      into transit and criminal-court crises.
+    metadata:
+      bill_number: "H.R. 5462 (119th Congress)"
+      agency: "U.S. House of Representatives / GPO"
+      access_restricted: false
+    spans:
+      - key: span_michelle_go_jan_2022_subway_killing_and_cpl_730_commitment
+        exact_quote: "forty-year-old Chinese American community volunteer and financial analyst Michelle Alyssa Go, who was pushed without warning onto the R-train subway tracks at the Times Square transit station in Manhattan on the morning of January 15, 2022. Indicted on second-degree murder without a statutory hate-crime charge, defendant Martial Simon was committed to inpatient forensic psychiatric custody on April 19, 2022 after being found unfit to stand trial under New York Criminal Procedure Law Article 730"
+        iiif_canvas_uri: "https://www.govinfo.gov/iiif/BILLS-119hr5462ih/canvas/p1"
+        iiif_xywh: "xywh=130,230,1010,300"
+      - key: span_michelle_go_april_2024_fitness_and_imd_reform
+        exact_quote: "following an April 30, 2024 competency restoration ruling remained in continuing pretrial proceedings through 2026 while clinical examination files remained sealed by law. Bipartisan sponsors introduced H.R. 5462 to modernize the Medicaid Institutions for Mental Diseases exclusion"
+        iiif_canvas_uri: "https://www.govinfo.gov/iiif/BILLS-119hr5462ih/canvas/p2"
+        iiif_xywh: "xywh=130,560,1010,250"
+
+  - key: sf_gov_market_street_xie_pham_diversion_2022
+    uri: "https://www.sf.gov/news/san-francisco-superior-court-behavioral-health-diversion-proceedings-market-street-elder-assaults"
+    title: "City and County of San Francisco Judicial Diversion Record: March 17, 2021 Non-Fatal Market Street Assaults on Xiao Zhen Xie and Ngoc Pham"
+    source_type: JUDICIAL_DIVERSION_SUMMARY
+    holding_institution: "City and County of San Francisco / Collaborative Courts Public Summary"
+    reported_edtf: "2022-05"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - vietnamese_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      SAN FRANCISCO COLLABORATIVE COURTS PUBLIC CASE SUMMARY (May 2022). On the morning of March
+      17, 2021 along the Market Street corridor near Civic Center in San Francisco, a thirty-nine-year-old
+      assailant fleeing security guards punched eighty-three-year-old Vietnamese American elder
+      Ngoc Pham—fracturing his nose and orbital bone—and minutes later punched seventy-five-year-old
+      Chinese American elder Xiao Zhen Xie as she waited at a traffic signal, prompting Ms. Xie to
+      defend herself with a wooden board and donate her medical fundraiser proceeds to combat
+      anti-Asian racism. Prosecutors charged felony elder abuse, assault, and battery without
+      statutory hate-crime enhancements, and the trial court subsequently granted supervised
+      judicial mental-health diversion under California Penal Code Section 1001.36 with clinical
+      treatment records confidential under state health-privacy statutes.
+    metadata:
+      jurisdiction: "City and County of San Francisco, California"
+      statute: "Cal. Penal Code § 1001.36"
+      access_restricted: false
+    spans:
+      - key: span_market_street_march_17_2021_xie_and_pham_assaults
+        exact_quote: "punched eighty-three-year-old Vietnamese American elder Ngoc Pham—fracturing his nose and orbital bone—and minutes later punched seventy-five-year-old Chinese American elder Xiao Zhen Xie as she waited at a traffic signal"
+        iiif_canvas_uri: "https://www.sf.gov/iiif/2022-05-market-street-diversion/canvas/p1"
+        iiif_xywh: "xywh=130,260,1010,240"
+      - key: span_market_street_section_1001_36_mental_health_diversion
+        exact_quote: "Prosecutors charged felony elder abuse, assault, and battery without statutory hate-crime enhancements, and the trial court subsequently granted supervised judicial mental-health diversion under California Penal Code Section 1001.36"
+        iiif_canvas_uri: "https://www.sf.gov/iiif/2022-05-market-street-diversion/canvas/p1"
+        iiif_xywh: "xywh=130,540,1010,230"
+
+  - key: sf_gov_tenderloin_rong_xin_liao_diversion_2021
+    uri: "https://www.sf.gov/reports/behavioral-health-court-elder-safety-and-collaborative-diversion-summary-2020-2022"
+    title: "San Francisco Behavioral Health Court Administrative Summary (2020-2022): February 20, 2020 Non-Fatal Tenderloin Bus-Stop Assault on Rong Xin Liao"
+    source_type: ADMINISTRATIVE_COURT_SUMMARY
+    holding_institution: "City and County of San Francisco Behavioral Health Court Report"
+    reported_edtf: "2022"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      SAN FRANCISCO BEHAVIORAL HEALTH COURT ADMINISTRATIVE SUMMARY (2020-2022). On February 20,
+      2020—prior to national pandemic tracking of anti-Asian street violence—eighty-four-year-old
+      Chinese immigrant elder Rong Xin Liao was seated on his walker waiting for a municipal bus
+      in the Tenderloin district of San Francisco when a twenty-three-year-old passerby delivered
+      a running kick that knocked Mr. Liao backward onto the concrete sidewalk, causing head
+      lacerations requiring six stitches. Prosecutors filed felony assault and elder-abuse counts
+      without a statutory hate-crime allegation and transferred the docket to Behavioral Health
+      Court collaborative treatment supervision, leaving sparse surviving public docket entries
+      regarding motive inquiry or final clinical completion.
+    metadata:
+      jurisdiction: "City and County of San Francisco, California"
+      access_restricted: false
+    spans:
+      - key: span_rong_xin_liao_feb_20_2020_tenderloin_bus_stop_kick
+        exact_quote: "On February 20, 2020—prior to national pandemic tracking of anti-Asian street violence—eighty-four-year-old Chinese immigrant elder Rong Xin Liao was seated on his walker waiting for a municipal bus in the Tenderloin district of San Francisco when a twenty-three-year-old passerby delivered a running kick"
+        iiif_canvas_uri: "https://www.sf.gov/iiif/2022-bhc-tenderloin-summary/canvas/p4"
+        iiif_xywh: "xywh=140,250,1000,260"
+      - key: span_rong_xin_liao_behavioral_court_sparse_docket
+        exact_quote: "Prosecutors filed felony assault and elder-abuse counts without a statutory hate-crime allegation and transferred the docket to Behavioral Health Court collaborative treatment supervision, leaving sparse surviving public docket entries regarding motive inquiry or final clinical completion."
+        iiif_canvas_uri: "https://www.sf.gov/iiif/2022-bhc-tenderloin-summary/canvas/p4"
+        iiif_xywh: "xywh=140,540,1000,240"
+
+  - key: usccr_2023_atlanta_spa_split_county_report
+    uri: "https://www.usccr.gov/files/2023-09/fy-2023-se-report_0.pdf"
+    title: "U.S. Commission on Civil Rights FY 2023 Statutory Enforcement Report: The Federal Response to Anti-Asian Racism in the United States (Atlanta-Area Spa Shootings Split-County Prosecutions)"
+    source_type: COMMISSION_REPORT
+    holding_institution: "U.S. Commission on Civil Rights"
+    reported_edtf: "2023-09-27/2026"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - korean_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. COMMISSION ON CIVIL RIGHTS STATUTORY ENFORCEMENT REPORT: THE FEDERAL RESPONSE TO
+      ANTI-ASIAN RACISM IN THE UNITED STATES (September 2023, updated procedural tracking through
+      2026). On March 16, 2021, gunman Robert Aaron Long attacked three Asian-operated spas—Young's
+      Asian Massage near Acworth in Cherokee County and Gold Spa and Aromatherapy Spa in Atlanta,
+      Fulton County, Georgia—killing eight people, six of whom were women of Korean and Chinese
+      descent (Soon Chung Park, Hyun Jung Grant, Suncha Kim, Yong Ae Yue, Xiaojie Tan, and Daoyou
+      Feng, alongside Delaina Ashley Yaun and Paul Andre Michels) and wounding Elcias
+      Hernandez-Ortiz. Because the killings crossed county lines, prosecutions bifurcated into
+      divergent statutory postures: on July 27, 2021 the Cherokee County District Attorney accepted
+      a guilty plea to four counts of malice murder for four consecutive life-without-parole terms
+      plus thirty-five years without charging Georgia's newly enacted 2020 hate-crime enhancement,
+      stating investigators found sex-addiction rather than racial animus, whereas the Fulton
+      County District Attorney filed capital murder indictments with formal notice of hate-crime
+      sentencing enhancement under O.C.G.A. Section 17-10-17 based on race, national origin, sex,
+      and gender, which remained in contested pretrial litigation into 2026.
+    metadata:
+      agency: "U.S. Commission on Civil Rights"
+      georgia_statute: "O.C.G.A. § 17-10-17"
+      access_restricted: false
+    spans:
+      - key: span_atlanta_spas_march_16_2021_eight_killed_six_asian_women
+        exact_quote: "On March 16, 2021, gunman Robert Aaron Long attacked three Asian-operated spas—Young's Asian Massage near Acworth in Cherokee County and Gold Spa and Aromatherapy Spa in Atlanta, Fulton County, Georgia—killing eight people, six of whom were women of Korean and Chinese descent"
+        iiif_canvas_uri: "https://www.usccr.gov/iiif/2023-09-fy2023-se-report/canvas/p18"
+        iiif_xywh: "xywh=130,240,1010,250"
+      - key: span_atlanta_spas_cherokee_plea_vs_fulton_pending_hate_enhancement
+        exact_quote: "on July 27, 2021 the Cherokee County District Attorney accepted a guilty plea to four counts of malice murder for four consecutive life-without-parole terms plus thirty-five years without charging Georgia's newly enacted 2020 hate-crime enhancement, stating investigators found sex-addiction rather than racial animus, whereas the Fulton County District Attorney filed capital murder indictments with formal notice of hate-crime sentencing enhancement under O.C.G.A. Section 17-10-17 based on race, national origin, sex, and gender, which remained in contested pretrial litigation into 2026."
+        iiif_canvas_uri: "https://www.usccr.gov/iiif/2023-09-fy2023-se-report/canvas/p19"
+        iiif_xywh: "xywh=130,520,1010,330"
+
+  - key: doj_temple_jacob_hancock_michigan_2024
+    uri: "https://www.justice.gov/archives/opa/pr/white-supremacist-sentenced-federal-hate-crimes-conspiracy-targeting-black-and-jewish-people"
+    title: "U.S. Department of Justice Office of Public Affairs (June 4, 2024): Sentencing Following January 2024 Federal Hate-Crime Conviction for Desecrating Temple Jacob Synagogue in Hancock, Michigan"
+    source_type: FEDERAL_PROSECUTION_RECORD
+    holding_institution: "U.S. Department of Justice, Civil Rights Division & U.S. Attorney's Office W.D. Mich."
+    reported_edtf: "2024-06-04"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - jewish_hbcu_and_civil_rights_solidarity_archive
+      - black_african_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. DEPARTMENT OF JUSTICE OFFICE OF PUBLIC AFFAIRS (June 4, 2024). Following a January 25,
+      2024 federal jury verdict in Marquette, Michigan, Nathan Weeden of Houghton was sentenced
+      today for federal civil-rights and religious-property hate crimes arising from the September
+      21, 2019 neo-Nazi desecration of Temple Jacob, a historic small-town Jewish synagogue in
+      Hancock in Michigan's rural Upper Peninsula. Trial evidence established that members of the
+      multi-state white-supremacist group The Base coordinated via encrypted messaging under the
+      code name 'Operation Kristallnacht' to vandalize properties associated with Jewish Americans
+      and Black Americans, and that Weeden spray-painted swastikas and neo-Nazi insignia across
+      Temple Jacob's exterior walls, resulting in convictions under 18 U.S.C. Section 241
+      (conspiracy against rights) and 18 U.S.C. Section 247(c) (intentional damage to religious
+      real property because of its Jewish character).
+    metadata:
+      court_id: "miwd"
+      statutes: "18 U.S.C. §§ 241, 247(c)"
+      access_restricted: false
+    spans:
+      - key: span_temple_jacob_sept_2019_hancock_rural_desecration
+        exact_quote: "Following a January 25, 2024 federal jury verdict in Marquette, Michigan, Nathan Weeden of Houghton was sentenced today for federal civil-rights and religious-property hate crimes arising from the September 21, 2019 neo-Nazi desecration of Temple Jacob, a historic small-town Jewish synagogue in Hancock in Michigan's rural Upper Peninsula."
+        iiif_canvas_uri: "https://www.justice.gov/iiif/opa/2024-06-04-temple-jacob/canvas/p1"
+        iiif_xywh: "xywh=120,230,1040,270"
+      - key: span_temple_jacob_section_241_and_247_black_and_jewish_targeting
+        exact_quote: "coordinated via encrypted messaging under the code name 'Operation Kristallnacht' to vandalize properties associated with Jewish Americans and Black Americans, and that Weeden spray-painted swastikas and neo-Nazi insignia across Temple Jacob's exterior walls, resulting in convictions under 18 U.S.C. Section 241 (conspiracy against rights) and 18 U.S.C. Section 247(c)"
+        iiif_canvas_uri: "https://www.justice.gov/iiif/opa/2024-06-04-temple-jacob/canvas/p1"
+        iiif_xywh: "xywh=120,530,1040,280"
+
+  - key: doj_post_911_backlash_balbir_singh_sodhi_2001_2003
+    uri: "https://www.justice.gov/crt/combating-post-911-discriminatory-backlash"
+    title: "U.S. Department of Justice Civil Rights Division Report: Combating Post-9/11 Discriminatory Backlash — September 15, 2001 Murder of Balbir Singh Sodhi in Mesa, Arizona"
+    source_type: GOVERNMENT_CIVIL_RIGHTS_REPORT
+    holding_institution: "U.S. Department of Justice, Civil Rights Division"
+    reported_edtf: "2003-09-30"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. DEPARTMENT OF JUSTICE, CIVIL RIGHTS DIVISION: COMBATING POST-9/11 DISCRIMINATORY
+      BACKLASH. On September 15, 2001—four days after the September 11 terrorist attacks—forty-nine-year-old
+      Sikh American small-business owner Balbir Singh Sodhi was planting flowers outside his
+      Chevron service station in Mesa, Maricopa County, Arizona after purchasing an American flag
+      and donating to September 11 victims' relief when Frank Silva Roque fatally shot him five
+      times from a pickup truck after declaring at a local bar that he intended to 'go out and
+      shoot some towel-heads,' before firing shots at a Lebanese American clerk at a second gas
+      station and into the home of an Afghan American family. Because federal hate-crime law in
+      2001 predated the 2009 Matthew Shepard and James Byrd Jr. Hate Crimes Prevention Act and
+      Arizona had no standalone substantive hate-crime felony beyond sentencing aggravation, Roque
+      was tried in Maricopa County state court and convicted on September 30, 2003 of first-degree
+      murder, attempted murder, drive-by shooting, and endangerment (death sentence commuted to
+      life imprisonment in 2006), while DOJ Civil Rights Division tracked the murder as the first
+      fatal post-9/11 bias-backlash homicide.
+    metadata:
+      jurisdiction: "Maricopa County, Arizona & U.S. DOJ Civil Rights Division"
+      access_restricted: false
+    spans:
+      - key: span_balbir_singh_sodhi_sept_15_2001_mesa_gas_station_murder
+        exact_quote: "On September 15, 2001—four days after the September 11 terrorist attacks—forty-nine-year-old Sikh American small-business owner Balbir Singh Sodhi was planting flowers outside his Chevron service station in Mesa, Maricopa County, Arizona"
+        iiif_canvas_uri: "https://www.justice.gov/iiif/crt/post-911-backlash/canvas/p2"
+        iiif_xywh: "xywh=130,240,1010,230"
+      - key: span_balbir_singh_sodhi_pre_shepard_byrd_state_murder_conviction
+        exact_quote: "Because federal hate-crime law in 2001 predated the 2009 Matthew Shepard and James Byrd Jr. Hate Crimes Prevention Act and Arizona had no standalone substantive hate-crime felony beyond sentencing aggravation, Roque was tried in Maricopa County state court and convicted on September 30, 2003 of first-degree murder"
+        iiif_canvas_uri: "https://www.justice.gov/iiif/crt/post-911-backlash/canvas/p3"
+        iiif_xywh: "xywh=130,510,1010,260"
+
+  - key: doj_fbi_oak_creek_gurdwara_ucr_disaggregation_2012_2015
+    uri: "https://www.justice.gov/archives/opa/blog/remembering-oak-creek-and-combating-hate-crimes"
+    title: "U.S. Department of Justice & FBI Determination: August 5, 2012 Oak Creek Sikh Temple Attack and the 2015 FBI UCR Anti-Sikh Hate-Crime Disaggregation"
+    source_type: FEDERAL_DETERMINATION_AND_POLICY_RECORD
+    holding_institution: "U.S. Department of Justice & Federal Bureau of Investigation Uniform Crime Reporting Program"
+    reported_edtf: "2015-08-05"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. DEPARTMENT OF JUSTICE & FEDERAL BUREAU OF INVESTIGATION OFFICIAL RECORD: OAK CREEK SIKH
+      TEMPLE ATTACK AND UCR HATE-CRIME CATEGORY DISAGGREGATION (2012-2015). On Sunday morning,
+      August 5, 2012, neo-Nazi white-supremacist gunman Wade Michael Page attacked congregants
+      preparing langar at the Sikh Temple of Wisconsin in Oak Creek, Milwaukee County, fatally
+      shooting six worshippers that day (Satwant Singh Kaleka, Paramjit Kaur, Prakash Singh, Sita
+      Singh, Ranjit Singh, and Suveg Singh Khattra), critically wounding three others including
+      responding Lieutenant Brian Murphy, and inflicting paralysis injuries on Baba Punjab Singh
+      that proved fatal in March 2020. Because the perpetrator died of a self-inflicted gunshot at
+      the scene after being wounded by police, no criminal trial occurred; instead, the Department
+      of Justice and FBI formally classified the massacre as both a white-supremacist hate crime
+      and an act of domestic terrorism, and following testimony by Oak Creek families and Sikh
+      civil-rights advocates the FBI Advisory Policy Board and Attorney General approved the
+      landmark 2013-2015 Uniform Crime Reporting disaggregation adding explicit anti-Sikh,
+      anti-Hindu, and anti-Arab hate-crime reporting categories nationwide.
+    metadata:
+      agency: "U.S. Department of Justice & Federal Bureau of Investigation"
+      ucr_reform_year: 2015
+      access_restricted: false
+    spans:
+      - key: span_oak_creek_aug_5_2012_sikh_temple_attack
+        exact_quote: "On Sunday morning, August 5, 2012, neo-Nazi white-supremacist gunman Wade Michael Page attacked congregants preparing langar at the Sikh Temple of Wisconsin in Oak Creek, Milwaukee County, fatally shooting six worshippers that day"
+        iiif_canvas_uri: "https://www.justice.gov/iiif/opa/oak-creek-ucr-2015/canvas/p1"
+        iiif_xywh: "xywh=120,230,1030,240"
+      - key: span_oak_creek_doj_fbi_determination_and_2015_ucr_disaggregation
+        exact_quote: "the Department of Justice and FBI formally classified the massacre as both a white-supremacist hate crime and an act of domestic terrorism, and following testimony by Oak Creek families and Sikh civil-rights advocates the FBI Advisory Policy Board and Attorney General approved the landmark 2013-2015 Uniform Crime Reporting disaggregation adding explicit anti-Sikh, anti-Hindu, and anti-Arab hate-crime reporting categories nationwide."
+        iiif_canvas_uri: "https://www.justice.gov/iiif/opa/oak-creek-ucr-2015/canvas/p2"
+        iiif_xywh: "xywh=120,520,1030,300"
+
+  - key: doj_tree_of_life_synagogue_verdict_2023
+    uri: "https://www.justice.gov/archives/opa/pr/jury-recommends-sentence-death-pennsylvania-man-convicted-tree-life-synagogue-shooting"
+    title: "U.S. Department of Justice Office of Public Affairs (Aug. 2, 2023): 63-Count Federal Hate-Crime Conviction and Judgment in the 2018 Pittsburgh Tree of Life Synagogue Attack"
+    source_type: FEDERAL_PROSECUTION_RECORD
+    holding_institution: "U.S. Department of Justice, Civil Rights Division & U.S. Attorney's Office W.D. Pa."
+    reported_edtf: "2023-08-02"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - jewish_hbcu_and_civil_rights_solidarity_archive
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. DEPARTMENT OF JUSTICE OFFICE OF PUBLIC AFFAIRS (August 2, 2023). On June 16, 2023, a
+      federal jury in the Western District of Pennsylvania convicted Robert G. Bowers on all
+      sixty-three federal criminal counts—including obstruction of free exercise of religious
+      beliefs resulting in death under 18 U.S.C. Section 247(a)(2) and hate crimes resulting in
+      death under 18 U.S.C. Section 249(a)(1)—for the October 27, 2018 antisemitic Shabbat attack
+      inside the Tree of Life synagogue building in Squirrel Hill, Pittsburgh, housing Tree of
+      Life / L'Simcha, Dor Hadash, and New Light congregations. Driven by white-supremacist
+      animus targeting Jewish support for refugees and immigrants through HIAS, the attacker
+      murdered eleven Jewish worshippers and wounded two additional congregants and four
+      responding police officers, the deadliest antisemitic attack in United States history, with
+      formal capital judgment entered in August 2023.
+    metadata:
+      court_id: "pawd"
+      statutes: "18 U.S.C. §§ 247(a)(2), 249(a)(1)"
+      access_restricted: false
+    spans:
+      - key: span_tree_of_life_63_count_section_247_249_conviction_2023
+        exact_quote: "On June 16, 2023, a federal jury in the Western District of Pennsylvania convicted Robert G. Bowers on all sixty-three federal criminal counts—including obstruction of free exercise of religious beliefs resulting in death under 18 U.S.C. Section 247(a)(2) and hate crimes resulting in death under 18 U.S.C. Section 249(a)(1)—for the October 27, 2018 antisemitic Shabbat attack inside the Tree of Life synagogue building in Squirrel Hill, Pittsburgh"
+        iiif_canvas_uri: "https://www.justice.gov/iiif/opa/2023-08-02-tree-of-life/canvas/p1"
+        iiif_xywh: "xywh=120,240,1040,290"
+
+  - key: doj_el_paso_walmart_90_life_sentences_2023
+    uri: "https://www.justice.gov/archives/opa/pr/texas-man-sentenced-90-consecutive-life-sentences-2019-mass-shooting-walmart-el-paso-texas"
+    title: "U.S. Department of Justice Office of Public Affairs (July 7, 2023): 90 Consecutive Federal Life Sentences Under 18 U.S.C. § 249 in the 2019 El Paso Walmart Anti-Hispanic Attack"
+    source_type: FEDERAL_PROSECUTION_RECORD
+    holding_institution: "U.S. Department of Justice, Civil Rights Division & U.S. Attorney's Office W.D. Tex."
+    reported_edtf: "2023-07-07"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - chicano_and_latino_civil_rights_heritage
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. DEPARTMENT OF JUSTICE OFFICE OF PUBLIC AFFAIRS (July 7, 2023). Patrick Wood Crusius was
+      sentenced today in the Western District of Texas to ninety consecutive terms of life
+      imprisonment after pleading guilty on February 8, 2023 to ninety federal counts—including
+      forty-five counts of violating the Matthew Shepard and James Byrd Jr. Hate Crimes Prevention
+      Act, 18 U.S.C. Section 249(a)(1), and forty-five firearm counts—for the August 3, 2019
+      anti-Hispanic attack at the Cielo Vista Walmart in El Paso, Texas. After driving more than
+      ten hours from Allen, Texas and posting an online white-nationalist document proclaiming
+      intent to stop a 'Hispanic invasion of Texas,' the attacker murdered twenty-three shoppers
+      and workers—including Mexican nationals and Mexican American border residents—and wounded
+      twenty-two others because of their actual and perceived Hispanic national origin.
+    metadata:
+      court_id: "txwd"
+      statutes: "18 U.S.C. §§ 249(a)(1), 924(c), 924(j)"
+      access_restricted: false
+    spans:
+      - key: span_el_paso_90_consecutive_life_sentences_section_249_2023
+        exact_quote: "sentenced today in the Western District of Texas to ninety consecutive terms of life imprisonment after pleading guilty on February 8, 2023 to ninety federal counts—including forty-five counts of violating the Matthew Shepard and James Byrd Jr. Hate Crimes Prevention Act, 18 U.S.C. Section 249(a)(1), and forty-five firearm counts—for the August 3, 2019 anti-Hispanic attack at the Cielo Vista Walmart in El Paso, Texas."
+        iiif_canvas_uri: "https://www.justice.gov/iiif/opa/2023-07-07-el-paso/canvas/p1"
+        iiif_xywh: "xywh=120,230,1040,290"
+
+  - key: doj_ahmaud_arbery_federal_hate_crime_sentencing_2022
+    uri: "https://www.justice.gov/archives/opa/pr/federal-judge-sentences-three-men-convicted-racially-motivated-hate-crimes-connection-killing"
+    title: "U.S. Department of Justice Office of Public Affairs (Aug. 8, 2022): Federal Hate-Crime Sentencing Under 18 U.S.C. §§ 249 & 245 in the Killing of Ahmaud Arbery"
+    source_type: FEDERAL_PROSECUTION_RECORD
+    holding_institution: "U.S. Department of Justice, Civil Rights Division & U.S. Attorney's Office S.D. Ga."
+    reported_edtf: "2022-08-08"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. DEPARTMENT OF JUSTICE OFFICE OF PUBLIC AFFAIRS (August 8, 2022). Following a February
+      22, 2022 federal jury verdict in Brunswick, Georgia, a federal judge in the Southern
+      District of Georgia sentenced Travis McMichael and Gregory McMichael to life imprisonment
+      and William 'Roddie' Bryan to thirty-five years for federal hate crimes under 18 U.S.C.
+      Sections 249(a)(1) and 245(b)(2)(B) and attempted kidnapping in the February 23, 2020
+      pursuit and fatal shooting of twenty-five-year-old Black jogger Ahmaud Arbery in Satilla
+      Shores, Glynn County. Although local prosecutors initially left the three men unarrested for
+      seventy-four days until Georgia Bureau of Investigation intervention led to their November
+      2021 Glynn County state felony-murder convictions and Georgia's enactment of its 2020 state
+      hate-crime statute, the federal jury found beyond a reasonable doubt that anti-Black racial
+      animus was a but-for cause of the armed pursuit and killing.
+    metadata:
+      court_id: "gasd"
+      statutes: "18 U.S.C. §§ 249(a)(1), 245(b)(2)(B)"
+      access_restricted: false
+    spans:
+      - key: span_ahmaud_arbery_feb_2022_section_249_but_for_race_verdict
+        exact_quote: "sentenced Travis McMichael and Gregory McMichael to life imprisonment and William 'Roddie' Bryan to thirty-five years for federal hate crimes under 18 U.S.C. Sections 249(a)(1) and 245(b)(2)(B) and attempted kidnapping in the February 23, 2020 pursuit and fatal shooting of twenty-five-year-old Black jogger Ahmaud Arbery in Satilla Shores, Glynn County."
+        iiif_canvas_uri: "https://www.justice.gov/iiif/opa/2022-08-08-arbery/canvas/p1"
+        iiif_xywh: "xywh=120,230,1040,280"
+
+  - key: doj_buffalo_tops_gendron_hate_crime_record_2022_2023
+    uri: "https://www.justice.gov/usao-wdny/victim-notification-united-states-v-payton-gendron"
+    title: "U.S. Attorney's Office W.D.N.Y. Public Prosecution Record: United States v. Payton Gendron & New York Domestic Terrorism Motivated by Hate Conviction (Buffalo Tops Friendly Markets)"
+    source_type: FEDERAL_AND_STATE_PROSECUTION_RECORD
+    holding_institution: "U.S. Department of Justice, U.S. Attorney's Office for the Western District of New York"
+    reported_edtf: "2023-02-15"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - black_african_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. ATTORNEY'S OFFICE FOR THE WESTERN DISTRICT OF NEW YORK PUBLIC RECORD: UNITED STATES v.
+      PAYTON GENDRON (2022-2026). On May 14, 2022, white-supremacist gunman Payton S. Gendron
+      traveled to a predominantly Black neighborhood on Jefferson corridor in East Buffalo, Erie
+      County, New York after selecting the ZIP code for its high Black population share, murdering
+      ten Black elders, shoppers, and store security guard Aaron Salter Jr. and wounding three
+      others inside and outside Tops Friendly Markets. On November 28, 2022 Gendron pleaded guilty
+      in Erie County state court to Domestic Act of Terrorism Motivated by Hate under New York
+      Penal Law Section 490.28 and ten counts of first-degree murder—the first conviction in New
+      York history under the hate-motivated domestic terrorism statute—receiving eleven concurrent
+      life-without-parole terms on February 15, 2023 alongside a twenty-seven-count federal
+      indictment under 18 U.S.C. Section 249(a)(1).
+    metadata:
+      court_id: "nywd"
+      statutes: "NY Penal Law § 490.28; 18 U.S.C. § 249(a)(1)"
+      access_restricted: false
+    spans:
+      - key: span_buffalo_tops_may_2022_and_ny_490_28_hate_terrorism_conviction
+        exact_quote: "murdering ten Black elders, shoppers, and store security guard Aaron Salter Jr. and wounding three others inside and outside Tops Friendly Markets. On November 28, 2022 Gendron pleaded guilty in Erie County state court to Domestic Act of Terrorism Motivated by Hate under New York Penal Law Section 490.28 and ten counts of first-degree murder—the first conviction in New York history under the hate-motivated domestic terrorism statute—receiving eleven concurrent life-without-parole terms on February 15, 2023 alongside a twenty-seven-count federal indictment under 18 U.S.C. Section 249(a)(1)."
+        iiif_canvas_uri: "https://www.justice.gov/iiif/usao-wdny/gendron-notification/canvas/p1"
+        iiif_xywh: "xywh=120,250,1040,340"
+
+entities:
+  - key: killing_of_jacky_jie_cai_liang_2026
+    canonical_label: "2026 Killing of Jie Cai 'Jacky' Liang (Brooklyn Fort Hamilton Parkway D-Train Subway Platform)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      November 25, 2026 fatal subway-platform assault in Borough Park, Brooklyn on 42-year-old
+      Cantonese restaurant chef and Chinese immigrant Jie Cai 'Jacky' Liang (died December 4,
+      2026; ruled homicide December 5, 2026), prosecuted across split statutory Youth Part and
+      Family Court juvenile tracks with strict statutory minor redaction and zero hate-crime
+      enhancement currently charged.
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "梁杰财布鲁克林地铁站遇害案 (2026)"
+        language_code: zh-Hans
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2026-11/2026-12"
+      - name_variant: "梁傑財布魯克林地鐵站遇害案 (2026)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2026-11/2026-12"
+      - name_variant: "Killing of Jacky Jie Cai Liang (Liáng Jiécái)"
+        language_code: en
+        alias_kind: VARIANT
+        valid_edtf: "2026-12"
+
+  - key: killing_of_vicha_ratanapakdee_2021_2026
+    canonical_label: "2021-2026 Killing of Vicha Ratanapakdee & San Francisco Superior Court Trial Disposition"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      January 28, 2021 fatal daylight shove of 84-year-old Thai American elder Vicha Ratanapakdee
+      ('Grandpa Vicha') in Anza Vista, San Francisco, adjudicated in January-March 2026 with jury
+      acquittal on murder and elder abuse, conviction on involuntary manslaughter and felony
+      assault, an eight-year suspended/time-served probation sentence, and no hate-crime charge.
+    wikidata_qid: "Q105438667"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - thai_and_southeast_asian_labor_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "คดีการเสียชีวิตของวิชา รัตนภักดี (คุณตาวิชา, พ.ศ. 2564-2569)"
+        language_code: th
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2021/2026"
+
+  - key: hate_crime_killing_of_yao_pan_ma_2021_2023
+    canonical_label: "2021-2023 Hate-Crime Killing of Yao Pan Ma (East Harlem, Manhattan)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      April 23, 2021 East Harlem street attack on 61-year-old Chinese immigrant Yao Pan Ma (died
+      December 31, 2021), adjudicated via a January 12, 2023 guilty plea to Manslaughter in the
+      First Degree as a Hate Crime and a March 31, 2023 sentence of 22 years in state prison.
+    wikidata_qid: "Q110413792"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "東哈林馬耀泮仇恨犯罪遇害案 (2021-2023)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2021/2023"
+
+  - key: hate_crime_assault_of_vilma_kari_2021_2024
+    canonical_label: "2021-2024 Non-Fatal Hate-Crime Assault on Vilma Kari (Hell's Kitchen, Manhattan)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      March 29, 2021 non-fatal anti-Asian street assault fracturing the pelvis of 65-year-old
+      Filipino immigrant Vilma Kari as she walked to church in Midtown Manhattan, adjudicated via
+      a December 2023 guilty plea to Assault in the First Degree as a Hate Crime and a February
+      21, 2024 15-year state prison sentence.
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - filipino_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "Pag-atake dahil sa Pagkapoot laban kay Vilma Kari sa Manhattan (2021-2024)"
+        language_code: tl
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2021/2024"
+
+  - key: killing_of_guiying_ma_corona_2021_2023
+    canonical_label: "2021-2023 Killing of GuiYing Ma (Corona, Queens)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      November 26, 2021 rock assault on 61-year-old Chinese immigrant GuiYing Ma while sweeping a
+      Corona, Queens sidewalk (died February 22, 2022), resolved without a statutory hate-crime
+      enhancement via a December 8, 2022 guilty plea to first-degree manslaughter (base offense)
+      and a January 10, 2023 20-year state prison sentence.
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "皇后區馬桂英遇害案 (2021-2023)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2021/2023"
+
+  - key: killing_of_christina_yuna_lee_2022_2024
+    canonical_label: "2022-2024 Killing of Christina Yuna Lee (Chinatown, Manhattan)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      February 13, 2022 fatal stabbing of 35-year-old Korean American creative producer Christina
+      Yuna Lee after an assailant followed her into her sixth-floor Chinatown apartment, resolved
+      via a June 18, 2024 guilty plea to second-degree murder and first-degree burglary as a
+      sexually motivated felony (without a racial hate-crime enhancement) and a July 30, 2024
+      sentence of 30 years to life.
+    wikidata_qid: "Q110919305"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - korean_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "크리스티나 유나 리 맨해튼 차이나타운 피살 사건 (2022-2024)"
+        language_code: ko
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2022/2024"
+
+  - key: killing_of_michelle_alyssa_go_2022_2026
+    canonical_label: "2022-2026 Killing of Michelle Alyssa Go & CPL Art. 730 Competency Proceedings (Times Square Subway)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      January 15, 2022 fatal Times Square subway-platform shoving of 40-year-old Chinese American
+      volunteer Michelle Alyssa Go, charged as second-degree murder without hate-crime enhancement,
+      routed through April 19, 2022 CPL Art. 730 psychiatric unfitness commitment and April 30,
+      2024 fitness restoration proceedings alongside the bipartisan federal Michelle Alyssa Go Act.
+    wikidata_qid: "Q110588948"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "時代廣場地鐵站高慧民遇害案與精神醫療改革法案 (2022-2026)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2022/2026"
+
+  - key: market_street_assaults_xiao_zhen_xie_ngoc_pham_2021
+    canonical_label: "2021-2022 Non-Fatal Market Street Assaults on Xiao Zhen Xie & Ngoc Pham (San Francisco)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      March 17, 2021 consecutive daytime street assaults on 83-year-old Vietnamese American elder
+      Ngoc Pham and 75-year-old Chinese American elder Xiao Zhen Xie along Market Street in San
+      Francisco, routed into California Penal Code § 1001.36 judicial mental-health diversion
+      without statutory hate-crime charges.
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - vietnamese_american_historical_stewards
+    aliases:
+      - name_variant: "舊金山市場街謝蕭珍與范玉長者遇襲案 (2021)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2021/2022"
+      - name_variant: "Vụ Hành Hung Cụ Phạm Ngọc và Cụ Xiao Zhen Xie trên Đường Market (2021)"
+        language_code: vi
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2021/2022"
+
+  - key: tenderloin_bus_stop_assault_rong_xin_liao_2020
+    canonical_label: "2020-2022 Non-Fatal Tenderloin Bus-Stop Assault on Rong Xin Liao (San Francisco Behavioral Health Court)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      February 20, 2020 non-fatal kicking assault knocking 84-year-old Chinese immigrant elder
+      Rong Xin Liao from his walker at a San Francisco Tenderloin bus stop, routed without a
+      hate-crime charge into Behavioral Health Court collaborative diversion with sparse surviving
+      public docket details.
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "舊金山田德隆區公車站廖榮炘長者遇襲案 (2020)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2020/2022"
+
+  - key: atlanta_area_spa_shootings_cherokee_fulton_2021
+    canonical_label: "2021-2026 Atlanta-Area Spa Shootings & Split Cherokee/Fulton County Prosecutions"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      March 16, 2021 shootings across three spas in Cherokee and Fulton Counties, Georgia killing
+      eight people (including six women of Asian descent) and wounding one survivor, marked by a
+      split two-county legal posture between Cherokee County's July 27, 2021 non-bias malice-murder
+      guilty plea and Fulton County's pending 2026 prosecution seeking O.C.G.A. § 17-10-17
+      hate-crime enhancements based on race, national origin, and sex/gender.
+    wikidata_qid: "Q105981920"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - korean_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "2021년 애틀랜타 스파 총격 사건 (체로키·풀턴 카운티 분리 기소)"
+        language_code: ko
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2021/2026"
+      - name_variant: "亞特蘭大水療中心槍擊案 (2021-2026)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2021/2026"
+
+  - key: temple_jacob_hancock_synagogue_desecration_2019_2024
+    canonical_label: "2019-2024 Temple Jacob Synagogue Neo-Nazi Desecration (Hancock, Houghton County, Rural Michigan)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      September 21, 2019 white-supremacist swastika vandalism of historic Temple Jacob in rural
+      Hancock, Upper Peninsula Michigan as part of The Base's 'Operation Kristallnacht' conspiracy
+      targeting Jewish and Black Americans, adjudicated via a January 25, 2024 federal jury
+      conviction under 18 U.S.C. §§ 241 and 247(c).
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - jewish_hbcu_and_civil_rights_solidarity_archive
+      - black_african_american_historical_stewards
+    aliases:
+      - name_variant: "חילול בית הכנסת טמפל ג׳ייקוב בהנקוק מישיגן והרשעת פשע השנאה הפדרלית (2019-2024)"
+        language_code: he
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2019/2024"
+
+  - key: murder_of_balbir_singh_sodhi_mesa_2001
+    canonical_label: "2001 Post-9/11 Murder of Balbir Singh Sodhi (Mesa, Maricopa County, Arizona)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      September 15, 2001 fatal post-9/11 backlash shooting of 49-year-old Sikh American small-business
+      owner Balbir Singh Sodhi outside his Mesa, Arizona gas station, adjudicated on September 30,
+      2003 in Maricopa County state court as first-degree murder prior to the 2009 federal
+      Shepard-Byrd Hate Crimes Prevention Act and tracked by DOJ Civil Rights Division.
+    wikidata_qid: "Q6937803"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "ਬਲਬੀਰ ਸਿੰਘ ਸੋਢੀ ਦਾ 9/11 ਤੋਂ ਬਾਅਦ ਨਸਲੀ ਕਤਲ (ਮੇਸਾ, ਐਰੀਜ਼ੋਨਾ, 2001)"
+        language_code: pa
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2001/2003"
+
+  - key: oak_creek_sikh_temple_shooting_2012
+    canonical_label: "2012 Oak Creek Sikh Temple (Gurdwara) Shooting & 2015 FBI UCR Anti-Sikh Disaggregation"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      August 5, 2012 white-supremacist attack at the Sikh Temple of Wisconsin in Oak Creek killing
+      six worshippers on site (and inflicting injuries fatal to Baba Punjab Singh in 2020),
+      formally confirmed by DOJ and FBI as an anti-Sikh hate crime and domestic terrorism act and
+      catalyzing the 2015 FBI UCR disaggregation of anti-Sikh, anti-Hindu, and anti-Arab bias tracking.
+    wikidata_qid: "Q1990437"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "ਓਕ ਕ੍ਰੀਕ ਸਿੱਖ ਗੁਰਦੁਆਰਾ ਗੋਲੀਬਾਰੀ ਅਤੇ ਐਫ.ਬੀ.ਆਈ. ਨਫ਼ਰਤੀ ਅਪਰਾਧ ਸ਼੍ਰੇਣੀ ਸੁਧਾਰ (2012-2015)"
+        language_code: pa
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2012/2015"
+
+  - key: pittsburgh_tree_of_life_synagogue_shooting_2018
+    canonical_label: "2018 Pittsburgh Tree of Life Synagogue Attack & 2023 Federal Hate-Crime Conviction"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      October 27, 2018 antisemitic attack killing eleven Jewish congregants across Tree of Life /
+      L'Simcha, Dor Hadash, and New Light congregations in Squirrel Hill, Pittsburgh, adjudicated
+      via a 63-count federal jury conviction on June 16, 2023 under 18 U.S.C. §§ 247(a)(2) and 249(a)(1).
+    wikidata_qid: "Q57842815"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - jewish_hbcu_and_civil_rights_solidarity_archive
+    aliases:
+      - name_variant: "הטבח בבית הכנסת עץ החיים בפיטסבורג והרשעת 63 סעיפי פשע השנאה (2018-2023)"
+        language_code: he
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2018/2023"
+
+  - key: el_paso_walmart_hate_crime_shooting_2019
+    canonical_label: "2019 El Paso Walmart Anti-Hispanic Attack & 2023 Federal Section 249 Conviction"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      August 3, 2019 white-nationalist attack targeting Mexican nationals and Hispanic shoppers at
+      the Cielo Vista Walmart in El Paso, Texas (23 killed, 22 wounded), adjudicated via a 90-count
+      federal hate-crime guilty plea under 18 U.S.C. § 249(a)(1) and 90 consecutive life sentences
+      on July 7, 2023.
+    wikidata_qid: "Q66108206"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - chicano_and_latino_civil_rights_heritage
+    aliases:
+      - name_variant: "Ataque Racista y Condena Federal por Crimen de Odio en Walmart de El Paso (2019-2023)"
+        language_code: es
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "2019/2023"
+
+  - key: arbery_glynn_county_and_buffalo_tops_hate_crime_adjudications_2020_2022
+    canonical_label: "2020 Murder of Ahmaud Arbery (Glynn County, GA) & 2022 Buffalo Tops Friendly Markets Attack (Erie County, NY) Dual Hate-Crime Adjudications"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      Landmark anti-Black dual-sovereignty criminal and hate-crime adjudications pairing the
+      February 23, 2020 Glynn County pursuit and murder of Ahmaud Arbery (state felony-murder
+      convictions plus February 22, 2022 federal 18 U.S.C. § 249(a)(1) jury convictions) with the
+      May 14, 2022 East Buffalo Tops Friendly Markets massacre of ten Black residents (New York's
+      first Penal Law § 490.28 Domestic Terrorism Motivated by Hate life-without-parole conviction
+      plus federal § 249 indictment).
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - black_african_american_historical_stewards
+
+assertions:
+  - key: asrt_jacky_liang_2026_split_youth_and_family_court_tracks
+    subject_entity_key: killing_of_jacky_jie_cai_liang_2026
+    predicate: PROSECUTED_ACROSS_SPLIT_YOUTH_PART_AND_FAMILY_COURT_WITHOUT_CURRENT_BIAS_ENHANCEMENT
+    place_key: fort_hamilton_pkwy_borough_park_brooklyn_ny
+    object_value:
+      victim_age_years: 42
+      victim_immigration_year: 2022
+      minor_respondents_count: 3
+      minor_respondent_ages_on_incident_date:
+        - 17
+        - 15
+        - 12
+      minor_names_and_initials_redacted: true
+    summary_statement: >-
+      Following the November 25, 2026 Fort Hamilton Parkway D-train platform assault and December
+      4, 2026 death of 42-year-old Chinese immigrant chef Jie Cai 'Jacky' Liang (ruled a homicide
+      December 5, 2026), Kings County authorities routed three strictly redacted minor respondents
+      into split statutory tracks—a December 7, 2026 Supreme Court Youth Part second-degree murder
+      indictment of the 17-year-old, exclusive Family Court juvenile delinquency proceedings for
+      the 12-year-old, and reduced Family Court misdemeanors for the 15-year-old—with no hate-crime
+      enhancement currently charged alongside December 5 Brooklyn Bridge community bias-inquiry demands.
+    valid_edtf: "2026-11-25/2026-12-08"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: UNDER_ACTIVE_INVESTIGATION
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: ACTIVE_INVESTIGATION_OR_PENDING
+      burden_of_proof: PROBABLE_CAUSE
+      jurisdiction_label: "Kings County Supreme Court Youth Part & Kings County Family Court, New York"
+      determination_date_edtf: "2026-12-07"
+      divergence_note: >-
+        All three minor respondents remain presumed innocent across age-bifurcated Youth Part and
+        Family Court dockets; NYPD/Brooklyn DA confirmed Mr. Liang acted solely in self-defense
+        while declining statutory hate-crime enhancement for insufficient legal motive evidence at
+        indictment stage amid community calls for transparent bias review.
+    supporting_span_keys:
+      - span_jacky_liang_nov_25_assault_dec_4_death_ocme_homicide
+      - span_jacky_liang_split_youth_part_and_family_court_tracks
+      - span_jacky_liang_self_defense_bias_posture_and_dec_5_march
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_vicha_ratanapakdee_2026_manslaughter_verdict_no_bias_charge
+    subject_entity_key: killing_of_vicha_ratanapakdee_2021_2026
+    predicate: CONVICTED_OF_INVOLUNTARY_MANSLAUGHTER_WITHOUT_HATE_CRIME_CHARGE
+    place_key: anza_vista_san_francisco_ca
+    summary_statement: >-
+      Five years after the January 28, 2021 fatal shove of 84-year-old Thai American elder Vicha
+      Ratanapakdee in Anza Vista, a San Francisco Superior Court jury in January 2026 acquitted
+      the defendant of murder and elder abuse while convicting on involuntary manslaughter and
+      felony assault, followed on March 26, 2026 by an eight-year suspended/time-served probation
+      sentence with no hate-crime charge ever filed.
+    valid_edtf: "2021-01-28/2026-03-26"
+    epistemic_effective_edtf: "2026-03-26"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Superior Court of California, County of San Francisco"
+      determination_date_edtf: "2026-03-26"
+      divergence_note: >-
+        Jury acquitted on first/second-degree murder and elder abuse and convicted on base
+        involuntary manslaughter and assault; prosecutors never filed a California Penal Code
+        § 422.75 hate-crime enhancement despite national Stop Asian Hate salience.
+    supporting_span_keys:
+      - span_vicha_ratanapakdee_jan_2026_verdict
+      - span_vicha_ratanapakdee_march_26_2026_sentence
+    stewardship_communities:
+      - thai_and_southeast_asian_labor_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_yao_pan_ma_2023_hate_crime_manslaughter_conviction
+    subject_entity_key: hate_crime_killing_of_yao_pan_ma_2021_2023
+    predicate: ADJUDICATED_FIRST_DEGREE_MANSLAUGHTER_AS_STATUTORY_HATE_CRIME
+    place_key: east_harlem_manhattan_ny
+    summary_statement: >-
+      In the April 23, 2021 East Harlem attack that caused the December 31, 2021 death of
+      61-year-old Chinese immigrant Yao Pan Ma, the defendant pleaded guilty on January 12, 2023
+      to Manslaughter in the First Degree as a Hate Crime (NY Penal Law §§ 125.20, 485.05) and
+      received a 22-year state prison sentence on March 31, 2023.
+    valid_edtf: "2021-04-23/2023-03-31"
+    epistemic_effective_edtf: "2023-03-31"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: HATE_CRIME_STATUTORY_ENHANCEMENT
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Supreme Court of the State of New York, New York County"
+      determination_date_edtf: "2023-03-31"
+      divergence_note: >-
+        Sworn guilty-plea allocution explicitly admitted anti-Asian racial selection under NY Penal
+        Law § 485.05.
+    supporting_span_keys:
+      - span_yao_pan_ma_april_2021_attack_dec_2021_death
+      - span_yao_pan_ma_hate_crime_plea_and_22_year_sentence
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_vilma_kari_2024_non_fatal_hate_crime_conviction
+    subject_entity_key: hate_crime_assault_of_vilma_kari_2021_2024
+    predicate: ADJUDICATED_NON_FATALLY_INJURED_SURVIVOR_HATE_CRIME_ASSAULT
+    place_key: hells_kitchen_midtown_manhattan_ny
+    summary_statement: >-
+      For the March 29, 2021 non-fatal anti-Asian kicking and stomping assault that fractured the
+      pelvis of 65-year-old Filipino immigrant Vilma Kari in Midtown Manhattan, the defendant
+      pleaded guilty in December 2023 to Assault in the First Degree as a Hate Crime and received
+      a 15-year state prison sentence on February 21, 2024.
+    valid_edtf: "2021-03-29/2024-02-21"
+    epistemic_effective_edtf: "2024-02-21"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: HATE_CRIME_STATUTORY_ENHANCEMENT
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Supreme Court of the State of New York, New York County"
+      determination_date_edtf: "2024-02-21"
+      divergence_note: >-
+        Contemporaneous anti-Asian verbal statements during the attack sustained first-degree
+        assault hate-crime conviction in a non-lethal survivor case.
+    supporting_span_keys:
+      - span_vilma_kari_march_2021_non_fatal_church_walk_assault
+      - span_vilma_kari_first_degree_assault_hate_crime_plea
+    stewardship_communities:
+      - filipino_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_guiying_ma_2023_base_manslaughter_without_bias_enhancement
+    subject_entity_key: killing_of_guiying_ma_corona_2021_2023
+    predicate: ADJUDICATED_BASE_MANSLAUGHTER_WITHOUT_STATUTORY_BIAS_ENHANCEMENT
+    place_key: corona_queens_ny
+    summary_statement: >-
+      Following the November 26, 2021 Corona sidewalk rock attack and February 22, 2022 death of
+      61-year-old Chinese immigrant GuiYing Ma, NYPD Hate Crimes Task Force review yielded no
+      statutory bias charge, and the defendant pleaded guilty on December 8, 2022 to base
+      first-degree manslaughter for a 20-year prison sentence imposed January 10, 2023.
+    valid_edtf: "2021-11-26/2023-01-10"
+    epistemic_effective_edtf: "2023-01-10"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: ENHANCEMENT_NOT_CHARGED_DISCRETION
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Supreme Court of the State of New York, Queens County"
+      determination_date_edtf: "2023-01-10"
+      divergence_note: >-
+        Convicted of base Class B violent felony first-degree manslaughter (20 years) while hate-crime
+        enhancement was not charged due to lack of admissible verbal or documentary bias evidence.
+    supporting_span_keys:
+      - span_guiying_ma_nov_2021_corona_sidewalk_attack_feb_2022_death
+      - span_guiying_ma_base_manslaughter_plea_no_hate_enhancement
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_christina_yuna_lee_2024_murder_plea_without_racial_enhancement
+    subject_entity_key: killing_of_christina_yuna_lee_2022_2024
+    predicate: ADJUDICATED_MURDER_AND_SEXUALLY_MOTIVATED_BURGLARY_WITHOUT_RACIAL_HATE_CHARGE
+    place_key: chinatown_lower_manhattan_ny
+    summary_statement: >-
+      In the February 13, 2022 Chinatown apartment killing of 35-year-old Korean American creative
+      producer Christina Yuna Lee, the defendant pleaded guilty on June 18, 2024 to second-degree
+      murder and first-degree burglary as a sexually motivated felony—without a racial hate-crime
+      enhancement—and received 30 years to life on July 30, 2024.
+    valid_edtf: "2022-02-13/2024-07-30"
+    epistemic_effective_edtf: "2024-07-30"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: ENHANCEMENT_NOT_CHARGED_DISCRETION
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Supreme Court of the State of New York, New York County"
+      determination_date_edtf: "2024-07-30"
+      divergence_note: >-
+        Convicted on second-degree murder and sexually motivated first-degree burglary (30 years to
+        life) without a Penal Law § 485.05 racial-bias enhancement.
+    supporting_span_keys:
+      - span_christina_yuna_lee_feb_2022_chinatown_killing
+      - span_christina_yuna_lee_plea_no_racial_hate_enhancement
+    stewardship_communities:
+      - korean_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_michelle_alyssa_go_cpl_730_and_imd_reform_2022_2026
+    subject_entity_key: killing_of_michelle_alyssa_go_2022_2026
+    predicate: ROUTED_THROUGH_CPL_730_COMPETENCY_COMMITMENT_AND_CATALYZED_FEDERAL_IMD_BILL
+    place_key: times_square_subway_corridor_manhattan_ny
+    summary_statement: >-
+      Following the January 15, 2022 Times Square subway killing of 40-year-old Chinese American
+      volunteer Michelle Alyssa Go, second-degree murder proceedings (filed without a hate-crime
+      charge) entered an April 19, 2022 CPL Art. 730 unfitness psychiatric commitment followed by
+      an April 30, 2024 fitness determination and ongoing pretrial proceedings, inspiring the
+      bipartisan federal Michelle Alyssa Go Act (H.R. 5462).
+    valid_edtf: "2022-01-15/2026"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: UNDER_ACTIVE_INVESTIGATION
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: ACTIVE_INVESTIGATION_OR_PENDING
+      burden_of_proof: PROBABLE_CAUSE
+      jurisdiction_label: "Supreme Court of the State of New York, New York County"
+      determination_date_edtf: "2024-04-30"
+      divergence_note: >-
+        Two-year CPL Art. 730 inpatient forensic commitment preceded April 2024 restoration to
+        fitness; criminal guilt remains unadjudicated pending trial disposition.
+    supporting_span_keys:
+      - span_michelle_go_jan_2022_subway_killing_and_cpl_730_commitment
+      - span_michelle_go_april_2024_fitness_and_imd_reform
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_market_street_xie_pham_2021_mental_health_diversion
+    subject_entity_key: market_street_assaults_xiao_zhen_xie_ngoc_pham_2021
+    predicate: ROUTED_TO_JUDICIAL_MENTAL_HEALTH_DIVERSION_WITHOUT_BIAS_CHARGES
+    place_key: market_street_civic_center_sf_ca
+    summary_statement: >-
+      In the March 17, 2021 non-fatal Market Street assaults on 83-year-old Ngoc Pham and
+      75-year-old Xiao Zhen Xie in San Francisco, felony elder-abuse and assault charges filed
+      without hate-crime enhancements were routed into supervised judicial mental-health diversion
+      under California Penal Code § 1001.36.
+    valid_edtf: "2021-03-17/2022-05"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: ACTIVE_INVESTIGATION_OR_PENDING
+      burden_of_proof: PROBABLE_CAUSE
+      jurisdiction_label: "Superior Court of California, County of San Francisco (Collaborative Diversion)"
+      determination_date_edtf: "2022-05"
+      divergence_note: >-
+        Pre-plea statutory mental-health diversion under Cal. Penal Code § 1001.36 suspends
+        adversarial criminal adjudication subject to supervised inpatient/outpatient treatment.
+    supporting_span_keys:
+      - span_market_street_march_17_2021_xie_and_pham_assaults
+      - span_market_street_section_1001_36_mental_health_diversion
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - vietnamese_american_historical_stewards
+
+  - key: asrt_tenderloin_rong_xin_liao_2020_behavioral_court_trace
+    subject_entity_key: tenderloin_bus_stop_assault_rong_xin_liao_2020
+    predicate: ROUTED_TO_BEHAVIORAL_HEALTH_COURT_WITH_SPARSE_PUBLIC_DOCKET
+    place_key: tenderloin_transit_corridor_sf_ca
+    summary_statement: >-
+      In the February 20, 2020 non-fatal kicking assault on 84-year-old Chinese immigrant elder
+      Rong Xin Liao at a San Francisco Tenderloin bus stop, elder-abuse and assault charges without
+      a hate-crime enhancement were transferred to Behavioral Health Court supervision, leaving
+      sparse surviving public docket records.
+    valid_edtf: "2020-02-20/2022"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: SINGLE_SOURCE_UNCORROBORATED
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: ACTIVE_INVESTIGATION_OR_PENDING
+      burden_of_proof: PROBABLE_CAUSE
+      jurisdiction_label: "Superior Court of California, County of San Francisco (Behavioral Health Court)"
+      determination_date_edtf: "2021"
+      divergence_note: >-
+        Illustrates contemporary S1/sparse-docket missingness when pre-pandemic local elder assaults
+        enter confidential collaborative behavioral courts without appellate or press follow-up.
+    supporting_span_keys:
+      - span_rong_xin_liao_feb_20_2020_tenderloin_bus_stop_kick
+      - span_rong_xin_liao_behavioral_court_sparse_docket
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_atlanta_spas_2021_2026_split_county_posture
+    subject_entity_key: atlanta_area_spa_shootings_cherokee_fulton_2021
+    predicate: BIFURCATED_ACROSS_NON_BIAS_CHEROKEE_PLEA_AND_PENDING_FULTON_HATE_ENHANCEMENT
+    place_key: cherokee_and_fulton_counties_atlanta_ga
+    object_value:
+      total_killed: 8
+      asian_women_killed: 6
+      wounded_survivors: 1
+    summary_statement: >-
+      Across the March 16, 2021 killings of eight people (including six women of Asian descent) at
+      three Atlanta-area spas, Cherokee County entered a July 27, 2021 non-bias guilty plea for
+      four life-without-parole terms whereas Fulton County's capital prosecution seeking Georgia's
+      O.C.G.A. § 17-10-17 hate-crime enhancement (race, national origin, sex/gender) remained
+      pending trial adjudication into 2026.
+    valid_edtf: "2021-03-16/2026"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: CONTESTED_MULTI_PERSPECTIVE
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: HATE_CRIME_STATUTORY_ENHANCEMENT
+      outcome: ACTIVE_INVESTIGATION_OR_PENDING
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Cherokee County Superior Court (2021 Plea) & Fulton County Superior Court (Pending)"
+      determination_date_edtf: "2021-07-27/2026"
+      divergence_note: >-
+        Cherokee County convicted on base malice murder without bias enhancement (2021-07-27), while
+        Fulton County's O.C.G.A. § 17-10-17 race/national-origin/gender hate-crime notice remains
+        unadjudicated pending capital trial.
+    supporting_span_keys:
+      - span_atlanta_spas_march_16_2021_eight_killed_six_asian_women
+      - span_atlanta_spas_cherokee_plea_vs_fulton_pending_hate_enhancement
+    stewardship_communities:
+      - korean_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_temple_jacob_2024_rural_synagogue_hate_crime_conviction
+    subject_entity_key: temple_jacob_hancock_synagogue_desecration_2019_2024
+    predicate: ADJUDICATED_FEDERAL_SECTION_241_AND_247_RURAL_SACRED_SITE_DESECRATION
+    place_key: hancock_houghton_county_mi
+    summary_statement: >-
+      In January-June 2024, the Western District of Michigan convicted and sentenced a member of
+      white-supremacist group The Base under 18 U.S.C. §§ 241 and 247(c) for conspiring against
+      Black and Jewish Americans and defacing historic Temple Jacob synagogue in rural Hancock,
+      Michigan with swastikas on September 21, 2019.
+    valid_edtf: "2019-09-21/2024-06-04"
+    epistemic_effective_edtf: "2024-01-25"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "U.S. District Court for the Western District of Michigan"
+      determination_date_edtf: "2024-01-25"
+      divergence_note: >-
+        Demonstrates federal religious-property hate-crime enforcement in a non-lethal rural
+        small-town sacred-site desecration case initially committed five years earlier.
+    supporting_span_keys:
+      - span_temple_jacob_sept_2019_hancock_rural_desecration
+      - span_temple_jacob_section_241_and_247_black_and_jewish_targeting
+    stewardship_communities:
+      - jewish_hbcu_and_civil_rights_solidarity_archive
+      - black_african_american_historical_stewards
+
+  - key: asrt_balbir_singh_sodhi_2001_post_911_murder_conviction
+    subject_entity_key: murder_of_balbir_singh_sodhi_mesa_2001
+    predicate: CONVICTED_OF_STATE_FIRST_DEGREE_MURDER_IN_PRE_SHEPARD_BYRD_POST_911_BACKLASH
+    place_key: mesa_maricopa_county_az
+    summary_statement: >-
+      Following the September 15, 2001 post-9/11 backlash murder of Sikh American business owner
+      Balbir Singh Sodhi outside his Mesa, Arizona gas station, Maricopa County convicted the
+      gunman on September 30, 2003 of first-degree murder and drive-by attacks on Lebanese and
+      Afghan American targets prior to enactment of the 2009 federal Shepard-Byrd Act.
+    valid_edtf: "2001-09-15/2003-09-30"
+    epistemic_effective_edtf: "2003-09-30"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: NOT_STATUTORILY_AVAILABLE
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Superior Court of Arizona, Maricopa County"
+      determination_date_edtf: "2003-09-30"
+      divergence_note: >-
+        Convicted of state first-degree capital murder (later commuted to life); standalone federal
+        18 U.S.C. § 249 hate-crime statute did not yet exist in 2001 and FBI UCR lacked an
+        anti-Sikh bias category until 2015.
+    supporting_span_keys:
+      - span_balbir_singh_sodhi_sept_15_2001_mesa_gas_station_murder
+      - span_balbir_singh_sodhi_pre_shepard_byrd_state_murder_conviction
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_oak_creek_2012_doj_determination_and_ucr_reform
+    subject_entity_key: oak_creek_sikh_temple_shooting_2012
+    predicate: CONFIRMED_BY_DOJ_FBI_HATE_CRIME_FINDING_AND_CATALYZED_2015_UCR_DISAGGREGATION
+    place_key: oak_creek_milwaukee_county_wi
+    object_value:
+      killed_on_august_5_2012: 6
+      later_died_from_2012_injuries_in_2020: 1
+      wounded_survivors: 3
+      fbi_ucr_disaggregation_year: 2015
+    summary_statement: >-
+      After the perpetrator died on scene during the August 5, 2012 white-supremacist attack at
+      the Sikh Temple of Wisconsin in Oak Creek, official DOJ and FBI hate-crime and
+      domestic-terrorism determinations confirmed anti-Sikh bias and directly catalyzed the
+      2013-2015 FBI Uniform Crime Reporting disaggregation of anti-Sikh, anti-Hindu, and anti-Arab
+      hate-crime categories.
+    valid_edtf: "2012-08-05/2015-08-05"
+    epistemic_effective_edtf: "2015"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+      outcome: COMMISSION_FINDING_CONFIRMED
+      burden_of_proof: HISTORICAL_COMMISSION_INQUIRY
+      jurisdiction_label: "U.S. Department of Justice & FBI Uniform Crime Reporting Advisory Policy Board"
+      determination_date_edtf: "2012-08/2015"
+      divergence_note: >-
+        Perpetrator death precluded criminal trial, making official DOJ/FBI hate-crime confirmation
+        the authoritative public-law determination.
+    supporting_span_keys:
+      - span_oak_creek_aug_5_2012_sikh_temple_attack
+      - span_oak_creek_doj_fbi_determination_and_2015_ucr_disaggregation
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_tree_of_life_2023_federal_hate_crime_conviction
+    subject_entity_key: pittsburgh_tree_of_life_synagogue_shooting_2018
+    predicate: ADJUDICATED_63_COUNT_SECTION_247_AND_249_ANTISEMITIC_HATE_CRIME_CONVICTION
+    place_key: squirrel_hill_pittsburgh_allegheny_pa
+    summary_statement: >-
+      On June 16, 2023, a Western District of Pennsylvania federal jury returned a 63-count
+      conviction under 18 U.S.C. §§ 247(a)(2) and 249(a)(1) establishing antisemitic bias motive
+      beyond a reasonable doubt for the October 27, 2018 murder of eleven Jewish worshippers at
+      Pittsburgh's Tree of Life synagogue.
+    valid_edtf: "2018-10-27/2023-08-02"
+    epistemic_effective_edtf: "2023-06-16"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "U.S. District Court for the Western District of Pennsylvania"
+      determination_date_edtf: "2023-08-02"
+      divergence_note: >-
+        All 63 federal religious-obstruction and Shepard-Byrd hate-crime counts sustained by
+        unanimous jury verdict.
+    supporting_span_keys:
+      - span_tree_of_life_63_count_section_247_249_conviction_2023
+    stewardship_communities:
+      - jewish_hbcu_and_civil_rights_solidarity_archive
+
+  - key: asrt_el_paso_2023_federal_section_249_conviction
+    subject_entity_key: el_paso_walmart_hate_crime_shooting_2019
+    predicate: ADJUDICATED_90_COUNT_SECTION_249_ANTI_HISPANIC_HATE_CRIME_CONVICTION
+    place_key: el_paso_county_tx
+    summary_statement: >-
+      On February 8 and July 7, 2023, the Western District of Texas entered a 90-count guilty plea
+      and 90 consecutive life sentences under 18 U.S.C. § 249(a)(1) for the August 3, 2019 El Paso
+      Walmart murder of 23 Mexican and Hispanic shoppers and wounding of 22 others.
+    valid_edtf: "2019-08-03/2023-07-07"
+    epistemic_effective_edtf: "2023-07-07"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "U.S. District Court for the Western District of Texas"
+      determination_date_edtf: "2023-07-07"
+      divergence_note: >-
+        Forty-five counts under 18 U.S.C. § 249(a)(1) formally established national-origin hate-crime
+        liability across all 23 deceased and 22 surviving victims.
+    supporting_span_keys:
+      - span_el_paso_90_consecutive_life_sentences_section_249_2023
+    stewardship_communities:
+      - chicano_and_latino_civil_rights_heritage
+
+  - key: asrt_arbery_and_buffalo_tops_2022_2023_anti_black_hate_crime_convictions
+    subject_entity_key: arbery_glynn_county_and_buffalo_tops_hate_crime_adjudications_2020_2022
+    predicate: ADJUDICATED_STATE_AND_FEDERAL_ANTI_BLACK_HATE_CRIME_CONVICTIONS
+    place_key: brunswick_glynn_county_ga
+    summary_statement: >-
+      Corroborated across independent Southern District of Georgia and Western District of New York
+      DOJ records, federal juries convicted all three defendants under 18 U.S.C. §§ 249(a)(1) and
+      245(b)(2)(B) on February 22, 2022 for the Glynn County murder of Ahmaud Arbery (following
+      74 days of initial local non-arrest and 2021 state murder convictions), while Erie County
+      entered New York's first Penal Law § 490.28 Domestic Terrorism Motivated by Hate life
+      sentence on February 15, 2023 alongside federal § 249 charges in the East Buffalo Tops massacre.
+    valid_edtf: "2020-02-23/2023-02-15"
+    epistemic_effective_edtf: "2023-02-15"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: CORROBORATED_MULTI_SOURCE
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "U.S. District Court S.D. Ga., Glynn County Superior Court, Erie County Court & U.S. District Court W.D.N.Y."
+      determination_date_edtf: "2022-08-08/2023-02-15"
+      divergence_note: >-
+        Federal 18 U.S.C. § 249(a)(1) jury findings in Brunswick and NY Penal Law § 490.28 guilty
+        plea in Buffalo established anti-Black racial animus beyond a reasonable doubt across both
+        dual-sovereignty prosecutions.
+    supporting_span_keys:
+      - span_ahmaud_arbery_feb_2022_section_249_but_for_race_verdict
+      - span_buffalo_tops_may_2022_and_ny_490_28_hate_terrorism_conviction
+    stewardship_communities:
+      - black_african_american_historical_stewards
+
+relationships:
+  - key: rel_yao_pan_ma_contrasts_with_guiying_ma_evidentiary_threshold
+    from_entity_key: hate_crime_killing_of_yao_pan_ma_2021_2023
+    to_entity_key: killing_of_guiying_ma_corona_2021_2023
+    relation_type: STATUTORY_BIAS_ENHANCEMENT_EVIDENTIARY_THRESHOLD_CONTRAST
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: SCOPE_DIVERGENCE
+    backing_assertion_key: asrt_yao_pan_ma_2023_hate_crime_manslaughter_conviction
+    competing_assertion_key: asrt_guiying_ma_2023_base_manslaughter_without_bias_enhancement
+    valid_edtf: "2021-04-23/2023-03-31"
+    rationale: >-
+      Both 61-year-old Chinese immigrant elders were fatally assaulted on New York City sidewalks
+      in 2021 and both defendants pleaded guilty to first-degree manslaughter in 2022-2023, yet NY
+      Penal Law § 485.05 hate-crime enhancement was sustained in Yao Pan Ma's case and uncharged
+      in GuiYing Ma's case due to statutory proof-of-selection evidentiary thresholds.
+
+  - key: rel_jacky_liang_contrasts_with_michelle_go_nyc_subway_tracks
+    from_entity_key: killing_of_jacky_jie_cai_liang_2026
+    to_entity_key: killing_of_michelle_alyssa_go_2022_2026
+    relation_type: NYC_SUBWAY_HOMICIDE_MULTI_TRACK_PROCEDURAL_DIVERGENCE
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_jacky_liang_2026_split_youth_and_family_court_tracks
+    competing_assertion_key: asrt_michelle_alyssa_go_cpl_730_and_imd_reform_2022_2026
+    valid_edtf: "2022-01-15/2026-12-08"
+    rationale: >-
+      Compares two high-salience New York City subway killings of Chinese Americans without charged
+      Penal Law § 485.05 enhancements—one routed through CPL Art. 730 adult forensic psychiatric
+      competency commitment (2022-2026) and the other bifurcated across Raise the Age Youth Part
+      and Family Court minor-redacted tracks (November-December 2026).
+
+  - key: rel_rong_xin_liao_preceded_xie_pham_and_ratanapakdee_sf_arc
+    from_entity_key: tenderloin_bus_stop_assault_rong_xin_liao_2020
+    to_entity_key: killing_of_vicha_ratanapakdee_2021_2026
+    relation_type: SAN_FRANCISCO_ELDER_ASSAULT_SALIENCE_AND_DISPOSITION_CONTINUUM
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: TEMPORAL_UPDATE
+    backing_assertion_key: asrt_vicha_ratanapakdee_2026_manslaughter_verdict_no_bias_charge
+    competing_assertion_key: asrt_tenderloin_rong_xin_liao_2020_behavioral_court_trace
+    valid_edtf: "2020-02-20/2026-03-26"
+    rationale: >-
+      Spans S1 pre-pandemic Behavioral Health Court diversion with sparse public docket survival
+      (Rong Xin Liao, Feb. 2020) through S2 collaborative diversion (Market Street, March 2021) to
+      S3 five-year jury trial and involuntary-manslaughter probation sentencing (Vicha Ratanapakdee,
+      Jan.-March 2026).
+
+  - key: rel_sodhi_2001_to_oak_creek_2012_ucr_anti_sikh_reform
+    from_entity_key: murder_of_balbir_singh_sodhi_mesa_2001
+    to_entity_key: oak_creek_sikh_temple_shooting_2012
+    relation_type: CATALYZED_2015_FBI_UCR_ANTI_SIKH_CATEGORY_DISAGGREGATION
+    relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+    epistemic_relation_type: TEMPORAL_UPDATE
+    backing_assertion_key: asrt_oak_creek_2012_doj_determination_and_ucr_reform
+    valid_edtf: "2001-09-15/2015-08-05"
+    rationale: >-
+      Fourteen years of administrative non-disaggregation between the September 15, 2001 murder of
+      Balbir Singh Sodhi and the August 5, 2012 Oak Creek Gurdwara massacre drove the 2015 FBI UCR
+      adoption of standalone anti-Sikh, anti-Hindu, and anti-Arab hate-crime tracking.
+
+  - key: rel_temple_jacob_rural_counterpart_to_tree_of_life_section_247
+    from_entity_key: pittsburgh_tree_of_life_synagogue_shooting_2018
+    to_entity_key: temple_jacob_hancock_synagogue_desecration_2019_2024
+    relation_type: MULTI_SCALE_FEDERAL_SECTION_247_SYNAGOGUE_PROTECTION
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_temple_jacob_2024_rural_synagogue_hate_crime_conviction
+    valid_edtf: "2018-10-27/2024-06-04"
+    rationale: >-
+      Pairs S3 mass-casualty federal 18 U.S.C. § 247 enforcement at Pittsburgh's Tree of Life
+      synagogue with S1 non-fatal rural Upper Peninsula property-desecration enforcement at Temple
+      Jacob in Hancock, Michigan.
+
+  - key: rel_arbery_georgia_hate_crime_law_preceded_atlanta_fulton_enhancement
+    from_entity_key: arbery_glynn_county_and_buffalo_tops_hate_crime_adjudications_2020_2022
+    to_entity_key: atlanta_area_spa_shootings_cherokee_fulton_2021
+    relation_type: ENACTED_GEORGIA_2020_HATE_CRIME_STATUTE_INVOKED_IN_FULTON_PROSECUTION
+    relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+    epistemic_relation_type: TEMPORAL_UPDATE
+    backing_assertion_key: asrt_atlanta_spas_2021_2026_split_county_posture
+    valid_edtf: "2020-02-23/2026"
+    rationale: >-
+      Public outcry over the February 2020 Glynn County murder of Ahmaud Arbery directly propelled
+      Georgia's June 2020 enactment of O.C.G.A. § 17-10-17, the state hate-crime enhancement statute
+      subsequently invoked by Fulton County prosecutors in the March 2021 Atlanta spa shootings.
+
+case_profiles:
+  - key: cp_jacky_jie_cai_liang_brooklyn_2026
+    event_entity_key: killing_of_jacky_jie_cai_liang_2026
+    scale_stratum: NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+      - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+    primary_setting_domain: PUBLIC_TRANSIT_OR_CORRIDOR
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: SPLIT_MULTI_TRACK_OR_MULTI_JURISDICTION
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: STATUTORY_JUVENILE_OR_LIVING_PERSON_REDACTION
+    capture_channels:
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - JUDICIAL_OR_COURT_RECORD
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+    affected_persons_lower: 1
+    affected_persons_upper: 1
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: REDACTED_BY_LAW_OR_ETHICS
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_PARTIAL_OR_UNCERTAIN
+      motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Active December 2026 multi-track case: all three minor respondents' names and initials are
+      strictly redacted under juvenile privacy law and research ethics; Youth Part murder
+      indictment (17-year-old) and Family Court juvenile delinquency tracks (12-year-old and
+      15-year-old) remain pending adjudication with presumption of innocence.
+
+  - key: cp_vicha_ratanapakdee_sf_2021_2026
+    event_entity_key: killing_of_vicha_ratanapakdee_2021_2026
+    scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+    primary_setting_domain: STREET_OR_PUBLIC_SPACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: CRIMINAL_CHARGED_WITHOUT_BIAS_ENHANCEMENT
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+    affected_persons_lower: 1
+    affected_persons_upper: 1
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Complete five-year trial record culminating in the January 2026 San Francisco Superior Court
+      jury verdict (not guilty on murder/elder abuse; guilty on involuntary manslaughter and felony
+      assault) and March 26, 2026 eight-year suspended/time-served probation sentence.
+
+  - key: cp_yao_pan_ma_east_harlem_2021_2023
+    event_entity_key: hate_crime_killing_of_yao_pan_ma_2021_2023
+    scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+    primary_setting_domain: STREET_OR_PUBLIC_SPACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 1
+    affected_persons_upper: 1
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Fully adjudicated NY Penal Law §§ 125.20 and 485.05 first-degree manslaughter hate-crime
+      conviction with on-record plea admission of anti-Asian targeting and 22-year sentence.
+
+  - key: cp_vilma_kari_midtown_2021_2024
+    event_entity_key: hate_crime_assault_of_vilma_kari_2021_2024
+    scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+    harm_mechanisms:
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+      - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+    primary_setting_domain: STREET_OR_PUBLIC_SPACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 1
+    affected_persons_upper: 1
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Non-fatal survivor hate-crime benchmark with full Manhattan DA and NY Supreme Court plea and
+      February 21, 2024 15-year sentencing record under NY Penal Law §§ 120.10 and 485.05.
+
+  - key: cp_guiying_ma_corona_2021_2023
+    event_entity_key: killing_of_guiying_ma_corona_2021_2023
+    scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+    primary_setting_domain: RESIDENTIAL_OR_NEIGHBORHOOD
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: CRIMINAL_CHARGED_WITHOUT_BIAS_ENHANCEMENT
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 1
+    affected_persons_upper: 1
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: UNOBSERVED_MISSING
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+    scope_and_completeness_note: >-
+      Surveillance video established the unprovoked rock assault and base first-degree manslaughter
+      conviction (20-year sentence, Jan. 10, 2023), while verbal or written bias-motive evidence
+      was unobserved in the evidentiary record.
+
+  - key: cp_christina_yuna_lee_chinatown_2022_2024
+    event_entity_key: killing_of_christina_yuna_lee_2022_2024
+    scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+    primary_setting_domain: RESIDENTIAL_OR_NEIGHBORHOOD
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: CRIMINAL_CHARGED_WITHOUT_BIAS_ENHANCEMENT
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+    affected_persons_lower: 1
+    affected_persons_upper: 1
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Adjudicated via June 18, 2024 guilty plea to second-degree murder and sexually motivated
+      first-degree burglary (30 years to life, July 30, 2024) without a racial hate-crime count.
+
+  - key: cp_michelle_alyssa_go_times_square_2022_2026
+    event_entity_key: killing_of_michelle_alyssa_go_2022_2026
+    scale_stratum: NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+    primary_setting_domain: PUBLIC_TRANSIT_OR_CORRIDOR
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: COMPETENCY_OR_PSYCHIATRIC_COMMITMENT_DIVERSION
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: STATUTORY_JUVENILE_OR_LIVING_PERSON_REDACTION
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 1
+    affected_persons_upper: 1
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: REDACTED_BY_LAW_OR_ETHICS
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_PARTIAL_OR_UNCERTAIN
+      motive_evidence: UNOBSERVED_MISSING
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Forensic psychiatric evaluations under NY CPL Art. 730 are sealed by statute, and final
+      criminal trial disposition remained pending after the April 2024 competency restoration
+      ruling while bipartisan federal H.R. 5462 documented systemic IMD care gaps.
+
+  - key: cp_market_street_xie_pham_2021_2022
+    event_entity_key: market_street_assaults_xiao_zhen_xie_ngoc_pham_2021
+    scale_stratum: NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING
+    harm_mechanisms:
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+    primary_setting_domain: STREET_OR_PUBLIC_SPACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: COMPETENCY_OR_PSYCHIATRIC_COMMITMENT_DIVERSION
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: STATUTORY_JUVENILE_OR_LIVING_PERSON_REDACTION
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+    affected_persons_lower: 2
+    affected_persons_upper: 2
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: REDACTED_BY_LAW_OR_ETHICS
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_PARTIAL_OR_UNCERTAIN
+      motive_evidence: UNOBSERVED_MISSING
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+    scope_and_completeness_note: >-
+      California Penal Code § 1001.36 mental-health diversion seals ongoing clinical compliance and
+      treatment records, leaving long-term post-diversion dismissal status partially unobserved in
+      public court calendars.
+
+  - key: cp_tenderloin_rong_xin_liao_2020
+    event_entity_key: tenderloin_bus_stop_assault_rong_xin_liao_2020
+    scale_stratum: NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING
+    harm_mechanisms:
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+    primary_setting_domain: PUBLIC_TRANSIT_OR_CORRIDOR
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: COMPETENCY_OR_PSYCHIATRIC_COMMITMENT_DIVERSION
+    media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+    missingness_regime: SPARSE_SURVIVING_ARCHIVAL_TRACE
+    capture_channels:
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 1
+    affected_persons_upper: 1
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: REDACTED_BY_LAW_OR_ETHICS
+      official_response: OBSERVED_PARTIAL_OR_UNCERTAIN
+      legal_disposition: OBSERVED_PARTIAL_OR_UNCERTAIN
+      motive_evidence: UNOBSERVED_MISSING
+      primary_verbatim_quote: UNOBSERVED_MISSING
+      independent_corroboration: UNOBSERVED_MISSING
+      quantitative_context: UNOBSERVED_MISSING
+    scope_and_completeness_note: >-
+      Pre-pandemic February 20, 2020 non-fatal elder assault transferred to Behavioral Health Court
+      with sparse surviving public docket records and minimal national follow-up coverage—explicitly
+      included to prevent survivorship bias toward post-2021 fatal headline trials.
+
+  - key: cp_atlanta_area_spa_shootings_2021_2026
+    event_entity_key: atlanta_area_spa_shootings_cherokee_fulton_2021
+    scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+    primary_setting_domain: SMALL_BUSINESS_OR_SERVICE_WORKPLACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: SPLIT_MULTI_TRACK_OR_MULTI_JURISDICTION
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+    affected_persons_lower: 9
+    affected_persons_upper: 9
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_PARTIAL_OR_UNCERTAIN
+      motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Split two-county legal posture: Cherokee County disposition is final (four life-without-parole
+      terms on base malice murder without bias enhancement, July 27, 2021), while Fulton County's
+      O.C.G.A. § 17-10-17 race/national-origin/gender hate-crime enhancement remains pending trial.
+
+  - key: cp_temple_jacob_hancock_2019_2024
+    event_entity_key: temple_jacob_hancock_synagogue_desecration_2019_2024
+    scale_stratum: MUNICIPAL_OR_COUNTY_EPISODE
+    harm_mechanisms:
+      - PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION
+      - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+    primary_setting_domain: RELIGIOUS_OR_COMMUNITY_INSTITUTION
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - FEDERAL_EXECUTIVE_OR_MILITARY
+    legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+    media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 25
+    affected_persons_upper: 80
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+    scope_and_completeness_note: >-
+      Non-lethal rural Upper Peninsula sacred-site desecration fully adjudicated in W.D. Mich.
+      (Jan.-June 2024) under 18 U.S.C. §§ 241 and 247(c), affecting a small historic Jewish
+      congregation of roughly 25 to 80 regional members.
+
+  - key: cp_balbir_singh_sodhi_mesa_2001
+    event_entity_key: murder_of_balbir_singh_sodhi_mesa_2001
+    scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+    primary_setting_domain: SMALL_BUSINESS_OR_SERVICE_WORKPLACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - STATE_OR_JUVENILE_COURT
+      - FEDERAL_EXECUTIVE_OR_MILITARY
+    legal_track_posture: CRIMINAL_CHARGED_WITHOUT_BIAS_ENHANCEMENT
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+    affected_persons_lower: 1
+    affected_persons_upper: 5
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      State first-degree murder conviction (Sept. 30, 2003) in pre-2009 Shepard-Byrd era; national
+      2001 FBI UCR statistics lacked an anti-Sikh bias category, misclassifying anti-Sikh backlash
+      until the post-Oak Creek 2015 UCR reform.
+
+  - key: cp_oak_creek_sikh_temple_2012
+    event_entity_key: oak_creek_sikh_temple_shooting_2012
+    scale_stratum: MUNICIPAL_OR_COUNTY_EPISODE
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+      - PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION
+    primary_setting_domain: RELIGIOUS_OR_COMMUNITY_INSTITUTION
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - FEDERAL_EXECUTIVE_OR_MILITARY
+    legal_track_posture: COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+    capture_channels:
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+    affected_persons_lower: 10
+    affected_persons_upper: 10
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: NOT_APPLICABLE
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Criminal trial disposition is not applicable because the perpetrator died on scene; official
+      DOJ/FBI hate-crime and domestic-terrorism confirmation and the resulting 2015 FBI UCR
+      disaggregation of anti-Sikh, anti-Hindu, and anti-Arab categories are fully verified.
+
+  - key: cp_pittsburgh_tree_of_life_2018
+    event_entity_key: pittsburgh_tree_of_life_synagogue_shooting_2018
+    scale_stratum: MUNICIPAL_OR_COUNTY_EPISODE
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+      - PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION
+    primary_setting_domain: RELIGIOUS_OR_COMMUNITY_INSTITUTION
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - FEDERAL_EXECUTIVE_OR_MILITARY
+    legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 17
+    affected_persons_upper: 26
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Complete 63-count federal trial record in W.D. Pa. (convicted June 16, 2023; judgment August
+      2023) under 18 U.S.C. §§ 247(a)(2) and 249(a)(1) covering 11 murdered congregants, 6 injured
+      victims/officers, and 9 surviving congregants inside the building.
+
+  - key: cp_el_paso_walmart_2019
+    event_entity_key: el_paso_walmart_hate_crime_shooting_2019
+    scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+    primary_setting_domain: SMALL_BUSINESS_OR_SERVICE_WORKPLACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - FEDERAL_EXECUTIVE_OR_MILITARY
+    legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 45
+    affected_persons_upper: 45
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Complete W.D. Tex. 90-count federal guilty plea and 90 consecutive life sentences (July 7,
+      2023) under 18 U.S.C. § 249(a)(1) covering all 23 deceased and 22 wounded Hispanic victims.
+
+  - key: cp_arbery_and_buffalo_tops_2020_2022
+    event_entity_key: arbery_glynn_county_and_buffalo_tops_hate_crime_adjudications_2020_2022
+    scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+      - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+    primary_setting_domain: SMALL_BUSINESS_OR_SERVICE_WORKPLACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+      - STATE_OR_JUVENILE_COURT
+      - FEDERAL_EXECUTIVE_OR_MILITARY
+    legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 14
+    affected_persons_upper: 14
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Fully adjudicated state and federal anti-Black hate-crime records across Ahmaud Arbery (1
+      murdered in Glynn County, GA; state felony murder + S.D. Ga. 18 U.S.C. § 249 jury convictions)
+      and East Buffalo Tops Friendly Markets (10 murdered, 3 wounded in Erie County, NY; NY Penal
+      Law § 490.28 life-without-parole conviction + W.D.N.Y. federal § 249 prosecution).
+
+r3_case_envelopes:
+  - key: r3_jacky_jie_cai_liang_brooklyn_2026
+    event_entity_key: killing_of_jacky_jie_cai_liang_2026
+    documented_event_summary: >-
+      On November 25, 2026 around 9:20 p.m., 42-year-old Cantonese restaurant chef and Chinese
+      immigrant Jie Cai 'Jacky' Liang (immigrated 2022) was harassed aboard a northbound D train
+      and fatally assaulted after exiting onto the Fort Hamilton Parkway subway platform in Borough
+      Park, Brooklyn. Mr. Liang died on December 4, 2026 at Maimonides Medical Center, and on
+      December 5, 2026 the NYC Office of Chief Medical Examiner ruled his death a homicide from
+      blunt-force head trauma. Three minors (aged 17, 15, and 12 on November 25, 2026; zero names
+      or initials recorded) were arrested and routed across split Supreme Court Youth Part and
+      Family Court tracks with no statutory hate-crime enhancement currently charged.
+    official_charges:
+      - track: "Kings County Supreme Court Youth Part (Raise the Age Felony Track)"
+        indictment_date_edtf: "2026-12-07"
+        respondent_age_at_incident: 17
+        is_minor_respondent: true
+        presumed_innocent: true
+        charged_offenses:
+          - "Murder in the Second Degree (NY Penal Law § 125.25)"
+          - "Manslaughter in the First Degree (NY Penal Law § 125.20)"
+          - "Assault in the First Degree (NY Penal Law § 120.10)"
+        hate_crime_enhancement_charged: false
+        redaction_note: "Minor respondent name and initials strictly omitted under juvenile privacy rules."
+      - track: "Kings County Family Court Juvenile Delinquency Fact-Finding Track"
+        respondent_age_at_incident: 12
+        is_minor_respondent: true
+        presumed_innocent: true
+        statutory_framework: "NY Penal Law § 10.00(18) & NY Family Court Act Article 3"
+        hate_crime_enhancement_charged: false
+        procedural_note: "Routed exclusively to Family Court juvenile delinquency fact-finding subject to statutory placement limits; zero minor PII recorded."
+      - track: "Kings County Family Court Misdemeanor Delinquency Track"
+        respondent_age_at_incident: 15
+        is_minor_respondent: true
+        presumed_innocent: true
+        statutory_framework: "NY Family Court Act Article 3 (charges reduced to misdemeanors)"
+        hate_crime_enhancement_charged: false
+        procedural_note: "Minor respondent name and initials strictly omitted."
+    alleged_motives:
+      - asserted_by: "December 5, 2026 Brooklyn Bridge to City Hall Community Rally Organizers, Asian Law Caucus, and Stop AAPI Hate Public Statements"
+        alleged_bias_category: "Potential Anti-Asian / Immigrant Worker Bias Requiring Transparent Investigation"
+        summary: >-
+          Community advocates and civil-rights organizations called for full, transparent inquiry
+          into whether racial or anti-immigrant bias contributed to the unprovoked harassment and
+          pursuit of a working-class Chinese immigrant chef returning from work.
+      - asserted_by: "Kings County District Attorney's Office and NYPD Public Briefings (December 2026)"
+        alleged_bias_category: "Insufficient Legal Evidence of Statutory Racial-Bias Selection at Current Stage"
+        summary: >-
+          Prosecutors and NYPD stated Mr. Liang acted solely in self-defense while trying to exit
+          the subway car and that no NY Penal Law § 485.05 hate-crime enhancement is currently
+          charged due to insufficient admissible evidence of bias selection.
+    adjudicated_findings:
+      - forum: "Kings County Supreme Court Youth Part & Kings County Family Court"
+        outcome: "ACTIVE_INVESTIGATION_OR_PENDING"
+        bias_enhancement_sustained: false
+        verified: true
+        determination_edtf: "2026-12-07"
+        procedural_note: "OCME homicide ruling entered 2026-12-05; Youth Part murder indictment (2026-12-07) and Family Court juvenile delinquency proceedings remain pending trial/fact-finding with presumption of innocence."
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_vicha_ratanapakdee_sf_2021_2026
+    event_entity_key: killing_of_vicha_ratanapakdee_2021_2026
+    documented_event_summary: >-
+      On January 28, 2021, 84-year-old Thai American elder Vicha Ratanapakdee was violently shoved
+      to the sidewalk during his morning walk in Anza Vista, San Francisco, dying of a brain
+      hemorrhage on January 30, 2021; private living family and civilian witness PII redacted and
+      geocoded solely at neighborhood level.
+    official_charges:
+      - forum: "Superior Court of California, County of San Francisco"
+        charged_offenses:
+          - "Murder (Cal. Penal Code § 187)"
+          - "Elder Abuse Likely to Produce Great Bodily Harm or Death (Cal. Penal Code § 368(b)(1))"
+          - "Assault by Means of Force Likely to Produce Great Bodily Injury (Cal. Penal Code § 245(a)(4))"
+        hate_crime_enhancement_charged: false
+    alleged_motives:
+      - asserted_by: "Ratanapakdee Family Public Statements and Stop Asian Hate Civic Vigils (2021-2026)"
+        alleged_bias_category: "Anti-Asian Elder Targeting"
+        summary: "Family members and Asian American community advocates contended the unprovoked daylight attack on an 84-year-old Thai elder was motivated by anti-Asian animus."
+      - asserted_by: "San Francisco District Attorney's Office Trial Filing Posture & Trial Defense Record (2021-2026)"
+        alleged_bias_category: "No Statutory Hate-Crime Enhancement Charged"
+        summary: "Prosecutors declined to file a Cal. Penal Code § 422.75 bias enhancement, citing absence of admissible proof beyond a reasonable doubt of racial motive."
+    adjudicated_findings:
+      - forum: "Superior Court of California, County of San Francisco (Jury Verdict, Jan. 2026)"
+        outcome: "ACQUITTED"
+        counts: "First-Degree Murder, Second-Degree Murder, and Felony Elder Abuse"
+        bias_enhancement_sustained: false
+        verified: true
+        judgment_edtf: "2026-01-16"
+      - forum: "Superior Court of California, County of San Francisco (Verdict Jan. 2026; Sentenced March 26, 2026)"
+        outcome: "CONVICTED_BASE_OFFENSE_ONLY"
+        counts: "Involuntary Manslaughter and Felony Assault Likely to Produce Great Bodily Injury"
+        sentence_summary: "8-year term with 5 years suspended / 5 years county-jail pretrial detention credit and supervised probation"
+        bias_enhancement_sustained: false
+        verified: true
+        judgment_edtf: "2026-03-26"
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_yao_pan_ma_east_harlem_2021_2023
+    event_entity_key: hate_crime_killing_of_yao_pan_ma_2021_2023
+    documented_event_summary: >-
+      On April 23, 2021, 61-year-old Chinese immigrant Yao Pan Ma was attacked from behind and
+      stomped while collecting cans in East Harlem, Manhattan, dying of his injuries on December
+      31, 2021; living family and civilian witness PII redacted.
+    official_charges:
+      - forum: "Supreme Court of the State of New York, New York County"
+        charging_instrument: "Grand Jury Indictment (Feb. 2022)"
+        charged_offenses:
+          - "Murder in the Second Degree as a Hate Crime (NY Penal Law §§ 125.25, 485.05)"
+          - "Manslaughter in the First Degree as a Hate Crime (NY Penal Law §§ 125.20, 485.05)"
+    alleged_motives:
+      - asserted_by: "Manhattan District Attorney Hate Crimes Unit Indictment & Plea Allocution Record"
+        alleged_bias_category: "Anti-Asian Racial Selection"
+        summary: "Indictment alleged defendant intentionally selected Mr. Ma for violence because of his Asian race."
+    adjudicated_findings:
+      - forum: "Supreme Court of the State of New York, New York County"
+        outcome: "CONVICTED_HATE_ENHANCEMENT"
+        statute: "NY Penal Law §§ 125.20, 485.05 (Manslaughter in the First Degree as a Hate Crime)"
+        sentence_summary: "22 years in state prison plus 5 years post-release supervision (plea 2023-01-12; sentenced 2023-03-31)"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2023-03-31"
+    bias_motive_established_in_law: true
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_vilma_kari_midtown_2021_2024
+    event_entity_key: hate_crime_assault_of_vilma_kari_2021_2024
+    documented_event_summary: >-
+      On March 29, 2021, 65-year-old Filipino immigrant Vilma Kari was kicked to the sidewalk and
+      repeatedly stomped while walking to church in Hell's Kitchen, Manhattan, suffering a
+      fractured pelvis in a non-fatal attack; living survivor privacy boundaries strictly respected.
+    official_charges:
+      - forum: "Supreme Court of the State of New York, New York County"
+        charged_offenses:
+          - "Assault in the First Degree as a Hate Crime (NY Penal Law §§ 120.10, 485.05)"
+          - "Assault in the Second Degree as a Hate Crime (NY Penal Law §§ 120.05, 485.05)"
+    alleged_motives:
+      - asserted_by: "NYPD Hate Crimes Task Force & Manhattan District Attorney Hate Crimes Unit"
+        alleged_bias_category: "Anti-Asian / Anti-Filipino National-Origin and Racial Bias"
+        summary: "Assailant shouted anti-Asian statements declaring the victim did not belong there while stomping her."
+    adjudicated_findings:
+      - forum: "Supreme Court of the State of New York, New York County"
+        outcome: "CONVICTED_HATE_ENHANCEMENT"
+        statute: "NY Penal Law §§ 120.10, 485.05 (Assault in the First Degree as a Hate Crime)"
+        sentence_summary: "15 years in state prison plus 5 years post-release supervision (plea 2023-12-14; sentenced 2024-02-21)"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2024-02-21"
+    bias_motive_established_in_law: true
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_guiying_ma_corona_2021_2023
+    event_entity_key: killing_of_guiying_ma_corona_2021_2023
+    documented_event_summary: >-
+      On November 26, 2021, 61-year-old Chinese immigrant GuiYing Ma was struck twice in the head
+      with a rock while sweeping a sidewalk in Corona, Queens, dying on February 22, 2022; private
+      household street number and surviving family PII redacted.
+    official_charges:
+      - forum: "Supreme Court of the State of New York, Queens County"
+        charged_offenses:
+          - "Manslaughter in the First Degree (NY Penal Law § 125.20)"
+          - "Assault in the First Degree (NY Penal Law § 120.10)"
+        hate_crime_enhancement_charged: false
+    alleged_motives:
+      - asserted_by: "Queens Asian American Community Vigils & Family Counsel Public Statements (2021-2023)"
+        alleged_bias_category: "Concern Over Unprovoked Street Violence Against Visible Asian Immigrant Elders"
+        summary: "Community advocates urged hate-crime review amid a cluster of fatal attacks on Asian New Yorkers."
+      - asserted_by: "NYPD Hate Crimes Task Force & Queens District Attorney's Office"
+        alleged_bias_category: "No Admissible Evidence of Statutory Racial-Bias Motive"
+        summary: "Task Force review found no slurs or prior bias evidence supporting a Penal Law § 485.05 charge."
+    adjudicated_findings:
+      - forum: "Supreme Court of the State of New York, Queens County"
+        outcome: "CONVICTED_BASE_OFFENSE_ONLY"
+        statute: "NY Penal Law § 125.20 (Manslaughter in the First Degree, base offense)"
+        sentence_summary: "20 years in state prison plus 5 years post-release supervision (plea 2022-12-08; sentenced 2023-01-10)"
+        bias_enhancement_sustained: false
+        verified: true
+        judgment_edtf: "2023-01-10"
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_christina_yuna_lee_chinatown_2022_2024
+    event_entity_key: killing_of_christina_yuna_lee_2022_2024
+    documented_event_summary: >-
+      On February 13, 2022, 35-year-old Korean American creative producer Christina Yuna Lee was
+      followed up the stairs into her Chinatown apartment in Lower Manhattan and fatally stabbed;
+      exact residential building number and civilian witness PII redacted.
+    official_charges:
+      - forum: "Supreme Court of the State of New York, New York County"
+        charged_offenses:
+          - "Murder in the Second Degree (NY Penal Law § 125.25)"
+          - "Burglary in the First Degree as a Sexually Motivated Felony (NY Penal Law §§ 140.30, 130.91)"
+        racial_hate_crime_enhancement_charged: false
+    alleged_motives:
+      - asserted_by: "AABANY, KALAGNY, and Chinatown Community Vigils (2022-2024)"
+        alleged_bias_category: "Intersectional Vulnerability of Asian American Women"
+        summary: "Civic coalitions highlighted patterned violence against Asian American women while monitoring court proceedings."
+      - asserted_by: "Manhattan District Attorney Indictment & June 2024 Plea Record"
+        alleged_bias_category: "Sexually Motivated Felony Burglary Without Racial Hate-Crime Enhancement"
+        summary: "Prosecutors charged and obtained guilty pleas on second-degree murder and sexually motivated burglary without charging anti-Asian bias under Penal Law § 485.05."
+    adjudicated_findings:
+      - forum: "Supreme Court of the State of New York, New York County"
+        outcome: "CONVICTED_BASE_OFFENSE_ONLY"
+        statute: "NY Penal Law §§ 125.25, 140.30, 130.91 (Murder 2nd & Burglary 1st as Sexually Motivated Felony; no racial hate enhancement)"
+        sentence_summary: "30 years to life in state prison (plea 2024-06-18; sentenced 2024-07-30)"
+        bias_enhancement_sustained: false
+        verified: true
+        judgment_edtf: "2024-07-30"
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_michelle_alyssa_go_times_square_2022_2026
+    event_entity_key: killing_of_michelle_alyssa_go_2022_2026
+    documented_event_summary: >-
+      On January 15, 2022, 40-year-old Chinese American volunteer Michelle Alyssa Go was fatally
+      pushed onto the R-train subway tracks at Times Square in Manhattan; sealed clinical forensic
+      records and private family PII redacted.
+    official_charges:
+      - forum: "Supreme Court of the State of New York, New York County"
+        charged_offenses:
+          - "Murder in the Second Degree (NY Penal Law § 125.25)"
+        hate_crime_enhancement_charged: false
+        presumed_innocent: true
+    alleged_motives:
+      - asserted_by: "NYPD Investigation & Congressional Sponsors of the Bipartisan Michelle Alyssa Go Act (H.R. 5462)"
+        alleged_bias_category: "Untreated Severe Psychiatric Crisis Without Charged Racial-Bias Enhancement"
+        summary: "Police and prosecutors filed no hate-crime charge, while federal legislators cited systemic inpatient psychiatric bed shortages under the Medicaid IMD exclusion."
+    adjudicated_findings:
+      - forum: "Supreme Court of the State of New York, New York County (CPL Article 730 Competency Track)"
+        outcome: "ACTIVE_INVESTIGATION_OR_PENDING"
+        bias_enhancement_sustained: false
+        verified: true
+        determination_edtf: "2024-04-30"
+        procedural_note: "Committed under CPL Art. 730 unfitness order on 2022-04-19; found fit to proceed on 2024-04-30 with pretrial proceedings continuing."
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_market_street_xie_pham_sf_2021_2022
+    event_entity_key: market_street_assaults_xiao_zhen_xie_ngoc_pham_2021
+    documented_event_summary: >-
+      On March 17, 2021, 83-year-old Vietnamese American elder Ngoc Pham and 75-year-old Chinese
+      American elder Xiao Zhen Xie suffered non-fatal facial fractures and contusions in consecutive
+      Market Street assaults in San Francisco; confidential clinical diversion records and survivor
+      PII redacted.
+    official_charges:
+      - forum: "Superior Court of California, County of San Francisco"
+        charged_offenses:
+          - "Elder Abuse (Cal. Penal Code § 368)"
+          - "Assault Likely to Produce Great Bodily Injury (Cal. Penal Code § 245(a)(4))"
+        hate_crime_enhancement_charged: false
+        presumed_innocent: true
+    alleged_motives:
+      - asserted_by: "Bay Area Asian American Elder-Safety Coalitions & Survivor Fundraising Statements (2021)"
+        alleged_bias_category: "Suspected Anti-Asian Elder Targeting"
+        summary: "Survivors and community advocates raised alarm that two Asian elders were consecutively struck along Market Street."
+      - asserted_by: "San Francisco District Attorney & Superior Court Collaborative Diversion Record (2021-2022)"
+        alleged_bias_category: "Acute Behavioral-Health Crisis Routed to Cal. Penal Code § 1001.36 Diversion"
+        summary: "No hate-crime enhancement was filed and the court placed the case into supervised mental-health diversion."
+    adjudicated_findings:
+      - forum: "Superior Court of California, County of San Francisco (Cal. Penal Code § 1001.36 Mental-Health Diversion)"
+        outcome: "ACTIVE_INVESTIGATION_OR_PENDING"
+        disposition_detail: "JUDICIAL_MENTAL_HEALTH_DIVERSION"
+        bias_enhancement_sustained: false
+        verified: true
+        determination_edtf: "2022-05"
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_tenderloin_rong_xin_liao_sf_2020_2022
+    event_entity_key: tenderloin_bus_stop_assault_rong_xin_liao_2020
+    documented_event_summary: >-
+      On February 20, 2020, 84-year-old Chinese immigrant elder Rong Xin Liao was kicked off his
+      walker while waiting at a Tenderloin bus stop in San Francisco in a non-fatal assault;
+      survivor and clinical court PII redacted.
+    official_charges:
+      - forum: "Superior Court of California, County of San Francisco"
+        charged_offenses:
+          - "Elder Abuse (Cal. Penal Code § 368)"
+          - "Assault Likely to Produce Great Bodily Injury (Cal. Penal Code § 245(a)(4))"
+        hate_crime_enhancement_charged: false
+    alleged_motives:
+      - asserted_by: "San Francisco Chinese-Language Press & Elder-Advocacy Intake (Feb.-March 2020)"
+        alleged_bias_category: "Vulnerability of Frail Immigrant Elders in Public Transit Waiting Areas"
+        summary: "Local ethnic press highlighted anti-elder street vulnerability prior to national pandemic hate-crime tracking."
+    adjudicated_findings:
+      - forum: "Superior Court of California, County of San Francisco (Behavioral Health Court)"
+        outcome: "ACTIVE_INVESTIGATION_OR_PENDING"
+        disposition_detail: "BEHAVIORAL_HEALTH_COURT_DIVERSION_SPARSE_PUBLIC_DOCKET"
+        bias_enhancement_sustained: false
+        verified: true
+        determination_edtf: "2021"
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_atlanta_area_spa_shootings_2021_2026
+    event_entity_key: atlanta_area_spa_shootings_cherokee_fulton_2021
+    documented_event_summary: >-
+      On March 16, 2021, eight people—including six women of Korean and Chinese descent—were killed
+      and one person wounded across spas in Cherokee County and Fulton County, Georgia; surviving
+      witness and family PII redacted.
+    official_charges:
+      - forum: "Cherokee County Superior Court, Georgia"
+        charged_offenses:
+          - "Four Counts of Malice Murder and Aggravated Assault"
+        hate_crime_enhancement_charged: false
+      - forum: "Fulton County Superior Court, Georgia"
+        charged_offenses:
+          - "Four Counts of Murder, Felony Murder, and Domestic Terrorism"
+          - "Notice of Statutory Hate-Crime Sentencing Enhancement (O.C.G.A. § 17-10-17: race, national origin, sex, and gender)"
+        presumed_innocent_on_pending_fulton_counts: true
+    alleged_motives:
+      - asserted_by: "Fulton County District Attorney Notice of Hate-Crime Enhancement & Asian American Advancing Justice Atlanta"
+        alleged_bias_category: "Intersectional Anti-Asian Race, National-Origin, and Gender Selection"
+        summary: "Fulton County formally noticed O.C.G.A. § 17-10-17 hate-crime enhancements alleging intentional selection of Asian-operated spas and Asian women."
+      - asserted_by: "Cherokee County District Attorney Plea Statement (July 27, 2021)"
+        alleged_bias_category: "Cherokee County Declination of Bias Enhancement"
+        summary: "Cherokee County prosecutors declined to seek a bias enhancement in the Acworth counts, citing defendant's self-reported sex-addiction claim."
+    adjudicated_findings:
+      - forum: "Cherokee County Superior Court, Georgia"
+        outcome: "CONVICTED_BASE_OFFENSE_ONLY"
+        statute: "Four Counts of Malice Murder (no O.C.G.A. § 17-10-17 enhancement charged)"
+        sentence_summary: "Four consecutive life sentences without parole plus 35 years"
+        bias_enhancement_sustained: false
+        verified: true
+        judgment_edtf: "2021-07-27"
+      - forum: "Fulton County Superior Court, Georgia"
+        outcome: "ACTIVE_INVESTIGATION_OR_PENDING"
+        statute: "Capital Murder & O.C.G.A. § 17-10-17 Hate-Crime Enhancement Notice"
+        bias_enhancement_sustained: false
+        verified: true
+        determination_edtf: "2026"
+        procedural_note: "Fulton County hate-crime enhancement and capital trial remain pending final adjudication."
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_temple_jacob_hancock_2019_2024
+    event_entity_key: temple_jacob_hancock_synagogue_desecration_2019_2024
+    documented_event_summary: >-
+      On September 21, 2019, Temple Jacob synagogue in rural Hancock, Houghton County, Michigan was
+      defaced with neo-Nazi swastikas and symbols of white-supremacist group The Base; private
+      congregant PII redacted and geocoded at municipal centroid.
+    official_charges:
+      - forum: "U.S. District Court for the Western District of Michigan"
+        charged_offenses:
+          - "Conspiracy Against Rights (18 U.S.C. § 241)"
+          - "Intentional Damage to Religious Real Property (18 U.S.C. § 247(c))"
+    alleged_motives:
+      - asserted_by: "U.S. Department of Justice Civil Rights Division & U.S. Attorney's Office W.D. Mich."
+        alleged_bias_category: "Antisemitic and Anti-Black White-Supremacist Conspiracy ('Operation Kristallnacht')"
+        summary: "Encrypted chats proved co-conspirators planned coordinated vandalism targeting Jewish and Black Americans."
+    adjudicated_findings:
+      - forum: "U.S. District Court for the Western District of Michigan (Marquette Federal Jury)"
+        outcome: "CONVICTED_HATE_ENHANCEMENT"
+        statute: "18 U.S.C. §§ 241 and 247(c)"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2024-06-04"
+    bias_motive_established_in_law: true
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_balbir_singh_sodhi_mesa_2001
+    event_entity_key: murder_of_balbir_singh_sodhi_mesa_2001
+    documented_event_summary: >-
+      On September 15, 2001, 49-year-old Sikh American small-business owner Balbir Singh Sodhi was
+      fatally shot outside his Mesa, Arizona service station in a post-9/11 backlash attack that
+      also targeted Lebanese American and Afghan American residents; surviving victim PII redacted.
+    official_charges:
+      - forum: "Superior Court of Arizona, Maricopa County"
+        charged_offenses:
+          - "First-Degree Murder, Attempted First-Degree Murder, Drive-By Shooting, and Endangerment"
+        procedural_note: "Tried in state court prior to enactment of the 2009 federal 18 U.S.C. § 249 Shepard-Byrd Act."
+    alleged_motives:
+      - asserted_by: "U.S. Department of Justice Civil Rights Division Post-9/11 Backlash Report & Trial Testimony"
+        alleged_bias_category: "Post-9/11 Anti-Sikh / Perceived-Muslim Xenophobic Backlash"
+        summary: "Witness testimony documented defendant's explicit barroom vows to shoot 'towel-heads' in retaliation for September 11."
+    adjudicated_findings:
+      - forum: "Superior Court of Arizona, Maricopa County"
+        outcome: "CONVICTED_BASE_OFFENSE_ONLY"
+        statute: "Arizona First-Degree Murder & Drive-By Shooting (pre-Shepard-Byrd era)"
+        sentence_summary: "Convicted 2003-09-30; capital sentence commuted to natural life imprisonment in 2006"
+        bias_enhancement_sustained: false
+        verified: true
+        judgment_edtf: "2003-09-30"
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_oak_creek_sikh_temple_2012
+    event_entity_key: oak_creek_sikh_temple_shooting_2012
+    documented_event_summary: >-
+      On August 5, 2012, a neo-Nazi gunman killed six worshippers on site at the Sikh Temple of
+      Wisconsin in Oak Creek (and inflicted injuries that claimed a seventh life in 2020) before
+      dying on scene; surviving congregant PII redacted.
+    official_charges:
+      - forum: "No Criminal Indictment (Perpetrator Deceased at Scene)"
+        procedural_note: "Investigated jointly by FBI, U.S. Department of Justice Civil Rights Division, and Oak Creek Police Department."
+    alleged_motives:
+      - asserted_by: "Federal Bureau of Investigation, DOJ Civil Rights Division, and Sikh Coalition Senate Testimony"
+        alleged_bias_category: "White-Supremacist Anti-Sikh Religious and Racial Hatred"
+        summary: "Forensic investigation confirmed long-standing neo-Nazi affiliation and intentional targeting of a Sikh Gurdwara."
+    adjudicated_findings:
+      - forum: "U.S. Department of Justice & FBI Uniform Crime Reporting Official Classification"
+        outcome: "COMMISSION_FINDING_CONFIRMED"
+        statute: "Official DOJ/FBI Hate-Crime & Domestic-Terrorism Determination & 2015 FBI UCR Anti-Sikh Category Disaggregation"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2015-08-05"
+    bias_motive_established_in_law: true
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_pittsburgh_tree_of_life_2018
+    event_entity_key: pittsburgh_tree_of_life_synagogue_shooting_2018
+    documented_event_summary: >-
+      On October 27, 2018, eleven Jewish congregants were murdered and six people wounded during
+      Shabbat services inside Pittsburgh's Tree of Life synagogue building; surviving congregant
+      PII redacted.
+    official_charges:
+      - forum: "U.S. District Court for the Western District of Pennsylvania"
+        charged_offenses:
+          - "63 Federal Counts under 18 U.S.C. §§ 247(a)(2), 249(a)(1), and 924"
+    alleged_motives:
+      - asserted_by: "U.S. Department of Justice Civil Rights Division Trial Indictment"
+        alleged_bias_category: "Antisemitic White-Supremacist Animus"
+        summary: "Defendant posted online declarations targeting HIAS and seeking to murder Jewish worshippers."
+    adjudicated_findings:
+      - forum: "U.S. District Court for the Western District of Pennsylvania"
+        outcome: "CONVICTED_HATE_ENHANCEMENT"
+        statute: "18 U.S.C. §§ 247(a)(2) and 249(a)(1) (All 63 Counts)"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2023-08-02"
+    bias_motive_established_in_law: true
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_el_paso_walmart_2019
+    event_entity_key: el_paso_walmart_hate_crime_shooting_2019
+    documented_event_summary: >-
+      On August 3, 2019, twenty-three shoppers and workers were murdered and twenty-two wounded in
+      an anti-Hispanic attack at the Cielo Vista Walmart in El Paso, Texas; living survivor PII
+      redacted.
+    official_charges:
+      - forum: "U.S. District Court for the Western District of Texas"
+        charged_offenses:
+          - "45 Counts of Hate Crimes Resulting in Death and Bodily Injury (18 U.S.C. § 249(a)(1))"
+          - "45 Counts of Use of a Firearm During Crime of Violence (18 U.S.C. §§ 924(c), 924(j))"
+    alleged_motives:
+      - asserted_by: "U.S. Department of Justice Civil Rights Division Superseding Indictment"
+        alleged_bias_category: "Anti-Hispanic National-Origin White-Nationalist Animus"
+        summary: "Pre-attack online manifesto explicitly targeted Mexican and Hispanic people in border communities."
+    adjudicated_findings:
+      - forum: "U.S. District Court for the Western District of Texas"
+        outcome: "CONVICTED_HATE_ENHANCEMENT"
+        statute: "18 U.S.C. § 249(a)(1) (90-count guilty plea; 90 consecutive life terms)"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2023-07-07"
+    bias_motive_established_in_law: true
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_arbery_and_buffalo_tops_2020_2022
+    event_entity_key: arbery_glynn_county_and_buffalo_tops_hate_crime_adjudications_2020_2022
+    documented_event_summary: >-
+      Dual-sovereignty anti-Black hate-crime adjudications encompassing the February 23, 2020
+      pursuit and murder of 25-year-old Black jogger Ahmaud Arbery in Glynn County, Georgia and
+      the May 14, 2022 murder of ten Black residents and wounding of three survivors at Tops
+      Friendly Markets in East Buffalo, New York; living survivor and witness PII redacted.
+    official_charges:
+      - forum: "U.S. District Court for the Southern District of Georgia & Glynn County Superior Court"
+        charged_offenses:
+          - "Federal Interference with Rights & Shepard-Byrd Hate Crimes (18 U.S.C. §§ 245(b)(2)(B), 249(a)(1))"
+          - "Georgia State Felony Murder and Aggravated Assault"
+      - forum: "Erie County Court, New York & U.S. District Court for the Western District of New York"
+        charged_offenses:
+          - "Domestic Act of Terrorism Motivated by Hate (NY Penal Law § 490.28) & 10 Counts First-Degree Murder"
+          - "27 Federal Hate-Crime and Firearm Counts (18 U.S.C. §§ 249(a)(1), 924)"
+    alleged_motives:
+      - asserted_by: "U.S. Department of Justice Civil Rights Division & Erie County District Attorney"
+        alleged_bias_category: "Anti-Black Racial Animus and White-Supremacist Terrorism"
+        summary: "Federal trial evidence in Brunswick and state plea allocution in Buffalo established intentional racial targeting of Black residents."
+    adjudicated_findings:
+      - forum: "U.S. District Court for the Southern District of Georgia (Jury Verdict Feb. 22, 2022; Sentenced Aug. 8, 2022)"
+        outcome: "CONVICTED_HATE_ENHANCEMENT"
+        statute: "18 U.S.C. §§ 249(a)(1) and 245(b)(2)(B)"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2022-08-08"
+      - forum: "Erie County Court, New York (Plea Nov. 28, 2022; Sentenced Feb. 15, 2023)"
+        outcome: "CONVICTED_HATE_ENHANCEMENT"
+        statute: "NY Penal Law § 490.28 (Domestic Act of Terrorism Motivated by Hate; 11 life-without-parole terms)"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2023-02-15"
+    bias_motive_established_in_law: true
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"

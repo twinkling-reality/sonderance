@@ -56,16 +56,19 @@ from sonderance.kernel.models import (
     Assertion,
     AssertionRevision,
     BatchIngestionCheckpoint,
+    CaseClassificationProfile,
     Entity,
     EvidenceSpan,
     HistoricalRelationship,
     LineageEdge,
     LineageNode,
     Place,
+    R3ContemporaryCaseEnvelope,
     SkosConcept,
     SourceArtifact,
     SpatialCrosswalk,
     SpatialCrosswalkWeight,
+    StatisticalDataset,
 )
 
 
@@ -89,13 +92,14 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
 ) -> None:
     session_factory, cas = db_and_cas
     bundled_paths = list_bundled_manifests()
-    assert [p.name for p in bundled_paths] == [
+    assert {
         "civil_rights_appellate_and_treaty_landmarks.yaml",
         "exclusion_and_red_summer_press_1871_1921.yaml",
         "historical_county_and_treaty_crosswalks_1870_2024.yaml",
-    ]
+    }.issubset({p.name for p in bundled_paths})
+    assert len(bundled_paths) == 7
     parsed_manifests = [load_manifest_file(p) for p in bundled_paths]
-    assert len(parsed_manifests) == 3
+    assert len(parsed_manifests) == 7
 
     with session_factory() as session:
         # Verify dry_run executes policy & CaMeL scans with zero database writes
@@ -111,7 +115,7 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
         assert session.scalar(select(func.count()).select_from(SourceArtifact)) == 0
         assert session.scalar(select(func.count()).select_from(BatchIngestionCheckpoint)) == 0
 
-        # Execute all 3 bundled YAML manifests end-to-end
+        # Execute all 7 bundled YAML manifests end-to-end
         reports_first_pass = [
             execute_batch_manifest(session, cas, path) for path in bundled_paths
         ]
@@ -136,13 +140,23 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
             ),
             "crosswalks": session.scalar(select(func.count()).select_from(SpatialCrosswalk)),
             "weights": session.scalar(select(func.count()).select_from(SpatialCrosswalkWeight)),
+            "case_profiles": session.scalar(
+                select(func.count()).select_from(CaseClassificationProfile)
+            ),
+            "r3_envelopes": session.scalar(
+                select(func.count()).select_from(R3ContemporaryCaseEnvelope)
+            ),
+            "datasets": session.scalar(select(func.count()).select_from(StatisticalDataset)),
             "checkpoints": session.scalar(
                 select(func.count()).select_from(BatchIngestionCheckpoint)
             ),
         }
-        assert counts_after_first["sources"] == 17
-        assert counts_after_first["assertions"] == 15
+        assert counts_after_first["sources"] == 59
+        assert counts_after_first["assertions"] == 55
         assert counts_after_first["crosswalks"] == 3
+        assert counts_after_first["case_profiles"] == 39
+        assert counts_after_first["r3_envelopes"] == 16
+        assert counts_after_first["datasets"] == 2
 
         # Verify wire-reprint provenance chain & IIIF xywh coordinates in Manifest 1
         seattle_root = session.scalar(
@@ -220,7 +234,14 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
         ld = backing_rev.epistemic_vector_json["legal_determination"]
         assert ld["outcome"] == LegalOutcome.CONVICTION_VACATED_OR_PARDONED.value
 
-        # Re-execute all 3 manifests via load_bundled_manifest -> 0 duplicates, 100% skipped
+        # Re-execute all 7 manifests via load_bundled_manifest -> 0 duplicates, 100% skipped
+        for path in bundled_paths:
+            loaded_m = load_bundled_manifest(path.name)
+            rep_again = execute_batch_manifest(session, cas, loaded_m, resume=True)
+            assert rep_again.ingested_count == 0
+            assert rep_again.skipped_idempotent_count == rep_again.total_items
+            assert rep_again.quarantined_count == 0
+
         for slug in (
             "civil-rights-appellate-and-treaty-landmarks",
             "exclusion_and_red_summer_press_1871_1921",
@@ -245,6 +266,13 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
             ),
             "crosswalks": session.scalar(select(func.count()).select_from(SpatialCrosswalk)),
             "weights": session.scalar(select(func.count()).select_from(SpatialCrosswalkWeight)),
+            "case_profiles": session.scalar(
+                select(func.count()).select_from(CaseClassificationProfile)
+            ),
+            "r3_envelopes": session.scalar(
+                select(func.count()).select_from(R3ContemporaryCaseEnvelope)
+            ),
+            "datasets": session.scalar(select(func.count()).select_from(StatisticalDataset)),
             "checkpoints": session.scalar(
                 select(func.count()).select_from(BatchIngestionCheckpoint)
             ),

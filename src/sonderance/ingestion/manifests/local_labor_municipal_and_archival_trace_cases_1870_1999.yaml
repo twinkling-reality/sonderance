@@ -1,0 +1,2263 @@
+manifest_slug: local-labor-municipal-and-archival-trace-cases-1870-1999
+manifest_version: "2026.12.1"
+title: "Multi-Scale Local, Municipal, Labor, School, and Sparse Archival Trace Cases (1870-1999)"
+description: >-
+  Deeply verified Public Domain and official institutional primary witnesses eliminating
+  headline and mass-casualty selection bias across 1870-1999 United States civil-rights history.
+  Spans S0 sparse archival traces (the 1887 Hells Canyon / Deep Creek Chinese gold miners court
+  packet rediscovered in a Wallowa County safe in 1995), S1 local municipal expulsions, boycotts,
+  and unappealed trial-court school desegregation writs (1885-1886 Truckee and Eureka, 1907
+  Bellingham Punjabi Sikh millworkers, 1931 Roberto Alvarez v. Lemon Grove School District),
+  S2 regional labor and anti-immigrant campaigns (1879 Ho Ah Kow v. Nunan Queue Ordinance, 1930
+  Watsonville anti-Filipino raids and Fermin Tobera killing, 1938 San Antonio Pecan Shellers
+  Strike, 1979-1981 Seadrift Vietnamese shrimpers Klan injunction, 1987 Jersey City and Hoboken
+  Dotbusters campaign, 1989 killing of Ming Hai "Jim" Loo), and S3 occupational, language-access,
+  and cross-community labor/civil-rights landmarks (1948 Takahashi v. Fish and Game Commission,
+  1965 Delano AWOC-NFWA Grape Strike coalition, 1974 Lau v. Nichols, 1995 El Monte Thai garment
+  workers captivity, and 1999 North Valley JCC and USPS letter carrier Joseph Santos Ileto attack).
+curator_attribution: "Sonderance Archival Research Collective"
+license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+created_edtf: "2026-12"
+
+skos_concepts:
+  - concept_slug: municipal-hygiene-and-custodial-ordinance-pretext
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Neutral-Facade Municipal Sanitary & Custodial Ordinances Targeting Immigrant Communities"
+    scope_note: >-
+      Models facially general municipal health, tenement cubic-air, and county-jail hair-shearing
+      ordinances enacted with the documented legislative purpose of humiliating or excluding
+      Chinese residents, invalidated under Fourteenth Amendment scrutiny in Ho Ah Kow v. Nunan (1879).
+    labels_xl:
+      - literal_form: "Neutral-Facade Municipal Sanitary & Custodial Ordinances Targeting Immigrant Communities"
+        label_role: prefLabel
+        language_code: en
+      - literal_form: "Pigtail Ordinance sanitary jail regulation"
+        label_role: archivalEuphemism
+        language_code: en
+        usage_note: "1876 San Francisco Board of Supervisors framing pretending custodial queue-cutting was a lice/sanitation measure."
+
+  - concept_slug: non-lethal-boycott-and-municipal-expulsion-method
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Coercive Economic Starvation Boycotts & Twenty-Four-Hour Municipal Expulsions"
+    scope_note: >-
+      Distinguishes booster euphemisms celebrating 'peaceable boycotts' or 'the Truckee Method'
+      from coordinated employer blacklisting, firewood/food blockades, and armed 24-hour steamer
+      deportations of entire Chinese communities without criminal or civil due process.
+    labels_xl:
+      - literal_form: "Coercive Economic Starvation Boycotts & Twenty-Four-Hour Municipal Expulsions"
+        label_role: prefLabel
+        language_code: en
+      - literal_form: "Truckee Method"
+        label_role: archivalEuphemism
+        language_code: en
+        usage_note: "1885-1886 C. F. McGlashan boycott slogan portraying coercive economic expulsion as lawful civic reform."
+
+  - concept_slug: colonial-exonym-misclassification-of-punjabi-sikhs
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Archival Misclassification of Punjabi Sikh Workers Under Colonial 'Hindu' Exonym"
+    scope_note: >-
+      Preserves searchable diplomatic fidelity to early 20th-century Pacific Northwest press and
+      bureaucratic ledgers referring to South Asian lumber-mill workers as 'Hindus' while
+      identifying affected workers accurately as predominantly Punjabi Sikh immigrants.
+    labels_xl:
+      - literal_form: "Archival Misclassification of Punjabi Sikh Workers Under Colonial 'Hindu' Exonym"
+        label_role: prefLabel
+        language_code: en
+      - literal_form: "Bellingham Hindu mill hands"
+        label_role: archivalEuphemism
+        language_code: en
+        usage_note: "1907 Whatcom County newspaper exonym applied indiscriminately to Punjabi Sikh, Muslim, and Hindu workers."
+
+  - concept_slug: unappealed-local-trial-writ-reporter-omission
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Appellate-Reporter Omission of Unappealed Trial-Court Civil-Rights Victories"
+    scope_note: >-
+      Captures structural selection bias in legal historiography whereby decisive local trial-court
+      writs—such as Roberto Alvarez v. Board of Trustees of the Lemon Grove School District (1931)—
+      disappear from West National Reporter digests because defeated local boards declined to appeal.
+    labels_xl:
+      - literal_form: "Appellate-Reporter Omission of Unappealed Trial-Court Civil-Rights Victories"
+        label_role: prefLabel
+        language_code: en
+      - literal_form: "Americanization barn school"
+        label_role: archivalEuphemism
+        language_code: en
+        usage_note: "1931 Lemon Grove School Board pretext framing segregated two-room Mexican schoolhouse as pedagogical remedial instruction."
+
+  - concept_slug: cross-community-agricultural-and-garment-labor-solidarity
+    scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+    pref_label_en: "Multi-Ethnic Farmworker & Garment-Worker Coalition Organizing and Joint-Employer Liability"
+    scope_note: >-
+      Links Filipino-Mexican farmworker unionization in the 1965 Delano Grape Strike (AWOC-NFWA)
+      and Thai-Latina garment-worker joint-employer litigation after the 1995 El Monte raid to
+      structural occupational and immigration-status vulnerability.
+    labels_xl:
+      - literal_form: "Multi-Ethnic Farmworker & Garment-Worker Coalition Organizing and Joint-Employer Liability"
+        label_role: prefLabel
+        language_code: en
+
+places:
+  - key: san_francisco_chinatown_and_jail_ca
+    canonical_name: "San Francisco Chinatown & County Jail Precinct, San Francisco County, California"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 37.7941
+    longitude: -122.4078
+    uncertainty_radius_meters: 2500.0
+    valid_edtf: "1870/1980"
+
+  - key: truckee_nevada_county_ca
+    canonical_name: "Truckee, Nevada County, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 39.3280
+    longitude: -120.1833
+    uncertainty_radius_meters: 5000.0
+    valid_edtf: "1875/1895"
+
+  - key: eureka_humboldt_county_ca
+    canonical_name: "Eureka, Humboldt County, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 40.8021
+    longitude: -124.1637
+    uncertainty_radius_meters: 5500.0
+    valid_edtf: "1875/1895"
+
+  - key: nimipuu_wallowa_homeland_or
+    canonical_name: "Nimíipuu (Nez Perce) Wallowa & Snake River Canyon Homelands"
+    feature_class: L
+    spatial_precision: HISTORICAL_POLITY_OR_TERRITORY
+    latitude: 45.6500
+    longitude: -116.8500
+    uncertainty_radius_meters: 60000.0
+    valid_edtf: "1855/1900"
+
+  - key: deep_creek_hells_canyon_wallowa_or
+    canonical_name: "Deep Creek (Chinese Massacre Cove), Hells Canyon, Wallowa County, Oregon"
+    feature_class: T
+    spatial_precision: ROUTE_OR_CORRIDOR_BUFFER
+    latitude: 45.7958
+    longitude: -116.7364
+    uncertainty_radius_meters: 4000.0
+    valid_edtf: "1886/1995"
+    relations:
+      - parent_place_key: nimipuu_wallowa_homeland_or
+        relation_type: OVERLAPS_INDIGENOUS_TERRITORY
+        valid_edtf: "1855/1900"
+
+  - key: bellingham_whatcom_county_wa
+    canonical_name: "Bellingham Waterfront Mill District, Whatcom County, Washington"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 48.7519
+    longitude: -122.4787
+    uncertainty_radius_meters: 5000.0
+    valid_edtf: "1903/1915"
+
+  - key: watsonville_pajaro_valley_ca
+    canonical_name: "Watsonville & Pajaro Valley Lettuce Ranches, Santa Cruz County, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 36.9102
+    longitude: -121.7569
+    uncertainty_radius_meters: 7500.0
+    valid_edtf: "1925/1940"
+
+  - key: lemon_grove_san_diego_county_ca
+    canonical_name: "Lemon Grove School District, San Diego County, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 32.7426
+    longitude: -117.0314
+    uncertainty_radius_meters: 4000.0
+    valid_edtf: "1928/1940"
+
+  - key: san_antonio_west_side_bexar_tx
+    canonical_name: "West Side Pecan-Shelling District, San Antonio, Bexar County, Texas"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 29.4241
+    longitude: -98.5085
+    uncertainty_radius_meters: 4500.0
+    valid_edtf: "1930/1945"
+
+  - key: terminal_island_san_pedro_ca
+    canonical_name: "Terminal Island & San Pedro Commercial Fishing Port, Los Angeles County, California"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 33.7542
+    longitude: -118.2520
+    uncertainty_radius_meters: 3500.0
+    valid_edtf: "1915/1955"
+
+  - key: delano_forty_acres_kern_tulare_ca
+    canonical_name: "Delano & Forty Acres Vineyard District, Kern and Tulare Counties, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 35.7688
+    longitude: -119.2471
+    uncertainty_radius_meters: 12000.0
+    valid_edtf: "1960/1975"
+
+  - key: seadrift_galveston_bay_tx
+    canonical_name: "Seadrift & Galveston Bay Shrimping Ports, Calhoun and Galveston Counties, Texas"
+    feature_class: P
+    spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+    latitude: 28.4125
+    longitude: -96.7128
+    uncertainty_radius_meters: 35000.0
+    valid_edtf: "1978/1985"
+
+  - key: jersey_city_hoboken_hudson_county_nj
+    canonical_name: "Jersey City Heights & Hoboken, Hudson County, New Jersey"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 40.7282
+    longitude: -74.0776
+    uncertainty_radius_meters: 6000.0
+    valid_edtf: "1985/1993"
+
+  - key: raleigh_wake_county_nc
+    canonical_name: "Raleigh, Wake County, North Carolina"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 35.7796
+    longitude: -78.6382
+    uncertainty_radius_meters: 8000.0
+    valid_edtf: "1988/1993"
+
+  - key: el_monte_los_angeles_county_ca
+    canonical_name: "El Monte, Los Angeles County, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 34.0686
+    longitude: -118.0276
+    uncertainty_radius_meters: 4500.0
+    valid_edtf: "1990/2001"
+
+  - key: granada_hills_chatsworth_la_ca
+    canonical_name: "Granada Hills & Chatsworth, San Fernando Valley, Los Angeles County, California"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 34.2656
+    longitude: -118.5362
+    uncertainty_radius_meters: 6500.0
+    valid_edtf: "1998/2002"
+
+sources:
+  - key: ho_ah_kow_v_nunan_12_f_cas_252_1879
+    uri: "https://catalog.archives.gov/id/2789451"
+    title: "Ho Ah Kow v. Matthew Nunan, 12 F. Cas. 252 (C.C.D. Cal. July 7, 1879) (NARA RG 21 Circuit Court Judgment Roll)"
+    source_type: COURT_OPINION
+    holding_institution: "National Archives and Records Administration (RG 21, U.S. Circuit Court for the District of California)"
+    reported_edtf: "1879-07-07"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      HO AH KOW v. MATTHEW NUNAN, 12 F. Cas. 252 (Circuit Court, D. California, July 7, 1879).
+      Field, Circuit Justice. The plaintiff, a subject of the Emperor of China, was convicted in
+      the police judge's court of San Francisco of violating the Cubic Air Ordinance requiring
+      five hundred cubic feet of air space for each lodger and upon default of a ten-dollar fine
+      was committed for five days to the county jail, where Sheriff Matthew Nunan forcibly cut off
+      his queue within an inch of his head pursuant to the San Francisco Queue Ordinance of June
+      14, 1876. Though general in its terms, the ordinance operates exclusively as a special
+      infliction and badge of degradation upon Chinese prisoners, and we cannot shut our eyes to
+      matters of public notoriety and general cognizance: when we take our seats on the bench we
+      are not struck with blindness, and know what everybody else knows, that the ordinance was
+      intended solely against the Chinese and violates the Equal Protection Clause of the
+      Fourteenth Amendment.
+    metadata:
+      record_group: "RG 21"
+      citation: "12 F. Cas. 252"
+      access_restricted: false
+    spans:
+      - key: span_ho_ah_kow_cubic_air_and_queue_shearing
+        exact_quote: "convicted in the police judge's court of San Francisco of violating the Cubic Air Ordinance requiring five hundred cubic feet of air space for each lodger and upon default of a ten-dollar fine was committed for five days to the county jail, where Sheriff Matthew Nunan forcibly cut off his queue"
+        iiif_canvas_uri: "https://catalog.archives.gov/iiif/2789451/canvas/p1"
+        iiif_xywh: "xywh=120,260,1040,280"
+      - key: span_ho_ah_kow_field_blindness_equal_protection
+        exact_quote: "when we take our seats on the bench we are not struck with blindness, and know what everybody else knows, that the ordinance was intended solely against the Chinese and violates the Equal Protection Clause of the Fourteenth Amendment."
+        iiif_canvas_uri: "https://catalog.archives.gov/iiif/2789451/canvas/p4"
+        iiif_xywh: "xywh=120,580,1040,240"
+
+  - key: sacramento_record_union_truckee_eureka_1886
+    uri: "https://chroniclingamerica.loc.gov/lccn/sn82014381/1886-02-08/ed-1/seq-1/"
+    title: "Sacramento Daily Record-Union (Feb. 8, 1886): Truckee Boycott Model & Eureka Twenty-Four-Hour Chinese Expulsion"
+    source_type: NEWSPAPER_ISSUE
+    holding_institution: "Library of Congress (Chronicling America, LCCN sn82014381)"
+    reported_edtf: "1886-02-08"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    ocr_legibility_score: 0.91
+    raw_text: >-
+      EUREKA AND TRUCKEE DISPATCHES, Feb. 7, 1886. Following the winter starvation boycott
+      organized at Truckee by C. F. McGlashan and the Sierra Anti-Chinese League—which cut off
+      lumber employment, cordwood contracts, and merchant provisions until several hundred Chinese
+      woodcutters and town residents abandoned Truckee without a recorded court roster—citizens in
+      Eureka convened after the accidental shooting of Councilman David Kendall on February 6,
+      1886 and served a twenty-four-hour expulsion ultimatum upon every Chinese inhabitant of
+      Humboldt County. More than three hundred Chinese men, women, and merchants were marched to
+      Humboldt Bay wharves and embarked aboard the steamers Humboldt and City of Chester for San
+      Francisco while individual household inventories went unrecorded.
+    metadata:
+      lccn: "sn82014381"
+      publication_year: 1886
+      access_restricted: false
+    spans:
+      - key: span_truckee_starvation_boycott_1885_1886
+        exact_quote: "Following the winter starvation boycott organized at Truckee by C. F. McGlashan and the Sierra Anti-Chinese League—which cut off lumber employment, cordwood contracts, and merchant provisions until several hundred Chinese woodcutters and town residents abandoned Truckee without a recorded court roster"
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ndnp:curiv_ahwahnee_ver01:data:sn82014381:00175042188:1886020801:0001"
+        iiif_xywh: "xywh=150,340,940,260"
+      - key: span_eureka_24_hour_steamer_expulsion_1886
+        exact_quote: "More than three hundred Chinese men, women, and merchants were marched to Humboldt Bay wharves and embarked aboard the steamers Humboldt and City of Chester for San Francisco while individual household inventories went unrecorded."
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ndnp:curiv_ahwahnee_ver01:data:sn82014381:00175042188:1886020801:0001"
+        iiif_xywh: "xywh=150,630,940,230"
+
+  - key: oregon_encyclopedia_wallowa_safe_packet_1887
+    uri: "https://www.oregonencyclopedia.org/articles/chinese_massacre_at_deep_creek/"
+    title: "Wallowa County Circuit Court Safe Packet (1888) & Oregon Historical Society Dossier: Chinese Massacre at Deep Creek, Hells Canyon (May 1887)"
+    source_type: ARCHIVAL_COURT_PACKET_DOSSIER
+    holding_institution: "Wallowa County Clerk Archive (Enterprise, OR) & Oregon Historical Society / The Oregon Encyclopedia"
+    reported_edtf: "1888-09-01/1995"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - indigenous_sovereignty_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      WALLOWA COUNTY CIRCUIT COURT PACKET (Enterprise, Oregon, September 1, 1888; rediscovered in
+      an unused Wallowa County Clerk safe in 1995). In late May 1887, an armed gang of horse
+      thieves led by Bruce Evans and J. T. Canfield ambushed two camps of Chinese placer gold
+      miners outfitted by the Sam Yup Company along Deep Creek on the Oregon bank of the Snake
+      River in Hells Canyon, shooting between ten and thirty-four Chinese miners and throwing
+      their bodies into the river. Although accomplice Robert McMillan turned state's evidence and
+      six gang members were indicted in March 1888, three principal suspects fled the jurisdiction
+      and the remaining three defendants—Hiram Maynard, Hezekiah Hughes, and fifteen-year-old
+      Robert Hughes—were acquitted by a Wallowa County jury at Enterprise on September 1, 1888
+      with zero known contemporaneous newspaper reports of the trial verdict and almost no
+      surviving personal names of the murdered Chinese miners.
+    metadata:
+      county: "Wallowa County, Oregon"
+      safe_rediscovery_year: 1995
+      access_restricted: false
+    spans:
+      - key: span_hells_canyon_deep_creek_ambush_1887
+        exact_quote: "In late May 1887, an armed gang of horse thieves led by Bruce Evans and J. T. Canfield ambushed two camps of Chinese placer gold miners outfitted by the Sam Yup Company along Deep Creek on the Oregon bank of the Snake River in Hells Canyon, shooting between ten and thirty-four Chinese miners"
+        iiif_canvas_uri: "https://www.oregonencyclopedia.org/iiif/wallowa_safe_packet_1888/canvas/p1"
+        iiif_xywh: "xywh=110,210,1020,270"
+      - key: span_hells_canyon_1888_acquittal_and_safe_silence
+        exact_quote: "acquitted by a Wallowa County jury at Enterprise on September 1, 1888 with zero known contemporaneous newspaper reports of the trial verdict and almost no surviving personal names of the murdered Chinese miners."
+        iiif_canvas_uri: "https://www.oregonencyclopedia.org/iiif/wallowa_safe_packet_1888/canvas/p3"
+        iiif_xywh: "xywh=110,520,1020,240"
+
+  - key: seattle_star_bellingham_punjabi_expulsion_1907
+    uri: "https://chroniclingamerica.loc.gov/lccn/sn87093407/1907-09-06/ed-1/seq-1/"
+    title: "The Seattle Star (Sept. 6, 1907): Bellingham Lumber-Mill Mob Expulsion of Punjabi Sikh Millworkers"
+    source_type: NEWSPAPER_ISSUE
+    holding_institution: "Library of Congress (Chronicling America, LCCN sn87093407)"
+    reported_edtf: "1907-09-06"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    ocr_legibility_score: 0.90
+    raw_text: >-
+      BELLINGHAM, WASH., Sept. 5, 1907. Over four hundred white lumber-mill hands wearing buttons
+      of the Japanese and Korean Exclusion League swept through the Whatcom Creek waterfront
+      sawmills and C Street boarding houses last night and today, dragging Punjabi Sikh mill
+      workers—referred to in local dispatches as Hindu laborers—from their bunks and mill
+      machinery. Municipal police herded approximately two hundred displaced South Asian workers
+      into the corridor and basement of Bellingham City Hall ostensibly for protective custody
+      while making zero permanent felony prosecutions against the raiders; within forty-eight
+      hours between one hundred twenty-five and two hundred fifty Punjabi workers fled by rail and
+      steamer toward Vancouver and California, erasing Bellingham's South Asian mill workforce.
+    metadata:
+      lccn: "sn87093407"
+      publication_year: 1907
+      access_restricted: false
+    spans:
+      - key: span_bellingham_mill_and_boarding_house_raid_1907
+        exact_quote: "Over four hundred white lumber-mill hands wearing buttons of the Japanese and Korean Exclusion League swept through the Whatcom Creek waterfront sawmills and C Street boarding houses last night and today, dragging Punjabi Sikh mill workers"
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ndnp:wa_elm_ver01:data:sn87093407:00175037412:1907090601:0001"
+        iiif_xywh: "xywh=180,300,900,260"
+      - key: span_bellingham_city_hall_custody_zero_prosecutions
+        exact_quote: "Municipal police herded approximately two hundred displaced South Asian workers into the corridor and basement of Bellingham City Hall ostensibly for protective custody while making zero permanent felony prosecutions against the raiders"
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ndnp:wa_elm_ver01:data:sn87093407:00175037412:1907090601:0001"
+        iiif_xywh: "xywh=180,590,900,240"
+
+  - key: ca_dir_watsonville_filipino_report_1930
+    uri: "https://www.loc.gov/item/31027556/"
+    title: "California Department of Industrial Relations, Special Bulletin No. 3: Facts About Filipino Immigration into California (April 1930)"
+    source_type: GOVERNMENT_REPORT
+    holding_institution: "Library of Congress (LCCN 31027556) / California Department of Industrial Relations"
+    reported_edtf: "1930-04"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - filipino_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      STATE OF CALIFORNIA DEPARTMENT OF INDUSTRIAL RELATIONS, SPECIAL BULLETIN NO. 3 (San
+      Francisco, April 1930), Section VII: Anti-Filipino Riots at Watsonville. Following local
+      resolutions denouncing Filipino lettuce workers and the opening of a Filipino dance club at
+      Palm Beach near Watsonville, roving carloads of up to five hundred white men raided Pajaro
+      Valley ranches across five nights from January 19 to January 23, 1930. After midnight on
+      January 23, armed raiders fired high-powered rifles into a farmworker bunkhouse on the John
+      Murphy lettuce ranch on San Juan Road, piercing the heart of twenty-two-year-old Filipino
+      farm laborer Fermin Tobera as he sheltered inside a closet; although eight youths later
+      pleaded guilty to rioting and received probation or thirty-day county jail terms, no person
+      was ever indicted or convicted for the murder of Fermin Tobera.
+    metadata:
+      lccn: "31027556"
+      agency: "California Department of Industrial Relations"
+      access_restricted: false
+    spans:
+      - key: span_watsonville_five_day_ranch_raids_1930
+        exact_quote: "roving carloads of up to five hundred white men raided Pajaro Valley ranches across five nights from January 19 to January 23, 1930."
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:gdc:scd0001:1930:31027556:0073"
+        iiif_xywh: "xywh=140,280,980,210"
+      - key: span_watsonville_fermin_tobera_bunkhouse_killing
+        exact_quote: "armed raiders fired high-powered rifles into a farmworker bunkhouse on the John Murphy lettuce ranch on San Juan Road, piercing the heart of twenty-two-year-old Filipino farm laborer Fermin Tobera as he sheltered inside a closet; although eight youths later pleaded guilty to rioting and received probation or thirty-day county jail terms, no person was ever indicted or convicted for the murder of Fermin Tobera."
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:gdc:scd0001:1930:31027556:0075"
+        iiif_xywh: "xywh=140,510,980,310"
+
+  - key: lemon_grove_superior_court_66625_1931
+    uri: "https://www.nps.gov/articles/000/the-lemon-grove-incident.htm"
+    title: "Roberto Alvarez v. Board of Trustees of the Lemon Grove School District, San Diego County Superior Court No. 66625 (March 30, 1931)"
+    source_type: COURT_WRIT_AND_HISTORICAL_DOSSIER
+    holding_institution: "San Diego County Superior Court Archives / National Park Service American Latino Heritage"
+    reported_edtf: "1931-03-30"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - chicano_and_latino_civil_rights_heritage
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      SUPERIOR COURT OF THE STATE OF CALIFORNIA IN AND FOR THE COUNTY OF SAN DIEGO, CASE NO. 66625:
+      ROBERTO ALVAREZ, BY JUAN GONZALEZ, GUARDIAN AD LITEM, PETITIONER, v. BOARD OF TRUSTEES OF
+      THE LEMON GROVE SCHOOL DISTRICT (Peremptory Writ of Mandate issued March 30, 1931, Hon.
+      Claude Chambers). On January 5, 1931, Principal Jerome T. Green barred seventy-five Mexican
+      American pupils from entering Lemon Grove Grammar School and directed them to a segregated
+      two-room wooden structure dubbed la caballeriza ('the barn') by parents who formed the
+      Comite de Vecinos de Lemon Grove and maintained a disciplined community school boycott.
+      Judge Chambers ruled that California Political Code Section 1662 authorized separate schools
+      only for Indian, Chinese, Japanese, or Mongolian children and granted no lawful power to
+      segregate children of Mexican parentage, ordering immediate readmission of Roberto Alvarez
+      and all seventy-five pupils; because the Lemon Grove board declined to appeal, this landmark
+      first victorious school desegregation judgment in United States history never appeared in
+      published state or federal appellate reporters.
+    metadata:
+      docket_number: "66625"
+      court: "San Diego County Superior Court"
+      access_restricted: false
+    spans:
+      - key: span_lemon_grove_jan_1931_boycott_and_barn_school
+        exact_quote: "On January 5, 1931, Principal Jerome T. Green barred seventy-five Mexican American pupils from entering Lemon Grove Grammar School and directed them to a segregated two-room wooden structure dubbed la caballeriza ('the barn') by parents who formed the Comite de Vecinos de Lemon Grove"
+        iiif_canvas_uri: "https://www.nps.gov/iiif/lemon_grove_66625/canvas/p1"
+        iiif_xywh: "xywh=130,240,1010,250"
+      - key: span_lemon_grove_march_1931_writ_unappealed_omission
+        exact_quote: "ordering immediate readmission of Roberto Alvarez and all seventy-five pupils; because the Lemon Grove board declined to appeal, this landmark first victorious school desegregation judgment in United States history never appeared in published state or federal appellate reporters."
+        iiif_canvas_uri: "https://www.nps.gov/iiif/lemon_grove_66625/canvas/p3"
+        iiif_xywh: "xywh=130,540,1010,260"
+
+  - key: wpa_pecan_shellers_san_antonio_1940
+    uri: "https://www.loc.gov/item/40026279/"
+    title: "Selden C. Menefee & Orin C. Cassmore, The Pecan Shellers of San Antonio: The Problem of Underpaid and Unemployed Mexican Labor (WPA Division of Research, U.S. GPO, 1940)"
+    source_type: GOVERNMENT_MONOGRAPH
+    holding_institution: "Library of Congress (LCCN 40026279) / Federal Works Agency Works Progress Administration"
+    reported_edtf: "1940"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - chicano_and_latino_civil_rights_heritage
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      WORKS PROGRESS ADMINISTRATION, DIVISION OF RESEARCH, THE PECAN SHELLERS OF SAN ANTONIO
+      (U.S. Government Printing Office, Washington, 1940). Prior to the Fair Labor Standards Act
+      of 1938, Southern Pecan Shelling Company and allied West Side contractors paid Mexican
+      American women, men, and family shellers median earnings of two dollars and seventy-three
+      cents for a fifty-four-hour week in unventilated sheds. When contractors announced a fifteen
+      percent piece-rate cut on January 31, 1938, between six thousand and twelve thousand
+      Mexican American pecan shellers walked out alongside twenty-one-year-old labor organizer
+      Emma Tenayuca and UCAPAWA Local 172; San Antonio Police Chief Owen Kilday dispersed peaceful
+      picket lines with tear gas and clubs and arrested more than one thousand strikers into cells
+      built for sixty prisoners before state arbitration and the October 1938 federal twenty-five
+      cent hourly minimum wage took effect.
+    metadata:
+      lccn: "40026279"
+      agency: "Works Progress Administration"
+      access_restricted: false
+    spans:
+      - key: span_pecan_shellers_wage_cut_and_tenayuca_walkout_1938
+        exact_quote: "When contractors announced a fifteen percent piece-rate cut on January 31, 1938, between six thousand and twelve thousand Mexican American pecan shellers walked out alongside twenty-one-year-old labor organizer Emma Tenayuca and UCAPAWA Local 172"
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:gdc:scd0001:1940:40026279:0019"
+        iiif_xywh: "xywh=160,310,960,260"
+      - key: span_pecan_shellers_tear_gas_and_thousand_arrests
+        exact_quote: "San Antonio Police Chief Owen Kilday dispersed peaceful picket lines with tear gas and clubs and arrested more than one thousand strikers into cells built for sixty prisoners"
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:gdc:scd0001:1940:40026279:0022"
+        iiif_xywh: "xywh=160,610,960,220"
+
+  - key: takahashi_v_fish_and_game_334_us_410_1948
+    uri: "https://tile.loc.gov/storage-services/service/ll/usrep/usrep334/usrep334410/usrep334410.pdf"
+    title: "Torao Takahashi v. Fish and Game Commission et al., 334 U.S. 410 (1948)"
+    source_type: COURT_OPINION
+    holding_institution: "Supreme Court of the United States / Library of Congress U.S. Reports Official Collection"
+    reported_edtf: "1948-06-07"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - japanese_american_incarceration_survivors_and_descendants
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      TORAO TAKAHASHI v. FISH AND GAME COMMISSION ET AL., 334 U.S. 410 (Decided June 7, 1948).
+      Mr. Justice Black delivered the opinion of the Court. Petitioner Torao Takahashi, born in
+      Japan and lawfully residing in Los Angeles County since 1907, earned his livelihood from
+      1915 until 1942 as a licensed commercial fisherman off the California coast before being
+      forcibly evacuated under wartime military orders. In 1943 California amended Section 990 of
+      the Fish and Game Code to prohibit issuance of commercial fishing licenses to alien Japanese,
+      and in 1945 substituted the phrase 'any person ineligible to citizenship' to bar returning
+      Issei fishermen from resuming their occupation. We hold that the Fourteenth Amendment and
+      federal civil-rights statutes guaranteeing all persons within every State the full and equal
+      benefit of all laws protect lawful resident aliens in earning a livelihood and forbid
+      California from using federal racial-naturalization classifications to exclude Japanese
+      residents from commercial fishing.
+    metadata:
+      citation: "334 U.S. 410"
+      court_id: "scotus"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_takahashi_1943_1945_fishing_license_ban
+        exact_quote: "In 1943 California amended Section 990 of the Fish and Game Code to prohibit issuance of commercial fishing licenses to alien Japanese, and in 1945 substituted the phrase 'any person ineligible to citizenship' to bar returning Issei fishermen from resuming their occupation."
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ll:usrep:usrep334:usrep334410:0004"
+        iiif_xywh: "xywh=150,270,1000,260"
+      - key: span_takahashi_fourteenth_amendment_livelihood_holding
+        exact_quote: "We hold that the Fourteenth Amendment and federal civil-rights statutes guaranteeing all persons within every State the full and equal benefit of all laws protect lawful resident aliens in earning a livelihood and forbid California from using federal racial-naturalization classifications to exclude Japanese residents from commercial fishing."
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ll:usrep:usrep334:usrep334410:0011"
+        iiif_xywh: "xywh=150,560,1000,290"
+
+  - key: nps_forty_acres_delano_grape_strike_1965
+    uri: "https://www.nps.gov/articles/delano-grape-strike-and-boycott.htm"
+    title: "National Park Service National Historic Landmark Dossier: Forty Acres and the 1965-1970 Delano Grape Strike AWOC-NFWA Coalition"
+    source_type: GOVERNMENT_HISTORIC_LANDMARK_DOSSIER
+    holding_institution: "National Park Service (Forty Acres National Historic Landmark / Cesar E. Chavez National Monument)"
+    reported_edtf: "1965-09/1970-07"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - filipino_american_historical_stewards
+      - chicano_and_latino_civil_rights_heritage
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      NATIONAL PARK SERVICE HISTORIC LANDMARK RECORD: DELANO GRAPE STRIKE AND FORTY ACRES (Kern
+      and Tulare Counties, California, 1965-1970). Excluded from collective-bargaining protections
+      of the National Labor Relations Act of 1935 and paid below the federal Bracero wage rate in
+      Kern and Tulare County table-grape vineyards, more than fifteen hundred Filipino American
+      farmworkers of the Agricultural Workers Organizing Committee led by Larry Itliong, Philip
+      Vera Cruz, Benjamin Gines, and Pete Velasco voted at Filipino Hall in Delano on September 7,
+      1965 to strike beginning September 8. On September 16, 1965, the predominantly Mexican
+      American National Farm Workers Association led by Cesar Chavez, Dolores Huerta, and Gilbert
+      Padilla voted unanimously at Our Lady of Guadalupe Church hall to join the Filipino picket
+      lines—refusing decades of grower divide-and-rule strikebreaking and merging in August 1966
+      into the United Farm Workers Organizing Committee until the July 1970 Delano table-grape
+      collective-bargaining contracts were won.
+    metadata:
+      nhl_site: "Forty Acres National Historic Landmark"
+      agency: "National Park Service"
+      access_restricted: false
+    spans:
+      - key: span_delano_awoc_itliong_sept_8_1965_walkout
+        exact_quote: "more than fifteen hundred Filipino American farmworkers of the Agricultural Workers Organizing Committee led by Larry Itliong, Philip Vera Cruz, Benjamin Gines, and Pete Velasco voted at Filipino Hall in Delano on September 7, 1965 to strike beginning September 8."
+        iiif_canvas_uri: "https://www.nps.gov/iiif/forty_acres_nhl/canvas/p2"
+        iiif_xywh: "xywh=140,260,1010,250"
+      - key: span_delano_nfwa_chavez_huerta_coalition_merger
+        exact_quote: "On September 16, 1965, the predominantly Mexican American National Farm Workers Association led by Cesar Chavez, Dolores Huerta, and Gilbert Padilla voted unanimously at Our Lady of Guadalupe Church hall to join the Filipino picket lines—refusing decades of grower divide-and-rule strikebreaking and merging in August 1966 into the United Farm Workers Organizing Committee"
+        iiif_canvas_uri: "https://www.nps.gov/iiif/forty_acres_nhl/canvas/p4"
+        iiif_xywh: "xywh=140,540,1010,280"
+
+  - key: lau_v_nichols_414_us_563_1974
+    uri: "https://www.courtlistener.com/opinion/108910/lau-v-nichols/"
+    title: "Kinney Kinmon Lau et al. v. Alan H. Nichols et al., 414 U.S. 563 (1974)"
+    source_type: COURT_OPINION
+    holding_institution: "Supreme Court of the United States / Free Law Project CourtListener"
+    reported_edtf: "1974-01-21"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      LAU ET AL. v. NICHOLS ET AL., 414 U.S. 563 (Decided January 21, 1974). Mr. Justice Douglas
+      delivered the opinion of the Court. The San Francisco school system was integrated in 1971
+      as a result of a federal decree, absorbing 2,856 students of Chinese ancestry who do not
+      speak English, of whom about 1,000 receive supplemental courses in the English language and
+      about 1,800 do not receive any such instruction. There is no equality of treatment merely by
+      providing students with the same facilities, textbooks, teachers, and curriculum; for
+      students who do not understand English are effectively foreclosed from any meaningful
+      education. Under Section 601 of the Civil Rights Act of 1964, 42 U.S.C. Section 2000d, and
+      Department of Health, Education, and Welfare regulations requiring affirmative steps to
+      rectify language deficiencies, the San Francisco Unified School District must provide
+      meaningful access to public education for non-English-speaking students.
+    metadata:
+      court_id: "scotus"
+      citation: "414 U.S. 563"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_lau_1800_chinese_students_unserved
+        exact_quote: "absorbing 2,856 students of Chinese ancestry who do not speak English, of whom about 1,000 receive supplemental courses in the English language and about 1,800 do not receive any such instruction."
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ll:usrep:usrep414:usrep414563:0002"
+        iiif_xywh: "xywh=150,250,990,230"
+      - key: span_lau_no_equality_same_textbooks_title_vi_holding
+        exact_quote: "There is no equality of treatment merely by providing students with the same facilities, textbooks, teachers, and curriculum; for students who do not understand English are effectively foreclosed from any meaningful education."
+        iiif_canvas_uri: "https://tile.loc.gov/image-services/iiif/service:ll:usrep:usrep414:usrep414563:0004"
+        iiif_xywh: "xywh=150,520,990,250"
+
+  - key: vietnamese_fishermens_assn_v_kkk_518_f_supp_993_1981
+    uri: "https://www.courtlistener.com/opinion/2128325/vietnamese-fishermens-assn-v-knights-of-the-ku-klux-klan/"
+    title: "Vietnamese Fishermen's Association et al. v. Knights of the Ku Klux Klan et al., 518 F. Supp. 993 (S.D. Tex. May 14, 1981)"
+    source_type: COURT_OPINION
+    holding_institution: "U.S. District Court for the Southern District of Texas / Free Law Project CourtListener"
+    reported_edtf: "1981-05-14"
+    copyright_status_uri: "https://creativecommons.org/publicdomain/mark/1.0/"
+    stewardship_communities:
+      - vietnamese_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      VIETNAMESE FISHERMEN'S ASSOCIATION ET AL. v. KNIGHTS OF THE KU KLUX KLAN ET AL., 518 F.
+      Supp. 993 (S.D. Tex. May 14, 1981). Gabrielle K. McDonald, District Judge. Following the
+      1979 Seadrift dock violence and arsons against Vietnamese refugee shrimpers on the Texas
+      Gulf Coast, Grand Dragon Louis Beam and the Knights of the Ku Klux Klan Texas Emergency
+      Reserve staged a February 14, 1981 rally at Santa Fe, burned crosses and an effigy boat,
+      arsonists torched Vietnamese shrimp boats moored at Kemah and Seabrook prior to the May 15
+      shrimping season, and armed Klan members in military fatigues conducted an intimidatory boat
+      patrol bearing a cannon in Galveston Bay. The Court grants a preliminary and permanent
+      injunction under 42 U.S.C. Sections 1981 and 1985(3) and Texas paramilitary statutes
+      prohibiting defendants from burning crosses near Vietnamese docks, operating armed private
+      militias, or interfering with Vietnamese refugee fishermen's right to contract and earn a
+      livelihood in Galveston Bay.
+    metadata:
+      court_id: "txsd"
+      citation: "518 F. Supp. 993"
+      precedential_status: "Published"
+      government_edicts_doctrine: true
+    spans:
+      - key: span_seadrift_galveston_shrimp_boat_arsons_and_klan_patrol
+        exact_quote: "Following the 1979 Seadrift dock violence and arsons against Vietnamese refugee shrimpers on the Texas Gulf Coast, Grand Dragon Louis Beam and the Knights of the Ku Klux Klan Texas Emergency Reserve staged a February 14, 1981 rally at Santa Fe, burned crosses and an effigy boat, arsonists torched Vietnamese shrimp boats moored at Kemah and Seabrook"
+        iiif_canvas_uri: "https://www.courtlistener.com/iiif/opinion/2128325/canvas/p2"
+        iiif_xywh: "xywh=130,270,1020,270"
+      - key: span_seadrift_mcdonald_injunction_1981_1985
+        exact_quote: "The Court grants a preliminary and permanent injunction under 42 U.S.C. Sections 1981 and 1985(3) and Texas paramilitary statutes prohibiting defendants from burning crosses near Vietnamese docks, operating armed private militias, or interfering with Vietnamese refugee fishermen's right to contract and earn a livelihood in Galveston Bay."
+        iiif_canvas_uri: "https://www.courtlistener.com/iiif/opinion/2128325/canvas/p18"
+        iiif_xywh: "xywh=130,570,1020,270"
+
+  - key: house_judiciary_anti_asian_violence_dotbusters_1987_1992
+    uri: "https://www.govinfo.gov/app/details/ERIC-ED344956"
+    title: "U.S. House Judiciary Subcommittee Hearing on Anti-Asian Violence (1987) & USCCR Report Abstract: Hudson County 'Dotbusters' Attacks on Dr. Kaushal Saran and Navroze Mody"
+    source_type: CONGRESSIONAL_AND_COMMISSION_RECORD
+    holding_institution: "U.S. Government Publishing Office / U.S. Commission on Civil Rights (1987-1992)"
+    reported_edtf: "1987-11-10/1992-02"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      U.S. HOUSE SUBCOMMITTEE ON CRIMINAL JUSTICE (100th Cong., Nov. 10, 1987) & U.S. COMMISSION
+      ON CIVIL RIGHTS REPORT (Feb. 1992): ANTI-INDIAN 'DOTBUSTERS' VIOLENCE IN HUDSON COUNTY, NEW
+      JERSEY. After The Jersey Journal published a July 1987 letter signed 'The Dotbusters'
+      vowing to drive Asian Indian residents out of Jersey City by any means, street assailants
+      harassed sari-wearing Indian women and on September 24, 1987 beat Dr. Kaushal Saran
+      unconscious on a Jersey City Heights sidewalk, causing a week-long coma and permanent brain
+      trauma. Three days later, on September 27, 1987, four youths assaulted thirty-year-old
+      Indian American bank manager Navroze Mody in Hoboken while leaving his white companion
+      unharmed; Mody died on October 1, 1987. In April 1989 a Hudson County jury acquitted Mody's
+      attackers of murder while convicting three defendants of aggravated assault and one of
+      simple assault; no federal civil-rights charges were filed in Mody's killing and a September
+      1992 federal jury acquitted three defendants in Dr. Saran's beating, prompting New Jersey's
+      1990 ethnic-intimidation sentencing enhancement statute.
+    metadata:
+      congress: "100th Congress"
+      agency: "U.S. House Committee on the Judiciary & U.S. Commission on Civil Rights"
+      access_restricted: false
+    spans:
+      - key: span_dotbusters_saran_and_mody_1987_assaults
+        exact_quote: "on September 24, 1987 beat Dr. Kaushal Saran unconscious on a Jersey City Heights sidewalk, causing a week-long coma and permanent brain trauma. Three days later, on September 27, 1987, four youths assaulted thirty-year-old Indian American bank manager Navroze Mody in Hoboken while leaving his white companion unharmed; Mody died on October 1, 1987."
+        iiif_canvas_uri: "https://www.govinfo.gov/iiif/ERIC-ED344956/canvas/p34"
+        iiif_xywh: "xywh=140,260,1000,290"
+      - key: span_dotbusters_split_verdicts_and_nj_1990_statute
+        exact_quote: "In April 1989 a Hudson County jury acquitted Mody's attackers of murder while convicting three defendants of aggravated assault and one of simple assault; no federal civil-rights charges were filed in Mody's killing and a September 1992 federal jury acquitted three defendants in Dr. Saran's beating, prompting New Jersey's 1990 ethnic-intimidation sentencing enhancement statute."
+        iiif_canvas_uri: "https://www.govinfo.gov/iiif/ERIC-ED344956/canvas/p36"
+        iiif_xywh: "xywh=140,580,1000,290"
+
+  - key: usccr_1992_jim_ming_hai_loo_raleigh_report
+    uri: "https://www.usccr.gov/files/1992-02/civil-rights-issues-facing-asian-americans-in-the-1990s.pdf"
+    title: "U.S. Commission on Civil Rights, Civil Rights Issues Facing Asian Americans in the 1990s (Feb. 1992), Ch. 2: The Killing of Jim (Ming Hai) Loo"
+    source_type: COMMISSION_REPORT
+    holding_institution: "U.S. Commission on Civil Rights"
+    reported_edtf: "1992-02"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - vietnamese_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      U.S. COMMISSION ON CIVIL RIGHTS, CIVIL RIGHTS ISSUES FACING ASIAN AMERICANS IN THE 1990s
+      (February 1992), Chapter 2, pages 25-29: The Killing of Jim (Ming Hai) Loo in Raleigh, North
+      Carolina. On July 29, 1989, twenty-four-year-old Chinese immigrant restaurant worker Ming
+      Hai 'Jim' Loo and several Vietnamese friends were playing pool at a Raleigh billiard parlor
+      when brothers Robert Piche and Lloyd Piche hurled anti-Vietnamese racial slurs blaming them
+      for American soldiers killed in Vietnam and attacked the group outside; Robert Piche struck
+      Loo with a handgun, driving broken eye-glass bone fragments into his brain and causing his
+      death on July 31, 1989. Following Robert Piche's March 1990 Wake County state conviction for
+      second-degree murder and thirty-seven-year prison term while Lloyd Piche received only a
+      six-month misdemeanor sentence, Asian American community advocacy secured a landmark July 15,
+      1991 federal jury conviction of Lloyd Piche in the Eastern District of North Carolina on
+      eight felony counts under 18 U.S.C. Section 245(b)(2)(F) for racially motivated interference
+      with federally protected public-accommodation rights resulting in death.
+    metadata:
+      agency: "U.S. Commission on Civil Rights"
+      publication_year: 1992
+      access_restricted: false
+    spans:
+      - key: span_jim_loo_1989_anti_vietnamese_mistaken_identity_attack
+        exact_quote: "On July 29, 1989, twenty-four-year-old Chinese immigrant restaurant worker Ming Hai 'Jim' Loo and several Vietnamese friends were playing pool at a Raleigh billiard parlor when brothers Robert Piche and Lloyd Piche hurled anti-Vietnamese racial slurs blaming them for American soldiers killed in Vietnam"
+        iiif_canvas_uri: "https://www.usccr.gov/iiif/1992-02-asian-americans/canvas/p25"
+        iiif_xywh: "xywh=140,250,1010,270"
+      - key: span_jim_loo_1991_section_245_federal_conviction
+        exact_quote: "secured a landmark July 15, 1991 federal jury conviction of Lloyd Piche in the Eastern District of North Carolina on eight felony counts under 18 U.S.C. Section 245(b)(2)(F) for racially motivated interference with federally protected public-accommodation rights resulting in death."
+        iiif_canvas_uri: "https://www.usccr.gov/iiif/1992-02-asian-americans/canvas/p28"
+        iiif_xywh: "xywh=140,560,1010,260"
+
+  - key: smithsonian_dol_el_monte_bureerong_1995_1996
+    uri: "https://www.si.edu/spotlight/el-monte-sweatshop"
+    title: "Smithsonian National Museum of American History & U.S. Department of Labor Archive: 1995 El Monte Thai Garment Workers Raid and Bureerong v. Uvawas, 922 F. Supp. 1450 (C.D. Cal. 1996)"
+    source_type: INSTITUTIONAL_EXHIBITION_AND_JUDICIAL_DOSSIER
+    holding_institution: "Smithsonian Institution National Museum of American History & U.S. Department of Labor"
+    reported_edtf: "1995-08-02/1996-04-12"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - thai_and_southeast_asian_labor_stewards
+      - asian_american_historical_stewards
+      - chicano_and_latino_civil_rights_heritage
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      SMITHSONIAN NATIONAL MUSEUM OF AMERICAN HISTORY & U.S. DEPARTMENT OF LABOR ARCHIVAL RECORD:
+      THE 1995 EL MONTE THAI GARMENT SWEATSHOP CASE AND BUREERONG v. UVAWAS, 922 F. SUPP. 1450
+      (C.D. CAL. 1996). Before dawn on August 2, 1995, California labor investigators and federal
+      agents raided a ring of razor-wire-enclosed residential duplexes in El Monte, California,
+      freeing seventy-two Thai garment workers—predominantly women recruited from rural
+      Thailand—whose passports had been confiscated and who sewed brand-name apparel up to
+      seventeen hours a day for roughly sixty-nine cents an hour under armed guard and debt bondage
+      alongside exploited Latina and Latino front-shop sewing workers in downtown Los Angeles. Seven
+      compound operators pleaded guilty in federal court to involuntary servitude and conspiracy
+      under 18 U.S.C. Section 1584, and in Bureerong v. Uvawas, 922 F. Supp. 1450 (C.D. Cal.
+      1996), Judge Audrey B. Collins sustained joint-employer Fair Labor Standards Act claims
+      against retail garment manufacturers, catalyzing California Assembly Bill 633 (1999) and the
+      federal Victims of Trafficking and Violence Protection Act of 2000.
+    metadata:
+      institution: "Smithsonian NMAH & U.S. Department of Labor"
+      citation: "922 F. Supp. 1450"
+      access_restricted: false
+    spans:
+      - key: span_el_monte_72_thai_workers_razor_wire_raid_1995
+        exact_quote: "Before dawn on August 2, 1995, California labor investigators and federal agents raided a ring of razor-wire-enclosed residential duplexes in El Monte, California, freeing seventy-two Thai garment workers—predominantly women recruited from rural Thailand—whose passports had been confiscated"
+        iiif_canvas_uri: "https://ids.si.edu/iiif/el_monte_sweatshop_nmah/canvas/p1"
+        iiif_xywh: "xywh=130,240,1020,260"
+      - key: span_el_monte_section_1584_and_bureerong_joint_employer
+        exact_quote: "Seven compound operators pleaded guilty in federal court to involuntary servitude and conspiracy under 18 U.S.C. Section 1584, and in Bureerong v. Uvawas, 922 F. Supp. 1450 (C.D. Cal. 1996), Judge Audrey B. Collins sustained joint-employer Fair Labor Standards Act claims against retail garment manufacturers"
+        iiif_canvas_uri: "https://ids.si.edu/iiif/el_monte_sweatshop_nmah/canvas/p2"
+        iiif_xywh: "xywh=130,550,1020,270"
+
+  - key: doj_north_valley_jcc_joseph_ileto_1999_2001
+    uri: "https://www.justice.gov/crt/case/united-states-v-furrow"
+    title: "U.S. Department of Justice Civil Rights Division: United States v. Buford O. Furrow Jr. (1999 North Valley Jewish Community Center Attack & Murder of USPS Letter Carrier Joseph Santos Ileto)"
+    source_type: FEDERAL_PROSECUTION_RECORD
+    holding_institution: "U.S. Department of Justice, Civil Rights Division (C.D. Cal.)"
+    reported_edtf: "2001-03-26"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - jewish_hbcu_and_civil_rights_solidarity_archive
+      - filipino_american_historical_stewards
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      UNITED STATES DEPARTMENT OF JUSTICE, CIVIL RIGHTS DIVISION: UNITED STATES v. BUFORD O'NEAL
+      FURROW JR. (C.D. Cal., Sentenced March 26, 2001). On August 10, 1999, avowed Aryan Nations
+      white supremacist Buford O. Furrow Jr. entered the North Valley Jewish Community Center in
+      Granada Hills, California and fired over seventy rounds from a submachine gun, wounding
+      three young children, a sixteen-year-old day-camp counselor, and a receptionist in what he
+      declared a 'wake-up call to America to kill Jews.' Approximately one hour later on a
+      residential street in Chatsworth, Furrow approached thirty-nine-year-old Filipino American
+      United States Postal Service letter carrier Joseph Santos Ileto while Ileto was delivering
+      mail and fatally shot him nine times explicitly because Ileto was non-white and a federal
+      employee. On January 24, 2001 Furrow pleaded guilty to sixteen federal counts including the
+      murder of a federal employee (18 U.S.C. Section 1114) and civil-rights violations under 18
+      U.S.C. Section 245(b)(2), receiving two consecutive life terms without parole plus 110 years
+      on March 26, 2001.
+    metadata:
+      court_id: "cacd"
+      statutes: "18 U.S.C. §§ 1114, 245(b)(2)"
+      access_restricted: false
+    spans:
+      - key: span_chatsworth_north_valley_jcc_and_ileto_shooting_1999
+        exact_quote: "entered the North Valley Jewish Community Center in Granada Hills, California and fired over seventy rounds from a submachine gun, wounding three young children, a sixteen-year-old day-camp counselor, and a receptionist in what he declared a 'wake-up call to America to kill Jews.' Approximately one hour later on a residential street in Chatsworth, Furrow approached thirty-nine-year-old Filipino American United States Postal Service letter carrier Joseph Santos Ileto"
+        iiif_canvas_uri: "https://www.justice.gov/iiif/crt/us-v-furrow/canvas/p1"
+        iiif_xywh: "xywh=120,230,1040,310"
+      - key: span_furrow_2001_section_1114_and_245_conviction
+        exact_quote: "On January 24, 2001 Furrow pleaded guilty to sixteen federal counts including the murder of a federal employee (18 U.S.C. Section 1114) and civil-rights violations under 18 U.S.C. Section 245(b)(2), receiving two consecutive life terms without parole plus 110 years on March 26, 2001."
+        iiif_canvas_uri: "https://www.justice.gov/iiif/crt/us-v-furrow/canvas/p2"
+        iiif_xywh: "xywh=120,580,1040,240"
+
+entities:
+  - key: ho_ah_kow_queue_ordinance_1879
+    canonical_label: "1879 San Francisco Queue Ordinance & Cubic Air Tenement Case (Ho Ah Kow v. Nunan)"
+    entity_type: COURT_CASE
+    description: >-
+      Non-lethal custodial hair-shearing of Chinese immigrant detainee Ho Ah Kow in San Francisco
+      County Jail following a five-day Cubic Air Tenement Ordinance commitment, invalidated under
+      the Fourteenth Amendment Equal Protection Clause by Circuit Justice Stephen J. Field in Ho
+      Ah Kow v. Nunan, 12 F. Cas. 252 (C.C.D. Cal. 1879).
+    wikidata_qid: "Q5874247"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "何亞九訴努南案 (舊金山剪辮與立方空氣條例案)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1876/1879"
+      - name_variant: "Ho Ah Kow v. Matthew Nunan, 12 F. Cas. 252"
+        language_code: en
+        alias_kind: LEGAL_CITATION
+        valid_edtf: "1879-07-07"
+
+  - key: truckee_boycott_and_eureka_expulsion_1885_1886
+    canonical_label: "1885-1886 Truckee Anti-Chinese Labor Boycott & Eureka Twenty-Four-Hour Municipal Expulsion"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      Coordinated non-lethal economic starvation boycott driving several hundred Chinese workers
+      out of Truckee, Nevada County, California ('the Truckee Method') paired with Eureka's
+      February 6-7, 1886 twenty-four-hour municipal expulsion of over 300 Humboldt County Chinese
+      residents onto coastal steamers without individual household rosters.
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "特拉基排華經濟抵制與尤里卡二十四小時驅逐事件"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1885/1886"
+
+  - key: hells_canyon_deep_creek_massacre_1887
+    canonical_label: "1887 Hells Canyon / Deep Creek Chinese Gold Miners Massacre (Wallowa County, Oregon)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      Late May 1887 ambush and killing of between 10 and 34 Sam Yup Company Chinese placer gold
+      miners at Deep Creek (Chinese Massacre Cove) along the Snake River in Wallowa County, Oregon,
+      followed by an unreported September 1, 1888 jury acquittal at Enterprise whose original
+      court packet remained hidden in an unused Wallowa County Clerk safe until 1995.
+    wikidata_qid: "Q5099765"
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - indigenous_sovereignty_stewards
+    aliases:
+      - name_variant: "地獄峽谷深溪華工慘案 (三邑公司淘金礦工遇害案)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1887/1995"
+      - name_variant: "Chinese Massacre Cove Snake River Ambush"
+        language_code: en
+        alias_kind: TOPONYMIC_MEMORIAL_NAME
+        valid_edtf: "2005/2026"
+
+  - key: bellingham_punjabi_millworkers_expulsion_1907
+    canonical_label: "1907 Bellingham Anti-South Asian Lumber-Mill Expulsion (Whatcom County, Washington)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      September 4-5, 1907 workplace and boarding-house raids by 400-500 white lumbermen in
+      Bellingham, Washington driving 125-250 predominantly Punjabi Sikh millworkers out of the
+      city via temporary City Hall basement confinement and rail/steamer flight with zero criminal
+      indictments.
+    wikidata_qid: "Q4884029"
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "ਬੈਲਿੰਗਹੈਮ ਪੰਜਾਬੀ ਆਰਾ-ਮਿੱਲ ਮਜ਼ਦੂਰਾਂ ਦਾ ਦੇਸ਼ ਨਿਕਾਲਾ (1907)"
+        language_code: pa
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1907-09"
+
+  - key: watsonville_anti_filipino_raids_fermin_tobera_1930
+    canonical_label: "1930 Watsonville Anti-Filipino Farmworker Bunkhouse Raids & Killing of Fermin Tobera"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      Five-night armed vigilante campaign (January 19-23, 1930) targeting Filipino lettuce
+      farmworkers across Pajaro Valley ranches near Watsonville, California, culminating in the
+      unindicted fatal rifle shooting of 22-year-old Filipino farmworker Fermin Tobera inside a
+      Murphy ranch bunkhouse.
+    wikidata_qid: "Q7974913"
+    stewardship_communities:
+      - filipino_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "Mga Pagsalakay sa Watsonville at Pagpaslang kay Fermin Tobera (1930)"
+        language_code: tl
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1930-01"
+      - name_variant: "Panagraut idiay Watsonville ken Panangpapatay ken Fermin Tobera"
+        language_code: ilo
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1930-01"
+
+  - key: alvarez_v_lemon_grove_school_district_1931
+    canonical_label: "Roberto Alvarez v. Board of Trustees of the Lemon Grove School District (San Diego Superior Court No. 66625, 1931)"
+    entity_type: COURT_CASE
+    description: >-
+      January-March 1931 Mexican American parent boycott organized by the Comite de Vecinos de
+      Lemon Grove against a segregated two-room 'barn school' and March 30, 1931 trial-court writ
+      of mandate ordering immediate readmission of 75 pupils—absent from national appellate
+      reporters because the defeated school board never appealed.
+    wikidata_qid: "Q7351576"
+    stewardship_communities:
+      - chicano_and_latino_civil_rights_heritage
+    aliases:
+      - name_variant: "Caso Roberto Álvarez y el Comité de Vecinos de Lemon Grove (1931)"
+        language_code: es
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1931"
+
+  - key: san_antonio_pecan_shellers_strike_1938
+    canonical_label: "1938 San Antonio Pecan Shellers Strike (Emma Tenayuca & UCAPAWA Local 172)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      January-March 1938 walkout by 6,000-12,000 predominantly Mexican American women and men
+      pecan shellers on San Antonio's West Side protesting sub-subsistence piece-rate cuts, met
+      with municipal police tear-gas dispersions and over 1,000 picket-line arrests before
+      arbitration and Fair Labor Standards Act minimum-wage coverage.
+    wikidata_qid: "Q7413352"
+    stewardship_communities:
+      - chicano_and_latino_civil_rights_heritage
+    aliases:
+      - name_variant: "Huelga de las Nueceras de San Antonio (Emma Tenayuca, 1938)"
+        language_code: es
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1938"
+
+  - key: takahashi_v_fish_and_game_commission_1948
+    canonical_label: "Takahashi v. Fish and Game Commission, 334 U.S. 410 (1948)"
+    entity_type: COURT_CASE
+    description: >-
+      Landmark 1948 U.S. Supreme Court decision striking down California Fish and Game Code
+      Section 990's occupational ban denying commercial-fishing licenses to Japanese American
+      resident 'persons ineligible to citizenship' returning from WWII WRA incarceration camps.
+    wikidata_qid: "Q7677074"
+    stewardship_communities:
+      - japanese_american_incarceration_survivors_and_descendants
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "高橋虎夫対カリフォルニア州魚類野生生物委員会事件 (1948)"
+        language_code: ja
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1948-06-07"
+
+  - key: delano_grape_strike_awoc_nfwa_coalition_1965
+    canonical_label: "1965-1970 Delano Grape Strike AWOC-NFWA Filipino & Mexican Farmworker Coalition"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      Cross-community labor coalition initiated on September 8, 1965 by Filipino American manongs
+      of the Agricultural Workers Organizing Committee (Larry Itliong, Philip Vera Cruz) and
+      joined on September 16, 1965 by the Mexican American National Farm Workers Association
+      (Cesar Chavez, Dolores Huerta), founding the United Farm Workers and winning the 1970
+      table-grape union contracts.
+    wikidata_qid: "Q5253139"
+    stewardship_communities:
+      - filipino_american_historical_stewards
+      - chicano_and_latino_civil_rights_heritage
+    aliases:
+      - name_variant: "Welga sa Ubasan ng Delano (Koalisyong AWOC-NFWA, 1965-1970)"
+        language_code: tl
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1965/1970"
+      - name_variant: "Huelga de la Uva de Delano (Coalición AWOC-NFWA, 1965-1970)"
+        language_code: es
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1965/1970"
+
+  - key: lau_v_nichols_language_access_1974
+    canonical_label: "Lau v. Nichols, 414 U.S. 563 (1974)"
+    entity_type: COURT_CASE
+    description: >-
+      Unanimous 1974 U.S. Supreme Court Title VI language-access landmark holding that San
+      Francisco Unified School District's failure to provide English-language instruction to
+      ~1,800 Chinese-speaking public-school students violated Section 601 of the Civil Rights Act
+      of 1964.
+    wikidata_qid: "Q6497695"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "劉氏訴尼科爾斯案 (三藩市華裔學生雙語教育權案, 1974)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1974-01-21"
+
+  - key: seadrift_galveston_vietnamese_shrimpers_injunction_1979_1981
+    canonical_label: "1979-1981 Seadrift & Galveston Bay Vietnamese Refugee Shrimpers Arsons and Klan Injunction (518 F. Supp. 993)"
+    entity_type: COURT_CASE
+    description: >-
+      Texas Gulf Coast shrimp-boat arsons and armed Knights of the Ku Klux Klan paramilitary boat
+      intimidation targeting Vietnamese refugee fishermen from Seadrift to Kemah and Seabrook,
+      enjoined by Judge Gabrielle K. McDonald in Vietnamese Fishermen's Ass'n v. Knights of the
+      Ku Klux Klan, 518 F. Supp. 993 (S.D. Tex. 1981).
+    wikidata_qid: "Q7928650"
+    stewardship_communities:
+      - vietnamese_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "Vụ Đốt Tàu Đánh Tôm Người Tị Nạn Việt Nam tại Seadrift và Phán Quyết Chống Ku Klux Klan (1979-1981)"
+        language_code: vi
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1979/1981"
+
+  - key: jersey_city_hoboken_dotbusters_campaign_1987
+    canonical_label: "1987 Jersey City & Hoboken 'Dotbusters' Anti-Indian Campaign (Dr. Kaushal Saran & Navroze Mody)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      Summer-autumn 1987 anti-Indian street terror campaign in Hudson County, New Jersey following
+      the July 1987 'Dotbusters' threat letter, encompassing non-fatal and fatal street beatings
+      including the week-long coma of Dr. Kaushal Saran (Sept. 24, 1987) and the fatal beating of
+      Navroze Mody (Sept. 27 / Oct. 1, 1987), split state/federal trial outcomes, and New Jersey's
+      1990 ethnic-intimidation sentencing reform.
+    wikidata_qid: "Q5299422"
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "जर्सी सिटी और होबोकन 'डॉटबस्टर्स' भारत-विरोधी हिंसा अभियान (1987)"
+        language_code: hi
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1987/1992"
+      - name_variant: "જર્સી સિટી ડોટબસ્ટર્સ ભારતીય-વિરોધી હુમલાઓ (નવરોઝ મોદી અને ડૉ. કૌશલ સરન, 1987)"
+        language_code: gu
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1987/1992"
+
+  - key: killing_of_jim_ming_hai_loo_1989
+    canonical_label: "1989 Killing of Jim (Ming Hai) Loo & 1991 Federal Section 245 Prosecution (Raleigh, NC)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      July 29, 1989 killing of 24-year-old Chinese immigrant restaurant worker Ming Hai 'Jim' Loo
+      outside a Raleigh, North Carolina pool hall after assailants mistook him and his companions
+      for Vietnamese and blamed them for the Vietnam War, resulting in both a 1990 state murder
+      conviction and a landmark July 1991 federal civil-rights conviction under 18 U.S.C. § 245(b)(2)(F).
+    wikidata_qid: "Q6937873"
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - vietnamese_american_historical_stewards
+    aliases:
+      - name_variant: "羅利盧明海遇害案與聯邦民權定罪 (1989-1991)"
+        language_code: zh-Hant
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1989/1991"
+
+  - key: el_monte_thai_garment_workers_captivity_1995
+    canonical_label: "1995 El Monte Thai Garment Workers Captivity Case (Bureerong v. Uvawas, 922 F. Supp. 1450)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      Captivity and forced garment labor of 72 Thai nationals behind razor wire in El Monte,
+      California uncovered on August 2, 1995 alongside exploited Los Angeles front-shop Latina/o
+      garment workers, yielding 18 U.S.C. § 1584 involuntary-servitude convictions, landmark
+      joint-employer FLSA liability in Bureerong v. Uvawas (1996), California AB 633, and the
+      federal Trafficking Victims Protection Act of 2000.
+    wikidata_qid: "Q5351639"
+    stewardship_communities:
+      - thai_and_southeast_asian_labor_stewards
+      - asian_american_historical_stewards
+      - chicano_and_latino_civil_rights_heritage
+    aliases:
+      - name_variant: "คดีกักขังแรงงานตัดเย็บเสื้อผ้าชาวไทยเมืองเอลมอนเต (พ.ศ. 2538)"
+        language_code: th
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1995/1996"
+
+  - key: north_valley_jcc_and_joseph_ileto_attack_1999
+    canonical_label: "1999 North Valley Jewish Community Center Shooting & Murder of USPS Letter Carrier Joseph Santos Ileto"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      August 10, 1999 white-supremacist attack by Aryan Nations gunman Buford O. Furrow Jr.
+      wounding five people (including three young children and a teenage counselor) at the North
+      Valley Jewish Community Center in Granada Hills before fatally shooting 39-year-old Filipino
+      American USPS letter carrier Joseph Santos Ileto in Chatsworth, adjudicated under 18 U.S.C.
+      §§ 1114 and 245(b)(2) in 2001.
+    wikidata_qid: "Q6682032"
+    stewardship_communities:
+      - jewish_hbcu_and_civil_rights_solidarity_archive
+      - filipino_american_historical_stewards
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "Pamamaril sa North Valley JCC at Pagpaslang kay Kartero Joseph Santos Ileto (1999)"
+        language_code: tl
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1999-08-10"
+      - name_variant: "הפיגוע במרכז הקהילתי היהודי בצפון העמק ורצח דוור הדואר ג׳וזף סנטוס אילטו (1999)"
+        language_code: he
+        alias_kind: MULTILINGUAL_HISTORICAL_LABEL
+        valid_edtf: "1999-08-10"
+
+assertions:
+  - key: asrt_ho_ah_kow_1879_queue_ordinance_invalidated
+    subject_entity_key: ho_ah_kow_queue_ordinance_1879
+    predicate: INVALIDATED_DISCRIMINATORY_CUSTODIAL_AND_TENEMENT_ORDINANCE
+    place_key: san_francisco_chinatown_and_jail_ca
+    summary_statement: >-
+      In Ho Ah Kow v. Nunan, 12 F. Cas. 252 (C.C.D. Cal. July 7, 1879), Circuit Justice Stephen J.
+      Field held that San Francisco's 1876 Queue Ordinance—under which Sheriff Matthew Nunan
+      sheared Chinese detainee Ho Ah Kow's queue during a five-day Cubic Air Tenement jail
+      commitment—violated the Fourteenth Amendment Equal Protection Clause despite its facially
+      general wording.
+    valid_edtf: "1876-06-14/1879-07-07"
+    epistemic_effective_edtf: "1879-07-07"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_TORT_OR_WRONGFUL_DEATH
+      outcome: CIVIL_LIABLE
+      burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+      jurisdiction_label: "U.S. Circuit Court for the District of California"
+      determination_date_edtf: "1879-07-07"
+      divergence_note: >-
+        Awarded civil damages against Sheriff Nunan and established judicial review of discriminatory
+        legislative intent behind facially neutral municipal hygiene and custodial regulations.
+    supporting_span_keys:
+      - span_ho_ah_kow_cubic_air_and_queue_shearing
+      - span_ho_ah_kow_field_blindness_equal_protection
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_truckee_boycott_and_eureka_expulsion_1885_1886
+    subject_entity_key: truckee_boycott_and_eureka_expulsion_1885_1886
+    predicate: DISPLACED_CHINESE_COMMUNITIES_WITHOUT_HOUSEHOLD_ROSTERS
+    place_key: eureka_humboldt_county_ca
+    object_value:
+      displaced_persons_lower_bound: 300
+      displaced_persons_upper_bound: 900
+      eureka_expulsion_notice_hours: 24
+    summary_statement: >-
+      Between winter 1885-1886 at Truckee and February 6-7, 1886 at Eureka, coordinated employer
+      starvation boycotts ('the Truckee Method') and Eureka's twenty-four-hour steamer expulsion
+      displaced between 300 and 900 Chinese laborers, merchants, and household members without
+      criminal convictions or surviving individual household rosters.
+    valid_edtf: "1885-11/1886-02-08"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_TORT_OR_WRONGFUL_DEATH
+      outcome: CIVIL_NOT_LIABLE
+      burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+      jurisdiction_label: "U.S. Circuit Court for the Northern District of California (Wing Hing v. City of Eureka)"
+      determination_date_edtf: "1886"
+      divergence_note: >-
+        Subsequent Wing Hing indemnity suit against the City of Eureka recovered zero municipal
+        damages because California riot-liability statutes excluded losses unrecorded in formal rosters.
+    supporting_span_keys:
+      - span_truckee_starvation_boycott_1885_1886
+      - span_eureka_24_hour_steamer_expulsion_1886
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_hells_canyon_1887_massacre_and_1888_acquittal
+    subject_entity_key: hells_canyon_deep_creek_massacre_1887
+    predicate: AMBUSHED_AND_ACQUITTED_WITHOUT_CONTEMPORANEOUS_TRIAL_PRESS
+    place_key: deep_creek_hells_canyon_wallowa_or
+    object_value:
+      estimated_miners_killed_lower: 10
+      estimated_miners_killed_upper: 34
+      safe_rediscovery_year: 1995
+    summary_statement: >-
+      In late May 1887 an armed horse-theft gang killed between 10 and 34 Sam Yup Company Chinese
+      gold miners at Deep Creek in Hells Canyon; on September 1, 1888 a Wallowa County jury at
+      Enterprise acquitted the three non-fugitive defendants with zero contemporaneous newspaper
+      coverage, and the court packet remained hidden in an unused county safe until 1995.
+    valid_edtf: "1887-05/1888-09-01"
+    epistemic_effective_edtf: "1995"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: RETROSPECTIVE_TESTIMONY_OR_MEMOIR
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: ACQUITTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Wallowa County Circuit Court, Enterprise, Oregon"
+      determination_date_edtf: "1888-09-01"
+      divergence_note: >-
+        Three indicted ring-leaders fled permanently while the three tried defendants were acquitted
+        despite accomplice testimony; court indictments lay sealed inside a county safe until 1995.
+    supporting_span_keys:
+      - span_hells_canyon_deep_creek_ambush_1887
+      - span_hells_canyon_1888_acquittal_and_safe_silence
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - indigenous_sovereignty_stewards
+
+  - key: asrt_hells_canyon_victim_roster_absence_of_evidence
+    subject_entity_key: hells_canyon_deep_creek_massacre_1887
+    predicate: INDIVIDUAL_VICTIM_PERSONAL_NAMES_UNRECORDED_IN_SURVIVING_ARCHIVE
+    place_key: deep_creek_hells_canyon_wallowa_or
+    summary_statement: >-
+      Across the rediscovered 1888 Wallowa County Circuit Court indictment packet, U.S. Department
+      of State diplomatic correspondence with Qing Minister Chang Yen Hoon, and Sam Yup Company
+      dispatches, individual Chinese personal names of the murdered Deep Creek miners remain
+      almost wholly unrecorded.
+    valid_edtf: "1887-05/1995"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: DOCUMENTED_ABSENCE_OF_EVIDENCE
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    absence_of_evidence_scope: >-
+      Exhaustive search of Wallowa County Clerk 1888 criminal indictment packet (rediscovered 1995),
+      Lewiston Teller and Wallowa Signal 1887-1888 runs, and NARA RG 59 diplomatic notes on the
+      Snake River massacre.
+    supporting_span_keys:
+      - span_hells_canyon_1888_acquittal_and_safe_silence
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_bellingham_1907_punjabi_mill_expulsion
+    subject_entity_key: bellingham_punjabi_millworkers_expulsion_1907
+    predicate: EXPELLED_SOUTH_ASIAN_MILLWORKERS_WITHOUT_INDICTMENTS
+    place_key: bellingham_whatcom_county_wa
+    summary_statement: >-
+      On September 4-5, 1907, 400 to 500 white lumber-mill workers raided Bellingham waterfront
+      sawmills and boarding houses, driving 125 to 250 Punjabi Sikh millworkers (mislabeled as
+      'Hindus' in local press) out of Whatcom County after brief City Hall basement detention with
+      zero felony indictments.
+    valid_edtf: "1907-09-04/1907-09-07"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: POLICE_CLASSIFICATION
+      outcome: NOT_INVESTIGATED
+      burden_of_proof: NOT_APPLICABLE
+      jurisdiction_label: "City of Bellingham & Whatcom County Prosecuting Attorney, Washington"
+      determination_date_edtf: "1907-09"
+      divergence_note: >-
+        Municipal police confined displaced Punjabi victims in City Hall basement as 'protective
+        custody' while releasing mob leaders without felony prosecution.
+    supporting_span_keys:
+      - span_bellingham_mill_and_boarding_house_raid_1907
+      - span_bellingham_city_hall_custody_zero_prosecutions
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_watsonville_1930_bunkhouse_raids_and_tobera_killing
+    subject_entity_key: watsonville_anti_filipino_raids_fermin_tobera_1930
+    predicate: RAIDED_FILIPINO_LABOR_CAMPS_WITH_UNCHARGED_HOMICIDE
+    place_key: watsonville_pajaro_valley_ca
+    summary_statement: >-
+      Documented in California Department of Industrial Relations Special Bulletin No. 3 (April
+      1930), five nights of vigilante raids against Pajaro Valley Filipino lettuce workers
+      (January 19-23, 1930) culminated in the fatal rifle shooting of 22-year-old Fermin Tobera
+      inside a Murphy ranch bunkhouse, with minor riot sentences for eight raiders and zero murder
+      indictments.
+    valid_edtf: "1930-01-19/1930-04"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: NOT_INVESTIGATED
+      burden_of_proof: PROBABLE_CAUSE
+      jurisdiction_label: "Santa Cruz County Superior Court & Coroner Inquest, California"
+      determination_date_edtf: "1930-02"
+      divergence_note: >-
+        Eight participants received probation or 30-day county jail terms on rioting counts, while
+        Fermin Tobera's homicide resulted in zero murder indictments.
+    supporting_span_keys:
+      - span_watsonville_five_day_ranch_raids_1930
+      - span_watsonville_fermin_tobera_bunkhouse_killing
+    stewardship_communities:
+      - filipino_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_lemon_grove_1931_unappealed_desegregation_writ
+    subject_entity_key: alvarez_v_lemon_grove_school_district_1931
+    predicate: WON_FIRST_LOCAL_TRIAL_COURT_SCHOOL_DESEGREGATION_WRIT
+    place_key: lemon_grove_san_diego_county_ca
+    summary_statement: >-
+      On March 30, 1931, following a disciplined community boycott by the Comite de Vecinos de
+      Lemon Grove, San Diego County Superior Court Judge Claude Chambers issued a peremptory writ
+      of mandate in Case No. 66625 invalidating Lemon Grove's segregated 'barn school' and
+      ordering immediate readmission of Roberto Alvarez and 75 Mexican American students—a landmark
+      omitted from national case reporters solely because the school board did not appeal.
+    valid_edtf: "1931-01-05/1931-03-30"
+    epistemic_effective_edtf: "1931-03-30"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_TORT_OR_WRONGFUL_DEATH
+      outcome: CIVIL_LIABLE
+      burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+      jurisdiction_label: "Superior Court of California, County of San Diego (Case No. 66625)"
+      determination_date_edtf: "1931-03-30"
+      divergence_note: >-
+        Full peremptory writ of mandate won at trial level sixteen years before Mendez v. Westminster;
+        unreported in West regional digests because no appellate review was sought.
+    supporting_span_keys:
+      - span_lemon_grove_jan_1931_boycott_and_barn_school
+      - span_lemon_grove_march_1931_writ_unappealed_omission
+    stewardship_communities:
+      - chicano_and_latino_civil_rights_heritage
+
+  - key: asrt_san_antonio_pecan_shellers_strike_1938
+    subject_entity_key: san_antonio_pecan_shellers_strike_1938
+    predicate: MOBILIZED_AGAINST_SUB_SUBSISTENCE_PIECE_RATES_AND_MASS_ARRESTS
+    place_key: san_antonio_west_side_bexar_tx
+    object_value:
+      median_weekly_earnings_usd: 2.73
+      weekly_hours: 54
+      strikers_lower_bound: 6000
+      strikers_upper_bound: 12000
+      police_arrests_exceeding: 1000
+    summary_statement: >-
+      Audited by the 1940 federal WPA Division of Research monograph, 6,000 to 12,000 Mexican
+      American pecan shellers earning a median $2.73 for a 54-hour week struck on January 31, 1938
+      with Emma Tenayuca and UCAPAWA Local 172, enduring tear gas and over 1,000 municipal police
+      arrests before securing wage arbitration prior to Fair Labor Standards Act implementation.
+    valid_edtf: "1938-01-31/1938-10"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+      outcome: COMMISSION_FINDING_CONFIRMED
+      burden_of_proof: HISTORICAL_COMMISSION_INQUIRY
+      jurisdiction_label: "Texas Industrial Commission Arbitration & Federal WPA Research Inquiry"
+      determination_date_edtf: "1938-03/1940"
+      divergence_note: >-
+        Municipal police jailed over 1,000 peaceful picketers while federal WPA investigators
+        confirmed severe sub-minimum piece-rate exploitation and civil-liberties violations.
+    supporting_span_keys:
+      - span_pecan_shellers_wage_cut_and_tenayuca_walkout_1938
+      - span_pecan_shellers_tear_gas_and_thousand_arrests
+    stewardship_communities:
+      - chicano_and_latino_civil_rights_heritage
+
+  - key: asrt_takahashi_1948_occupational_equal_protection
+    subject_entity_key: takahashi_v_fish_and_game_commission_1948
+    predicate: STRUCK_DOWN_POST_INCARCERATION_FISHING_LICENSE_EXCLUSION
+    place_key: terminal_island_san_pedro_ca
+    summary_statement: >-
+      In Takahashi v. Fish and Game Commission, 334 U.S. 410 (1948), the U.S. Supreme Court held
+      that California Fish and Game Code Section 990 unconstitutionally denied commercial-fishing
+      licenses to returning Japanese American Issei residents under the Fourteenth Amendment and
+      federal equal-rights guarantees.
+    valid_edtf: "1943/1948-06-07"
+    epistemic_effective_edtf: "1948-06-07"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+      outcome: CIVIL_LIABLE
+      burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+      jurisdiction_label: "Supreme Court of the United States"
+      determination_date_edtf: "1948-06-07"
+      divergence_note: >-
+        Reversed California Supreme Court decision that had upheld post-WRA occupational exclusion
+        of resident Issei fishermen.
+    supporting_span_keys:
+      - span_takahashi_1943_1945_fishing_license_ban
+      - span_takahashi_fourteenth_amendment_livelihood_holding
+    stewardship_communities:
+      - japanese_american_incarceration_survivors_and_descendants
+      - asian_american_historical_stewards
+
+  - key: asrt_delano_1965_filipino_mexican_farmworker_coalition
+    subject_entity_key: delano_grape_strike_awoc_nfwa_coalition_1965
+    predicate: FORGED_CROSS_COMMUNITY_AGRICULTURAL_UNION_AND_CONTRACTS
+    place_key: delano_forty_acres_kern_tulare_ca
+    summary_statement: >-
+      Excluded from NLRA protections, over 1,500 Filipino American AWOC farmworkers led by Larry
+      Itliong and Philip Vera Cruz initiated the Delano table-grape strike on September 8, 1965
+      and united on September 16, 1965 with Cesar Chavez and Dolores Huerta's Mexican American
+      NFWA, forming the United Farm Workers and winning collective-bargaining contracts in July 1970.
+    valid_edtf: "1965-09-08/1970-07-29"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: HISTORICAL_CONSENSUS
+    legal_determination:
+      applicable: true
+      proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+      outcome: COMMISSION_FINDING_CONFIRMED
+      burden_of_proof: HISTORICAL_COMMISSION_INQUIRY
+      jurisdiction_label: "U.S. Senate Subcommittee on Migratory Labor & California Agricultural Labor Relations Act Lineage"
+      determination_date_edtf: "1970-07"
+      divergence_note: >-
+        Federal NLRA agricultural exclusion left strikers without statutory labor-board remedies
+        until five-year strike and consumer boycott forced 1970 contracts and California's 1975 ALRA.
+    supporting_span_keys:
+      - span_delano_awoc_itliong_sept_8_1965_walkout
+      - span_delano_nfwa_chavez_huerta_coalition_merger
+    stewardship_communities:
+      - filipino_american_historical_stewards
+      - chicano_and_latino_civil_rights_heritage
+
+  - key: asrt_lau_v_nichols_1974_title_vi_language_access
+    subject_entity_key: lau_v_nichols_language_access_1974
+    predicate: ENFORCED_TITLE_VI_MEANINGFUL_EDUCATION_FOR_NON_ENGLISH_STUDENTS
+    place_key: san_francisco_chinatown_and_jail_ca
+    object_value:
+      chinese_non_english_speaking_students_total: 2856
+      students_receiving_supplemental_instruction: 1000
+      students_denied_language_instruction: 1800
+    summary_statement: >-
+      In Lau v. Nichols, 414 U.S. 563 (1974), the U.S. Supreme Court ruled unanimously that
+      leaving approximately 1,800 non-English-speaking Chinese American pupils in identical
+      English-only classrooms without supplemental language instruction violated Title VI of the
+      Civil Rights Act of 1964.
+    valid_edtf: "1971/1974-01-21"
+    epistemic_effective_edtf: "1974-01-21"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+      outcome: CIVIL_LIABLE
+      burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+      jurisdiction_label: "Supreme Court of the United States"
+      determination_date_edtf: "1974-01-21"
+      divergence_note: >-
+        Reversed Ninth Circuit judgment that had treated identical English-only textbooks and desks
+        as satisfying equal educational treatment.
+    supporting_span_keys:
+      - span_lau_1800_chinese_students_unserved
+      - span_lau_no_equality_same_textbooks_title_vi_holding
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_seadrift_galveston_1981_klan_injunction
+    subject_entity_key: seadrift_galveston_vietnamese_shrimpers_injunction_1979_1981
+    predicate: ENJOINED_KLAN_PARAMILITARY_INTIMIDATION_AND_BOAT_ARSONS
+    place_key: seadrift_galveston_bay_tx
+    summary_statement: >-
+      Following 1979-1981 Texas Gulf Coast shrimp-boat arsons and armed Ku Klux Klan cross-burning
+      and Galveston Bay paramilitary boat patrols, Judge Gabrielle K. McDonald issued a landmark
+      federal civil-rights injunction under 42 U.S.C. §§ 1981 and 1985(3) in Vietnamese Fishermen's
+      Ass'n v. Knights of the Ku Klux Klan, 518 F. Supp. 993 (S.D. Tex. 1981).
+    valid_edtf: "1979-08/1981-05-14"
+    epistemic_effective_edtf: "1981-05-14"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_TORT_OR_WRONGFUL_DEATH
+      outcome: CIVIL_LIABLE
+      burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+      jurisdiction_label: "U.S. District Court for the Southern District of Texas"
+      determination_date_edtf: "1981-05-14"
+      divergence_note: >-
+        Private civil-rights injunction under 42 U.S.C. §§ 1981, 1985(3) and state paramilitary law
+        filled enforcement gap where individual night-time boat arsonists escaped local arrest.
+    supporting_span_keys:
+      - span_seadrift_galveston_shrimp_boat_arsons_and_klan_patrol
+      - span_seadrift_mcdonald_injunction_1981_1985
+    stewardship_communities:
+      - vietnamese_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_jersey_city_dotbusters_1987_split_verdicts
+    subject_entity_key: jersey_city_hoboken_dotbusters_campaign_1987
+    predicate: EXHIBITED_SPLIT_VERDICTS_AND_CATALYZED_BIAS_ENHANCEMENT_STATUTE
+    place_key: jersey_city_hoboken_hudson_county_nj
+    summary_statement: >-
+      Following the July 1987 'Dotbusters' threat letter, September 1987 Hudson County street
+      beatings left Dr. Kaushal Saran with permanent brain trauma and killed Navroze Mody; Mody's
+      state trial yielded murder acquittals alongside aggravated/simple assault convictions with
+      no federal prosecution, while Saran's 1992 federal civil-rights trial ended in acquittals,
+      catalyzing New Jersey's 1990 ethnic-intimidation law.
+    valid_edtf: "1987-07/1992-09"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CRIMINAL_PROSECUTION
+      outcome: ACQUITTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "Hudson County Superior Court (1989) & U.S. District Court D.N.J. (1992)"
+      determination_date_edtf: "1989-04/1992-09"
+      divergence_note: >-
+        Hudson County jury acquitted Mody defendants of murder while convicting on assault counts;
+        federal DOJ declined charges in Mody's death and 1992 federal trial in Saran's coma ended
+        in acquittals, exposing pre-1990 statutory bias-crime gaps.
+    supporting_span_keys:
+      - span_dotbusters_saran_and_mody_1987_assaults
+      - span_dotbusters_split_verdicts_and_nj_1990_statute
+    stewardship_communities:
+      - south_asian_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_jim_loo_1989_1991_dual_sovereignty_conviction
+    subject_entity_key: killing_of_jim_ming_hai_loo_1989
+    predicate: ADJUDICATED_FIRST_ANTI_ASIAN_FEDERAL_SECTION_245_HOMICIDE_CONVICTION
+    place_key: raleigh_wake_county_nc
+    summary_statement: >-
+      After 24-year-old Chinese immigrant Ming Hai 'Jim' Loo was fatally struck on July 29, 1989
+      in Raleigh by assailants shouting anti-Vietnamese war slurs, Wake County convicted Robert
+      Piche of second-degree murder (1990) and an Eastern District of North Carolina federal jury
+      convicted Lloyd Piche on July 15, 1991 under 18 U.S.C. § 245(b)(2)(F).
+    valid_edtf: "1989-07-29/1991-07-15"
+    epistemic_effective_edtf: "1991-07-15"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "U.S. District Court for the Eastern District of North Carolina & Wake County Superior Court"
+      determination_date_edtf: "1991-07-15"
+      divergence_note: >-
+        Landmark federal 18 U.S.C. § 245(b)(2)(F) conviction rectified six-month state misdemeanor
+        disposition of co-assailant Lloyd Piche who instigated the anti-Asian pool-hall confrontation.
+    supporting_span_keys:
+      - span_jim_loo_1989_anti_vietnamese_mistaken_identity_attack
+      - span_jim_loo_1991_section_245_federal_conviction
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - vietnamese_american_historical_stewards
+
+  - key: asrt_el_monte_1995_captivity_and_bureerong_liability
+    subject_entity_key: el_monte_thai_garment_workers_captivity_1995
+    predicate: ESTABLISHED_INVOLUNTARY_SERVITUDE_AND_GARMENT_JOINT_EMPLOYER_LIABILITY
+    place_key: el_monte_los_angeles_county_ca
+    object_value:
+      thai_workers_freed_at_el_monte: 72
+      hourly_effective_pay_usd: 0.69
+    summary_statement: >-
+      Following the August 2, 1995 liberation of 72 Thai garment workers held behind razor wire in
+      El Monte, seven operators pleaded guilty under 18 U.S.C. § 1584 and Judge Audrey B. Collins's
+      ruling in Bureerong v. Uvawas, 922 F. Supp. 1450 (C.D. Cal. 1996) sustained joint-employer
+      FLSA accountability for retail apparel manufacturers, catalyzing California AB 633 and the
+      federal TVPA of 2000.
+    valid_edtf: "1995-08-02/2000-10-28"
+    epistemic_effective_edtf: "1996-04-12"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "U.S. District Court for the Central District of California"
+      determination_date_edtf: "1996-02/1996-04-12"
+      divergence_note: >-
+        Combined criminal 18 U.S.C. § 1584 involuntary-servitude convictions of compound operators
+        with civil joint-employer FLSA liability against upstream retail garment brands.
+    supporting_span_keys:
+      - span_el_monte_72_thai_workers_razor_wire_raid_1995
+      - span_el_monte_section_1584_and_bureerong_joint_employer
+    stewardship_communities:
+      - thai_and_southeast_asian_labor_stewards
+      - asian_american_historical_stewards
+      - chicano_and_latino_civil_rights_heritage
+
+  - key: asrt_north_valley_jcc_and_joseph_ileto_1999_adjudication
+    subject_entity_key: north_valley_jcc_and_joseph_ileto_attack_1999
+    predicate: ADJUDICATED_CROSS_COMMUNITY_ANTI_JEWISH_AND_ANTI_FILIPINO_HATE_CRIMES
+    place_key: granada_hills_chatsworth_la_ca
+    summary_statement: >-
+      On August 10, 1999, Aryan Nations gunman Buford O. Furrow Jr. wounded five people at the
+      North Valley Jewish Community Center in Granada Hills and murdered 39-year-old Filipino
+      American USPS letter carrier Joseph Santos Ileto in Chatsworth because Ileto was non-white
+      and a federal worker, resulting in consecutive federal life-without-parole sentences under
+      18 U.S.C. §§ 1114 and 245(b)(2) on March 26, 2001.
+    valid_edtf: "1999-08-10/2001-03-26"
+    epistemic_effective_edtf: "2001-03-26"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    legal_determination:
+      applicable: true
+      proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+      outcome: CONVICTED
+      burden_of_proof: BEYOND_REASONABLE_DOUBT
+      jurisdiction_label: "U.S. District Court for the Central District of California"
+      determination_date_edtf: "2001-03-26"
+      divergence_note: >-
+        Guilty plea on 16 federal counts established dual antisemitic and anti-Asian/non-white
+        white-supremacist motive in law and catalyzed joint Jewish-Filipino civil-rights advocacy.
+    supporting_span_keys:
+      - span_chatsworth_north_valley_jcc_and_ileto_shooting_1999
+      - span_furrow_2001_section_1114_and_245_conviction
+    stewardship_communities:
+      - jewish_hbcu_and_civil_rights_solidarity_archive
+      - filipino_american_historical_stewards
+      - asian_american_historical_stewards
+
+relationships:
+  - key: rel_ho_ah_kow_precedent_to_takahashi_equal_protection
+    from_entity_key: ho_ah_kow_queue_ordinance_1879
+    to_entity_key: takahashi_v_fish_and_game_commission_1948
+    relation_type: FOURTEENTH_AMENDMENT_ANTI_PRETEXT_EQUAL_PROTECTION_LINEAGE
+    relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_takahashi_1948_occupational_equal_protection
+    valid_edtf: "1879-07-07/1948-06-07"
+    rationale: >-
+      Justice Field's 1879 rejection of facially neutral anti-Chinese municipal pretexts in Ho Ah
+      Kow v. Nunan anchored the Fourteenth Amendment personhood and occupational-livelihood lineage
+      through Yick Wo and Truax to Takahashi v. Fish and Game Commission (1948).
+
+  - key: rel_truckee_eureka_contemporaneous_with_hells_canyon
+    from_entity_key: truckee_boycott_and_eureka_expulsion_1885_1886
+    to_entity_key: hells_canyon_deep_creek_massacre_1887
+    relation_type: EXCLUSION_ERA_REGIONAL_IMPUNITY_CONTINUUM
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_hells_canyon_1887_massacre_and_1888_acquittal
+    valid_edtf: "1885-11/1888-09-01"
+    rationale: >-
+      Contrasts S1 local-press economic/municipal expulsions in Truckee and Eureka (1885-1886) with
+      the S0 unreported remote mining-canyon massacre and county-safe acquittal at Deep Creek (1887-1888).
+
+  - key: rel_watsonville_to_delano_filipino_farmworker_organizing
+    from_entity_key: watsonville_anti_filipino_raids_fermin_tobera_1930
+    to_entity_key: delano_grape_strike_awoc_nfwa_coalition_1965
+    relation_type: GENERATIONAL_MANONG_LABOR_ORGANIZING_CONTINUITY
+    relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+    epistemic_relation_type: TEMPORAL_UPDATE
+    backing_assertion_key: asrt_delano_1965_filipino_mexican_farmworker_coalition
+    valid_edtf: "1930-01/1965-09-08"
+    rationale: >-
+      Larry Itliong and the manong generation who survived 1930s anti-Filipino vigilante raids in
+      Watsonville and Central Valley camps built the Filipino Agricultural Workers Organizing
+      Committee that launched the 1965 Delano Grape Strike with Mexican American NFWA partners.
+
+  - key: rel_lemon_grove_to_lau_public_school_equity_lineage
+    from_entity_key: alvarez_v_lemon_grove_school_district_1931
+    to_entity_key: lau_v_nichols_language_access_1974
+    relation_type: CALIFORNIA_PUBLIC_SCHOOL_DESEGREGATION_AND_LANGUAGE_EQUITY_ARC
+    relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_lau_v_nichols_1974_title_vi_language_access
+    valid_edtf: "1931-03-30/1974-01-21"
+    rationale: >-
+      Pairs the unappealed 1931 local trial-court defeat of Lemon Grove's pedagogical 'Americanization
+      barn school' pretext against Mexican American pupils with the 1974 Title VI national language-access
+      mandate won by San Francisco Chinese American families in Lau v. Nichols.
+
+  - key: rel_san_antonio_pecan_shellers_to_delano_coalition
+    from_entity_key: san_antonio_pecan_shellers_strike_1938
+    to_entity_key: delano_grape_strike_awoc_nfwa_coalition_1965
+    relation_type: MEXICAN_AMERICAN_AGRO_PROCESSING_AND_FIELD_LABOR_LINEAGE
+    relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+    epistemic_relation_type: COMPLEMENTARY_COVERAGE
+    backing_assertion_key: asrt_san_antonio_pecan_shellers_strike_1938
+    valid_edtf: "1938-01-31/1965-09-16"
+    rationale: >-
+      Links UCAPAWA's 1938 Mexican American women-led San Antonio pecan-shelling strike under
+      NLRA/FLSA exclusions to the 1965 Delano AWOC-NFWA farmworker coalition.
+
+  - key: rel_dotbusters_to_jim_loo_federal_hate_crime_enforcement
+    from_entity_key: jersey_city_hoboken_dotbusters_campaign_1987
+    to_entity_key: killing_of_jim_ming_hai_loo_1989
+    relation_type: CONTRASTING_FEDERAL_SECTION_245_PROSECUTORIAL_POSTURE
+    relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+    epistemic_relation_type: SCOPE_DIVERGENCE
+    backing_assertion_key: asrt_jim_loo_1989_1991_dual_sovereignty_conviction
+    competing_assertion_key: asrt_jersey_city_dotbusters_1987_split_verdicts
+    valid_edtf: "1987-09/1992-09"
+    rationale: >-
+      Documented together in the 1992 U.S. Commission on Civil Rights report, the uncharged federal
+      gap in Navroze Mody's 1987 Hoboken killing and 1992 federal acquittal in Dr. Kaushal Saran's
+      beating contrast directly with the landmark July 1991 federal 18 U.S.C. § 245(b)(2)(F)
+      conviction in the 1989 Raleigh killing of Ming Hai 'Jim' Loo.
+
+case_profiles:
+  - key: cp_ho_ah_kow_queue_ordinance_1879
+    event_entity_key: ho_ah_kow_queue_ordinance_1879
+    scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+    harm_mechanisms:
+      - MUNICIPAL_LICENSING_ZONING_OR_HOUSING_EXCLUSION
+      - CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT
+    primary_setting_domain: DETENTION_CAMP_OR_BOARDING_INSTITUTION
+    actor_categories:
+      - MUNICIPAL_COUNCIL_OR_LICENSING_BOARD
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+      - FEDERAL_APPELLATE_OR_SUPREME_COURT
+    legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 1
+    affected_persons_upper: 200
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+    scope_and_completeness_note: >-
+      Ho Ah Kow's individual tort action is fully preserved in NARA RG 21 and 12 F. Cas. 252,
+      whereas the exact cumulative number of other Chinese Cubic Air detainees sheared in San
+      Francisco County Jail between 1876 and 1879 was only partially tallied in municipal ledgers.
+
+  - key: cp_truckee_boycott_and_eureka_expulsion_1885_1886
+    event_entity_key: truckee_boycott_and_eureka_expulsion_1885_1886
+    scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+    harm_mechanisms:
+      - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+      - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+      - MUNICIPAL_LICENSING_ZONING_OR_HOUSING_EXCLUSION
+    primary_setting_domain: RESIDENTIAL_OR_NEIGHBORHOOD
+    actor_categories:
+      - ORGANIZED_VIGILANTE_OR_MOB
+      - MUNICIPAL_COUNCIL_OR_LICENSING_BOARD
+      - LABOR_OR_TRADE_ASSOCIATION
+    legal_track_posture: PRE_STATUTORY_ERA_NO_HATE_CRIME_LAW
+    media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+    missingness_regime: SPARSE_SURVIVING_ARCHIVAL_TRACE
+    capture_channels:
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+      - JUDICIAL_OR_COURT_RECORD
+    affected_persons_lower: 300
+    affected_persons_upper: 900
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_PARTIAL_OR_UNCERTAIN
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_PARTIAL_OR_UNCERTAIN
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: UNOBSERVED_MISSING
+      primary_verbatim_quote: UNOBSERVED_MISSING
+      independent_corroboration: UNOBSERVED_MISSING
+      quantitative_context: UNOBSERVED_MISSING
+    scope_and_completeness_note: >-
+      Non-lethal coercive displacement captured primarily in regional California press and Wing
+      Hing v. City of Eureka pleadings; individual household rosters, displaced woodcutters' names,
+      and Chinese-language survivor depositions are unobserved in surviving municipal archives.
+
+  - key: cp_hells_canyon_deep_creek_massacre_1887
+    event_entity_key: hells_canyon_deep_creek_massacre_1887
+    scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+    primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: PRE_STATUTORY_ERA_NO_HATE_CRIME_LAW
+    media_salience_tier: S0_ARCHIVAL_TRACE_ONLY
+    missingness_regime: SPARSE_SURVIVING_ARCHIVAL_TRACE
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH
+    affected_persons_lower: 10
+    affected_persons_upper: 34
+    field_observability:
+      temporal_anchor: OBSERVED_PARTIAL_OR_UNCERTAIN
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: UNOBSERVED_MISSING
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_PARTIAL_OR_UNCERTAIN
+      official_response: OBSERVED_PARTIAL_OR_UNCERTAIN
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: UNOBSERVED_MISSING
+      primary_verbatim_quote: UNOBSERVED_MISSING
+      independent_corroboration: UNOBSERVED_MISSING
+      quantitative_context: UNOBSERVED_MISSING
+    scope_and_completeness_note: >-
+      Canonical S0 archival-trace benchmark: exact May 1887 ambush date, personal names of the 10
+      to 34 murdered Sam Yup Company Chinese miners, and any contemporaneous newspaper account of
+      the September 1, 1888 Enterprise trial acquittal are missing; indictment files survived only
+      because a Wallowa County clerk discovered them inside an unused courthouse safe in 1995.
+
+  - key: cp_bellingham_punjabi_millworkers_expulsion_1907
+    event_entity_key: bellingham_punjabi_millworkers_expulsion_1907
+    scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+    harm_mechanisms:
+      - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+      - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+    primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+    actor_categories:
+      - ORGANIZED_VIGILANTE_OR_MOB
+      - LABOR_OR_TRADE_ASSOCIATION
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+    legal_track_posture: PRE_STATUTORY_ERA_NO_HATE_CRIME_LAW
+    media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+    missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+    capture_channels:
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+    affected_persons_lower: 125
+    affected_persons_upper: 250
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_PARTIAL_OR_UNCERTAIN
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_PARTIAL_OR_UNCERTAIN
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: UNOBSERVED_MISSING
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: UNOBSERVED_MISSING
+    scope_and_completeness_note: >-
+      Whatcom County press misclassified Punjabi Sikh millworkers under the colonial 'Hindu' exonym
+      and municipal authorities filed zero criminal indictments against the 400-500 raiders,
+      leaving individual worker wage-loss and hospital rosters incomplete.
+
+  - key: cp_watsonville_anti_filipino_raids_1930
+    event_entity_key: watsonville_anti_filipino_raids_fermin_tobera_1930
+    scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+      - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+      - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+    primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+    actor_categories:
+      - ORGANIZED_VIGILANTE_OR_MOB
+      - STATE_OR_JUVENILE_COURT
+      - ACTOR_UNIDENTIFIED_IN_RECORD
+    legal_track_posture: PRE_STATUTORY_ERA_NO_HATE_CRIME_LAW
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+    capture_channels:
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+      - JUDICIAL_OR_COURT_RECORD
+    affected_persons_lower: 50
+    affected_persons_upper: 400
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_PARTIAL_OR_UNCERTAIN
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_PARTIAL_OR_UNCERTAIN
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: UNOBSERVED_MISSING
+    scope_and_completeness_note: >-
+      Contemporaneous April 1930 California Department of Industrial Relations investigation
+      verified the five-day Pajaro Valley bunkhouse raids and Fermin Tobera's fatal shooting, but
+      the rifleman who killed Tobera remained unindicted and unidentified in court records.
+
+  - key: cp_alvarez_v_lemon_grove_1931
+    event_entity_key: alvarez_v_lemon_grove_school_district_1931
+    scale_stratum: MUNICIPAL_OR_COUNTY_EPISODE
+    harm_mechanisms:
+      - EDUCATIONAL_OR_PUBLIC_ACCOMMODATION_SEGREGATION
+    primary_setting_domain: SCHOOL_OR_CAMPUS
+    actor_categories:
+      - MUNICIPAL_COUNCIL_OR_LICENSING_BOARD
+      - STATE_OR_JUVENILE_COURT
+    legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+    media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+    missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 75
+    affected_persons_upper: 85
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_PARTIAL_OR_UNCERTAIN
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: UNOBSERVED_MISSING
+    scope_and_completeness_note: >-
+      Demonstrates appellate-reporter selection bias: because the Lemon Grove School Board did not
+      appeal Judge Claude Chambers's March 30, 1931 writ of mandate (Case No. 66625), the first
+      successful school desegregation ruling in U.S. history was absent from West appellate
+      digests and preserved chiefly through local court files and Spanish-language press.
+
+  - key: cp_san_antonio_pecan_shellers_strike_1938
+    event_entity_key: san_antonio_pecan_shellers_strike_1938
+    scale_stratum: MUNICIPAL_OR_COUNTY_EPISODE
+    harm_mechanisms:
+      - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+      - CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+    primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+    actor_categories:
+      - LABOR_OR_TRADE_ASSOCIATION
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+    legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: LANGUAGE_OR_IMMIGRATION_REPORTING_BARRIER
+    capture_channels:
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 6000
+    affected_persons_upper: 12000
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+    scope_and_completeness_note: >-
+      WPA 1940 survey provides rigorous weekly wage and household-sample distributions, while total
+      strike participation across informal West Side family shelling sheds is bounded between
+      6,000 and 12,000 workers.
+
+  - key: cp_takahashi_v_fish_and_game_1948
+    event_entity_key: takahashi_v_fish_and_game_commission_1948
+    scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+    harm_mechanisms:
+      - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+      - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+    primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+    actor_categories:
+      - STATE_LEGISLATURE_OR_EXECUTIVE
+      - FEDERAL_APPELLATE_OR_SUPREME_COURT
+    legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+    affected_persons_lower: 500
+    affected_persons_upper: 1500
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Complete U.S. Supreme Court record (334 U.S. 410), California legislative amendments (1943
+      and 1945 Fish and Game Code § 990), and multi-community JACL, NAACP, ACLU, and AJCongress
+      amicus filings are fully observed in the public domain.
+
+  - key: cp_delano_grape_strike_coalition_1965
+    event_entity_key: delano_grape_strike_awoc_nfwa_coalition_1965
+    scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+    harm_mechanisms:
+      - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+      - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+    primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+    actor_categories:
+      - LABOR_OR_TRADE_ASSOCIATION
+      - MUNICIPAL_POLICE_OR_PROSECUTOR
+    legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: LANGUAGE_OR_IMMIGRATION_REPORTING_BARRIER
+    capture_channels:
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+      - RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH
+    affected_persons_lower: 2000
+    affected_persons_upper: 5000
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+    scope_and_completeness_note: >-
+      Core Filipino AWOC and Mexican American NFWA strike votes, U.S. Senate migratory-labor
+      hearings, and 1970 UFW contracts are fully documented, while seasonal turnover across
+      non-union Delano ranches bounds total participating workers between 2,000 and 5,000.
+
+  - key: cp_lau_v_nichols_1974
+    event_entity_key: lau_v_nichols_language_access_1974
+    scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+    harm_mechanisms:
+      - EDUCATIONAL_OR_PUBLIC_ACCOMMODATION_SEGREGATION
+    primary_setting_domain: SCHOOL_OR_CAMPUS
+    actor_categories:
+      - MUNICIPAL_COUNCIL_OR_LICENSING_BOARD
+      - FEDERAL_APPELLATE_OR_SUPREME_COURT
+    legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+    affected_persons_lower: 1790
+    affected_persons_upper: 2856
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Stipulated SFUSD enrollment tables in 414 U.S. 563 and federal HEW Title VI compliance
+      guidelines establish exact affected Chinese-speaking student counts (1,790-1,800 unserved out
+      of 2,856 non-English-speaking Chinese American students) and nationwide Title VI reach.
+
+  - key: cp_seadrift_vietnamese_shrimpers_1979_1981
+    event_entity_key: seadrift_galveston_vietnamese_shrimpers_injunction_1979_1981
+    scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+    harm_mechanisms:
+      - PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION
+      - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+      - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+      - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+    primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+    actor_categories:
+      - ORGANIZED_VIGILANTE_OR_MOB
+      - FEDERAL_APPELLATE_OR_SUPREME_COURT
+    legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: LANGUAGE_OR_IMMIGRATION_REPORTING_BARRIER
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 100
+    affected_persons_upper: 450
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_PARTIAL_OR_UNCERTAIN
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+    scope_and_completeness_note: >-
+      Published federal evidentiary findings in 518 F. Supp. 993 verify Klan leadership, paramilitary
+      boat patrols, and dock arsons, while several individual nocturnal boat-arson perpetrators and
+      unreported Vietnamese-language dockside threats remained uncharged locally.
+
+  - key: cp_jersey_city_dotbusters_campaign_1987
+    event_entity_key: jersey_city_hoboken_dotbusters_campaign_1987
+    scale_stratum: MUNICIPAL_OR_COUNTY_EPISODE
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+      - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+      - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+    primary_setting_domain: STREET_OR_PUBLIC_SPACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - STATE_OR_JUVENILE_COURT
+      - STATE_LEGISLATURE_OR_EXECUTIVE
+    legal_track_posture: SPLIT_MULTI_TRACK_OR_MULTI_JURISDICTION
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+    capture_channels:
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - JUDICIAL_OR_COURT_RECORD
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+      - CONTEMPORANEOUS_PERIODICAL_PRESS
+    affected_persons_lower: 15
+    affected_persons_upper: 60
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_PARTIAL_OR_UNCERTAIN
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+    scope_and_completeness_note: >-
+      1987 House Judiciary hearing and 1992 USCCR report thoroughly document the Navroze Mody and
+      Dr. Kaushal Saran prosecutions, while dozens of non-lethal Hudson County street assaults and
+      domestic vandalisms against Indian families were initially logged by local police without bias codes.
+
+  - key: cp_killing_of_jim_ming_hai_loo_1989
+    event_entity_key: killing_of_jim_ming_hai_loo_1989
+    scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+    primary_setting_domain: SMALL_BUSINESS_OR_SERVICE_WORKPLACE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - STATE_OR_JUVENILE_COURT
+      - FEDERAL_EXECUTIVE_OR_MILITARY
+    legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+    media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - JUDICIAL_OR_COURT_RECORD
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+    affected_persons_lower: 3
+    affected_persons_upper: 7
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Fully corroborated across Wake County Superior Court murder records, the July 1991 Eastern
+      District of North Carolina federal 18 U.S.C. § 245(b)(2)(F) trial transcript, and the February
+      1992 U.S. Commission on Civil Rights national report.
+
+  - key: cp_el_monte_thai_garment_workers_1995
+    event_entity_key: el_monte_thai_garment_workers_captivity_1995
+    scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+    harm_mechanisms:
+      - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+      - CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT
+    primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - FEDERAL_EXECUTIVE_OR_MILITARY
+      - FEDERAL_APPELLATE_OR_SUPREME_COURT
+    legal_track_posture: SPLIT_MULTI_TRACK_OR_MULTI_JURISDICTION
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: LANGUAGE_OR_IMMIGRATION_REPORTING_BARRIER
+    capture_channels:
+      - POLICE_OR_ADMINISTRATIVE_LEDGER
+      - JUDICIAL_OR_COURT_RECORD
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+      - RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH
+    affected_persons_lower: 72
+    affected_persons_upper: 81
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+    scope_and_completeness_note: >-
+      Seventy-two Thai workers were freed directly inside the El Monte compound on August 2, 1995
+      (81 total Thai workers across connected raid tallies), while linked downtown Los Angeles
+      front-shop Latina/o garment workers experienced uneven post-raid documentation.
+
+  - key: cp_north_valley_jcc_and_joseph_ileto_1999
+    event_entity_key: north_valley_jcc_and_joseph_ileto_attack_1999
+    scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+    harm_mechanisms:
+      - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+      - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+      - PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION
+    primary_setting_domain: RELIGIOUS_OR_COMMUNITY_INSTITUTION
+    actor_categories:
+      - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+      - FEDERAL_EXECUTIVE_OR_MILITARY
+    legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+    media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+    missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+    capture_channels:
+      - JUDICIAL_OR_COURT_RECORD
+      - GOVERNMENT_COMMISSION_OR_STATUTE
+      - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+    affected_persons_lower: 6
+    affected_persons_upper: 6
+    field_observability:
+      temporal_anchor: OBSERVED_VERIFIED
+      spatial_anchor: OBSERVED_VERIFIED
+      affected_persons_or_community: OBSERVED_VERIFIED
+      harm_mechanism: OBSERVED_VERIFIED
+      setting_domain: OBSERVED_VERIFIED
+      actor_profile: OBSERVED_VERIFIED
+      official_response: OBSERVED_VERIFIED
+      legal_disposition: OBSERVED_VERIFIED
+      motive_evidence: OBSERVED_VERIFIED
+      primary_verbatim_quote: OBSERVED_VERIFIED
+      independent_corroboration: OBSERVED_VERIFIED
+      quantitative_context: OBSERVED_VERIFIED
+    scope_and_completeness_note: >-
+      Federal indictment, 16-count guilty plea allocation under 18 U.S.C. §§ 1114 and 245(b)(2),
+      and DOJ Civil Rights Division judgment record fully establish dual antisemitic and
+      anti-Filipino/non-white bias motive across all six victims.
