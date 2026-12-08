@@ -64,7 +64,10 @@ Once running, inspect:
 
 | Environment Variable | Default | Purpose |
 |---|---|---|
-| `SONDERANCE_ENV` | `development` | Runtime profile (`development`, `testing`, `staging`, `production`). Setting `production` hard-bans `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=true`. |
+| `SONDERANCE_ENV` | `development` | Runtime profile (`development`, `testing`, `staging`, `production`). Setting `production` hard-bans `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=true` and `SONDERANCE_AUTH_MODE=open_local`. |
+| `SONDERANCE_AUTH_MODE` | `auto` | API access enforcement (`auto`, `open_local`, `read_only`, `enforced`). `auto` resolves to `open_local` in `development`/`testing` and fail-closed `enforced` in `staging`/`production`. |
+| `SONDERANCE_ADMIN_API_TOKENS` / `SONDERANCE_STEWARD_API_TOKENS` | `[]` / `[]` | JSON arrays of constant-time verified Bearer API tokens mapping callers to `ADMIN` or `STEWARD` roles. |
+| `SONDERANCE_SESSION_SIGNING_SECRET` / `SONDERANCE_SESSION_TTL_SECONDS` | `None` / `86400` | HMAC-SHA256 signing key ($\ge 32$ non-whitespace chars) and TTL ($\ge 60\text{s}$) for stateless `sonderance_session` cookies and ORCID OAuth CSRF `state` tokens. |
 | `SONDERANCE_DATABASE_URL` | `sqlite:///./var/sonderance.sqlite` | SQLAlchemy 2.0 connection URL (SQLite 3.45+ or PostgreSQL 16/17). |
 | `SONDERANCE_CAS_DIR` | `./var/cas` | Filesystem directory for Content-Addressed Store (`blobs/` and Zstd `parquet/`). |
 | `SONDERANCE_ARK_NAAN` / `SONDERANCE_ARK_SHOULDER` | `99999` / `sond` | Name Assigning Authority Number and shoulder prefix (`ark:/<NAAN>/<SHOULDER>/<kind>/<id>`). |
@@ -72,11 +75,14 @@ Once running, inspect:
 | `SONDERANCE_EDITION_TAG` | `2026.12` | Active publication edition tag attached to snapshots and archival exports. |
 | `SONDERANCE_ALLOW_SYNTHETIC_RECORDS` | `true` (dev) / `false` (prod) | Permits `SYNTHETIC://` engineering test fixtures in non-production environments; must be `false` in production. |
 | `SONDERANCE_REQUIRE_STEWARD_ATTESTATION` | `false` | When `true`, enforces mandatory Ed25519 cryptographic `StewardAttestationEnvelope` signatures across all governance mutations (`submit_contribution`, `submit_contribution_review`, `adjudicate_and_incorporate_contribution`, `revise_assertion_version`). |
-| `SONDERANCE_ORCID_CLIENT_ID` / `ORCID_CLIENT_SECRET` / `ORCID_API_BASE_URL` | `None` / `None` / `https://pub.orcid.org/v3.0` | Optional ORCID OAuth 2.0 & Public API v3.0 verification settings for [`OrcidOAuthVerifier`](../src/sonderance/community/attestation.py). |
+| `SONDERANCE_ORCID_CLIENT_ID` / `ORCID_CLIENT_SECRET` / `ORCID_REDIRECT_URI` / `ORCID_API_BASE_URL` | `None` / `None` / `None` / `https://pub.orcid.org/v3.0` | Optional ORCID OAuth 2.0 web login (`/api/v1/auth/orcid/login` & `/callback`) and Public API v3.0 verification settings for [`OrcidOAuthVerifier`](../src/sonderance/community/attestation.py). |
+| `SONDERANCE_RATE_LIMIT_ENABLED` / `READ_RPM` / `WRITE_RPM` / `UNDERSTAND_RPM` | `true` / `300` / `60` / `60` | Per-IP 60-second sliding-window rate limiter buckets (exempting `/api/v1/health` and `/api/v1/ready`). |
+| `SONDERANCE_TRUSTED_PROXY_HOPS` / `MAX_REQUEST_BODY_BYTES` | `0` / `5242880` | Number of trusted reverse-proxy hops for `X-Forwarded-For` IP extraction (`0` ignores `X-Forwarded-For`, preventing spoofing) and max request payload size (`413 PAYLOAD_TOO_LARGE`). |
+| `SONDERANCE_ENABLE_HSTS` / `STRUCTURED_JSON_LOGS` / `METRICS_ENABLED` | `None` (auto) / `None` (auto) / `true` | Auto-enabled in `staging`/`production`: `Strict-Transport-Security`, secret-redacted JSON access logging (`sonderance.access`), and admin-gated Prometheus exposition (`/api/v1/metrics`). |
 | `SONDERANCE_LLM_PROVIDER` | `none` | Model adapter selection: `none` (100% deterministic default), `openai_compatible`, or `anthropic` (verified strictly behind [`KernelPlanVerifier`](../src/sonderance/understanding/compiler.py) & `DRAFT_QUARANTINE`). |
 | `SONDERANCE_LLM_API_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL_NAME` / `LLM_FALLBACK_TO_DETERMINISTIC` | `https://api.openai.com/v1` / `None` / `gpt-4o-2024-11-20` / `true` | Optional OpenAI-compatible HTTP planner/VLM endpoint configuration and deterministic fallback policy. |
 | `SONDERANCE_ANTHROPIC_API_BASE_URL` / `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL_NAME` | `https://api.anthropic.com/v1` / `None` / `claude-3-5-sonnet-20241022` | Optional Anthropic Messages API planner/VLM endpoint configuration. |
-| `SONDERANCE_CORS_ORIGINS` | `["http://localhost:5173", ...]` | Allowed CORS origins for browser clients (`ETag`, `Link`, and `Vary` headers exposed). |
+| `SONDERANCE_CORS_ORIGINS` | `["http://localhost:5173", ...]` | Allowed CORS origins for browser clients (`ETag`, `Link`, `Vary`, `X-Request-ID`, `X-RateLimit-*`, and `Retry-After` headers exposed). |
 | `SONDERANCE_LOC_MAX_RPM` / `WIKIDATA_MAX_RPM` / `NARA_MAX_RPM` / `COURTLISTENER_MAX_RPM` / `CENSUS_MAX_RPM` / `FBI_CDE_MAX_RPM` | `15` / `30` / `10` / `4` / `20` / `15` | Per-host outbound sliding-window rate limits enforcing [`DATA_SOURCE_AUDIT.md`](./research/DATA_SOURCE_AUDIT.md) Tier-1/Tier-2 quotas. |
 
 ### 3.2 Stewardship & Access-Control Request Headers ([`src/sonderance/api/deps.py`](../src/sonderance/api/deps.py))
@@ -142,9 +148,9 @@ uv run sonderance-harvest --source federal-register --document-numbers 97-28653,
 uv run sonderance-harvest --source federal-register --query "Statistical Policy Directive No. 15" --max-items 5
 ```
 
-### 3.5 Background `DurableJob` Worker (`sonderance-worker`)
+### 3.5 Background `DurableJob` Worker & Recurring Maintenance Scheduler (`sonderance-worker`)
 
-Implemented in [`src/sonderance/worker.py`](../src/sonderance/worker.py) and [`src/sonderance/kernel/jobs.py`](../src/sonderance/kernel/jobs.py), `sonderance-worker` executes asynchronous jobs (`seed_curated_corpus`, `analytical_run`, `extract_source_candidates`, `prioritize_research_tasks`, `export_archival_edition`, `ingest_batch_manifest`, `harmonize_spatial_crosswalk`) with atomic worker leases (`locked_by`, `lease_expires_at`, `max_attempts`), automatic stale-lease crash recovery, and cooperative cancellation:
+Implemented in [`src/sonderance/worker.py`](../src/sonderance/worker.py) and [`src/sonderance/kernel/jobs.py`](../src/sonderance/kernel/jobs.py), `sonderance-worker` executes asynchronous jobs across **9 built-in handlers** (`seed_curated_corpus`, `analytical_run`, `extract_source_candidates`, `prioritize_research_tasks`, `export_archival_edition`, `ingest_batch_manifest`, `harmonize_spatial_crosswalk`, `materialize_catalog_intelligence`, `run_verified_backup`) with atomic worker leases (`locked_by`, `lease_expires_at`, `max_attempts`), automatic stale-lease crash recovery, cooperative cancellation, and an idempotent multi-replica recurring scheduler (`--enable-scheduler`, backed by `DEFAULT_MAINTENANCE_SCHEDULES` and deterministic time-window `dedup_key` protection):
 
 ```bash
 # 1. Claim and execute at most one eligible queued or stale-lease job and exit
@@ -153,10 +159,9 @@ uv run sonderance-worker --once
 # 2. Drain all currently queued jobs (up to --max-jobs, default 100) and exit
 uv run sonderance-worker --drain --max-jobs 100
 
-# 3. Run continuously in production (graceful SIGINT/SIGTERM shutdown after in-flight job)
-uv run sonderance-worker --poll-interval 1.0 --lease-seconds 300 \
-  --worker-id worker-prod-1 \
-  --job-types analytical_run,extract_source_candidates,ingest_batch_manifest,harmonize_spatial_crosswalk,export_archival_edition
+# 3. Run continuously in production with daily maintenance scheduling (graceful SIGINT/SIGTERM shutdown)
+uv run sonderance-worker --poll-interval 2.0 --lease-seconds 300 \
+  --worker-id worker-prod-1 --enable-scheduler
 ```
 
 ### 3.6 Schema & TypeScript Contract Synchronization (`sonderance-contracts`)
@@ -226,18 +231,26 @@ make verify
 
 ---
 
-## 5. Multi-Container Deployment (`Dockerfile` & `docker-compose.yml`)
+## 5. Multi-Container & Production HTTPS TLS Deployment (`docker-compose.yml` & `docker-compose.prod.yml`)
 
-[`Dockerfile`](../Dockerfile) defines three hardened targets (`backend` on `python:3.12-slim-bookworm` with `tests/` excluded via `.dockerignore` and `SONDERANCE_ENV=production` / `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false` / `SONDERANCE_LLM_PROVIDER=none`, `web-build` on `node:22-alpine`, and `web` on `nginx:1.27-alpine`). [`docker-compose.yml`](../docker-compose.yml) orchestrates four services with healthchecks and named persistent volumes (`sonderance_pgdata`, `sonderance_cas`):
+[`Dockerfile`](../Dockerfile) defines three hardened targets (`backend` on `python:3.12-slim-bookworm` with `tests/` excluded via `.dockerignore` and `SONDERANCE_ENV=production` / `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false` / `SONDERANCE_LLM_PROVIDER=none`, `web-build` on `node:22-alpine`, and `web` on `nginx:1.27-alpine`). [`docker-compose.yml`](../docker-compose.yml) orchestrates four services with `/api/v1/ready` deep readiness probes and named persistent volumes (`sonderance_pgdata`, `sonderance_cas`):
 
-- **`postgres` (`postgres:16-alpine`):** Relational ledger (`34` tables) on `127.0.0.1:5432`.
-- **`api`:** Runs `alembic upgrade head` and `sonderance-api --seed-curated` (pass `--seed-bundled-manifests` to also seed all 11 bundled YAML manifests, 4 content-hashed Zstd Parquet sidecars, 5 materialized real-world catalog `AnalyticalRun`s, and 6 cross-community hypotheses at boot) on `127.0.0.1:8000`.
-- **`worker`:** Runs stateless `sonderance-worker --poll-interval 1.0` sharing `sonderance_cas` and PostgreSQL `SKIP LOCKED` job leases.
-- **`web`:** Serves the compiled React archival reader and proxies `/api/v1/*` on `127.0.0.1:8080`.
+- **`postgres` (`postgres:16-alpine`):** Relational ledger (`34` tables).
+- **`api`:** Runs `alembic upgrade head && sonderance-api --seed-curated --seed-bundled-manifests` with `SONDERANCE_AUTH_MODE=enforced` (serving all public reads & `POST /api/v1/understand` openly while protecting steward/admin mutations and `/api/v1/metrics`).
+- **`worker`:** Runs stateless `sonderance-worker` sharing `sonderance_cas` and PostgreSQL `SKIP LOCKED` job leases.
+- **`web`:** Serves the compiled React archival reader and proxies `/api/v1/*`.
+
+For public internet production with automatic Let's Encrypt HTTPS TLS, network isolation (`sonderance_edge` vs. `sonderance_internal`), mandatory secrets (`:?required`), `no-new-privileges:true`, RFC 1918 CIDR protection on `/api/v1/metrics`, immutable `/editions/*` static serving, and recurring daily maintenance scheduling (`--enable-scheduler`), layer [`docker-compose.prod.yml`](../docker-compose.prod.yml) and [`deploy/Caddyfile`](../deploy/Caddyfile) with [`.env.production.example`](../.env.production.example):
 
 ```bash
+# Local single-host multi-container stack (:8080 web, :8000 api)
 docker compose up --build -d
-docker compose ps
+
+# Production HTTPS TLS stack with Caddy (:80/:443) + hardened RBAC + scheduler
+cp .env.production.example .env
+# Populate real secrets in .env (POSTGRES_PASSWORD, SONDERANCE_SESSION_SIGNING_SECRET, API tokens, SONDERANCE_DOMAIN)
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env up --build -d
+docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
 ```
 
 ---
@@ -256,18 +269,31 @@ uv run sonderance-export --output-dir ./artifacts_out/edition-2026-12 --edition-
 
 ---
 
-## 7. Backup, Recovery & Production Troubleshooting
+## 7. Cryptographically Verified Backup, Restore & Production Troubleshooting
 
 > [!IMPORTANT]
-> Ensure production environment guards, institutional ARK NAAN registration, and persistent domain routing are configured prior to public deployment.
+> Ensure `SONDERANCE_ENV=production`, `SONDERANCE_AUTH_MODE=enforced`, `SONDERANCE_REQUIRE_STEWARD_ATTESTATION=true`, institutional ARK NAAN registration, and TLS domain routing are configured prior to public deployment.
 
 1. **Production Environment Guards:**
-   - Set `SONDERANCE_ENV=production` and `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false` (enforced at startup by `Settings.enforce_production_synthetic_ban`).
-   - Provision PostgreSQL 16/17 with automated point-in-time recovery (PITR) WAL archiving, and place `SONDERANCE_CAS_DIR` on durable replicated storage.
-2. **Consistent Backup Procedure:**
-   - Sync `SONDERANCE_CAS_DIR` incrementally via content-hash copy (`rclone`/`rsync --ignore-existing`), followed by an atomic database snapshot (`pg_dump --format=custom` on PostgreSQL or `sqlite3 sonderance.sqlite "VACUUM INTO 'backup.sqlite'"` on SQLite).
+   - `Settings.enforce_production_safety_invariants()` hard-blocks `SONDERANCE_ENV=production` when `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=true` or `SONDERANCE_AUTH_MODE=open_local`, and requires `SONDERANCE_SESSION_SIGNING_SECRET` $\ge 32$ non-whitespace characters whenever set.
+   - Monitor `/api/v1/ready` (verifies DB `SELECT 1` + `alembic_version` + atomic CAS write probe) and scrape `/api/v1/metrics` internally with an `ADMIN` Bearer token from RFC 1918 monitoring networks only.
+2. **Cryptographically Verified Backup & Restore (`sonderance-backup` / [`src/sonderance/ops/backup.py`](../src/sonderance/ops/backup.py)):**
+   - Creates crash-consistent SQLite online WAL backups (`sqlite3.Connection.backup`) or PostgreSQL `pg_dump --format=custom` (with portable gzipped JSONL fallback) paired with deterministic `cas_blobs.tar.gz` and an RFC 8785 self-verifying `backup_manifest.json` (`sonderance.backup.v1`), rejecting tar-slip traversal, symlinks, and single-byte bit-rot prior to atomic restore:
+   ```bash
+   # Create and immediately verify a crash-consistent database + CAS backup bundle
+   uv run sonderance-backup create --output-dir ./artifacts_out/backup-2026-12 --edition-tag 2026.12
+
+   # Independently audit a backup bundle (exits non-zero on any digest, manifest, or tar-safety violation)
+   uv run sonderance-backup verify --backup-dir ./artifacts_out/backup-2026-12
+
+   # Verify-first atomic restore to target SQLite + CAS paths (for PostgreSQL pg_dump bundles, use pg_restore)
+   uv run sonderance-backup restore --backup-dir ./artifacts_out/backup-2026-12 \
+     --target-sqlite ./var/restored.sqlite --target-cas ./var/restored_cas
+   ```
    - Periodically publish verified `sonderance-export` Archival Editions to independent institutional repositories (e.g., Zenodo, Internet Archive) in accordance with **POSI v2.0 Insurance** principles.
 3. **Structured Error Reference:**
+   - **`401 AUTHENTICATION_REQUIRED` / `403 INSUFFICIENT_ROLE` / `403 READ_ONLY_MODE`:** Enforced by [`ProductionSecurityMiddleware`](../src/sonderance/api/security.py) when calling `STEWARD`/`ADMIN` routes or `/api/v1/metrics` without valid credentials, with insufficient role, or while `SONDERANCE_AUTH_MODE=read_only`.
+   - **`413 PAYLOAD_TOO_LARGE` / `429 RATE_LIMIT_EXCEEDED`:** Request body exceeded `SONDERANCE_MAX_REQUEST_BODY_BYTES` or client IP exceeded its sliding-window RPM bucket (`Retry-After` and `X-RateLimit-*` emitted).
    - **`403 TRAUMA_CONTENT_GATE_REQUIRED`:** Caller requested an `R2`/`R3` distressing witness dossier or span with `X-Acknowledge-Trauma-Gate: false`. Present an explicit opt-in content gate before re-requesting with `X-Acknowledge-Trauma-Gate: true`.
    - **`403 SYNTHETIC_ISOLATION_VIOLATION`:** Attempted to ingest or serialize a `SYNTHETIC://` URI or synthetic UUIDv8 (`00000000-5359-8...`) while `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false`.
    - **`403 RESTRICTED_TIER3_SOURCE_DENIED`:** Attempted automated ingestion from a privacy- or copyright-restricted Tier-3 community domain (`stopaapihate.org`, `eji.org`, `ddr.densho.org`, `mappingviolence.com`, `monroeworktoday.org`, `crrjarchive.org`) or a non-precedential CourtListener RECAP trial-docket filing containing unredacted living-witness PII.

@@ -20,6 +20,7 @@ Explore **[`docs/INDEX.md`](./docs/INDEX.md)** for the complete technical, metho
 5. **Polycentric Two-Lattice Stewardship, Juvenile Anti-Doxxing `R3` Firewall & 18-Table FAIR Signposting ARK Resolution:** Enforces CARE Principles, Local Contexts `TK`/`BC` cultural protocols, a `PUBLIC_HISTORICAL_ACCOUNTABILITY_FLOOR` for public statutes/treaties/judicial opinions, 4-compartment `R3ContemporaryCaseEnvelope` defamation & minor-respondent anti-doxxing firewalls (`ManifestR3CaseEnvelopeSpec`), opt-in `R2`/`R3` trauma content gates, ISO/IEC 7064 ORCID verification, Ed25519 cryptographic `StewardAttestationEnvelope`s over an immutable SHA-256 hash-chained `GovernanceAuditEvent` ledger, Salted Envelope RFC 6962 Merkle Snapshots, and content-negotiated `/ark:/...` persistent resolution across all 18 ARK-bearing tables (RFC 8574 / RFC 9264 FAIR Signposting, Zotero Highwire `<meta name="citation_*">` + NISO Z39.88 COinS folios, CSL-JSON, BibTeX, RIS, JSON-LD, and `410 Gone` COAR Tombstones).
 6. **Contract-Synchronized Editorial Monograph Reader & Workbench (`web/`):** Pairs the dual-target relational backend (SQLite 3.45+ WAL & PostgreSQL 16/17 `to_tsvector` + `pg_trgm` + `WITH RECURSIVE` parity) and stateless `sonderance-worker` queue with a React 19 + TypeScript + Vite archival monograph interface synchronized via `sonderance-contracts` (`contracts/openapi.v1.json`, `contracts/understanding_plan.v1.schema.json`, `web/src/generated/contracts.ts`)—enforcing zero-central-line Manski bounds, Kay (2016) quantile dotplots, 4-tier progressive disclosure (`summary` $\to$ `raw_evidence`), split-screen IIIF witness inspection, and 19-type collective review quorums.
 7. **30-Year "Pet Rock" Archival Portability with Zero-Server Static Reader:** Exports self-contained editions (`archive.sqlite` [34 tables] + Zstd `datasets/*.parquet` + zero-CDN offline HTML5 reader `index.html` & `viewer/*` + LOUD `knowledge_graph.jsonld` + `ro-crate-metadata.json` + cryptographic `MANIFEST.sha256`) readable and interactively browsable offline decades from now via `file://` with zero running cloud services.
+8. **Production Hardening, Fail-Closed RBAC, Observability & Cryptographically Verified Backups:** Enforces fail-closed route RBAC (`PUBLIC_READER` < `STEWARD` < `ADMIN` across `enforced`, `read_only`, and dev-only `open_local` modes; `open_local` hard-banned when `SONDERANCE_ENV=production`), stateless HMAC-SHA256 sessions & ORCID Web OAuth (`/api/v1/auth/orcid/login`, `/api/v1/auth/orcid/callback`, `/api/v1/auth/me`, `/api/v1/auth/logout`), sliding-window per-IP rate limiting with `trusted_proxy_hops` anti-spoofing, request body caps (`413`), hardened security headers (`CSP`, `HSTS`, `X-Frame-Options`, `nosniff`), `X-Request-ID` secret-redacted JSON access logs, deep DB+CAS readiness (`/api/v1/ready`), admin-gated Prometheus exposition (`/api/v1/metrics`), automatic HTTPS TLS deployment ([`deploy/Caddyfile`](./deploy/Caddyfile) + [`docker-compose.prod.yml`](./docker-compose.prod.yml)), recurring multi-replica worker maintenance (`sonderance-worker --enable-scheduler`), and cryptographically self-verifying database + CAS backup/restore (`sonderance-backup`).
 
 ---
 
@@ -57,7 +58,7 @@ cd web && npm run lint && npm run typecheck && npx vitest run && npx playwright 
 make verify
 ```
 
-### 3. Live Open-Data Harvesting, 11-Manifest Corpus Ingestion, Background Worker, Docker & 30-Year Export
+### 3. Live Open-Data Harvesting, 11-Manifest Corpus Ingestion, Worker, Verified Backups, TLS Production & 30-Year Export
 
 ```bash
 # Inspect and execute all 11 bundled Public Domain archival, judicial, Federal Register, 4 Parquet sidecar & R3 manifests (1854-2026)
@@ -76,11 +77,17 @@ uv run sonderance-harvest --source federal-register --document-numbers 2024-0646
 #  9 Parquet panels / 8,399 rows, 9 AnalyticalRuns, 9 published ConnectionHypothesisRecord dossiers)
 uv run sonderance-api --seed-curated --seed-bundled-manifests --host 127.0.0.1 --port 8000
 
-# Drain queued DurableJob tasks (or omit --drain for continuous worker lease polling)
+# Drain queued DurableJob tasks (or run continuously with --enable-scheduler for recurring daily catalog/backup jobs)
 uv run sonderance-worker --drain
+uv run sonderance-worker --poll-interval 2.0 --enable-scheduler
 
-# Launch production-profile PostgreSQL 16 + FastAPI + sonderance-worker + Nginx web (:8080)
+# Create, verify, or atomically restore a crash-consistent database + CAS backup bundle
+uv run sonderance-backup create --output-dir ./artifacts_out/backup-latest
+uv run sonderance-backup verify --backup-dir ./artifacts_out/backup-latest
+
+# Launch local PostgreSQL 16 + FastAPI + worker + web (:8080), or production HTTPS TLS overlay with Caddy (:80/:443)
 docker compose up --build
+cp .env.production.example .env && docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env up --build -d
 
 # Export & cryptographically verify a 30-Year "Pet Rock" Archival Edition
 # (includes zero-server offline HTML5 reader at ./artifacts_out/edition-2026-12/index.html)
