@@ -1,0 +1,1742 @@
+# Verified Public-Domain Declarative Batch Manifest harvested live from U.S. Federal Register API v1 & GovInfo
+# Public Domain Basis: 17 U.S.C. § 105 (Works of the United States Government)
+# HarvestReceipt[1]: system=federal_register_api_v1 status=200 records=1 sha256=a99246b8f25b529b9cbd4c75da0750fe385f4e41b0362ef617e58ce74af10f1b text_sha256=bb492ebe53fcfb0edcadd17ac61db3ba04e4d9e4c97b889a85fd0cef3732c263 uri=https://www.federalregister.gov/api/v1/documents/97-28653.json
+# HarvestReceipt[2]: system=federal_register_api_v1 status=200 records=1 sha256=14aeee623b790e9cd6037cc590de0e18241859a553a316324df6d2843fc5b812 text_sha256=32d385eee3ff5c052e917f21a851f94abf88d2844c11b3ecbfa4ec84caed69bb uri=https://www.federalregister.gov/api/v1/documents/2016-13686.json
+# HarvestReceipt[3]: system=federal_register_api_v1 status=200 records=1 sha256=5559eaed285703f182142053c34c897bdc0f2a6d8696a012df76258c9bfd8bb5 text_sha256=eed9ba9f7326ef2e459b27cbbc23869d76b44f7f7f4905caba09a8b83188ca3e uri=https://www.federalregister.gov/api/v1/documents/2021-01884.json
+# HarvestReceipt[4]: system=federal_register_api_v1 status=200 records=1 sha256=4b608d4ed7a34a48a371265746de71bcf142b7e3adef55e40af8545d173ea384 text_sha256=edbd08bdfb70bb097c4959cbac535a8f75b57eebc4ee0f0cc0bb9216247c5136 uri=https://www.federalregister.gov/api/v1/documents/2021-02073.json
+# HarvestReceipt[5]: system=federal_register_api_v1 status=200 records=1 sha256=25bd40f049c75bc9408698c3fba37e708587581d901b14739b22376b58bba9fc text_sha256=205af3840b8302918953d2b5afb60965e7a7bc19a4f89abc813adde22d166abb uri=https://www.federalregister.gov/api/v1/documents/2022-04103.json
+# HarvestReceipt[6]: system=federal_register_api_v1 status=200 records=1 sha256=da88b6f947b8e069630b7550345a17323224ce7ced7e71971da9cbc05e8f20c8 text_sha256=b9d95e3b2f40577df6ed97ea1e1f622b0d480a92619d36ca066b092f828c5210 uri=https://www.federalregister.gov/api/v1/documents/2022-17764.json
+# HarvestReceipt[7]: system=federal_register_api_v1 status=200 records=1 sha256=417625b034e33b861ad7f23f60619272f9871dac75ed463bd01beb58a9aeaba7 text_sha256=cda84ccaa0479ce5146d79090009f937cd4aac3b8869f1663966b44a5ed401e0 uri=https://www.federalregister.gov/api/v1/documents/2023-27040.json
+# HarvestReceipt[8]: system=federal_register_api_v1 status=200 records=1 sha256=4b12c07768b042e42e05a14242cfaafa620c388921a862b746d608a15b21e63c text_sha256=1993ec59c9f3f5bb5c8fcdfa49681ba0a9b851e5fa1d7f01f97719e884b7a68c uri=https://www.federalregister.gov/api/v1/documents/2024-06469.json
+# HarvestReceipt[9]: system=federal_register_api_v1 status=200 records=1 sha256=81736effb200cc60c48d906b1ee6b8a500f05854f91c45d55876537754c7d822 text_sha256=64b872c719fc6fd49d86bb4f614803547b7c9626642e903b91de6f5d82318558 uri=https://www.federalregister.gov/api/v1/documents/2024-29459.json
+# HarvestReceipt[10]: system=federal_register_api_v1 status=200 records=1 sha256=706266dc31297d9f5acd57a1005567d908cc27eded24849e2740bd57f070fb83 text_sha256=7e45fdb084cdbb40714d2adf4ef61aa5334684237b1c3a3fdde7eb5f051d1d0a uri=https://www.federalregister.gov/api/v1/documents/2026-03091.json
+manifest_slug: federal-register-taxonomy-and-civil-rights-notices-1997-2026
+manifest_version: 1.0.0
+title: Live-Harvested U.S. Federal Register Statistical-Taxonomy, Indigenous Rights & Civil-Rights Notices
+  (1997-2026)
+description: 'Ten authentic, non-duplicated U.S. Federal Register regulatory notices, final rules, and
+  Presidential documents harvested live from federalregister.gov API v1 and govinfo.gov (100% Public Domain
+  under 17 U.S.C. § 105), spanning 1997-2026: OMB 1997 and 2024 Statistical Policy Directive No. 15 race/ethnicity
+  & MENA taxonomy breaks (62 FR 58782, 89 FR 22182), BIA 2016 ICWA Final Rule (81 FR 38778), DOI 2023
+  NAGPRA Final Rule (88 FR 86452), Proclamation 10870 Carlisle Federal Indian Boarding School National
+  Monument (89 FR 100289), FBI CJIS Hate Crime & 2026 NIBRS PRA collections (86 FR 7417, 91 FR 7525),
+  Census 2020 DHC Disclosure Avoidance Tribal consultation (87 FR 50833), the 2021 Presidential Memorandum
+  combating anti-AAPI xenophobia (86 FR 7485), and Proclamation 10341 Day of Remembrance (87 FR 10677).'
+curator_attribution: Sonderance Archival Research Collective
+license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+created_edtf: 2026-12
+skos_concepts:
+- concept_slug: omb-directive-15-racial-taxonomy-break
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: OMB Statistical Policy Directive No. 15 Racial & Ethnic Taxonomy Break (1997 & 2024)
+  scope_note: 'Documents the two major federal statistical denominator regime transitions under OMB Statistical
+    Policy Directive No. 15: the 1997 revision (62 FR 58782) separating Asian and Native Hawaiian or Other
+    Pacific Islander while enabling multiracial responses, and the 2024 revision (89 FR 22182) adopting
+    a single combined race/ethnicity question.'
+  labels_xl:
+  - literal_form: OMB Statistical Policy Directive No. 15 Racial & Ethnic Taxonomy Break (1997 & 2024)
+    label_role: prefLabel
+    language_code: en
+  - literal_form: 1997 Asian / NHPI split and multiracial reporting break
+    label_role: altLabel
+    language_code: en
+- concept_slug: mena-federal-statistical-minimum-category
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: Middle Eastern or North African (MENA) Federal Statistical Minimum Reporting Category
+    (2024 SPD 15)
+  scope_note: Captures OMB's March 29, 2024 establishment of Middle Eastern or North African (MENA) as
+    a distinct minimum federal demographic reporting category separate from White, remediating decades
+    of statistical erasure of Arab, Iranian, Amazigh, Kurdish, and other MENA communities.
+  labels_xl:
+  - literal_form: Middle Eastern or North African (MENA) Federal Statistical Minimum Reporting Category
+      (2024 SPD 15)
+    label_role: prefLabel
+    language_code: en
+  - literal_form: White (pre-2024 MENA statistical aggregation)
+    label_role: archivalEuphemism
+    language_code: en
+    usage_note: Pre-2024 federal demographic rubric that folded Middle Eastern and North African respondents
+      into the White category.
+- concept_slug: nibrs-voluntary-hate-crime-administrative-coverage
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: FBI NIBRS & Hate Crime Statistics Act Voluntary Law-Enforcement Coverage Regime
+  scope_note: Models voluntary federal, state, local, tribal, and territorial law-enforcement submission
+    under OMB Control Nos. 1110-0015 (Hate Crime Incident Report) and 1110-0058 (NIBRS), guarding against
+    conflating LEA reporting coverage shifts with true incident trends.
+  labels_xl:
+  - literal_form: FBI NIBRS & Hate Crime Statistics Act Voluntary Law-Enforcement Coverage Regime
+    label_role: prefLabel
+    language_code: en
+- concept_slug: census-disclosure-avoidance-tribal-small-area-accuracy
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: 2020 Decennial Census Disclosure Avoidance System (Differential Privacy) & Tribal Statistical
+    Accuracy
+  scope_note: Tracks the U.S. Census Bureau's transition from data swapping to formal differential privacy
+    (Disclosure Avoidance System) in the 2020 Demographic and Housing Characteristics (DHC) file and nation-to-nation
+    Tribal consultations under Executive Order 13175.
+  labels_xl:
+  - literal_form: 2020 Decennial Census Disclosure Avoidance System (Differential Privacy) & Tribal Statistical
+      Accuracy
+    label_role: prefLabel
+    language_code: en
+- concept_slug: nagpra-free-prior-informed-consent-and-repatriation
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: NAGPRA Free, Prior, and Informed Consent & Repatriation Duty of Care (43 CFR Part 10)
+  scope_note: Models the Department of the Interior's December 2023 NAGPRA regulatory overhaul (88 FR
+    86452) mandating free, prior, and informed consent before exhibition, access, or research involving
+    Native American human remains and cultural items.
+  labels_xl:
+  - literal_form: NAGPRA Free, Prior, and Informed Consent & Repatriation Duty of Care (43 CFR Part 10)
+    label_role: prefLabel
+    language_code: en
+  - literal_form: assembly centers, relocation, or internment
+    label_role: archivalEuphemism
+    language_code: en
+    usage_note: Wartime federal euphemisms formally repudiated in Presidential Proclamation 10341 (87
+      FR 10677) in favor of forced removal and mass incarceration.
+places:
+- key: united_states_federal_statistical_domain
+  canonical_name: United States Federal Statistical and Regulatory Jurisdiction
+  feature_class: A
+  spatial_precision: HISTORICAL_POLITY_OR_TERRITORY
+  latitude: 39.8283
+  longitude: -98.5795
+  uncertainty_radius_meters: 2200000.0
+  valid_edtf: 1997/2026
+- key: washington_dc_federal_register_seat
+  canonical_name: Office of the Federal Register & Federal Executive Seat, Washington, D.C.
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 38.8951
+  longitude: -77.0364
+  uncertainty_radius_meters: 8000.0
+  valid_edtf: 1997/2026
+  relations:
+  - parent_place_key: united_states_federal_statistical_domain
+    relation_type: PART_OF
+    valid_edtf: 1997/2026
+- key: carlisle_national_monument_cumberland_pa
+  canonical_name: Carlisle Federal Indian Boarding School National Monument, Cumberland County, Pennsylvania
+  feature_class: S
+  spatial_precision: EXACT_PARCEL_OR_STRUCTURE
+  latitude: 40.2142
+  longitude: -77.1778
+  uncertainty_radius_meters: 1000.0
+  valid_edtf: 2024-12-09/2026
+  relations:
+  - parent_place_key: united_states_federal_statistical_domain
+    relation_type: PART_OF
+    valid_edtf: 2024-12-09/2026
+- key: clarksburg_fbi_cjis_harrison_wv
+  canonical_name: FBI Criminal Justice Information Services (CJIS) Division, Clarksburg, Harrison County,
+    West Virginia
+  feature_class: S
+  spatial_precision: EXACT_PARCEL_OR_STRUCTURE
+  latitude: 39.3279
+  longitude: -80.2564
+  uncertainty_radius_meters: 2500.0
+  valid_edtf: 1995/2026
+  relations:
+  - parent_place_key: united_states_federal_statistical_domain
+    relation_type: PART_OF
+    valid_edtf: 1995/2026
+- key: suitland_census_hq_prince_georges_md
+  canonical_name: U.S. Census Bureau Headquarters, Suitland, Prince George's County, Maryland
+  feature_class: S
+  spatial_precision: EXACT_PARCEL_OR_STRUCTURE
+  latitude: 38.8473
+  longitude: -76.9297
+  uncertainty_radius_meters: 2500.0
+  valid_edtf: 1997/2026
+  relations:
+  - parent_place_key: united_states_federal_statistical_domain
+    relation_type: PART_OF
+    valid_edtf: 1997/2026
+sources:
+- key: src_omb_1997_race_ethnicity_standards
+  uri: https://www.federalregister.gov/documents/1997/10/30/97-28653/revisions-to-the-standards-for-the-classification-of-federal-data-on-race-and-ethnicity
+  title: Revisions to the Standards for the Classification of Federal Data on Race and Ethnicity (62 FR
+    58782, 1997-10-30)
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Management and Budget Office
+  reported_edtf: '1997-10-30'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id001
+  - asian_american_historical_stewards
+  - pacific_islander_historical_stewards
+  - latino_chicano_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 97-28653 (62 FR 58782, published 1997-10-30, Notice, pp. 58782-58790):
+    Revisions to the Standards for the Classification of Federal Data on Race and Ethnicity [Management
+    and Budget Office].
+
+
+    SUMMARY: By this Notice, OMB is announcing its decision concerning the revision of Statistical Policy
+    Directive No. 15, Race and Ethnic Standards for Federal Statistics and Administrative Reporting. OMB
+    is accepting the recommendations of the Interagency Committee for the Review of the Racial and Ethnic
+    Standards with the following two modifications: (1) the Asian or Pacific Islander category will be
+    separated into two categories--``Asian'''' and ``Native Hawaiian or Other Pacific Islander,'''' and
+    (2) the term ``Hispanic'''' will be changed to ``Hispanic or Latino.'''' The revised standards will
+    have five minimum categories for data on race: American Indian or Alaska Native, Asian, Black or African
+    American, Native Hawaiian or Other Pacific Islander, and White. There will be two categories for data
+    on ethnicity: ``Hispanic or Latino'''' and ``Not Hispanic or Latino.'''' The Supplementary Information
+    in this Notice provides background information on the standards (Section A); a summary of the comprehensive
+    review process that began in July 1993 (Section B); a brief synopsis of the public comments OMB received
+    on the recommendations for changes to the standards in response to the July 9, 1997, Federal Register
+    Notice (Section C); OMB''s decisions on the specific recommendations of the Interagency Committee
+    (Section D); and information on the work that is underway on tabulation issues associated with the
+    reporting of multiple race responses (Section E). The revised standards for the classification of
+    Federal data on race and ethnicity are presented at the end of this notice; they replace and supersede
+    Statistical Policy Directive No. 15.
+
+
+    [...]
+
+
+    The method for respondents to report more than one race should take the form of multiple responses
+    to a single question and not a ``multiracial'''' category.'
+  metadata:
+    document_number: 97-28653
+    citation: 62 FR 58782
+    document_type: Notice
+    agencies:
+    - Management and Budget Office
+    start_page: 58782
+    end_page: 58790
+    api_url: https://www.federalregister.gov/api/v1/documents/97-28653.json
+    text_url: https://www.govinfo.gov/content/pkg/FR-1997-10-30/html/97-28653.htm
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-1997-10-30/pdf/97-28653.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: a99246b8f25b529b9cbd4c75da0750fe385f4e41b0362ef617e58ce74af10f1b
+    harvest_text_sha256: bb492ebe53fcfb0edcadd17ac61db3ba04e4d9e4c97b889a85fd0cef3732c263
+  spans:
+  - key: span_omb_1997_asian_nhpi_split
+    exact_quote: 'the Asian or Pacific Islander category will be separated into two categories--``Asian''''
+      and ``Native Hawaiian or Other Pacific Islander,'''' and (2) the term ``Hispanic'''' will be changed
+      to ``Hispanic or Latino.'''' The revised standards will have five minimum categories for data on
+      race: American Indian or Alaska Native, Asian, Black or African American, Native Hawaiian or Other
+      Pacific Islander, and White.'
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/97-28653/canvas/p58782
+    iiif_xywh: xywh=110,210,1040,280
+  - key: span_omb_1997_multiracial_selection
+    exact_quote: The method for respondents to report more than one race should take the form of multiple
+      responses to a single question and not a ``multiracial'' category.
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/97-28653/canvas/p58790
+    iiif_xywh: xywh=110,540,1040,240
+  is_synthetic: false
+- key: src_bia_2016_icwa_proceedings_final_rule
+  uri: https://www.federalregister.gov/documents/2016/06/14/2016-13686/indian-child-welfare-act-proceedings
+  title: Indian Child Welfare Act Proceedings (81 FR 38778, 2016-06-14)
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Interior Department / Indian Affairs Bureau
+  reported_edtf: '2016-06-14'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id002
+  - indigenous_sovereignty_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 2016-13686 (81 FR 38778, published 2016-06-14, Rule, pp. 38778-38876):
+    Indian Child Welfare Act Proceedings [Interior Department / Indian Affairs Bureau].
+
+
+    SUMMARY: This final rule adds a new subpart to the Department of the Interior''s (Department) regulations
+    implementing the Indian Child Welfare Act (ICWA), to improve ICWA implementation. The final rule addresses
+    requirements for State courts in ensuring implementation of ICWA in Indian child-welfare proceedings
+    and requirements for States to maintain records under ICWA.
+
+
+    [...]
+
+
+    • Placement preferences. The final rule clarifies when and what placement preferences apply in foster
+    care, pre-adoptive, and adoptive placements, provides presumptive standards for what may constitute
+    good cause to depart from the placement preferences, and prohibits courts from considering certain
+    factors as the basis for departure from placement preferences.'
+  metadata:
+    document_number: 2016-13686
+    citation: 81 FR 38778
+    document_type: Rule
+    agencies:
+    - Interior Department
+    - Indian Affairs Bureau
+    start_page: 38778
+    end_page: 38876
+    api_url: https://www.federalregister.gov/api/v1/documents/2016-13686.json
+    text_url: https://www.federalregister.gov/documents/full_text/xml/2016/06/14/2016-13686.xml
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-2016-06-14/pdf/2016-13686.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: 14aeee623b790e9cd6037cc590de0e18241859a553a316324df6d2843fc5b812
+    harvest_text_sha256: 32d385eee3ff5c052e917f21a851f94abf88d2844c11b3ecbfa4ec84caed69bb
+  spans:
+  - key: span_bia_2016_icwa_state_court_mandate
+    exact_quote: This final rule adds a new subpart to the Department of the Interior's (Department) regulations
+      implementing the Indian Child Welfare Act (ICWA), to improve ICWA implementation. The final rule
+      addresses requirements for State courts in ensuring implementation of ICWA in Indian child-welfare
+      proceedings
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2016-13686/canvas/p38778
+    iiif_xywh: xywh=110,210,1040,260
+  - key: span_bia_2016_icwa_placement_preferences
+    exact_quote: The final rule clarifies when and what placement preferences apply in foster care, pre-adoptive,
+      and adoptive placements, provides presumptive standards for what may constitute good cause to depart
+      from the placement preferences
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2016-13686/canvas/p38876
+    iiif_xywh: xywh=110,530,1040,250
+  is_synthetic: false
+- key: src_fbi_2021_hate_crime_incident_report
+  uri: https://www.federalregister.gov/documents/2021/01/28/2021-01884/agency-information-collection-activities-proposed-ecollection-ecomments-requested-extension-of-a
+  title: Agency Information Collection Activities; Proposed eCollection eComments Requested; Extension
+    of a Currently Approved Collection; Hate Crime Incident Report (86 FR 7417, 2021-01-28)
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Justice Department / Federal Bureau of
+    Investigation
+  reported_edtf: '2021-01-28'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id003
+  - cross_community_civil_rights_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 2021-01884 (86 FR 7417, published 2021-01-28, Notice, pp. 7417-7418):
+    Agency Information Collection Activities; Proposed eCollection eComments Requested; Extension of a
+    Currently Approved Collection; Hate Crime Incident Report [Justice Department / Federal Bureau of
+    Investigation].
+
+
+    Abstract: Under Title 28, United States Code (U.S.C.), Section (§ ) 534; the Hate Crime Statistics
+    Act, 34 U.S.C., § 41305, modified by the Matthew Shepard and James Byrd, Jr., Hate Crimes Prevention
+    Act (2009), Public Law, § 4708; and the Uniform Federal Crime Reporting Act of 1988, 34 U.S.C., §
+    41303, this information collection requests hate crime data from LEAs in order for the FBI UCR Program
+    to serve as the national clearinghouse for the collection and dissemination of hate crime data and
+    to publish these statistics annually in Hate Crime Statistics and the National Incident-Based Reporting
+    System. The hate crime data provide information about the bias motivation, offenses, victims, offenders,
+    and locations of hate crime incidents.
+
+
+    [...]
+
+
+    5. An estimate of the total number of respondents and the amount of time estimated for an average
+    respondent to respond: The estimated number of LEAs submitting monthly data to the FBI UCR Program
+    is 15,588. Annually, those LEAs submit a total of 187,056 responses (15,588 LEAs × 12 months = 187,056
+    annual responses). The estimated time it takes for an average respondent to respond is seven minutes.
+    Therefore, the estimated annual public burden associated with the Hate Crime Data Collection is 21,823
+    hours [(187,056 annual responses × 7 minutes per response)/60 minutes per hour = 21,823.2 total annual
+    hours].'
+  metadata:
+    document_number: 2021-01884
+    citation: 86 FR 7417
+    document_type: Notice
+    agencies:
+    - Justice Department
+    - Federal Bureau of Investigation
+    start_page: 7417
+    end_page: 7418
+    api_url: https://www.federalregister.gov/api/v1/documents/2021-01884.json
+    text_url: https://www.federalregister.gov/documents/full_text/xml/2021/01/28/2021-01884.xml
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-2021-01-28/pdf/2021-01884.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: 5559eaed285703f182142053c34c897bdc0f2a6d8696a012df76258c9bfd8bb5
+    harvest_text_sha256: eed9ba9f7326ef2e459b27cbbc23869d76b44f7f7f4905caba09a8b83188ca3e
+  spans:
+  - key: span_fbi_2021_hate_crime_statutory_mandate
+    exact_quote: Under Title 28, United States Code (U.S.C.), Section (§ ) 534; the Hate Crime Statistics
+      Act, 34 U.S.C., § 41305, modified by the Matthew Shepard and James Byrd, Jr., Hate Crimes Prevention
+      Act (2009), Public Law, § 4708; and the Uniform Federal Crime Reporting Act of 1988, 34 U.S.C.,
+      § 41303, this information collection requests hate crime data from LEAs
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2021-01884/canvas/p7417
+    iiif_xywh: xywh=110,210,1040,260
+  - key: span_fbi_2021_hate_crime_15588_leas
+    exact_quote: The estimated number of LEAs submitting monthly data to the FBI UCR Program is 15,588.
+      Annually, those LEAs submit a total of 187,056 responses
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2021-01884/canvas/p7418
+    iiif_xywh: xywh=110,520,1040,220
+  is_synthetic: false
+- key: src_pres_2021_anti_asian_xenophobia_memo
+  uri: https://www.federalregister.gov/documents/2021/01/29/2021-02073/condemning-and-combating-racism-xenophobia-and-intolerance-against-asian-americans-and-pacific
+  title: Condemning and Combating Racism, Xenophobia, and Intolerance Against Asian Americans and Pacific
+    Islanders in the United States (86 FR 7485, 2021-01-29)
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Executive Office of the President
+  reported_edtf: '2021-01-29'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id004
+  - asian_american_historical_stewards
+  - pacific_islander_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 2021-02073 (86 FR 7485, published 2021-01-29, Presidential Document,
+    pp. 7485-7486): Condemning and Combating Racism, Xenophobia, and Intolerance Against Asian Americans
+    and Pacific Islanders in the United States [Executive Office of the President].
+
+
+    Advancing inclusion and belonging for people of all races, national origins, and ethnicities is critical
+    to guaranteeing the safety and security of the American people. During the coronavirus disease 2019
+    (COVID-19) pandemic, inflammatory and xenophobic rhetoric has put Asian American and Pacific Islander
+    (AAPI) persons, families, communities, and businesses at risk.
+
+
+    [...]
+
+
+    (c) The Attorney General shall explore opportunities to support, consistent with applicable law, the
+    efforts of State and local agencies, as well as AAPI communities and community-based organizations,
+    to prevent discrimination, bullying, harassment, and hate crimes against AAPI individuals, and to
+    expand collection of data and public reporting regarding hate incidents against such individuals.'
+  metadata:
+    document_number: 2021-02073
+    citation: 86 FR 7485
+    document_type: Presidential Document
+    agencies:
+    - Executive Office of the President
+    start_page: 7485
+    end_page: 7486
+    api_url: https://www.federalregister.gov/api/v1/documents/2021-02073.json
+    text_url: https://www.federalregister.gov/documents/full_text/xml/2021/01/29/2021-02073.xml
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-2021-01-29/pdf/2021-02073.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: 4b608d4ed7a34a48a371265746de71bcf142b7e3adef55e40af8545d173ea384
+    harvest_text_sha256: edbd08bdfb70bb097c4959cbac535a8f75b57eebc4ee0f0cc0bb9216247c5136
+  spans:
+  - key: span_pres_2021_covid_xenophobia_risk
+    exact_quote: During the coronavirus disease 2019 (COVID-19) pandemic, inflammatory and xenophobic
+      rhetoric has put Asian American and Pacific Islander (AAPI) persons, families, communities, and
+      businesses at risk.
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2021-02073/canvas/p7485
+    iiif_xywh: xywh=110,210,1040,230
+  - key: span_pres_2021_doj_expand_hate_data
+    exact_quote: The Attorney General shall explore opportunities to support, consistent with applicable
+      law, the efforts of State and local agencies, as well as AAPI communities and community-based organizations,
+      to prevent discrimination, bullying, harassment, and hate crimes against AAPI individuals, and to
+      expand collection of data and public reporting regarding hate incidents
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2021-02073/canvas/p7486
+    iiif_xywh: xywh=110,510,1040,270
+  is_synthetic: false
+- key: src_pres_2022_day_of_remembrance_eo9066
+  uri: https://www.federalregister.gov/documents/2022/02/24/2022-04103/day-of-remembrance-of-japanese-american-incarceration-during-world-war-ii
+  title: Day of Remembrance of Japanese American Incarceration During World War II (87 FR 10677, 2022-02-24)
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Executive Office of the President
+  reported_edtf: '2022-02-24'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id005
+  - japanese_american_incarceration_survivors_and_descendants
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 2022-04103 (87 FR 10677, published 2022-02-24, Presidential Document,
+    pp. 10677-10679): Day of Remembrance of Japanese American Incarceration During World War II [Executive
+    Office of the President].
+
+
+    Eighty years ago, on February 19, 1942, President Franklin D. Roosevelt signed Executive Order 9066,
+    stripping people of Japanese descent of their civil rights. That order and the subsequent actions
+    carried out by the Federal Government represent one of the most shameful chapters in our Nation''s
+    history. On this Day of Remembrance of Japanese American Incarceration During World War II, we acknowledge
+    the unjust incarceration of some 120,000 Japanese Americans, approximately two-thirds of whom were
+    born in the United States.
+
+
+    [...]
+
+
+    The words we use to describe the historical and present treatment of communities of color and other
+    underserved communities have profound meaning. Today, we recognize that euphemistic terms that we
+    have collectively used in the past—such as “assembly centers,” “relocation,” or “internment”—do not
+    adequately describe the injustice experienced by some 120,000 people; we recognize the forced removal
+    and mass incarceration of Japanese Americans and others during World War II; and we reaffirm our commitment
+    to Nidoto Nai Yoni, which translates to “Let It Not Happen Again.”'
+  metadata:
+    document_number: 2022-04103
+    citation: 87 FR 10677
+    document_type: Presidential Document
+    agencies:
+    - Executive Office of the President
+    start_page: 10677
+    end_page: 10679
+    api_url: https://www.federalregister.gov/api/v1/documents/2022-04103.json
+    text_url: https://www.federalregister.gov/documents/full_text/xml/2022/02/24/2022-04103.xml
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-2022-02-24/pdf/2022-04103.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: 25bd40f049c75bc9408698c3fba37e708587581d901b14739b22376b58bba9fc
+    harvest_text_sha256: 205af3840b8302918953d2b5afb60965e7a7bc19a4f89abc813adde22d166abb
+  spans:
+  - key: span_proc_10341_eo9066_120000_incarcerated
+    exact_quote: Eighty years ago, on February 19, 1942, President Franklin D. Roosevelt signed Executive
+      Order 9066, stripping people of Japanese descent of their civil rights. That order and the subsequent
+      actions carried out by the Federal Government represent one of the most shameful chapters in our
+      Nation's history. On this Day of Remembrance of Japanese American Incarceration During World War
+      II, we acknowledge the unjust incarceration of some 120,000 Japanese Americans, approximately two-thirds
+      of whom were born in the United States.
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2022-04103/canvas/p10677
+    iiif_xywh: xywh=110,200,1040,280
+  - key: span_proc_10341_repudiating_euphemisms
+    exact_quote: Today, we recognize that euphemistic terms that we have collectively used in the past—such
+      as “assembly centers,” “relocation,” or “internment”—do not adequately describe the injustice experienced
+      by some 120,000 people; we recognize the forced removal and mass incarceration of Japanese Americans
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2022-04103/canvas/p10679
+    iiif_xywh: xywh=110,530,1040,270
+  is_synthetic: false
+- key: src_census_2022_dhc_tribal_consultation
+  uri: https://www.federalregister.gov/documents/2022/08/18/2022-17764/2020-census-tribal-consultation-virtual-public-meeting
+  title: 2020 Census Tribal Consultation; Virtual Public Meeting (87 FR 50833, 2022-08-18)
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Commerce Department / Census Bureau
+  reported_edtf: '2022-08-18'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id006
+  - indigenous_sovereignty_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 2022-17764 (87 FR 50833, published 2022-08-18, Notice, pp. 50833-50834):
+    2020 Census Tribal Consultation; Virtual Public Meeting [Commerce Department / Census Bureau].
+
+
+    The Census Bureau is planning a national webinar on September 19, 2022, with federally recognized
+    tribes, so tribes can provide feedback on the 2010 Demonstration Data Product—Demographic and Housing
+    Characteristics File (DHC). This demonstration data product represents the near final version of the
+    2020 Census Disclosure Avoidance System (DAS) applied to 2010 Census Data. It allows comparisons of
+    2010 Census data with the new disclosure protections against the published 2010 Census products that
+    were protected using the prior swapping mechanism. The DHC provides demographic and housing characteristics,
+    including age, sex, race, Hispanic or Latino origin, relationship to householder, household type,
+    couple type, housing tenure, and vacancy. Some subjects are repeated by major OMB race/ethnicity groups.
+
+
+    [...]
+
+
+    In accordance with Executive Order 13175 Consultation and Coordination with Indian Tribal Governments
+    issued November 6, 2000, the Census Bureau has adhered to its tribal consultation policy by seeking
+    the input of tribal governments in the planning and implementation of the 2020 Census with the goal
+    of ensuring the most accurate counts and data for the American Indian and Alaska Native population.
+    In that regard, the Census Bureau is seeking comments on the 2010 Demonstration Data Product—DHC.
+    Note, that while the focus of this tribal consultation is the DHC, additional 2020 Census data products
+    are planned including the Detailed DHC-A, Detailed DHC-B, and S-DHC. Detailed DHC-A and Detailed DHC-B
+    include detailed race, ethnicity, and American Indian and Alaska Native tribe and village populations.'
+  metadata:
+    document_number: 2022-17764
+    citation: 87 FR 50833
+    document_type: Notice
+    agencies:
+    - Commerce Department
+    - Census Bureau
+    start_page: 50833
+    end_page: 50834
+    api_url: https://www.federalregister.gov/api/v1/documents/2022-17764.json
+    text_url: https://www.federalregister.gov/documents/full_text/xml/2022/08/18/2022-17764.xml
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-2022-08-18/pdf/2022-17764.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: da88b6f947b8e069630b7550345a17323224ce7ced7e71971da9cbc05e8f20c8
+    harvest_text_sha256: b9d95e3b2f40577df6ed97ea1e1f622b0d480a92619d36ca066b092f828c5210
+  spans:
+  - key: span_census_2022_das_vs_swapping
+    exact_quote: This demonstration data product represents the near final version of the 2020 Census
+      Disclosure Avoidance System (DAS) applied to 2010 Census Data. It allows comparisons of 2010 Census
+      data with the new disclosure protections against the published 2010 Census products that were protected
+      using the prior swapping
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2022-17764/canvas/p50833
+    iiif_xywh: xywh=110,210,1040,260
+  - key: span_census_2022_eo13175_aian_accuracy
+    exact_quote: In accordance with Executive Order 13175 Consultation and Coordination with Indian Tribal
+      Governments issued November 6, 2000, the Census Bureau has adhered to its tribal consultation policy
+      by seeking the input of tribal governments in the planning and implementation of the 2020 Census
+      with the goal of ensuring the most accurate counts and data for the American Indian and Alaska Native
+      population.
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2022-17764/canvas/p50834
+    iiif_xywh: xywh=110,520,1040,280
+  is_synthetic: false
+- key: src_doi_2023_nagpra_final_rule
+  uri: https://www.federalregister.gov/documents/2023/12/13/2023-27040/native-american-graves-protection-and-repatriation-act-systematic-processes-for-disposition-or
+  title: Native American Graves Protection and Repatriation Act Systematic Processes for Disposition or
+    Repatriation of Native American Human Remains, Funerary Objects, Sacred Objects, and Objects of Cultural
+    Patrimony (88 FR 86452, 2023-12-13)
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Interior Department
+  reported_edtf: '2023-12-13'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id007
+  - indigenous_sovereignty_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 2023-27040 (88 FR 86452, published 2023-12-13, Rule, pp. 86452-86540):
+    Native American Graves Protection and Repatriation Act Systematic Processes for Disposition or Repatriation
+    of Native American Human Remains, Funerary Objects, Sacred Objects, and Objects of Cultural Patrimony
+    [Interior Department].
+
+
+    SUMMARY: This final rule revises and replaces definitions and procedures for lineal descendants, Indian
+    Tribes, Native Hawaiian organizations, museums, and Federal agencies to implement the Native American
+    Graves Protection and Repatriation Act of 1990. These regulations clarify and improve upon the systematic
+    processes for the disposition or repatriation of Native American human remains, funerary objects,
+    sacred objects, or objects of cultural patrimony. These regulations provide a step-by-step roadmap
+    with specific timelines for museums and Federal agencies to facilitate disposition or repatriation.
+    Throughout these systematic processes, museums and Federal agencies must defer to the Native American
+    traditional knowledge of lineal descendants, Indian Tribes, and Native Hawaiian organizations.
+
+
+    [...]
+
+
+    3. Required free, prior, and informed consent before any exhibition of, access to, or research on
+    human remains or cultural items (§ 10.1(d) Duty of Care).'
+  metadata:
+    document_number: 2023-27040
+    citation: 88 FR 86452
+    document_type: Rule
+    agencies:
+    - Interior Department
+    start_page: 86452
+    end_page: 86540
+    api_url: https://www.federalregister.gov/api/v1/documents/2023-27040.json
+    text_url: https://www.federalregister.gov/documents/full_text/xml/2023/12/13/2023-27040.xml
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-2023-12-13/pdf/2023-27040.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: 417625b034e33b861ad7f23f60619272f9871dac75ed463bd01beb58a9aeaba7
+    harvest_text_sha256: cda84ccaa0479ce5146d79090009f937cd4aac3b8869f1663966b44a5ed401e0
+  spans:
+  - key: span_nagpra_2023_revises_replaces_procedures
+    exact_quote: This final rule revises and replaces definitions and procedures for lineal descendants,
+      Indian Tribes, Native Hawaiian organizations, museums, and Federal agencies to implement the Native
+      American Graves Protection and Repatriation Act of 1990.
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2023-27040/canvas/p86452
+    iiif_xywh: xywh=110,210,1040,250
+  - key: span_nagpra_2023_free_prior_informed_consent
+    exact_quote: Required free, prior, and informed consent before any exhibition of, access to, or research
+      on human remains or cultural items (§ 10.1(d) Duty of Care).
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2023-27040/canvas/p86540
+    iiif_xywh: xywh=110,510,1040,210
+  is_synthetic: false
+- key: src_omb_2024_spd15_mena_revision
+  uri: https://www.federalregister.gov/documents/2024/03/29/2024-06469/revisions-to-ombs-statistical-policy-directive-no-15-standards-for-maintaining-collecting-and
+  title: 'Revisions to OMB''s Statistical Policy Directive No. 15: Standards for Maintaining, Collecting,
+    and Presenting Federal Data on Race and Ethnicity (89 FR 22182, 2024-03-29)'
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Management and Budget Office
+  reported_edtf: '2024-03-29'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id008
+  - arab_and_mena_american_historical_stewards
+  - latino_chicano_historical_stewards
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 2024-06469 (89 FR 22182, published 2024-03-29, Notice, pp. 22182-22196):
+    Revisions to OMB''s Statistical Policy Directive No. 15: Standards for Maintaining, Collecting, and
+    Presenting Federal Data on Race and Ethnicity [Management and Budget Office].
+
+
+    SUMMARY: By this Notice, the Office of Management and Budget (OMB) is announcing revisions to Statistical
+    Policy Directive No. 15: Standards for Maintaining, Collecting, and Presenting Federal Data on Race
+    and Ethnicity (SPD 15). The revised SPD 15 is presented at the end of this Notice; it replaces and
+    supersedes OMB''s 1997 Revisions to the Standards for the Classification of Federal Data on Race and
+    Ethnicity . OMB is taking this action to meet its responsibilities to develop and oversee the implementation
+    of Government-wide principles, policies, standards, and guidelines concerning the development, presentation,
+    and dissemination of statistical information. These revisions to SPD 15 are intended to result in
+    more accurate and useful race and ethnicity data across the Federal government.
+
+
+    [...]
+
+
+    Overview of this Notice. Based on the recommendations of the Federal Interagency Technical Working
+    Group on Race and Ethnicity Standards (Working Group), SPD 15 is revised to: collect data using a
+    single combined race and ethnicity question, allowing multiple responses; add Middle Eastern or North
+    African (MENA) as a minimum reporting category, separate and distinct from the White category; require
+    the collection of more detail beyond the minimum race and ethnicity reporting categories, unless an
+    agency requests and receives an exemption from OMB''s Office of Information and Regulatory Affairs
+    because the potential benefit of the detailed data would not justify the additional burden to the
+    agency and the public or the additional risk to privacy or confidentiality; update terminology in
+    SPD 15; and require agency Action Plans on Race and Ethnicity Data and timely compliance with this
+    revision to SPD 15.'
+  metadata:
+    document_number: 2024-06469
+    citation: 89 FR 22182
+    document_type: Notice
+    agencies:
+    - Management and Budget Office
+    start_page: 22182
+    end_page: 22196
+    api_url: https://www.federalregister.gov/api/v1/documents/2024-06469.json
+    text_url: https://www.federalregister.gov/documents/full_text/xml/2024/03/29/2024-06469.xml
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-2024-03-29/pdf/2024-06469.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: 4b12c07768b042e42e05a14242cfaafa620c388921a862b746d608a15b21e63c
+    harvest_text_sha256: 1993ec59c9f3f5bb5c8fcdfa49681ba0a9b851e5fa1d7f01f97719e884b7a68c
+  spans:
+  - key: span_omb_2024_supersedes_1997_spd15
+    exact_quote: 'the Office of Management and Budget (OMB) is announcing revisions to Statistical Policy
+      Directive No. 15: Standards for Maintaining, Collecting, and Presenting Federal Data on Race and
+      Ethnicity (SPD 15). The revised SPD 15 is presented at the end of this Notice; it replaces and supersedes
+      OMB''s 1997 Revisions'
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2024-06469/canvas/p22182
+    iiif_xywh: xywh=110,200,1040,270
+  - key: span_omb_2024_combined_question_and_mena
+    exact_quote: 'SPD 15 is revised to: collect data using a single combined race and ethnicity question,
+      allowing multiple responses; add Middle Eastern or North African (MENA) as a minimum reporting category,
+      separate and distinct from the White category'
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2024-06469/canvas/p22196
+    iiif_xywh: xywh=110,520,1040,250
+  is_synthetic: false
+- key: src_proc_2024_carlisle_boarding_school_monument
+  uri: https://www.federalregister.gov/documents/2024/12/12/2024-29459/establishment-of-the-carlisle-federal-indian-boarding-school-national-monument
+  title: Establishment of the Carlisle Federal Indian Boarding School National Monument (89 FR 100289,
+    2024-12-12)
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Executive Office of the President
+  reported_edtf: '2024-12-12'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id009
+  - indigenous_sovereignty_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 2024-29459 (89 FR 100289, published 2024-12-12, Presidential Document,
+    pp. 100289-100297): Establishment of the Carlisle Federal Indian Boarding School National Monument
+    [Executive Office of the President].
+
+
+    Founded in 1879, the Carlisle Indian Industrial School (Carlisle School) in Pennsylvania was the first
+    Federal off-reservation boarding school for Native children. By the time it ceased operations in 1918,
+    the Carlisle School had subjected 7,800 Indian children from more than 140 Tribes to its coercive
+    form of education. Some children were as young as 5 years old when they arrived. The Federal Indian
+    boarding school system, which continued through the 1960s following practices first used at the Carlisle
+    School, inflicted a legacy of individual, collective, and multi-generational trauma on Tribes and
+    the Native Hawaiian Community.
+
+
+    [...]
+
+
+    The Carlisle School''s legacy extends far beyond its almost 40 years of operation. The Carlisle School
+    became a model replicated in more than 417 federally supported Indian boarding schools in 37 States
+    and then-territories over the course of the next century. In addition, some Indian boarding schools
+    were operated by religious institutions and organizations that did not receive Federal Government
+    support. Across the Federal Indian boarding school system, the Federal Government''s policies of cultural
+    disruption and assimilation resulted in a collective loss of language, religion, and identity, and
+    inflicted intergenerational trauma that persists today and remains a painful but important part of
+    our Nation''s story.'
+  metadata:
+    document_number: 2024-29459
+    citation: 89 FR 100289
+    document_type: Presidential Document
+    agencies:
+    - Executive Office of the President
+    start_page: 100289
+    end_page: 100297
+    api_url: https://www.federalregister.gov/api/v1/documents/2024-29459.json
+    text_url: https://www.federalregister.gov/documents/full_text/xml/2024/12/12/2024-29459.xml
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-2024-12-12/pdf/2024-29459.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: 81736effb200cc60c48d906b1ee6b8a500f05854f91c45d55876537754c7d822
+    harvest_text_sha256: 64b872c719fc6fd49d86bb4f614803547b7c9626642e903b91de6f5d82318558
+  spans:
+  - key: span_proc_10870_carlisle_7800_children_140_tribes
+    exact_quote: Founded in 1879, the Carlisle Indian Industrial School (Carlisle School) in Pennsylvania
+      was the first Federal off-reservation boarding school for Native children. By the time it ceased
+      operations in 1918, the Carlisle School had subjected 7,800 Indian children from more than 140 Tribes
+      to its coercive form of education.
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2024-29459/canvas/p100289
+    iiif_xywh: xywh=110,200,1040,270
+  - key: span_proc_10870_417_boarding_schools_system
+    exact_quote: The Carlisle School became a model replicated in more than 417 federally supported Indian
+      boarding schools in 37 States and then-territories over the course of the next century.
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2024-29459/canvas/p100297
+    iiif_xywh: xywh=110,520,1040,220
+  is_synthetic: false
+- key: src_fbi_2026_nibrs_information_collection
+  uri: https://www.federalregister.gov/documents/2026/02/18/2026-03091/agency-information-collection-activities-proposed-ecollection-ecomments-requested-title-national
+  title: Agency Information Collection Activities; Proposed eCollection eComments Requested; Title-National
+    Incident-Based Reporting System (NIBRS) (91 FR 7525, 2026-02-18)
+  source_type: FEDERAL_REGISTER
+  holding_institution: Office of the Federal Register (NARA) / Justice Department
+  reported_edtf: '2026-02-18'
+  copyright_status_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  stewardship_communities: &id010
+  - cross_community_civil_rights_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Federal Register Document 2026-03091 (91 FR 7525, published 2026-02-18, Notice, pp. 7525-7526):
+    Agency Information Collection Activities; Proposed eCollection eComments Requested; Title-National
+    Incident-Based Reporting System (NIBRS) [Justice Department].
+
+
+    Abstract: Under the Uniform Federal Crime Reporting Act of 1988, 34 U.S.C. 41303; the DOJ''s authority
+    regarding the acquisition, preservation, and exchange of identification records and information, 28
+    U.S.C. 534; the USA Patriot Improvement and Reauthorization Act of 2005, Public Law 109-177, 120 Stat.
+    193; the William Wilberforce Trafficking Victims Protection Reauthorization Act of 2008, 34 U.S.C.
+    41309; and the Hate Crimes Statistics Act, 34 U.S.C. 41305, this collection requests incident data
+    from federal, state, local, tribal, and territorial LEAs in order for the FBI''s Uniform Crime Reporting
+    (UCR) Program to serve as the national clearinghouse for the collection and dissemination of incident
+    data. The traditional Summary Reporting System (SRS), managed by the FBI''s UCR Program since the
+    1930s, includes 10 crimes and employs the Hierarchy Rule ( i.e., in a multiple-offense incident, only
+    the most serious crime is reported). In contrast, NIBRS includes 28 offense categories made up of
+    71 specific crimes ( i.e., Group A offenses) and allows LEAs to report up to 10 of those offenses
+    associated with an incident. For each of these offenses, LEAs collect administrative, offense, property,
+    victim, offender, and arrestee information. Arrest data only are reported for an additional 10 Group
+    B offenses. The level of detail is the most significant difference between NIBRS and SRS and the NIBRS
+    data submitted to the FBI''s UCR Program are generated as a byproduct of a LEA''s records management
+    system.
+
+
+    [...]
+
+
+    6. Total Estimated Number of Respondents: 16,788 respondents.'
+  metadata:
+    document_number: 2026-03091
+    citation: 91 FR 7525
+    document_type: Notice
+    agencies:
+    - Justice Department
+    start_page: 7525
+    end_page: 7526
+    api_url: https://www.federalregister.gov/api/v1/documents/2026-03091.json
+    text_url: https://www.federalregister.gov/documents/full_text/xml/2026/02/18/2026-03091.xml
+    pdf_url: https://www.govinfo.gov/content/pkg/FR-2026-02-18/pdf/2026-03091.pdf
+    public_domain_statute: 17 U.S.C. § 105
+    harvest_api_sha256: 706266dc31297d9f5acd57a1005567d908cc27eded24849e2740bd57f070fb83
+    harvest_text_sha256: 7e45fdb084cdbb40714d2adf4ef61aa5334684237b1c3a3fdde7eb5f051d1d0a
+  spans:
+  - key: span_fbi_2026_nibrs_hate_crimes_authority
+    exact_quote: Under the Uniform Federal Crime Reporting Act of 1988, 34 U.S.C. 41303; the DOJ's authority
+      regarding the acquisition, preservation, and exchange of identification records and information,
+      28 U.S.C. 534; the USA Patriot Improvement and Reauthorization Act of 2005, Public Law 109-177,
+      120 Stat. 193; the William Wilberforce Trafficking Victims Protection Reauthorization Act of 2008,
+      34 U.S.C. 41309; and the Hate Crimes Statistics Act, 34 U.S.C. 41305, this collection requests incident
+      data from federal, state, local, tribal, and territorial
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2026-03091/canvas/p7525
+    iiif_xywh: xywh=110,210,1040,260
+  - key: span_fbi_2026_nibrs_16788_respondents
+    exact_quote: '6. Total Estimated Number of Respondents: 16,788 respondents.'
+    iiif_canvas_uri: https://www.federalregister.gov/iiif/2026-03091/canvas/p7526
+    iiif_xywh: xywh=110,530,1040,180
+  is_synthetic: false
+entities:
+- key: ent_omb_1997_race_ethnicity_standards
+  canonical_label: OMB 1997 Revisions to Federal Race and Ethnicity Data Standards (62 FR 58782)
+  entity_type: STATISTICAL_STANDARD
+  description: October 30, 1997 OMB notice revising Statistical Policy Directive No. 15 by splitting 'Asian
+    or Pacific Islander' into 'Asian' and 'Native Hawaiian or Other Pacific Islander', renaming 'Hispanic'
+    to 'Hispanic or Latino', and allowing respondents to select more than one race.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id001
+  aliases:
+  - name_variant: 1997 OMB Race and Ethnicity Standards
+    language_code: en
+    alias_kind: COMMON_NAME
+  - name_variant: 62 FR 58782
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  is_synthetic: false
+- key: ent_bia_2016_icwa_proceedings_final_rule
+  canonical_label: BIA Indian Child Welfare Act Proceedings Final Rule, 25 CFR Part 23 (81 FR 38778, 2016)
+  entity_type: FEDERAL_RULE
+  description: Department of the Interior / Bureau of Indian Affairs binding final rule adding Subpart
+    I to 25 CFR Part 23 governing State-court implementation of Indian Child Welfare Act tribal jurisdiction,
+    active efforts, and placement-preference standards.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id002
+  aliases:
+  - name_variant: 2016 ICWA Final Rule (25 CFR Part 23)
+    language_code: en
+    alias_kind: COMMON_NAME
+  - name_variant: 81 FR 38778
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  is_synthetic: false
+- key: ent_fbi_2021_hate_crime_incident_report
+  canonical_label: FBI CJIS Hate Crime Incident Report Information Collection (OMB 1110-0015, 86 FR 7417,
+    2021)
+  entity_type: ADMINISTRATIVE_COLLECTION
+  description: January 28, 2021 DOJ/FBI CJIS Paperwork Reduction Act notice documenting the Hate Crime
+    Incident Report collection under 34 U.S.C. § 41305 and estimating 15,588 monthly reporting law-enforcement
+    agencies nationwide.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id003
+  aliases:
+  - name_variant: OMB Control No. 1110-0015 (Hate Crime Incident Report)
+    language_code: en
+    alias_kind: OMB_CONTROL_NUMBER
+  - name_variant: 86 FR 7417
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  is_synthetic: false
+- key: ent_pres_2021_anti_asian_xenophobia_memo
+  canonical_label: Presidential Memorandum Condemning Anti-Asian Racism and Xenophobia (86 FR 7485, Jan.
+    26, 2021)
+  entity_type: EXECUTIVE_DIRECTIVE
+  description: January 26, 2021 Presidential Memorandum acknowledging the federal government's role in
+    stoking pandemic-era xenophobia against Asian Americans and Pacific Islanders and directing DOJ and
+    HHS to expand hate-incident reporting, cultural competency, and language access.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id004
+  aliases:
+  - name_variant: Presidential Memorandum on Combating Anti-AAPI Xenophobia (2021)
+    language_code: en
+    alias_kind: COMMON_NAME
+  - name_variant: 86 FR 7485
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  is_synthetic: false
+- key: ent_pres_2022_day_of_remembrance_eo9066
+  canonical_label: 'Proclamation 10341: Day of Remembrance of Japanese American Incarceration During World
+    War II (87 FR 10677, 2022)'
+  entity_type: PROCLAMATION
+  description: 80th-anniversary Presidential Proclamation marking February 19, 1942 (Executive Order 9066),
+    honoring Korematsu, Yasui, Hirabayashi, and Endo, and formally repudiating euphemisms ('assembly centers',
+    'relocation', 'internment') in favor of forced removal and mass incarceration.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id005
+  aliases:
+  - name_variant: Proclamation 10341 (87 FR 10677)
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  - name_variant: 80th Anniversary Day of Remembrance Proclamation (2022)
+    language_code: en
+    alias_kind: COMMON_NAME
+  - name_variant: 二度とないように (Nidoto Nai Yoni)
+    language_code: ja
+    alias_kind: COMMEMORATIVE_MOTTO
+  is_synthetic: false
+- key: ent_census_2022_dhc_tribal_consultation
+  canonical_label: U.S. Census Bureau 2020 DHC Disclosure Avoidance Tribal Consultation (87 FR 50833,
+    2022)
+  entity_type: FEDERAL_NOTICE
+  description: August 18, 2022 U.S. Census Bureau notice convening nation-to-nation consultation with
+    federally recognized Tribal Nations under Executive Order 13175 on the 2020 Census Disclosure Avoidance
+    System (differential privacy) parameters for the Demographic and Housing Characteristics File (DHC).
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id006
+  aliases:
+  - name_variant: 2020 Census DHC Disclosure Avoidance Tribal Consultation
+    language_code: en
+    alias_kind: COMMON_NAME
+  - name_variant: 87 FR 50833
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  is_synthetic: false
+- key: ent_doi_2023_nagpra_final_rule
+  canonical_label: DOI Native American Graves Protection and Repatriation Act Final Rule, 43 CFR Part
+    10 (88 FR 86452, 2023)
+  entity_type: FEDERAL_RULE
+  description: Department of the Interior December 13, 2023 comprehensive revision of 43 CFR Part 10 implementing
+    NAGPRA, mandating free, prior, and informed consent before exhibition or research on Native American
+    human remains and cultural items and establishing clear repatriation timelines.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id007
+  aliases:
+  - name_variant: 2023 NAGPRA Final Rule (43 CFR Part 10)
+    language_code: en
+    alias_kind: COMMON_NAME
+  - name_variant: 88 FR 86452
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  is_synthetic: false
+- key: ent_omb_2024_spd15_mena_revision
+  canonical_label: OMB 2024 Statistical Policy Directive No. 15 Revision & MENA Minimum Category (89 FR
+    22182)
+  entity_type: STATISTICAL_STANDARD
+  description: March 29, 2024 OMB notice superseding the 1997 race/ethnicity standards by establishing
+    a single combined race and ethnicity question, creating a distinct Middle Eastern or North African
+    (MENA) minimum reporting category separate from White, and requiring detailed subgroup collection.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id008
+  aliases:
+  - name_variant: 2024 OMB SPD 15 Revision
+    language_code: en
+    alias_kind: COMMON_NAME
+  - name_variant: 89 FR 22182
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  - name_variant: فئة الشرق الأوسط وشمال أفريقيا الإحصائية (MENA)
+    language_code: ar
+    alias_kind: COMMUNITY_TRANSLATION
+  is_synthetic: false
+- key: ent_proc_2024_carlisle_boarding_school_monument
+  canonical_label: 'Proclamation 10870: Establishment of the Carlisle Federal Indian Boarding School National
+    Monument (89 FR 100289, 2024)'
+  entity_type: PROCLAMATION
+  description: December 9, 2024 Presidential Proclamation (published Dec. 12, 2024) establishing the Carlisle
+    Federal Indian Boarding School National Monument in Pennsylvania, recording Carlisle's enrollment
+    of 7,800 Native children from over 140 Tribes and the system's replication across more than 417 federally
+    supported boarding schools.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id009
+  aliases:
+  - name_variant: Proclamation 10870 (89 FR 100289)
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  - name_variant: Carlisle Federal Indian Boarding School National Monument Proclamation
+    language_code: en
+    alias_kind: COMMON_NAME
+  is_synthetic: false
+- key: ent_fbi_2026_nibrs_information_collection
+  canonical_label: FBI CJIS 2026 National Incident-Based Reporting System (NIBRS) Information Collection
+    (OMB 1110-0058, 91 FR 7525)
+  entity_type: ADMINISTRATIVE_COLLECTION
+  description: February 18, 2026 DOJ/FBI CJIS Paperwork Reduction Act renewal notice for the National
+    Incident-Based Reporting System (OMB Control No. 1110-0058) collecting incident-level crime and Hate
+    Crimes Statistics Act (34 U.S.C. § 41305) records from an estimated 16,788 respondent agencies.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id010
+  aliases:
+  - name_variant: OMB Control No. 1110-0058 (NIBRS 2026 Renewal)
+    language_code: en
+    alias_kind: OMB_CONTROL_NUMBER
+  - name_variant: 91 FR 7525
+    language_code: en
+    alias_kind: FEDERAL_REGISTER_CITATION
+  is_synthetic: false
+assertions:
+- key: asrt_omb_1997_race_ethnicity_standards
+  subject_entity_key: ent_omb_1997_race_ethnicity_standards
+  predicate: ESTABLISHED_1997_FIVE_RACE_AND_MULTIRACIAL_DENOMINATOR_STANDARD
+  place_key: united_states_federal_statistical_domain
+  summary_statement: OMB's October 30, 1997 notice (62 FR 58782) revised federal racial classification
+    by separating 'Asian' from 'Native Hawaiian or Other Pacific Islander' and introducing mark-one-or-more
+    multiracial reporting, creating a fundamental longitudinal statistical denominator break starting
+    with Census 2000.
+  valid_edtf: 1997-10-30/2024-03-28
+  epistemic_effective_edtf: '1997-10-30'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Office of Management and Budget (Executive Office of the President)
+    determination_date_edtf: '1997-10-30'
+    divergence_note: Required federal agency adoption by January 1, 2003; created bridging discontinuities
+      against 1977 single-race Asian/Pacific Islander series.
+  supporting_span_keys:
+  - span_omb_1997_asian_nhpi_split
+  - span_omb_1997_multiracial_selection
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id001
+  change_rationale: Live-harvested U.S. Federal Register document 97-28653 (62 FR 58782, API SHA-256 a99246b8f25b529b).
+  is_synthetic: false
+- key: asrt_bia_2016_icwa_proceedings_final_rule
+  subject_entity_key: ent_bia_2016_icwa_proceedings_final_rule
+  predicate: PROMULGATED_BINDING_STATE_COURT_ICWA_REGULATIONS
+  place_key: united_states_federal_statistical_domain
+  summary_statement: In 81 FR 38778 (June 14, 2016), the Bureau of Indian Affairs promulgated binding
+    25 CFR Part 23 regulations establishing uniform minimum Federal standards for State courts in Indian
+    child-custody proceedings, placement preferences, and recordkeeping.
+  valid_edtf: 2016-06-14/2026
+  epistemic_effective_edtf: '2016-06-14'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: CLEAR_AND_CONVINCING
+    jurisdiction_label: U.S. Department of the Interior, Bureau of Indian Affairs
+    determination_date_edtf: '2016-06-14'
+    divergence_note: Replaced non-binding 1979 guidelines with enforceable federal regulations (25 CFR
+      Part 23 Subpart I) following decades of inconsistent State-court ICWA compliance.
+  supporting_span_keys:
+  - span_bia_2016_icwa_state_court_mandate
+  - span_bia_2016_icwa_placement_preferences
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id002
+  change_rationale: Live-harvested U.S. Federal Register document 2016-13686 (81 FR 38778, API SHA-256
+    14aeee623b790e9c).
+  is_synthetic: false
+- key: asrt_fbi_2021_hate_crime_incident_report
+  subject_entity_key: ent_fbi_2021_hate_crime_incident_report
+  predicate: DOCUMENTED_VOLUNTARY_LEA_HATE_CRIME_REPORTING_UNIVERSE
+  place_key: clarksburg_fbi_cjis_harrison_wv
+  summary_statement: In 86 FR 7417 (Jan. 28, 2021), the FBI CJIS Division renewed OMB Control No. 1110-0015
+    for the Hate Crime Incident Report under the Hate Crime Statistics Act (34 U.S.C. § 41305), reporting
+    an estimated 15,588 monthly law-enforcement agency respondents out of ~18,000 U.S. agencies.
+  valid_edtf: '2021-01-28'
+  epistemic_effective_edtf: '2021-01-28'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: U.S. Department of Justice, Federal Bureau of Investigation (CJIS)
+    determination_date_edtf: '2021-01-28'
+    divergence_note: Administrative PRA filing documenting voluntary state/local/tribal LEA participation
+      universe rather than adjudicating individual criminal bias cases.
+  supporting_span_keys:
+  - span_fbi_2021_hate_crime_statutory_mandate
+  - span_fbi_2021_hate_crime_15588_leas
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id003
+  change_rationale: Live-harvested U.S. Federal Register document 2021-01884 (86 FR 7417, API SHA-256
+    5559eaed285703f1).
+  is_synthetic: false
+- key: asrt_pres_2021_anti_asian_xenophobia_memo
+  subject_entity_key: ent_pres_2021_anti_asian_xenophobia_memo
+  predicate: DIRECTED_FEDERAL_AGENCIES_TO_COMBAT_ANTI_AAPI_XENOPHOBIA_AND_EXPAND_DATA
+  place_key: washington_dc_federal_register_seat
+  summary_statement: The January 26, 2021 Presidential Memorandum (86 FR 7485) formally condemned COVID-19-era
+    anti-Asian xenophobia, directed federal agencies to eliminate stigmatizing geographic terminology,
+    and instructed the Attorney General to expand hate-incident data collection and community support.
+  valid_edtf: 2021-01-26/2026
+  epistemic_effective_edtf: '2021-01-29'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Executive Office of the President of the United States
+    determination_date_edtf: '2021-01-26'
+    divergence_note: Executive policy directive preceding the May 2021 COVID-19 Hate Crimes Act (Jabara-Heyer
+      NO HATE Act).
+  supporting_span_keys:
+  - span_pres_2021_covid_xenophobia_risk
+  - span_pres_2021_doj_expand_hate_data
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id004
+  change_rationale: Live-harvested U.S. Federal Register document 2021-02073 (86 FR 7485, API SHA-256
+    4b608d4ed7a34a48).
+  is_synthetic: false
+- key: asrt_pres_2022_day_of_remembrance_eo9066
+  subject_entity_key: ent_pres_2022_day_of_remembrance_eo9066
+  predicate: FORMALLY_REPUDIATED_WARTIME_INCARCERATION_EUPHEMISMS
+  place_key: washington_dc_federal_register_seat
+  summary_statement: Proclamation 10341 (87 FR 10677, Feb. 24, 2022) marked the 80th anniversary of Executive
+    Order 9066 by explicitly rejecting federal euphemisms ('assembly centers', 'relocation', 'internment')
+    and recognizing the forced removal and mass incarceration of ~120,000 Japanese Americans.
+  valid_edtf: 1942-02-19/2022-02-19
+  epistemic_effective_edtf: '2022-02-24'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: LEGISLATIVE_OR_DIPLOMATIC_REPARATION
+    outcome: REPARATION_OR_INDEMNITY_ENACTED
+    burden_of_proof: HISTORICAL_COMMISSION_INQUIRY
+    jurisdiction_label: Executive Office of the President of the United States
+    determination_date_edtf: '2022-02-18'
+    divergence_note: Reaffirms the Commission on Wartime Relocation and Internment of Civilians (CWRIC)
+      findings and Civil Liberties Act of 1988 apology while correcting official archival nomenclature.
+  supporting_span_keys:
+  - span_proc_10341_eo9066_120000_incarcerated
+  - span_proc_10341_repudiating_euphemisms
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id005
+  change_rationale: Live-harvested U.S. Federal Register document 2022-04103 (87 FR 10677, API SHA-256
+    25bd40f049c75bc9).
+  is_synthetic: false
+- key: asrt_census_2022_dhc_tribal_consultation
+  subject_entity_key: ent_census_2022_dhc_tribal_consultation
+  predicate: CONVENED_TRIBAL_CONSULTATION_ON_2020_DISCLOSURE_AVOIDANCE_PARAMETERS
+  place_key: suitland_census_hq_prince_georges_md
+  summary_statement: In 87 FR 50833 (Aug. 18, 2022), the U.S. Census Bureau convened a national Tribal
+    consultation under Executive Order 13175 on applying the 2020 Census Disclosure Avoidance System (differential
+    privacy) to the Demographic and Housing Characteristics (DHC) file, directly affecting small-area
+    AIAN denominator accuracy.
+  valid_edtf: 2022-08-18/2022-09-19
+  epistemic_effective_edtf: '2022-08-18'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: U.S. Department of Commerce, Bureau of the Census
+    determination_date_edtf: '2022-08-18'
+    divergence_note: Documents the statistical privacy-accuracy trade-off replacing 2010 swapping with
+      formal differential privacy noise injection across small reservation and tribal geographies.
+  supporting_span_keys:
+  - span_census_2022_das_vs_swapping
+  - span_census_2022_eo13175_aian_accuracy
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id006
+  change_rationale: Live-harvested U.S. Federal Register document 2022-17764 (87 FR 50833, API SHA-256
+    da88b6f947b8e069).
+  is_synthetic: false
+- key: asrt_doi_2023_nagpra_final_rule
+  subject_entity_key: ent_doi_2023_nagpra_final_rule
+  predicate: MANDATED_FREE_PRIOR_INFORMED_CONSENT_AND_REPATRIATION_DUTY_OF_CARE
+  place_key: united_states_federal_statistical_domain
+  summary_statement: In 88 FR 86452 (Dec. 13, 2023), the Department of the Interior overhauled 43 CFR
+    Part 10 NAGPRA regulations, establishing a binding Duty of Care requiring museums and Federal agencies
+    to obtain free, prior, and informed consent from Tribes and Native Hawaiian organizations before exhibition,
+    access, or research.
+  valid_edtf: 2023-12-13/2026
+  epistemic_effective_edtf: '2023-12-13'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: U.S. Department of the Interior
+    determination_date_edtf: '2023-12-13'
+    divergence_note: Effective January 12, 2024; eliminated the 'culturally unidentifiable' loophole that
+      had stalled museum repatriation of over 100,000 ancestral remains.
+  supporting_span_keys:
+  - span_nagpra_2023_revises_replaces_procedures
+  - span_nagpra_2023_free_prior_informed_consent
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id007
+  change_rationale: Live-harvested U.S. Federal Register document 2023-27040 (88 FR 86452, API SHA-256
+    417625b034e33b86).
+  is_synthetic: false
+- key: asrt_omb_2024_spd15_mena_revision
+  subject_entity_key: ent_omb_2024_spd15_mena_revision
+  predicate: ESTABLISHED_COMBINED_RACE_ETHNICITY_QUESTION_AND_MENA_CATEGORY
+  place_key: united_states_federal_statistical_domain
+  summary_statement: OMB's March 29, 2024 revision to Statistical Policy Directive No. 15 (89 FR 22182)
+    superseded the 1997 standards, mandating a single combined race/ethnicity question, creating Middle
+    Eastern or North African (MENA) as a minimum category distinct from White, and requiring granular
+    subgroup disaggregation.
+  valid_edtf: 2024-03-29/2029-03-28
+  epistemic_effective_edtf: '2024-03-29'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Office of Management and Budget (Executive Office of the President)
+    determination_date_edtf: '2024-03-29'
+    divergence_note: Sets a five-year federal agency compliance horizon through March 28, 2029, introducing
+      a major longitudinal denominator break for White, Hispanic/Latino, and newly disaggregated MENA
+      series.
+  supporting_span_keys:
+  - span_omb_2024_supersedes_1997_spd15
+  - span_omb_2024_combined_question_and_mena
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id008
+  change_rationale: Live-harvested U.S. Federal Register document 2024-06469 (89 FR 22182, API SHA-256
+    4b12c07768b042e4).
+  is_synthetic: false
+- key: asrt_proc_2024_carlisle_boarding_school_monument
+  subject_entity_key: ent_proc_2024_carlisle_boarding_school_monument
+  predicate: ESTABLISHED_CARLISLE_BOARDING_SCHOOL_MONUMENT_AND_RECORDED_417_SCHOOL_SYSTEM
+  place_key: carlisle_national_monument_cumberland_pa
+  summary_statement: Proclamation 10870 (89 FR 100289, Dec. 12, 2024) established the Carlisle Federal
+    Indian Boarding School National Monument, formally entering into the Federal Register that Carlisle
+    subjected 7,800 children from 140+ Tribes to coercive assimilation replicated across 417+ federally
+    supported boarding schools.
+  valid_edtf: 1879/2024-12-09
+  epistemic_effective_edtf: '2024-12-12'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: HISTORICAL_COMMISSION_INQUIRY
+    jurisdiction_label: Executive Office of the President / U.S. Department of the Interior
+    determination_date_edtf: '2024-12-09'
+    divergence_note: Synthesizes investigative findings of the DOI Federal Indian Boarding School Initiative
+      (Volumes I-II, 2022-2024) under the Antiquities Act.
+  supporting_span_keys:
+  - span_proc_10870_carlisle_7800_children_140_tribes
+  - span_proc_10870_417_boarding_schools_system
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id009
+  change_rationale: Live-harvested U.S. Federal Register document 2024-29459 (89 FR 100289, API SHA-256
+    81736effb200cc60).
+  is_synthetic: false
+- key: asrt_fbi_2026_nibrs_information_collection
+  subject_entity_key: ent_fbi_2026_nibrs_information_collection
+  predicate: RENEWED_2026_NIBRS_INCIDENT_AND_HATE_CRIME_DATA_COLLECTION
+  place_key: clarksburg_fbi_cjis_harrison_wv
+  summary_statement: In 91 FR 7525 (Feb. 18, 2026), the FBI CJIS Division renewed OMB Control No. 1110-0058
+    for NIBRS—encompassing incident-level Hate Crimes Statistics Act (34 U.S.C. § 41305) submissions—reporting
+    an updated universe of 16,788 estimated federal, state, local, tribal, and territorial LEA respondents.
+  valid_edtf: '2026-02-18'
+  epistemic_effective_edtf: '2026-02-18'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: U.S. Department of Justice, Federal Bureau of Investigation (CJIS)
+    determination_date_edtf: '2026-02-18'
+    divergence_note: Documents post-2021 NIBRS participation recovery to 16,788 respondent agencies while
+      remaining a voluntary administrative collection subject to non-reporting zero-inflation.
+  supporting_span_keys:
+  - span_fbi_2026_nibrs_hate_crimes_authority
+  - span_fbi_2026_nibrs_16788_respondents
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id010
+  change_rationale: Live-harvested U.S. Federal Register document 2026-03091 (91 FR 7525, API SHA-256
+    706266dc31297d9f).
+  is_synthetic: false
+- key: asrt_omb_1997_to_2024_taxonomy_breaks_corroborated
+  subject_entity_key: ent_omb_1997_race_ethnicity_standards
+  predicate: SUPERSEDED_BY_LONGITUDINAL_DENOMINATOR_BREAK_IN
+  object_entity_key: ent_omb_2024_spd15_mena_revision
+  place_key: united_states_federal_statistical_domain
+  summary_statement: Corroborated across OMB's 1997 (62 FR 58782) and 2024 (89 FR 22182) Federal Register
+    directives, U.S. racial/ethnic statistical denominators underwent two structural taxonomy breaks—first
+    separating Asian/NHPI and enabling multiracial reporting in 1997, then adopting a combined race/ethnicity
+    question and distinct MENA category in 2024.
+  valid_edtf: 1997-10-30/2024-03-29
+  epistemic_effective_edtf: '2024-03-29'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: CORROBORATED_MULTI_SOURCE
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Office of Management and Budget
+    determination_date_edtf: '2024-03-29'
+  supporting_span_keys:
+  - span_omb_1997_asian_nhpi_split
+  - span_omb_2024_combined_question_and_mena
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities:
+  - asian_american_historical_stewards
+  - arab_and_mena_american_historical_stewards
+  change_rationale: Cross-notice Federal Register corroboration of 1997 and 2024 OMB SPD 15 taxonomy breaks.
+  is_synthetic: false
+- key: asrt_fbi_2021_to_2026_lea_coverage_shift_corroborated
+  subject_entity_key: ent_fbi_2021_hate_crime_incident_report
+  predicate: TRANSITIONED_VOLUNTARY_LEA_COVERAGE_UNIVERSE_TO
+  object_entity_key: ent_fbi_2026_nibrs_information_collection
+  place_key: clarksburg_fbi_cjis_harrison_wv
+  summary_statement: Corroborated across FBI CJIS Paperwork Reduction Act filings in 2021 (86 FR 7417,
+    15,588 monthly Hate Crime LEAs) and 2026 (91 FR 7525, 16,788 NIBRS respondent LEAs), federal hate-crime
+    statistics rely on shifting voluntary agency reporting denominators under 34 U.S.C. § 41305.
+  valid_edtf: 2021-01-28/2026-02-18
+  epistemic_effective_edtf: '2026-02-18'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: CORROBORATED_MULTI_SOURCE
+  legal_determination:
+    applicable: true
+    proceeding_type: ADMINISTRATIVE_OR_TRUTH_COMMISSION
+    outcome: COMMISSION_FINDING_CONFIRMED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: U.S. Department of Justice, Federal Bureau of Investigation
+    determination_date_edtf: '2026-02-18'
+  supporting_span_keys:
+  - span_fbi_2021_hate_crime_15588_leas
+  - span_fbi_2026_nibrs_16788_respondents
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities:
+  - cross_community_civil_rights_stewards
+  change_rationale: Cross-notice FBI CJIS PRA corroboration of voluntary LEA reporting coverage denominators
+    (2021 vs 2026).
+  is_synthetic: false
+relationships:
+- key: rel_omb_1997_superseded_by_omb_2024
+  from_entity_key: ent_omb_1997_race_ethnicity_standards
+  to_entity_key: ent_omb_2024_spd15_mena_revision
+  relation_type: SUPERSEDED_STATISTICAL_TAXONOMY_STANDARD
+  relationship_semantics: DIRECTLY_DOCUMENTED
+  epistemic_relation_type: TEMPORAL_UPDATE
+  backing_assertion_key: asrt_omb_1997_to_2024_taxonomy_breaks_corroborated
+  valid_edtf: 1997-10-30/2024-03-29
+  rationale: 89 FR 22182 explicitly replaces and supersedes 62 FR 58782 as OMB Statistical Policy Directive
+    No. 15.
+- key: rel_omb_2024_complemented_census_2022_das
+  from_entity_key: ent_omb_2024_spd15_mena_revision
+  to_entity_key: ent_census_2022_dhc_tribal_consultation
+  relation_type: COMPLEMENTARY_FEDERAL_DENOMINATOR_GOVERNANCE
+  relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+  epistemic_relation_type: COMPLEMENTARY_COVERAGE
+  backing_assertion_key: asrt_census_2022_dhc_tribal_consultation
+  valid_edtf: 2022/2024
+  rationale: Together govern federal small-population demographic denominators across OMB racial/ethnic
+    categorization (SPD 15) and Census differential-privacy noise injection (DAS).
+- key: rel_fbi_2021_hate_crime_consolidated_into_2026_nibrs
+  from_entity_key: ent_fbi_2021_hate_crime_incident_report
+  to_entity_key: ent_fbi_2026_nibrs_information_collection
+  relation_type: CONSOLIDATED_INCIDENT_BIAS_REPORTING_INTO
+  relationship_semantics: DIRECTLY_DOCUMENTED
+  epistemic_relation_type: TEMPORAL_UPDATE
+  backing_assertion_key: asrt_fbi_2021_to_2026_lea_coverage_shift_corroborated
+  valid_edtf: 2021/2026
+  rationale: Tracks administrative evolution from standalone UCR Hate Crime Incident Report collection
+    to incident-level NIBRS collection across 16,788 estimated agencies.
+- key: rel_pres_2021_anti_asian_paralleled_2022_day_of_remembrance
+  from_entity_key: ent_pres_2021_anti_asian_xenophobia_memo
+  to_entity_key: ent_pres_2022_day_of_remembrance_eo9066
+  relation_type: PARALLELED_FEDERAL_ANTI_ASIAN_RECKONING
+  relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+  epistemic_relation_type: COMPLEMENTARY_COVERAGE
+  backing_assertion_key: asrt_pres_2022_day_of_remembrance_eo9066
+  valid_edtf: 2021/2022
+  rationale: Links contemporary executive action against pandemic anti-AAPI xenophobia with formal federal
+    repudiation of WWII Japanese American incarceration euphemisms.
+- key: rel_bia_2016_icwa_addressed_carlisle_removal_continuum
+  from_entity_key: ent_bia_2016_icwa_proceedings_final_rule
+  to_entity_key: ent_proc_2024_carlisle_boarding_school_monument
+  relation_type: ADDRESSED_CONTINUUM_OF_INDIGENOUS_CHILD_REMOVAL
+  relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+  epistemic_relation_type: COMPLEMENTARY_COVERAGE
+  backing_assertion_key: asrt_proc_2024_carlisle_boarding_school_monument
+  valid_edtf: 2016/2024
+  rationale: Connects federal ICWA state-court child-welfare protections (25 CFR Part 23) with formal
+    federal acknowledgment of the 417-school Federal Indian boarding school family-separation system.
+- key: rel_doi_2023_nagpra_paralleled_carlisle_monument
+  from_entity_key: ent_doi_2023_nagpra_final_rule
+  to_entity_key: ent_proc_2024_carlisle_boarding_school_monument
+  relation_type: PARALLELED_FEDERAL_INDIGENOUS_STEWARDSHIP_REFORM
+  relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+  epistemic_relation_type: COMPLEMENTARY_COVERAGE
+  backing_assertion_key: asrt_doi_2023_nagpra_final_rule
+  valid_edtf: 2023/2024
+  rationale: Both Department of the Interior and Executive actions advance Indigenous consent, ancestral
+    repatriation, and public accounting for federal assimilation policies.
+case_profiles:
+- key: cp_omb_1997_race_ethnicity_standards
+  event_entity_key: ent_omb_1997_race_ethnicity_standards
+  scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+  harm_mechanisms:
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  scope_and_completeness_note: Establishes the 1997 federal denominator taxonomy break; individual agency
+    bridging timelines varied between 1997 and 2003 and left Arab/MENA populations aggregated under White.
+  is_synthetic: false
+- key: cp_bia_2016_icwa_proceedings_final_rule
+  event_entity_key: ent_bia_2016_icwa_proceedings_final_rule
+  scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+  harm_mechanisms:
+  - CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT
+  - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  - STATE_OR_JUVENILE_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: UNOBSERVED_MISSING
+  scope_and_completeness_note: Codifies uniform 25 CFR Part 23 protections in response to fragmented State-court
+    recordkeeping; nationwide State-by-State ICWA compliance denominators remained largely unobserved
+    prior to AFCARS reporting expansion.
+  is_synthetic: false
+- key: cp_fbi_2021_hate_crime_incident_report
+  event_entity_key: ent_fbi_2021_hate_crime_incident_report
+  scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+  harm_mechanisms:
+  - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  - MUNICIPAL_POLICE_OR_PROSECUTOR
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S0_ARCHIVAL_TRACE_ONLY
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - POLICE_OR_ADMINISTRATIVE_LEDGER
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: NOT_APPLICABLE
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: NOT_APPLICABLE
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_PARTIAL_OR_UNCERTAIN
+    quantitative_context: OBSERVED_VERIFIED
+  scope_and_completeness_note: Routine Paperwork Reduction Act administrative notice (S0 zero mainstream
+    press) providing an auditable baseline (15,588 reporting LEAs) on the eve of the 2021 NIBRS transition
+    cliff.
+  is_synthetic: false
+- key: cp_pres_2021_anti_asian_xenophobia_memo
+  event_entity_key: ent_pres_2021_anti_asian_xenophobia_memo
+  scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+  harm_mechanisms:
+  - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+  - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+  - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+  missingness_regime: LANGUAGE_OR_IMMIGRATION_REPORTING_BARRIER
+  capture_channels:
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  scope_and_completeness_note: Explicitly acknowledges reporting gaps and language-access barriers preventing
+    community-level anti-AAPI hate incidents from reaching federal crime statistics.
+  is_synthetic: false
+- key: cp_pres_2022_day_of_remembrance_eo9066
+  event_entity_key: ent_pres_2022_day_of_remembrance_eo9066
+  scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+  harm_mechanisms:
+  - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+  - CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT
+  primary_setting_domain: DETENTION_CAMP_OR_BOARDING_INSTITUTION
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  legal_track_posture: COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS
+  media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  - RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_VERIFIED
+  affected_persons_lower: 120000
+  affected_persons_upper: 125000
+  scope_and_completeness_note: Primary executive witness documenting official federal shift away from
+    wartime euphemisms toward accurate scholarly terminology ('forced removal and mass incarceration').
+  is_synthetic: false
+- key: cp_census_2022_dhc_tribal_consultation
+  event_entity_key: ent_census_2022_dhc_tribal_consultation
+  scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+  harm_mechanisms:
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_PARTIAL_OR_UNCERTAIN
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: NOT_APPLICABLE
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_PARTIAL_OR_UNCERTAIN
+    quantitative_context: UNOBSERVED_MISSING
+  scope_and_completeness_note: Technical notice (covered primarily in Tribal government briefings and
+    demographic forums) documenting the 2020 DAS/differential-privacy methodology break relative to 2010
+    swapping.
+  is_synthetic: false
+- key: cp_doi_2023_nagpra_final_rule
+  event_entity_key: ent_doi_2023_nagpra_final_rule
+  scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+  harm_mechanisms:
+  - PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION
+  primary_setting_domain: RELIGIOUS_OR_COMMUNITY_INSTITUTION
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  legal_track_posture: COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: CULTURAL_PROTOCOL_RESTRICTED_SCOPE
+  capture_channels:
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  scope_and_completeness_note: Codifies CARE/Indigenous data-sovereignty consent principles in federal
+    law (43 CFR § 10.1(d)); detailed sacred-item inventories remain governed by Tribal cultural-protocol
+    scope restrictions.
+  is_synthetic: false
+- key: cp_omb_2024_spd15_mena_revision
+  event_entity_key: ent_omb_2024_spd15_mena_revision
+  scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+  harm_mechanisms:
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  scope_and_completeness_note: Establishes the 2024-2029 federal statistical taxonomy transition; full
+    agency-wide MENA and detailed Asian/Latino/Black denominators await 2025-2030 ACS and Decennial Census
+    rollouts.
+  is_synthetic: false
+- key: cp_proc_2024_carlisle_boarding_school_monument
+  event_entity_key: ent_proc_2024_carlisle_boarding_school_monument
+  scale_stratum: MUNICIPAL_OR_COUNTY_EPISODE
+  harm_mechanisms:
+  - CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT
+  - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+  - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+  primary_setting_domain: DETENTION_CAMP_OR_BOARDING_INSTITUTION
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  legal_track_posture: COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: CULTURAL_PROTOCOL_RESTRICTED_SCOPE
+  capture_channels:
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - POLICE_OR_ADMINISTRATIVE_LEDGER
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  affected_persons_lower: 7800
+  affected_persons_upper: 10500
+  scope_and_completeness_note: While documenting 7,800 Carlisle enrollees across 140+ Tribes and 417+
+    federally supported schools nationwide, exact child mortality totals and non-federal religious boarding-school
+    records remain incomplete and subject to Indigenous repatriation protocols.
+  is_synthetic: false
+- key: cp_fbi_2026_nibrs_information_collection
+  event_entity_key: ent_fbi_2026_nibrs_information_collection
+  scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+  harm_mechanisms:
+  - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  - MUNICIPAL_POLICE_OR_PROSECUTOR
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S0_ARCHIVAL_TRACE_ONLY
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - POLICE_OR_ADMINISTRATIVE_LEDGER
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: NOT_APPLICABLE
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: NOT_APPLICABLE
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_PARTIAL_OR_UNCERTAIN
+    quantitative_context: OBSERVED_VERIFIED
+  scope_and_completeness_note: 2026 Paperwork Reduction Act notice (S0 administrative ledger trace) establishing
+    the 16,788-agency NIBRS respondent ceiling needed to interpret 2021-2026 FBI hate-crime series coverage.
+  is_synthetic: false

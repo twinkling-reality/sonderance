@@ -36,17 +36,17 @@ def test_full_catalog_seed_stratification_mse_r3_firewall_and_ark_signposting(
     app = create_app(settings=settings)
     client = TestClient(app)
 
-    # 1. Inspect bundled manifest catalog counts
+    # 1. Inspect bundled manifest catalog counts (10 manifests)
     manifest_list_res = client.get("/api/v1/ingestion/manifests")
     assert manifest_list_res.status_code == 200
     manifest_list_body = manifest_list_res.json()
-    assert manifest_list_body["count"] == 7
+    assert manifest_list_body["count"] == 10
     for item in manifest_list_body["items"]:
         assert "case_profiles" in item["counts"]
         assert "r3_case_envelopes" in item["counts"]
         assert "statistical_datasets" in item["counts"]
 
-    # 2. Seed foundational corpus + execute all 7 bundled manifests via bundled_manifest="all"
+    # 2. Seed foundational corpus + execute all 10 bundled manifests via bundled_manifest="all"
     seed_res = client.post("/api/v1/sources/seed-curated")
     assert seed_res.status_code == 200
     assert seed_res.json()["sources_loaded"] >= 35
@@ -58,10 +58,10 @@ def test_full_catalog_seed_stratification_mse_r3_firewall_and_ark_signposting(
     assert exec_all_res.status_code == 200
     exec_all_body = exec_all_res.json()
     assert exec_all_body["mode"] == "all_bundled"
-    assert exec_all_body["executed_count"] == 7
+    assert exec_all_body["executed_count"] == 10
     assert exec_all_body["ingested_count"] > 0
     assert exec_all_body["quarantined_count"] == 0
-    assert len(exec_all_body["executed_manifests"]) == 7
+    assert len(exec_all_body["executed_manifests"]) == 10
 
     # Second call with bundled_manifest="all" is 100% idempotent (ingested_count == 0)
     exec_idem_res = client.post(
@@ -71,7 +71,7 @@ def test_full_catalog_seed_stratification_mse_r3_firewall_and_ark_signposting(
     assert exec_idem_res.status_code == 200
     exec_idem_body = exec_idem_res.json()
     assert exec_idem_body["mode"] == "all_bundled"
-    assert exec_idem_body["executed_count"] == 7
+    assert exec_idem_body["executed_count"] == 10
     assert exec_idem_body["ingested_count"] == 0
     assert exec_idem_body["skipped_idempotent_count"] == exec_idem_body["total_items"]
     assert exec_idem_body["quarantined_count"] == 0
@@ -80,11 +80,19 @@ def test_full_catalog_seed_stratification_mse_r3_firewall_and_ark_signposting(
     summary_res = client.get("/api/v1/edition/summary")
     assert summary_res.status_code == 200
     counts = summary_res.json()["counts"]
-    assert counts["sources"] >= 95
-    assert counts["entities"] >= 85
-    assert counts["case_profiles"] >= 55
-    assert counts["r3_case_envelopes"] >= 16
-    assert counts["statistical_datasets"] >= 5
+    assert counts["sources"] >= 130
+    assert counts["entities"] >= 120
+    assert counts["case_profiles"] >= 85
+    assert counts["r3_case_envelopes"] >= 17
+    assert counts["statistical_datasets"] >= 8
+
+    # Verify newly bundled nationwide county Census + NY/NYC Parquet sidecar datasets via API
+    datasets_res = client.get("/api/v1/dynamics/datasets")
+    assert datasets_res.status_code == 200
+    ds_map = {item["slug"]: item["row_count"] for item in datasets_res.json()["items"]}
+    assert ds_map["us_county_decennial_denominators_2010_2020"] == 6442
+    assert ds_map["ny_state_dcjs_hate_crimes_by_county_2010_2024"] == 957
+    assert ds_map["nyc_nypd_hate_crimes_borough_panel_2019_2026"] == 420
 
     # 4. Verify GET /api/v1/cases/profiles multi-factor faceting filters
     # 4a. media_salience_tier=S0_ARCHIVAL_TRACE_ONLY -> finds 1887 Hells Canyon
@@ -262,17 +270,17 @@ def test_upsert_case_profile_endpoint_and_cli_harvest_and_ingest_catalog(
     assert created_prof["capture_signature"] == "110000"
     assert created_prof["unobserved_dimension_count"] == 6
 
-    # 2. Verify sonderance-ingest --list-bundled includes new catalog count keys
+    # 2. Verify sonderance-ingest --list-bundled includes all 10 bundled manifests & new catalog count keys
     monkeypatch.setattr(sys, "argv", ["sonderance-ingest", "--list-bundled"])
     run_ingest()
     ingest_catalog = json.loads(capsys.readouterr().out)
-    assert ingest_catalog["count"] == 7
+    assert ingest_catalog["count"] == 10
     for entry in ingest_catalog["bundled_manifests"]:
         assert "case_profiles_count" in entry
         assert "r3_case_envelopes_count" in entry
         assert "statistical_datasets_count" in entry
 
-    # 3. Verify sonderance-harvest CLI writes JSON file and prints structured output + receipts
+    # 3. Verify sonderance-harvest CLI writes JSON + Zstd Parquet sidecar with SHA-256 receipts
     def _fake_wikidata_harvest(*, qids: Any) -> tuple[list[dict[str, Any]], HarvestReceipt]:
         return (
             [
@@ -296,6 +304,7 @@ def test_upsert_case_profile_endpoint_and_cli_harvest_and_ingest_catalog(
 
     monkeypatch.setattr("sonderance.cli.harvest_wikidata_entities", _fake_wikidata_harvest)
     out_json_path = tmp_path / "harvested_wikidata.json"
+    out_parquet_path = tmp_path / "harvested_wikidata.parquet"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -307,6 +316,8 @@ def test_upsert_case_profile_endpoint_and_cli_harvest_and_ingest_catalog(
             "Q8031850",
             "--output-json",
             str(out_json_path),
+            "--output-parquet",
+            str(out_parquet_path),
         ],
     )
     run_harvest()
@@ -316,6 +327,8 @@ def test_upsert_case_profile_endpoint_and_cli_harvest_and_ingest_catalog(
     assert stdout_payload["source"] == "wikidata"
     assert stdout_payload["count"] == 1
     assert stdout_payload["receipts"][0]["response_sha256"] == "a" * 64
+    assert out_parquet_path.is_file()
+    assert len(stdout_payload["parquet_sidecar"]["sha256"]) == 64
 
     # 4. Verify run_api --seed-bundled-manifests standalone startup seeding
     api_db_path = tmp_path / "run_api_bundled.sqlite"
@@ -346,7 +359,7 @@ def test_upsert_case_profile_endpoint_and_cli_harvest_and_ingest_catalog(
         )
     )
     seeded_counts = seeded_client.get("/api/v1/edition/summary").json()["counts"]
-    assert seeded_counts["case_profiles"] == 39
+    assert seeded_counts["case_profiles"] == 68
     assert seeded_counts["r3_case_envelopes"] == 16
-    assert seeded_counts["statistical_datasets"] == 2
+    assert seeded_counts["statistical_datasets"] == 5
 

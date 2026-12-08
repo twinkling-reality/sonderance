@@ -96,10 +96,13 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
         "civil_rights_appellate_and_treaty_landmarks.yaml",
         "exclusion_and_red_summer_press_1871_1921.yaml",
         "historical_county_and_treaty_crosswalks_1870_2024.yaml",
+        "us_county_census_and_ny_administrative_panels_2010_2026.yaml",
+        "caselaw_appellate_civil_rights_opinions_1854_1996.yaml",
+        "federal_register_taxonomy_and_civil_rights_notices_1997_2026.yaml",
     }.issubset({p.name for p in bundled_paths})
-    assert len(bundled_paths) == 7
+    assert len(bundled_paths) == 10
     parsed_manifests = [load_manifest_file(p) for p in bundled_paths]
-    assert len(parsed_manifests) == 7
+    assert len(parsed_manifests) == 10
 
     with session_factory() as session:
         # Verify dry_run executes policy & CaMeL scans with zero database writes
@@ -115,7 +118,7 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
         assert session.scalar(select(func.count()).select_from(SourceArtifact)) == 0
         assert session.scalar(select(func.count()).select_from(BatchIngestionCheckpoint)) == 0
 
-        # Execute all 7 bundled YAML manifests end-to-end
+        # Execute all 10 bundled YAML manifests end-to-end (including Zstd Parquet sidecars)
         reports_first_pass = [
             execute_batch_manifest(session, cas, path) for path in bundled_paths
         ]
@@ -151,12 +154,20 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
                 select(func.count()).select_from(BatchIngestionCheckpoint)
             ),
         }
-        assert counts_after_first["sources"] == 59
-        assert counts_after_first["assertions"] == 55
+        assert counts_after_first["sources"] == 88
+        assert counts_after_first["assertions"] == 89
         assert counts_after_first["crosswalks"] == 3
-        assert counts_after_first["case_profiles"] == 39
+        assert counts_after_first["case_profiles"] == 68
         assert counts_after_first["r3_envelopes"] == 16
-        assert counts_after_first["datasets"] == 2
+        assert counts_after_first["datasets"] == 5
+
+        ds_rows_by_slug = {
+            ds.slug: ds.row_count
+            for ds in session.scalars(select(StatisticalDataset)).all()
+        }
+        assert ds_rows_by_slug["us_county_decennial_denominators_2010_2020"] == 6442
+        assert ds_rows_by_slug["ny_state_dcjs_hate_crimes_by_county_2010_2024"] == 957
+        assert ds_rows_by_slug["nyc_nypd_hate_crimes_borough_panel_2019_2026"] == 420
 
         # Verify wire-reprint provenance chain & IIIF xywh coordinates in Manifest 1
         seattle_root = session.scalar(

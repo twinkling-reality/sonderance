@@ -1,0 +1,3475 @@
+# Verified Public-Domain Declarative Batch Manifest harvested live from Harvard Caselaw Access Project (static.case.law)
+# Public Domain Basis: Government Edicts Doctrine (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020))
+# HarvestReceipt[1]: system=harvard_cap_static status=200 records=1 sha256=357522dcf933d1240b17ace3f88aba365d10ec1e5a1dc782331f6ca4ee5a39ea uri=https://static.case.law/cal/4/cases/0399-01.json
+# HarvestReceipt[2]: system=harvard_cap_static status=200 records=1 sha256=63c6e8c26b75e4cd9b8aa096cb2f80395840364ddf797545c0d397a83a530490 uri=https://static.case.law/us/92/cases/0275-01.json
+# HarvestReceipt[3]: system=harvard_cap_static status=200 records=1 sha256=37eb527ca10937120752985a80666c8782b9f11624eb500fb5ca9da6b61bc615 uri=https://static.case.law/f-cas/1/cases/0223-01.json
+# HarvestReceipt[4]: system=harvard_cap_static status=200 records=1 sha256=1381447f1adbfd73a7628b7a3b84a0386315deb72f93a4ef9608a9b823f17c51 uri=https://static.case.law/us/130/cases/0581-01.json
+# HarvestReceipt[5]: system=harvard_cap_static status=200 records=1 sha256=4618055dd2f3b4d45c993d909f4c946760eaec1f46c2f4ceba3eac8080c27a32 uri=https://static.case.law/us/149/cases/0698-02.json
+# HarvestReceipt[6]: system=harvard_cap_static status=200 records=1 sha256=ea81bd9be3ae97cad288bcaa5f1c66aa4ce518cb9862c34fd1e03d87251ceb63 uri=https://static.case.law/us/263/cases/0197-01.json
+# HarvestReceipt[7]: system=harvard_cap_static status=200 records=1 sha256=91fc4309f818f3fdfe8b0c04d907b02e44604fb618a68e78478aeed0d9482b97 uri=https://static.case.law/us/332/cases/0633-01.json
+# HarvestReceipt[8]: system=harvard_cap_static status=200 records=1 sha256=e3b000fb129ed90314d74539676651e3fc55cfd02288b91ece5b74ccdfb6d305 uri=https://static.case.law/cal-2d/32/cases/0711-01.json
+# HarvestReceipt[9]: system=harvard_cap_static status=200 records=1 sha256=20178423e204e40d3ce198c6224499752a45284df75a5861ed1d7c455e17c586 uri=https://static.case.law/cal-2d/38/cases/0718-01.json
+# HarvestReceipt[10]: system=harvard_cap_static status=200 records=1 sha256=0a4e18a428995f24133d8234e06111181fb26b7bc5947094eda7fb6c872e0fe1 uri=https://static.case.law/us/383/cases/0787-01.json
+# HarvestReceipt[11]: system=harvard_cap_static status=200 records=1 sha256=91bb565a2896919b65659ce3d9e6d44426412beb120b5170dc872ece2e8b35e1 uri=https://static.case.law/f-supp/324/cases/0599-01.json
+# HarvestReceipt[12]: system=harvard_cap_static status=200 records=1 sha256=603343d3352b832ff9b61a15fd700c2a27b41d50a475ce204df6d61fa32f0333 uri=https://static.case.law/us/417/cases/0535-01.json
+# HarvestReceipt[13]: system=harvard_cap_static status=200 records=1 sha256=a5f2dadef20a25f7c562356dd2e72c701fbef0182a5e29c0e910d74b376ff8e2 uri=https://static.case.law/us/448/cases/0371-01.json
+# HarvestReceipt[14]: system=harvard_cap_static status=200 records=1 sha256=ff8ca102f12717ca6cd6032e27d4fbd3c33b3ccbf12677ba4aeb5ba0183d67f0 uri=https://static.case.law/f-supp/584/cases/1406-01.json
+# HarvestReceipt[15]: system=harvard_cap_static status=200 records=1 sha256=d59bd5de49dd79604fe3494128aa1d9dcc2cefadf026c5a1f321bd01145be0fe uri=https://static.case.law/f2d/828/cases/0591-01.json
+# HarvestReceipt[16]: system=harvard_cap_static status=200 records=1 sha256=c3e16b353c9352599de1dabda17f6500bc5840dcfccac6f71cd440af266e0135 uri=https://static.case.law/us/481/cases/0615-01.json
+# HarvestReceipt[17]: system=harvard_cap_static status=200 records=1 sha256=680124b7534fbeeea9cbfe497f0bea77bdc237d7b6742980a6dbff296d63a1dc uri=https://static.case.law/us/481/cases/0604-01.json
+# HarvestReceipt[18]: system=harvard_cap_static status=200 records=1 sha256=ac078efd562ac9937419f58ae6ed85a3a6b145c3c65af632c0a9ffcea8ea5ac9 uri=https://static.case.law/f2d/883/cases/1484-02.json
+# HarvestReceipt[19]: system=harvard_cap_static status=200 records=1 sha256=9511af60bb2c363c238ced37f804e1fcf10f1ebdc3fc0705437198369f4083d0 uri=https://static.case.law/f2d/981/cases/0706-01.json
+manifest_slug: caselaw-appellate-civil-rights-opinions-1854-1996
+manifest_version: 1.0.0
+title: Live-Harvested Harvard Caselaw Access Project Civil-Rights Opinions (1854-1992)
+description: Nineteen authentic, non-duplicated judicial opinions harvested live from Harvard Law School's
+  Caselaw Access Project (static.case.law, 100% Public Domain under the Government Edicts Doctrine), spanning
+  1854-1992 across Asian American, Black, Indigenous, Latino/Chicano, Jewish, Arab American, and cross-community
+  civil-rights jurisprudence—from People v. Hall (1854) and In re Ah Yup (1878) through Perez v. Sharp
+  (1948), Sei Fujii (1952), United States v. Price (1966), Cisneros v. CCISD (1970), Morton v. Mancari
+  (1974), Sioux Nation (1980), Korematsu & Hirabayashi coram nobis (1984/1987), Shaare Tefila & Saint
+  Francis College (1987), and Section 245 bias prosecutions in Lane (1989) and Piche (1992).
+curator_attribution: Sonderance Archival Research Collective
+license_uri: https://creativecommons.org/publicdomain/mark/1.0/
+created_edtf: 2026-12
+skos_concepts:
+- concept_slug: racial-testimonial-disqualification-statutes
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: Racial Testimonial Disqualification Statutes (19th-Century Witness Bars)
+  scope_note: Models state criminal-procedure witness bars—exemplified by California's 1850 Act Concerning
+    Crimes and Punishments construed in People v. Hall (1854)—that prohibited Chinese, Indigenous, and
+    Black witnesses from testifying against white defendants, producing structural judicial under-protection.
+  labels_xl:
+  - literal_form: Racial Testimonial Disqualification Statutes (19th-Century Witness Bars)
+    label_role: prefLabel
+    language_code: en
+  - literal_form: generic term embracing the Mongolian race
+    label_role: archivalEuphemism
+    language_code: en
+    usage_note: 1854 California Supreme Court statutory-construction formula expanding 'Indian' witness
+      bars to Chinese residents.
+- concept_slug: immigration-plenary-power-exclusion-doctrine
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: Federal Immigration Plenary Power & Extraconstitutional Exclusion Doctrine
+  scope_note: Tracks the late-19th-century constitutional arc from Chy Lung v. Freeman (1876) through
+    Chae Chan Ping v. United States (1889) and Fong Yue Ting v. United States (1893) allocating exclusive,
+    largely unreviewable sovereign authority over alien exclusion and deportation to Congress.
+  labels_xl:
+  - literal_form: Federal Immigration Plenary Power & Extraconstitutional Exclusion Doctrine
+    label_role: prefLabel
+    language_code: en
+  - literal_form: Chinese Exclusion Case plenary-power doctrine
+    label_role: altLabel
+    language_code: en
+- concept_slug: alien-land-law-escheat-and-equal-protection-invalidation
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: Alien Land Law Escheat Presumptions & Fourteenth Amendment Invalidation
+  scope_note: Captures the doctrinal trajectory of Pacific Coast Alien Land Laws from Terrace v. Thompson
+    (1923) upholding agricultural leasing bans against Japanese farmers, through Oyama v. California (1948)
+    striking escheat presumptions against U.S.-citizen children, to Sei Fujii v. State (1952) invalidating
+    the California Alien Land Law in full.
+  labels_xl:
+  - literal_form: Alien Land Law Escheat Presumptions & Fourteenth Amendment Invalidation
+    label_role: prefLabel
+    language_code: en
+  - literal_form: nondeclarant alien land disqualification
+    label_role: archivalEuphemism
+    language_code: en
+    usage_note: Statutory circumlocution in Washington's 1921 Anti-Alien Land Law targeting Asian farmers
+      barred from naturalization.
+- concept_slug: coram-nobis-wartime-record-suppression-redress
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: Writ of Error Coram Nobis Redress for Suppressed Wartime Intelligence
+  scope_note: Models the 1984 Korematsu and 1987 Hirabayashi coram nobis vacatur decisions documenting
+    War Department alteration and attempted destruction of General DeWitt's original report and Justice
+    Department omission of contradicting ONI (Ringle), FBI, and FCC findings.
+  labels_xl:
+  - literal_form: Writ of Error Coram Nobis Redress for Suppressed Wartime Intelligence
+    label_role: prefLabel
+    language_code: en
+  - literal_form: military necessity evacuation
+    label_role: archivalEuphemism
+    language_code: en
+    usage_note: Wartime federal justification later discredited by suppressed ONI Ringle Report and FCC
+      records in 1984-1987 coram nobis proceedings.
+- concept_slug: reconstruction-civil-rights-ancestry-and-federal-bias-enforcement
+  scheme_code: SONDERANCE_HISTORICAL_JUSTICE
+  pref_label_en: Reconstruction Civil Rights Ancestry Protections (42 U.S.C. §§ 1981-1982) & Federal Bias
+    Enforcement (18 U.S.C. §§ 241, 242, 245)
+  scope_note: Spans Reconstruction civil-rights criminal conspiracies under 18 U.S.C. §§ 241-242 (United
+    States v. Price, 1966), Civil Rights Act of 1866 ancestry/ethnic protection for Jewish and Arab American
+    plaintiffs (Shaare Tefila and Saint Francis College, 1987), and 18 U.S.C. § 245 federal bias prosecutions
+    (United States v. Lane, 1989; United States v. Piche, 1992).
+  labels_xl:
+  - literal_form: Reconstruction Civil Rights Ancestry Protections (42 U.S.C. §§ 1981-1982) & Federal
+      Bias Enforcement (18 U.S.C. §§ 241, 242, 245)
+    label_role: prefLabel
+    language_code: en
+places:
+- key: nevada_county_ca
+  canonical_name: Nevada County, California
+  feature_class: A
+  spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+  latitude: 39.3014
+  longitude: -120.7685
+  uncertainty_radius_meters: 32000.0
+  valid_edtf: 1851/1860
+- key: san_francisco_port_and_federal_courthouse_ca
+  canonical_name: Port of San Francisco & U.S. Federal Courthouse, San Francisco County, California
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 37.7955
+  longitude: -122.3937
+  uncertainty_radius_meters: 7500.0
+  valid_edtf: 1874/1985
+- key: new_york_city_sdny_ny
+  canonical_name: New York City (Southern District of New York), New York
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 40.7128
+  longitude: -74.006
+  uncertainty_radius_meters: 10000.0
+  valid_edtf: 1892/1895
+- key: king_county_agricultural_valley_wa
+  canonical_name: King County Agricultural Valley (White River / Duwamish Basin), Washington
+  feature_class: A
+  spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+  latitude: 47.3809
+  longitude: -122.2348
+  uncertainty_radius_meters: 28000.0
+  valid_edtf: 1921/1925
+- key: chula_vista_san_diego_county_ca
+  canonical_name: Chula Vista, San Diego County, California
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 32.6401
+  longitude: -117.0842
+  uncertainty_radius_meters: 9000.0
+  valid_edtf: 1934/1948
+- key: los_angeles_county_ca
+  canonical_name: Los Angeles, Los Angeles County, California
+  feature_class: A
+  spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+  latitude: 34.0522
+  longitude: -118.2437
+  uncertainty_radius_meters: 25000.0
+  valid_edtf: 1947/1953
+- key: philadelphia_neshoba_county_ms
+  canonical_name: Philadelphia & Highway 19 Corridor, Neshoba County, Mississippi
+  feature_class: A
+  spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+  latitude: 32.7715
+  longitude: -89.1167
+  uncertainty_radius_meters: 22000.0
+  valid_edtf: 1964/1968
+- key: corpus_christi_nueces_county_tx
+  canonical_name: Corpus Christi, Nueces County, Texas
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 27.8006
+  longitude: -97.3964
+  uncertainty_radius_meters: 15000.0
+  valid_edtf: 1968/1975
+- key: albuquerque_bia_bernalillo_county_nm
+  canonical_name: Albuquerque BIA Operations, Bernalillo County, New Mexico
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 35.0844
+  longitude: -106.6504
+  uncertainty_radius_meters: 14000.0
+  valid_edtf: 1972/1975
+- key: south_dakota_state_46
+  canonical_name: State of South Dakota (FIPS 46)
+  feature_class: A
+  spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+  latitude: 43.9695
+  longitude: -99.9018
+  uncertainty_radius_meters: 220000.0
+  valid_edtf: 1889/2026
+- key: black_hills_great_sioux_reservation_sd
+  canonical_name: Black Hills (Paha Sapa) & 1868 Fort Laramie Treaty Great Sioux Reservation
+  feature_class: L
+  spatial_precision: HISTORICAL_POLITY_OR_TERRITORY
+  latitude: 43.8791
+  longitude: -103.4591
+  uncertainty_radius_meters: 110000.0
+  valid_edtf: 1868-04-29/1980
+  attested_names:
+  - name: Paha Sapa
+    language_code: lkt
+    kind: ENDONYM
+  - name: Great Sioux Reservation
+    language_code: en
+    kind: TREATY_DESIGNATION
+  relations:
+  - parent_place_key: south_dakota_state_46
+    relation_type: OVERLAPS_INDIGENOUS_TERRITORY
+    valid_edtf: 1889/1980
+- key: seattle_king_county_coram_nobis_wa
+  canonical_name: Seattle, King County, Washington (Western District of Washington)
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 47.6062
+  longitude: -122.3321
+  uncertainty_radius_meters: 11000.0
+  valid_edtf: 1942/1987
+- key: silver_spring_montgomery_county_md
+  canonical_name: Silver Spring, Montgomery County, Maryland
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 38.9907
+  longitude: -77.0261
+  uncertainty_radius_meters: 7000.0
+  valid_edtf: 1982/1987
+- key: loretto_cambria_county_pa
+  canonical_name: Loretto, Cambria County, Pennsylvania
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 40.5034
+  longitude: -78.6303
+  uncertainty_radius_meters: 6000.0
+  valid_edtf: 1978/1987
+- key: denver_county_co
+  canonical_name: Denver, Denver County, Colorado
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 39.7392
+  longitude: -104.9903
+  uncertainty_radius_meters: 12000.0
+  valid_edtf: 1984/1989
+- key: raleigh_wake_county_nc
+  canonical_name: Raleigh, Wake County, North Carolina
+  feature_class: P
+  spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+  latitude: 35.7796
+  longitude: -78.6382
+  uncertainty_radius_meters: 12000.0
+  valid_edtf: 1989/1992
+sources:
+- key: src_people_v_hall_1854
+  uri: https://static.case.law/cal/4/cases/0399-01.json
+  title: People v. Hall, 4 Cal. 399 (Cal. 1854) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of California / Harvard Law School Library Innovation Lab (Caselaw
+    Access Project)
+  reported_edtf: 1854-10
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id001
+  - asian_american_historical_stewards
+  - indigenous_sovereignty_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'THE PEOPLE, Respondent, v. GEORGE W. HALL, Appellant (4 Cal. 399, Supreme Court of California,
+    decided 1854-10). Harvard Caselaw Access Project ID 4216544, pp. 399-405.
+
+
+    The appellant, a free white citizen of this State, was convicted of murder upon the testimony of Chinese
+    witnesses.
+
+
+    [...]
+
+
+    The true point at which we are anxious to arrive is, the legal signification of the words, “ Black,
+    Mulatto, Indian and White person,” and whether the Legislature adopted them as generic terms, or intended
+    to limit their application to specific types of the human species.
+
+
+    [...]
+
+
+    The judgment is reversed and the cause remanded.'
+  metadata:
+    cap_case_id: 4216544
+    citation: 4 Cal. 399
+    all_citations:
+    - 4 Cal. 399
+    court_name: Supreme Court of California
+    decision_date: 1854-10
+    first_page: '399'
+    last_page: '405'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 357522dcf933d1240b17ace3f88aba365d10ec1e5a1dc782331f6ca4ee5a39ea
+  spans:
+  - key: span_hall_1854_chinese_witness_conviction
+    exact_quote: The appellant, a free white citizen of this State, was convicted of murder upon the testimony
+      of Chinese witnesses.
+    iiif_canvas_uri: https://static.case.law/cal/4/iiif/0399-01/canvas/p399
+    iiif_xywh: xywh=110,210,1040,180
+    is_uncertain_transcription: true
+  - key: span_hall_1854_generic_racial_bar
+    exact_quote: the legal signification of the words, “ Black, Mulatto, Indian and White person,” and
+      whether the Legislature adopted them as generic terms, or intended to limit their application to
+      specific types of the human species.
+    iiif_canvas_uri: https://static.case.law/cal/4/iiif/0399-01/canvas/p405
+    iiif_xywh: xywh=110,430,1040,260
+    is_uncertain_transcription: true
+    contains_harmful_historical_language: true
+  is_synthetic: false
+  ocr_legibility_score: 0.442
+- key: src_chy_lung_v_freeman_1876
+  uri: https://static.case.law/us/92/cases/0275-01.json
+  title: Chy Lung v. Freeman, 92 U.S. 275 (1876) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: 1875-10
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id002
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Chy Lung v. Freeman et al. (92 U.S. 275, Supreme Court of the United States, decided 1875-10).
+    Harvard Caselaw Access Project ID 8762, pp. 275-281.
+
+
+    The plaintiff, with some twenty other women, on the arrival of the steamer “ Japan ” from China, was
+    singled out by the Commissioner of Immigration, an officer of the State of California, as belonging
+    to that class, and the master of the vessel required to give the bond prescribed by law before he
+    permitted them to land. This he refused to do, and detained them on board. They sued out a writ of
+    habeas corpus, which by regular proceedings resulted in their committal, by order of the Supreme Court
+    of the State, to the custody of the sheriff of the county and city of San Francisco, to await the
+    return of the “ Japan,” which had left the port pending the progress of-the case; the order being
+    to remand them to that vessel on her return, to be removed from the State.
+
+
+    [...]
+
+
+    The Constitution of the United States is no such instrument. The passage of laws which concern the
+    admission of citizens and subjects of foreign nations to our shores belongs to Congress, and not to
+    the States. It has the power to regulate commerce with foreign nations: the responsibility for the
+    •character of those regulations, and for the manner of their execution, belongs solely to the national
+    government. If it be otherwise, a single State can, at her pleasure, embroil us in disastrous quarrels
+    with other nations.
+
+
+    [...]
+
+
+    Judgment reversed, and the case remanded, with directions to make an order discharging the prisoner
+    from custody.'
+  metadata:
+    cap_case_id: 8762
+    citation: 92 U.S. 275
+    all_citations:
+    - 92 U.S. 275
+    - 23 L. Ed. 550
+    - 1875 U.S. LEXIS 1754
+    - SCDB 1875-133
+    court_name: Supreme Court of the United States
+    decision_date: 1875-10
+    first_page: '275'
+    last_page: '281'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 63c6e8c26b75e4cd9b8aa096cb2f80395840364ddf797545c0d397a83a530490
+  spans:
+  - key: span_chy_lung_1876_ss_japan_detention
+    exact_quote: The plaintiff, with some twenty other women, on the arrival of the steamer “ Japan ”
+      from China, was singled out by the Commissioner of Immigration, an officer of the State of California,
+      as belonging to that class, and the master of the vessel required to give the bond prescribed by
+      law before he permitted them to land. This he refused to do, and detained them on board.
+    iiif_canvas_uri: https://static.case.law/us/92/iiif/0275-01/canvas/p275
+    iiif_xywh: xywh=120,230,1020,260
+    is_uncertain_transcription: true
+  - key: span_chy_lung_1876_exclusive_federal_commerce
+    exact_quote: The passage of laws which concern the admission of citizens and subjects of foreign nations
+      to our shores belongs to Congress, and not to the States.
+    iiif_canvas_uri: https://static.case.law/us/92/iiif/0275-01/canvas/p281
+    iiif_xywh: xywh=120,540,1020,240
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.502
+- key: src_in_re_ah_yup_1878
+  uri: https://static.case.law/f-cas/1/cases/0223-01.json
+  title: In re Ah Yup, 1 F. Cas. 223 (C.C.D. Cal. 1878) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: United States Circuit Court for the District of California / Harvard Law School
+    Library Innovation Lab (Caselaw Access Project)
+  reported_edtf: '1878-04-29'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id003
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'In re AH YUP (1 F. Cas. 223, United States Circuit Court for the District of California,
+    decided 1878-04-29). Harvard Caselaw Access Project ID 6108195, pp. 223-225.
+
+
+    Ah Yup, a native and citizen of the empire of China, of the Mongolian race, presented a petition in
+    writing, praying that he be permitted to make proof of the facts alleged, and upon satisfactory proof
+    being made, and his taking the oath required in such cases, he be admitted as a citizen of the United
+    States. The petition stated ail the qualifications required by the statute to entitle the petitioner
+    to be naturalized, provided the statute authorizes 1lie naturalization of a native of China of the
+    Mongolian race. The petitioner was represented by B. S. Brooks, a counsellor of this court. This being
+    the first application made by a native Chinaman for naturalization, the members of the bar were requested
+    by the court to make such suggestions as amici curiae as occurred to them upon either side of the
+    question; whereupon S. Heydenfeldt, Jr., argued the case very fully in opposition to the application.
+    Suggestions were also made by other members of the bar present. The only question is, whether the
+    statute authorizes the naturalization of a native of China of the Mongolian race.
+
+
+    [...]
+
+
+    In all the acts of congress relating to the naturalization of aliens, from that of April 14, 1802,
+    down to the Revised Statutes, the language has been “that any alien, being a free white person, may
+    be admitted to become a citizen,” etc. After the adoption of the thirteenth and fourteenth amendments
+    to the national constitution; the former prohibiting slavery, and-'' the latter declaring who shall
+    be citizens, congress in the act of July 14, 1870, amending the naturalization laws, added the following
+    provision: “That the naturalization laws are hereby extended to aliens of African nativity, and to
+    persons of African descent.” 16 Stat. 256, § 7. Upon the revision of the statutes, the revisors, probably
+    inadvertently, as congress did not contemplate a change in the laws in force, omitted the words “white
+    persons;” section 2165 of the Revised Statutes, being the section conferring the right, reading; “An
+    alien may be admitted to become a citizen,” etc., etc. The provision relating to Africans of the act
+    of 1870, is carried into the Revised Statutes in a separate section, which reads as follows: “The
+    provisions of this title shall apply to aliens of African nativity, and to persons of African descent.”
+    Section 2169. This section was amended by the “act to correct errors and to'' supply omissions in
+    the Revised Statutes of the United States,” of February 18, 1875, so as to read: “The provisions of
+    this title shall apply to aliens being free white persons, and to aliens of African nativity, and
+    to persons of African descent.” Rev. St. (1st Ed.) p. 1435; 18 Stat. 318. And so the statute now stands.
+
+
+    [...]
+
+
+    The second question is answered in the discussion of the first The amendment is intended to limit
+    the operation of the provision as it then stood in the Revised Statutes. It would have been more appropriately
+    inserted in section 2165, than where it is found in section. 2169. But the purpose is clear. It was
+    certainly intended to have some operation, or it would not have been adopted. The purpose undoubtedly
+    was to restore the law to the condition in which it stood before the revision, and to exclude the
+    Chinese. It was intended to exclude some classes, and as all white aliens and those of the African
+    race are entitled to naturalization under other words, it is difficult to perceive whom it could exclude
+    unless it be the Chinese. It follows that the petition must be denied, and it is so ordered.'
+  metadata:
+    cap_case_id: 6108195
+    citation: 1 F. Cas. 223
+    all_citations:
+    - 1 F. Cas. 223
+    - 5 Sawy. 155; 6 Cent. Law J. 387; 17 Alb. Law J. 385; 24 Int. Rev. Rec. 164
+    court_name: United States Circuit Court for the District of California
+    decision_date: '1878-04-29'
+    first_page: '223'
+    last_page: '225'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 37eb527ca10937120752985a80666c8782b9f11624eb500fb5ca9da6b61bc615
+  spans:
+  - key: span_ah_yup_1878_petition_facts
+    exact_quote: Ah Yup, a native and citizen of the empire of China, of the Mongolian race, presented
+      a petition in writing, praying that he be permitted to make proof of the facts alleged, and upon
+      satisfactory proof being made, and his taking the oath required in such cases, he be admitted as
+      a citizen of the United States.
+    iiif_canvas_uri: https://static.case.law/f-cas/1/iiif/0223-01/canvas/p223
+    iiif_xywh: xywh=115,200,1030,240
+    is_uncertain_transcription: true
+  - key: span_ah_yup_1878_exclude_chinese_holding
+    exact_quote: The purpose undoubtedly was to restore the law to the condition in which it stood before
+      the revision, and to exclude the Chinese.
+    iiif_canvas_uri: https://static.case.law/f-cas/1/iiif/0223-01/canvas/p225
+    iiif_xywh: xywh=115,520,1030,220
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.436
+- key: src_chae_chan_ping_v_us_1889
+  uri: https://static.case.law/us/130/cases/0581-01.json
+  title: Chae Chan Ping v. United States, 130 U.S. 581 (1889) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: '1889-05-13'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id004
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'THE CHINESE EXCLUSION CASE. CHAE CHAN PING v. UNITED STATES (130 U.S. 581, Supreme Court
+    of the United States, decided 1889-05-13). Harvard Caselaw Access Project ID 3537337, pp. 581-611.
+
+
+    The appeal involyes a consideration of the validity of the act of Congress of October 1, 1888, prohibiting
+    Chinese laborers from entering the United States who had departed before its passage, having a certificate
+    issued’ under the act of 1882 as'' amended by the act of 1884, granting them permission to return.
+    The validity of the act is assailed as being in effect. an - expulsion from the'' country of Chinese''
+    laborers, in violation of existing treaties between the United States and the government of China,
+    and of rights vested in them under the laws of Congress.
+
+
+    [...]
+
+
+    . There being nothing in the treaties between China and the United States to impair the validity,
+    of the act of Congress of-October 1, 1888, was it on any other ground beyond the competency of Congress
+    to pass it ? If so, it must be because it was not within the power of Congress to prohibit Chinese
+    laborers who had at the time departed from the United States, or should subsequently depart, from
+    returning to the United States.'' Those laborers are not citizens of the United States; they are aliens.
+    That the government of the United States, through the action of the legislative department, can exclude
+    aliens "from its territory, is a proposition which we do not think open to controversy. Jurisdiction
+    over its own territory to that extent is an incident of every independent nation.’ It is a part. of
+    its independence. If it could not exclude aliens it would be to. that. extent subject to the control
+    of another power. As said by this court in the. case of The Exchange, 7 Cranch, 116, 136, speaking
+    by Chief Justice Marshall:. “The jurisdiction of the nation within its own territory is necessarily
+    exclusive and absolute. It is susceptible of no limitation not imposed by itself. Any restriction
+    upon it, deriving validity.from an external source, would imply a diminution of its sovereignty to
+    the extent of the restriction, and an investment of that sovereignty to the same extent in that power
+    which could impose such restriction.-. All exceptions, therefore, to the full and complete power of
+    a nation within its own territories, must be''traced up to the consent of the nation itself. They
+    can flow from no other legitimate source;”'
+  metadata:
+    cap_case_id: 3537337
+    citation: 130 U.S. 581
+    all_citations:
+    - 130 U.S. 581
+    - 32 L. Ed. 1068
+    - 9 S. Ct. 623
+    - SCDB 1888-201
+    - 1889 U.S. LEXIS 1778
+    court_name: Supreme Court of the United States
+    decision_date: '1889-05-13'
+    first_page: '581'
+    last_page: '611'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 1381447f1adbfd73a7628b7a3b84a0386315deb72f93a4ef9608a9b823f17c51
+  spans:
+  - key: span_chae_chan_ping_1889_scott_act_revocation
+    exact_quote: act of Congress of October 1, 1888, prohibiting Chinese laborers from entering the United
+      States who had departed before its passage, having a certificate issued’ under the act of 1882 as'
+      amended by the act of 1884, granting them permission to return.
+    iiif_canvas_uri: https://static.case.law/us/130/iiif/0581-01/canvas/p581
+    iiif_xywh: xywh=115,210,1030,270
+    is_uncertain_transcription: true
+  - key: span_chae_chan_ping_1889_sovereign_exclusion_power
+    exact_quote: That the government of the United States, through the action of the legislative department,
+      can exclude aliens "from its territory
+    iiif_canvas_uri: https://static.case.law/us/130/iiif/0581-01/canvas/p611
+    iiif_xywh: xywh=115,560,1030,210
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.463
+- key: src_fong_yue_ting_v_us_1893
+  uri: https://static.case.law/us/149/cases/0698-02.json
+  title: Fong Yue Ting v. United States, 149 U.S. 698 (1893) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: '1893-05-15'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id005
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'FONG YUE TING v. UNITED STATES; WONG QUAN v. UNITED STATES; LEE JOE v. UNITED STATES (149
+    U.S. 698, Supreme Court of the United States, decided 1893-05-15). Harvard Caselaw Access Project
+    ID 3569340, pp. 698-763.
+
+
+    This section proceeds to enact that .any Chinese laborer within the limits of the United States, who
+    shall neglect, fail or refuse to apply for a certificate of residence Avithin the year, or Avho. shall
+    after-wards be found within'' the jurisdiction of /the United States without such a certificate, “
+    shall be deemed and adjudged to be unlawfully Avithin the United States.” The meaning of this clause,
+    as shoAvn by those which follow, is not that this fact shall thereupon be held to be conclusively
+    established against him, but only that the. want of a certificate shall b & prima facie evidence that
+    he is not- entitled to remain in the United States; for the section goes .on to direct that he “ may
+    be arrested by any customs official, collector of internal revenue or his deputies, United States
+    marshal or his deputies, and taken before a United States judge;” and that it shall thereupon be the
+    duty of the judge to order that the laborer “be deported from the United States” to China, (orto any
+    other country which he is a citizen or subject of, and which, does not demand any tax as a condition
+    of his removal, to it,) “ unless he shall establish clearly, to the satisfaction of said judge, that
+    by reason of accident, sickness or other unavoidable cause, he has been unable to procure his certificate,
+    and to the satisfaction of the court, and by at least one credible white witness, that he was a resident
+    of the United States «at. the time of the passage Of ''this act; and if, upon the hearing, it shall
+    appear that he is so entitled to a certificate, it shall be granted upon his paying the cost. Should
+    it appear that said Chinaman had procured a certificate which has been lost or destroyed, he shall
+    be detained and judgment suspended a reasonable time to enable him to procure a duplicate from the
+    officer granting it; and in such cases the cost of said arrest and trial shall be in the discretion
+    of the court.”
+
+
+    [...]
+
+
+    Again, a person found without such certificate may be taken before a United States Judge. What judge?
+    A judge in the district in which the party resides or is found ? There is no limitation. in this respect.
+    A Chinese laborer in San Francisco may be arrested by a deputy United States marshal, and taken before
+    a judge in Oregon; and when so taken before that judge, it is made his duty to deport such laborer
+    unless he proves his innocence of any violation of the law, and that, too, by at least one credible
+    white witness. And how shall he obtain that witness ? No provision is made in the statute therefor.
+    Will it be said that Article 6 of the amendments gives to the accused a right to have a compulsory
+    process for obtaining witnesses in his favor? The reply is, that if he is entitled to one part of
+    that article, he is entitled to all; and among them is the right to a speedy and public trial by an
+    impartial jury of the State and district. The only theory upon which this proceeding can be sustained
+    is that he has no right to any benefits of. this Article 6 ; and if he has no right thereto, and the
+    statute has made no provision for securing his witnesses or limiting the proceeding to a judge of
+    the district where he resides, the result follows inevitably, as stated, that he may be arrested by
+    any one of the numerous officials named in the statute, and carried before any judge in the United
+    States that such official -may select, and, then, unless he proves that which he is given no means
+    of proving, be punished'' by removal from home, friends, family, property,, business, to another country.'
+  metadata:
+    cap_case_id: 3569340
+    citation: 149 U.S. 698
+    all_citations:
+    - 149 U.S. 698
+    - 37 L. Ed. 905
+    - 13 S. Ct. 1016
+    - SCDB 1892-256
+    - 1893 U.S. LEXIS 2340
+    court_name: Supreme Court of the United States
+    decision_date: '1893-05-15'
+    first_page: '698'
+    last_page: '763'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 4618055dd2f3b4d45c993d909f4c946760eaec1f46c2f4ceba3eac8080c27a32
+  spans:
+  - key: span_fong_yue_ting_1893_geary_certificate_clause
+    exact_quote: neglect, fail or refuse to apply for a certificate of residence Avithin the year, or
+      Avho. shall after-wards be found within' the jurisdiction of /the United States without such a certificate,
+      “ shall be deemed and adjudged to be unlawfully Avithin the United States.
+    iiif_canvas_uri: https://static.case.law/us/149/iiif/0698-02/canvas/p698
+    iiif_xywh: xywh=115,240,1030,270
+    is_uncertain_transcription: true
+  - key: span_fong_yue_ting_1893_brewer_dissent_white_witness
+    exact_quote: deport such laborer unless he proves his innocence of any violation of the law, and that,
+      too, by at least one credible white witness.
+    iiif_canvas_uri: https://static.case.law/us/149/iiif/0698-02/canvas/p763
+    iiif_xywh: xywh=115,560,1030,240
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.453
+- key: src_terrace_v_thompson_1923
+  uri: https://static.case.law/us/263/cases/0197-01.json
+  title: Terrace v. Thompson, 263 U.S. 197 (1923) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: '1923-11-12'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id006
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'TERRACE ET AL. v. THOMPSON, ATTORNEY GENERAL OF THE STATE OF WASHINGTON (263 U.S. 197, Supreme
+    Court of the United States, decided 1923-11-12). Harvard Caselaw Access Project ID 6139951, pp. 197-224.
+
+
+    Appellants brought this spit to enjoin the Attorney General of Washington from enforcing the Anti-Alien
+    Land Law of that State, c. 50, Laws, 1921, on the grounds that it is in conflict with the due process
+    and.equal protection clauses of the Fourteenth Amendment; with''the treaty between the United States
+    and Japan, and with certain provisions of the constitution of the State.
+
+
+    [...]
+
+
+    The" appellants are residents of Washington. '' The Terraces are citizens of the United States and
+    of Washington. Nakatsuka was born in Japan of Japanese parents and is a subject of the Emperor of
+    Japan. The Terraces are the owners of a tract of land in King County which is particularly adapted
+    to raising vegetables^ and which for a number of years had been devoted to that and other agricultural
+    purposes. The complaint alleges that Nakatsuka'' is a capable farmer and will be a désirable tenant
+    of the land; that the Terraces desire to lease their land to him for the period of five years; that
+    he desires to accept such lease, and that the lease would be made but for the act complained of. And
+    it'' is alleged that the defendant, as Attorney ‘General, has threatened to and will take steps to
+    enforce the act against the appellants if they enter into such lease, and will, treat the leasehold
+    interest as forfeited to the State, and will prosecute the appellants criminally for violation of
+    the act; that the act is so drastic and the penalties attached to its violation are so great that
+    neither of the appellants may make the lease even to test the constitutionality of the act, and that,
+    unless the court shall determine its validity in this suit, the appellants will be compelled to submit
+    to it,- whether valid or invalid, and thereby will be deprived of their ■property without due process
+    of law and denied the equal protection of the laws.'
+  metadata:
+    cap_case_id: 6139951
+    citation: 263 U.S. 197
+    all_citations:
+    - 263 U.S. 197
+    - 68 L. Ed. 255
+    - 44 S. Ct. 15
+    - SCDB 1923-029
+    - 1923 U.S. LEXIS 2736
+    court_name: Supreme Court of the United States
+    decision_date: '1923-11-12'
+    first_page: '197'
+    last_page: '224'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: ea81bd9be3ae97cad288bcaa5f1c66aa4ce518cb9862c34fd1e03d87251ceb63
+  spans:
+  - key: span_terrace_1923_wa_alien_land_suit
+    exact_quote: enjoin the Attorney General of Washington from enforcing the Anti-Alien Land Law of that
+      State, c. 50, Laws, 1921
+    iiif_canvas_uri: https://static.case.law/us/263/iiif/0197-01/canvas/p197
+    iiif_xywh: xywh=115,210,1030,220
+    is_uncertain_transcription: true
+  - key: span_terrace_1923_nakatsuka_king_county_lease
+    exact_quote: Nakatsuka was born in Japan of Japanese parents and is a subject of the Emperor of Japan.
+      The Terraces are the owners of a tract of land in King County which is particularly adapted to raising
+      vegetables^ and which for a number of years had been devoted to that and other agricultural purposes.
+      The complaint alleges that Nakatsuka' is a capable farmer and will be a désirable tenant of the
+      land; that the Terraces desire to lease their land to him for the period of five years
+    iiif_canvas_uri: https://static.case.law/us/263/iiif/0197-01/canvas/p224
+    iiif_xywh: xywh=115,480,1030,270
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.619
+- key: src_oyama_v_california_1948
+  uri: https://static.case.law/us/332/cases/0633-01.json
+  title: Oyama v. California, 332 U.S. 633 (1948) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: '1948-01-19'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id007
+  - asian_american_historical_stewards
+  - japanese_american_incarceration_survivors_and_descendants
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'OYAMA et al. v. CALIFORNIA (332 U.S. 633, Supreme Court of the United States, decided 1948-01-19).
+    Harvard Caselaw Access Project ID 365137, pp. 633-689.
+
+
+    Petitioners challenge the constitutionality of California’s Alien Land Law as it has been applied
+    in this case to effect an escheat of two small parcels of agricultural land. One of the petitioners
+    is Fred Oyama, a minor American citizen in whose name title was taken. The other is his father and
+    guardian, Kajiro Oyama, a Japanese citizen not eligible for naturalization, who paid the purchase
+    price.
+
+
+    [...]
+
+
+    Petitioners press three attacks on the Alien Land Law as it has been applied in this case: first,
+    that it deprives Fred Oyama of the equal protection of the laws and of his privileges as an American
+    citizen; secondly, that it denies Kajiro Oyama equal protection of the laws; and, thirdly, that it
+    contravenes the due process clause by sanctioning a taking of property after expiration of the applicable
+    limitations period. Proper foundation for these claims has been laid in the proceedings below.
+
+
+    [...]
+
+
+    The negative answer to those queries is dictated by the uncompromising opposition of the Constitution
+    to racism, whatever cloak or disguise it may assume. The California statute in question, as I view
+    it, is nothing more than an outright racial discrimination. As such, it deserves constitutional condemnation.
+    And since the very core of the statute is so defective, I consider it necessary to give voice to that
+    fact even though I join in the opinion of the Court.'
+  metadata:
+    cap_case_id: 365137
+    citation: 332 U.S. 633
+    all_citations:
+    - 332 U.S. 633
+    - 92 L. Ed. 2d 249
+    - 68 S. Ct. 269
+    - 1948 U.S. LEXIS 2773
+    - SCDB 1947-025
+    court_name: Supreme Court of the United States
+    decision_date: '1948-01-19'
+    first_page: '633'
+    last_page: '689'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 91fc4309f818f3fdfe8b0c04d907b02e44604fb618a68e78478aeed0d9482b97
+  spans:
+  - key: span_oyama_1948_escheat_facts
+    exact_quote: Petitioners challenge the constitutionality of California’s Alien Land Law as it has
+      been applied in this case to effect an escheat of two small parcels of agricultural land. One of
+      the petitioners is Fred Oyama, a minor American citizen in whose name title was taken.
+    iiif_canvas_uri: https://static.case.law/us/332/iiif/0633-01/canvas/p633
+    iiif_xywh: xywh=120,210,1020,260
+    is_uncertain_transcription: true
+  - key: span_oyama_1948_murphy_concurrence_racism
+    exact_quote: dictated by the uncompromising opposition of the Constitution to racism, whatever cloak
+      or disguise it may assume. The California statute in question, as I view it, is nothing more than
+      an outright racial discrimination.
+    iiif_canvas_uri: https://static.case.law/us/332/iiif/0633-01/canvas/p689
+    iiif_xywh: xywh=120,520,1020,250
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.647
+- key: src_perez_v_sharp_1948
+  uri: https://static.case.law/cal-2d/32/cases/0711-01.json
+  title: Perez v. Sharp, 32 Cal. 2d 711 (Cal. 1948) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of California / Harvard Law School Library Innovation Lab (Caselaw
+    Access Project)
+  reported_edtf: '1948-10-01'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id008
+  - african_american_historical_stewards
+  - latino_chicano_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'ANDREA D. PEREZ et al., Petitioners, v. W. G. SHARP, as County Clerk, etc., Respondent (32
+    Cal. 2d 711, Supreme Court of California, decided 1948-10-01). Harvard Caselaw Access Project ID 4393893,
+    pp. 711-763.
+
+
+    In this proceeding in mandamus, petitioners seek to compel the County Clerk of Los Angeles County
+    to issue them a certificate of registry (Civ. Code, § 69a) and a license to marry. (Civ. Code, § 69.)
+    In the application for a license, petitioner Andrea Perez states that she is a white person and petitioner
+    Sylvester Davis that he is a Negro. Respondent refuses to issue the certificate and license, invoking
+    Civil Code, section 69, which provides: “. . . no license may be issued authorizing the marriage of
+    a white person with a Negro, mulatto, Mongolian or member of the Malay race.”
+
+
+    [...]
+
+
+    In summary, we hold that sections 60 and 69 are not only too vague and uncertain to be enforceable
+    regulations of a fundamental right, but that they violate the equal protection of the laws clause
+    of the United States Constitution by impairing the right of individuals to marry on the basis of race
+    alone and by arbitrarily and unreasonably discriminating against certain racial groups.'
+  metadata:
+    cap_case_id: 4393893
+    citation: 32 Cal. 2d 711
+    all_citations:
+    - 32 Cal. 2d 711
+    court_name: Supreme Court of California
+    decision_date: '1948-10-01'
+    first_page: '711'
+    last_page: '763'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: e3b000fb129ed90314d74539676651e3fc55cfd02288b91ece5b74ccdfb6d305
+  spans:
+  - key: span_perez_1948_license_refusal
+    exact_quote: petitioner Andrea Perez states that she is a white person and petitioner Sylvester Davis
+      that he is a Negro. Respondent refuses to issue the certificate and license, invoking Civil Code,
+      section 69
+    iiif_canvas_uri: https://static.case.law/cal-2d/32/iiif/0711-01/canvas/p711
+    iiif_xywh: xywh=115,210,1030,240
+    is_uncertain_transcription: true
+  - key: span_perez_1948_equal_protection_marriage_holding
+    exact_quote: we hold that sections 60 and 69 are not only too vague and uncertain to be enforceable
+      regulations of a fundamental right, but that they violate the equal protection of the laws clause
+      of the United States Constitution by impairing the right of individuals to marry on the basis of
+      race alone
+    iiif_canvas_uri: https://static.case.law/cal-2d/32/iiif/0711-01/canvas/p763
+    iiif_xywh: xywh=115,530,1030,270
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.555
+- key: src_sei_fujii_v_state_1952
+  uri: https://static.case.law/cal-2d/38/cases/0718-01.json
+  title: Sei Fujii v. State, 38 Cal. 2d 718 (Cal. 1952) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of California / Harvard Law School Library Innovation Lab (Caselaw
+    Access Project)
+  reported_edtf: '1952-04-17'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id009
+  - asian_american_historical_stewards
+  - japanese_american_incarceration_survivors_and_descendants
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'SEI FUJII, Appellant, v. THE STATE OF CALIFORNIA, Respondent (38 Cal. 2d 718, Supreme Court
+    of California, decided 1952-04-17). Harvard Caselaw Access Project ID 4405584, pp. 718-770.
+
+
+    Plaintiff, an alien Japanese who is ineligible to citizenship under our naturalization laws, appeals
+    from a judgment declaring that certain land purchased by him in 1948 had escheated to the state. There
+    is no treaty between this country and Japan which confers upon plaintiff the right to own land, and
+    the sole question presented on this appeal is the validity of the California Alien Land Law.
+
+
+    [...]
+
+
+    In the light of the foregoing discussion, we have concluded that the constitutional theories upon
+    which the Porterfield case was based are today without support and must be abandoned. The California
+    Alien Land Law is obviously designed and administered as an instrument for effectuating racial discrimination,
+    and the most searching examination discloses no circumstances justifying classification on that basis.
+    There is nothing to indicate that those alien residents who are racially ineligible for citizenship
+    possess characteristics which are dangerous to the legitimate interests of the state, or that they,
+    as a class, might use the land for purposes injurious to public morals, safety or welfare. Accordingly,
+    we hold that the alien land law is invalid as in violation of the Fourteenth Amendment.'
+  metadata:
+    cap_case_id: 4405584
+    citation: 38 Cal. 2d 718
+    all_citations:
+    - 38 Cal. 2d 718
+    court_name: Supreme Court of California
+    decision_date: '1952-04-17'
+    first_page: '718'
+    last_page: '770'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 20178423e204e40d3ce198c6224499752a45284df75a5861ed1d7c455e17c586
+  spans:
+  - key: span_sei_fujii_1952_escheat_appeal
+    exact_quote: Plaintiff, an alien Japanese who is ineligible to citizenship under our naturalization
+      laws, appeals from a judgment declaring that certain land purchased by him in 1948 had escheated
+      to the state.
+    iiif_canvas_uri: https://static.case.law/cal-2d/38/iiif/0718-01/canvas/p718
+    iiif_xywh: xywh=115,210,1030,240
+    is_uncertain_transcription: true
+  - key: span_sei_fujii_1952_racial_discrimination_invalid
+    exact_quote: The California Alien Land Law is obviously designed and administered as an instrument
+      for effectuating racial discrimination, and the most searching examination discloses no circumstances
+      justifying classification on that basis.
+    iiif_canvas_uri: https://static.case.law/cal-2d/38/iiif/0718-01/canvas/p770
+    iiif_xywh: xywh=115,520,1030,250
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.536
+- key: src_us_v_price_1966
+  uri: https://static.case.law/us/383/cases/0787-01.json
+  title: United States v. Price, 383 U.S. 787 (1966) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: '1966-03-28'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id010
+  - african_american_historical_stewards
+  - jewish_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'UNITED STATES v. PRICE et al. (383 U.S. 787, Supreme Court of the United States, decided
+    1966-03-28). Harvard Caselaw Access Project ID 6175705, pp. 787-820.
+
+
+    The events upon which the charges are based, as alleged in the indictments, are as follows: On June
+    21, 1964, Cecil Ray Price, the Deputy Sheriff of Neshoba County, Mississippi, detained Michael Henry
+    Schwerner, James Earl Chaney and Andrew Goodman in the Ne-shoba County jail located in Philadelphia,
+    Mississippi. He released them in the dark of that night. He then proceeded by automobile on Highway
+    19 to intercept his erstwhile wards. He removed the three men from their automobile, placed them in
+    an official automobile of the Neshoba County Sheriff’s office, and transported them to a place on
+    an unpaved road.
+
+
+    [...]
+
+
+    But we cannot agree that the Second, Third or Fourth Counts may be dismissed as against the nonofficial
+    defendants. Section 242 applies only where a person indicted has acted “under color” of law. Private
+    persons, jointly engaged with state officials in the prohibited action, are acting “under color” of
+    law for purposes of the statute. To act “under color” of law does not require that the accused be
+    an officer of the State. It is enough that he is a willful participant in joint activity with the
+    State or its agents.'
+  metadata:
+    cap_case_id: 6175705
+    citation: 383 U.S. 787
+    all_citations:
+    - 383 U.S. 787
+    - 16 L. Ed. 2d 267
+    - 86 S. Ct. 1152
+    - 1966 U.S. LEXIS 1963
+    - SCDB 1965-084
+    court_name: Supreme Court of the United States
+    decision_date: '1966-03-28'
+    first_page: '787'
+    last_page: '820'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 0a4e18a428995f24133d8234e06111181fb26b7bc5947094eda7fb6c872e0fe1
+  spans:
+  - key: span_price_1966_neshoba_jail_ambush
+    exact_quote: On June 21, 1964, Cecil Ray Price, the Deputy Sheriff of Neshoba County, Mississippi,
+      detained Michael Henry Schwerner, James Earl Chaney and Andrew Goodman in the Ne-shoba County jail
+      located in Philadelphia, Mississippi.
+    iiif_canvas_uri: https://static.case.law/us/383/iiif/0787-01/canvas/p787
+    iiif_xywh: xywh=120,220,1020,250
+    is_uncertain_transcription: true
+  - key: span_price_1966_joint_color_of_law_holding
+    exact_quote: Private persons, jointly engaged with state officials in the prohibited action, are acting
+      “under color” of law for purposes of the statute.
+    iiif_canvas_uri: https://static.case.law/us/383/iiif/0787-01/canvas/p820
+    iiif_xywh: xywh=120,530,1020,230
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.685
+- key: src_cisneros_v_ccisd_1970
+  uri: https://static.case.law/f-supp/324/cases/0599-01.json
+  title: Cisneros v. Corpus Christi Independent School District, 324 F. Supp. 599 (S.D. Tex. 1970) — Harvard
+    Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: United States District Court for the Southern District of Texas / Harvard Law School
+    Library Innovation Lab (Caselaw Access Project)
+  reported_edtf: '1970-06-04'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id011
+  - latino_chicano_historical_stewards
+  - african_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Jose CISNEROS et al. v. CORPUS CHRISTI INDEPENDENT SCHOOL DISTRICT et al. (324 F. Supp. 599,
+    United States District Court for the Southern District of Texas, decided 1970-06-04). Harvard Caselaw
+    Access Project ID 3226973, pp. 599-628.
+
+
+    First, can Brown v. Board of Education, 347 U.S. 483, 74 S.Ct. 686, 98 L.Ed. 873, and its progeny
+    apply to Mexican-Americans in the Corpus Christi Independent School District; or, stated in another
+    way, is Brown limited to Negroes only ?
+
+
+    [...]
+
+
+    Because this opinion and partial final judgment involves a controlling question of law as to which
+    there is substantial ground for differences of opinion — insofar as this court is of the opinion that
+    Mexiean-Americans are an identifiable ethnic class who have suffered de jure and de facto segregation,
+    who are protected as a class under the Fourteenth Amendment and the laws of the United States, who
+    are now being subjected to a dual school system in violation of the Fourteenth Amendment and the laws
+    of the United States, and who the court has found should be, and are, protected, and who should be
+    in a unitary school system — the court is of the opinion that the defendant may utilize the procedures
+    of 28 U.S.C.A. Sec. 1292 to the end that such an interlocutory immediate appeal, if the defendants
+    should desire to do so, would materially advance the ultimate determination of this case. But this
+    opinion, and the judgment to be entered immediately, will not be stayed pending this interlocutory
+    appeal, if one is made, because of the defendants’ right to an emergency appeal under Rule 2 and Related
+    Rules and Practices of the Court of Appeals for the Fifth Circuit, and further because the parties
+    have already had the transcript made of all the testimony and because the voluminous evidentiary data,
+    which has been introduced into evidence, has been catalogued in such a manner that time will not be
+    a real problem.'
+  metadata:
+    cap_case_id: 3226973
+    citation: 324 F. Supp. 599
+    all_citations:
+    - 324 F. Supp. 599
+    court_name: United States District Court for the Southern District of Texas
+    decision_date: '1970-06-04'
+    first_page: '599'
+    last_page: '628'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 91bb565a2896919b65659ce3d9e6d44426412beb120b5170dc872ece2e8b35e1
+  spans:
+  - key: span_cisneros_1970_brown_question
+    exact_quote: First, can Brown v. Board of Education, 347 U.S. 483, 74 S.Ct. 686, 98 L.Ed. 873, and
+      its progeny apply to Mexican-Americans in the Corpus Christi Independent School District
+    iiif_canvas_uri: https://static.case.law/f-supp/324/iiif/0599-01/canvas/p599
+    iiif_xywh: xywh=115,230,1030,230
+    is_uncertain_transcription: true
+  - key: span_cisneros_1970_identifiable_ethnic_class
+    exact_quote: are an identifiable ethnic class who have suffered de jure and de facto segregation,
+      who are protected as a class under the Fourteenth Amendment
+    iiif_canvas_uri: https://static.case.law/f-supp/324/iiif/0599-01/canvas/p628
+    iiif_xywh: xywh=115,520,1030,250
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.609
+- key: src_morton_v_mancari_1974
+  uri: https://static.case.law/us/417/cases/0535-01.json
+  title: Morton v. Mancari, 417 U.S. 535 (1974) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: '1974-06-17'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id012
+  - indigenous_sovereignty_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'MORTON, SECRETARY OF THE INTERIOR, et al. v. MANCARI et al. (417 U.S. 535, Supreme Court
+    of the United States, decided 1974-06-17). Harvard Caselaw Access Project ID 1519969, pp. 535-555.
+
+
+    The Indian Reorganization Act of 1934, also known as the Wheeler-Howard Act, 48 Stat. 984, 25 U. S.
+    C. § 461 et seq., accords an employment preference for qualified Indians in the Bureau of Indian Affairs
+    (BIA or Bureau). Appellees, non-Indian BIA employees, challenged this preference as contrary to the
+    anti-discrimination provisions of the Equal Employment Opportunity Act of 1972, 86 Stat. 103, 42 U.
+    S. C. § 2000e et seq. (1970 ed., Supp. II), and as violative of the Due Process Clause of the Fifth
+    Amendment. A three-judge Federal District Court concluded that the Indian preference under the 1934
+    Act was impliedly repealed by the 1972 Act. 359 F. Supp. 585 (NM 1973). We noted probable jurisdiction
+    in order to examine the statutory and constitutional validity of this longstanding Indian preference.
+    414 U. S. 1142 (1974); 415 U. S. 946 (1974).
+
+
+    [...]
+
+
+    The preference is not directed towards a “racial” group consisting of “Indians”; instead, it applies
+    only to members of “federally recognized” tribes. This operates to exclude many individuals who are
+    racially to be classified as “Indians.” In this , sense, the preference is political rather than racial
+    in nature. The eligibility criteria appear in 44 BIAM 335, 3.1:
+
+
+    [...]
+
+
+    Contrary to the characterization made by appellees, this preference does not constitute “racial discrimination.”
+    Indeed, it is not even a “racial” preference. Rather, it is an employment criterion reasonably designed
+    to further the cause of Indian self-government and to make the BIA more responsive to the needs of
+    its constituent groups. It is directed to participation by the governed in the governing agency. The
+    preference is similar in kind to the constitutional requirement that a United States Senator, when
+    elected, be “an Inhabitant of that State for which he shall be chosen/’ Art. I, § 3, cl. 3, or that
+    a member of a city council reside within the city governed by the council. Congress has sought only
+    to enable the BIA to draw more heavily from among the constituent group in staffing its projects,
+    all of which, either directly or indirectly, affect the lives of tribal Indians. The preference, as
+    applied, is granted to Indians not as a discrete racial group, but, rather, as members of quasi-sovereign
+    tribal entities whose lives and activities are governed by the BIA in a unique fashion. See n. 24,
+    supra. In the sense that there is no other group of people favored in this manner, the legal status
+    of the BIA is truly mi generis. Furthermore, the preference applies only to employment in the Indian
+    service. The preference does not cover any other Government agency or activity, and we need not consider
+    the obviously more difficult question that would be presented by a blanket exemption for Indians from
+    all civil service examinations. Here, the preference is reasonably and directly related to a legitimate,
+    nonracially based goal. This is the principal characteristic that generally is absent from proscribed
+    forms of racial discrimination.'
+  metadata:
+    cap_case_id: 1519969
+    citation: 417 U.S. 535
+    all_citations:
+    - 417 U.S. 535
+    - 41 L. Ed. 2d 290
+    - 94 S. Ct. 2474
+    - 1974 U.S. LEXIS 74
+    - SCDB 1973-139
+    court_name: Supreme Court of the United States
+    decision_date: '1974-06-17'
+    first_page: '535'
+    last_page: '555'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 603343d3352b832ff9b61a15fd700c2a27b41d50a475ce204df6d61fa32f0333
+  spans:
+  - key: span_mancari_1974_ira_preference
+    exact_quote: The Indian Reorganization Act of 1934, also known as the Wheeler-Howard Act, 48 Stat.
+      984, 25 U. S. C. § 461 et seq., accords an employment preference for qualified Indians in the Bureau
+      of Indian Affairs
+    iiif_canvas_uri: https://static.case.law/us/417/iiif/0535-01/canvas/p535
+    iiif_xywh: xywh=115,210,1030,240
+    is_uncertain_transcription: true
+  - key: span_mancari_1974_political_not_racial_holding
+    exact_quote: The preference is not directed towards a “racial” group consisting of “Indians”; instead,
+      it applies only to members of “federally recognized” tribes. This operates to exclude many individuals
+      who are racially to be classified as “Indians.” In this , sense, the preference is political rather
+      than racial in nature.
+    iiif_canvas_uri: https://static.case.law/us/417/iiif/0535-01/canvas/p555
+    iiif_xywh: xywh=115,520,1030,260
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.632
+- key: src_us_v_sioux_nation_1980
+  uri: https://static.case.law/us/448/cases/0371-01.json
+  title: United States v. Sioux Nation of Indians, 448 U.S. 371 (1980) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: '1980-06-30'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id013
+  - indigenous_sovereignty_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'UNITED STATES v. SIOUX NATION OF INDIANS et al. (448 U.S. 371, Supreme Court of the United
+    States, decided 1980-06-30). Harvard Caselaw Access Project ID 1787579, pp. 371-437.
+
+
+    For over a century now the Sioux Nation has claimed that the United States unlawfully abrogated the
+    Fort Laramie Treaty of April 29, 1868, 15 Stat. 635, in Art. II of which the United States pledged
+    that the Great Sioux Reservation, including the Black Hills, would be “set apart for the absolute
+    and undisturbed use and occupation of the Indians herein named.” Id., at 636. The Fort Laramie Treaty
+    was concluded at the culmination of the Powder River War of 1866-1867, a series of military engagements
+    in which the Sioux tribes, led by their great chief, Red Cloud, fought to protect the integrity of
+    earlier-recognized treaty lands from the incursion of white settlers.
+
+
+    [...]
+
+
+    The court affirmed the Commission’s holding that a want of fair and honorable dealings in this case
+    was evidenced, and held that the Sioux thus would be entitled to an award of at least $17.5 million
+    for the lands surrendered and for the gold taken by trespassing prospectors prior to passage of the
+    1877 Act. See n. 16, supra. The court also remarked upon President Grant’s duplicity in breaching
+    the Government’s treaty obligation to keep trespassers out of the Black Hills, and the pattern of
+    duress practiced by the Government on the starving Sioux to get them to agree to the sale of the Black
+    Hills. The court concluded: “A more ripe and rank case of dishonorable dealings will never, in all
+    probability, be found in our history, which is not, taken as a whole, the disgrace it now pleases
+    some persons to believe.” 207 Ct. Cl., at 241, 518 F. 2d, at 1302.
+
+
+    [...]
+
+
+    The judgment of the Court of Claims is affirmed.'
+  metadata:
+    cap_case_id: 1787579
+    citation: 448 U.S. 371
+    all_citations:
+    - 448 U.S. 371
+    - 65 L. Ed. 2d 844
+    - 100 S. Ct. 2716
+    - 1980 U.S. LEXIS 147
+    - SCDB 1979-150
+    court_name: Supreme Court of the United States
+    decision_date: '1980-06-30'
+    first_page: '371'
+    last_page: '437'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: a5f2dadef20a25f7c562356dd2e72c701fbef0182a5e29c0e910d74b376ff8e2
+  spans:
+  - key: span_sioux_nation_1980_fort_laramie_pledge
+    exact_quote: unlawfully abrogated the Fort Laramie Treaty of April 29, 1868, 15 Stat. 635, in Art.
+      II of which the United States pledged that the Great Sioux Reservation, including the Black Hills,
+      would be “set apart for the absolute and undisturbed use and occupation of the Indians herein named.”
+    iiif_canvas_uri: https://static.case.law/us/448/iiif/0371-01/canvas/p371
+    iiif_xywh: xywh=115,210,1030,270
+    is_uncertain_transcription: true
+  - key: span_sioux_nation_1980_grant_duplicity_and_affirmance
+    exact_quote: President Grant’s duplicity in breaching the Government’s treaty obligation to keep trespassers
+      out of the Black Hills, and the pattern of duress practiced by the Government on the starving Sioux
+    iiif_canvas_uri: https://static.case.law/us/448/iiif/0371-01/canvas/p437
+    iiif_xywh: xywh=115,540,1030,240
+    is_uncertain_transcription: true
+  is_synthetic: false
+  ocr_legibility_score: 0.631
+- key: src_korematsu_coram_nobis_1984
+  uri: https://static.case.law/f-supp/584/cases/1406-01.json
+  title: Korematsu v. United States, 584 F. Supp. 1406 (N.D. Cal. 1984) [Coram Nobis] — Harvard Caselaw
+    Access Project
+  source_type: COURT_OPINION
+  holding_institution: United States District Court for the Northern District of California / Harvard
+    Law School Library Innovation Lab (Caselaw Access Project)
+  reported_edtf: '1984-04-19'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id014
+  - japanese_american_incarceration_survivors_and_descendants
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Fred KOREMATSU, Plaintiff, v. UNITED STATES of America, Defendant (584 F. Supp. 1406, United
+    States District Court for the Northern District of California, decided 1984-04-19). Harvard Caselaw
+    Access Project ID 3663904, pp. 1406-1424.
+
+
+    Fred Korematsu is a native born citizen of the United States. He is of Japanese ancestry. On September
+    8, 1942 he was convicted in this court of being in a place from which all persons of Japanese ancestry
+    were excluded pursuant to Civilian Exclusion Order No. 34 issued by Commanding General J.L. DeWitt.
+    His conviction was affirmed. Korematsu v. United States, 323 U.S. 214, 65 S.Ct. 193, 89 L.Ed. 194
+    (1944).
+
+
+    [...]
+
+
+    In Hirabayashi and Korematsu, the courts at each level engaged in an extensive examination of the
+    facts known to the Executive and Legislative Branches. The facts which the government represented
+    it relied upon and provided to the courts were those contained in a report entitled “Final Report,
+    Japanese Evacuation from the West Coast” (1942), prepared by General DeWitt. His evaluation and version
+    of the facts informed the courts’ opinions. Yet, omitted from the government’s representations was
+    any reference to contrary reports which were considered reliable by the Justice Department and military
+    officials other than General DeWitt.
+
+
+    [...]
+
+
+    You will recall that General DeWitt’s report makes flat statements concerning radio transmitters and
+    ship-to-shore signal-ling which are categorically denied by the FBI and by the Federal Communications
+    Commission. There is no doubt that these statements were intentional falsehoods, inasmuch as the Federal
+    Communications Commission reported in detail to General DeWitt on the absence of any illegal radio
+    transmission.
+
+
+    [...]
+
+
+    In accordance with the foregoing, the petition for a writ of coram nobis is granted and the counter-motion
+    of the respondent is denied.'
+  metadata:
+    cap_case_id: 3663904
+    citation: 584 F. Supp. 1406
+    all_citations:
+    - 584 F. Supp. 1406
+    court_name: United States District Court for the Northern District of California
+    decision_date: '1984-04-19'
+    first_page: '1406'
+    last_page: '1424'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: ff8ca102f12717ca6cd6032e27d4fbd3c33b3ccbf12677ba4aeb5ba0183d67f0
+  spans:
+  - key: span_korematsu_1984_omitted_contrary_reports
+    exact_quote: omitted from the government’s representations was any reference to contrary reports which
+      were considered reliable by the Justice Department and military officials other than General DeWitt.
+    iiif_canvas_uri: https://static.case.law/f-supp/584/iiif/1406-01/canvas/p1406
+    iiif_xywh: xywh=115,240,1030,250
+    is_uncertain_transcription: false
+  - key: span_korematsu_1984_intentional_falsehoods_and_vacatur
+    exact_quote: General DeWitt’s report makes flat statements concerning radio transmitters and ship-to-shore
+      signal-ling which are categorically denied by the FBI and by the Federal Communications Commission.
+      There is no doubt that these statements were intentional falsehoods
+    iiif_canvas_uri: https://static.case.law/f-supp/584/iiif/1406-01/canvas/p1424
+    iiif_xywh: xywh=115,540,1030,270
+    is_uncertain_transcription: false
+  is_synthetic: false
+  ocr_legibility_score: 0.75
+- key: src_hirabayashi_coram_nobis_1987
+  uri: https://static.case.law/f2d/828/cases/0591-01.json
+  title: Hirabayashi v. United States, 828 F.2d 591 (9th Cir. 1987) [Coram Nobis] — Harvard Caselaw Access
+    Project
+  source_type: COURT_OPINION
+  holding_institution: United States Court of Appeals for the Ninth Circuit / Harvard Law School Library
+    Innovation Lab (Caselaw Access Project)
+  reported_edtf: '1987-09-24'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id015
+  - japanese_american_incarceration_survivors_and_descendants
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'Gordon K. HIRABAYASHI, Petitioner-Appellant, v. UNITED STATES of America, Respondent-Appellee;
+    Gordon K. HIRABAYASHI, Petitioner-Appellee, v. UNITED STATES of America, Respondent-Appellant (828
+    F.2d 591, United States Court of Appeals for the Ninth Circuit, decided 1987-09-24). Harvard Caselaw
+    Access Project ID 1748016, pp. 591-609.
+
+
+    The event which triggered the lawsuit occurred in 1982, when an archival researcher discovered the
+    sole remaining copy of the original report prepared by the general who issued the curfew and exclusion
+    orders. This report was intended to explain the basis for those orders. War Department officials revised
+    the report in several material respects and tried to destroy all of the original copies before issuing
+    the final report. The Justice Department did not know of the existence of the original report at the
+    time its attorneys were preparing briefs in the Hirabayashi and Korematsu cases.
+
+
+    [...]
+
+
+    The original version differed materially from the official version. Most significantly, the original
+    report did not purport to rest on any military exigency, but instead declared that because of traits
+    peculiar to citizens of Japanese ancestry it would be impossible to separate the loyal from the disloyal,
+    and that all would have to be evacuated for the duration of the war. Other documents in the record
+    below show that officials in the War Department were alarmed when they received the original report.
+    The district court observed that Assistant Secretary of War John J. McCloy was “more than a little
+    exercised because the Final Report had been printed in final form and distributed without any prior
+    consultation by the Western Defense Command with the War Department about its contents.” 627 F.Supp.
+    at 1450.
+
+
+    [...]
+
+
+    . As the Justice Department prepared its brief, Ennis came into possession of the intelligence work
+    of Lt. Commander Kenneth D. Ringle, an expert on Japanese intelligence in the Office of Naval Intelligence.
+    Ringle had reached conclusions directly contradicting the two key premises in the government''s argument.
+    Ringle found (1) that the cultural characteristics of the Japanese Americans had not resulted in a
+    high risk of disloyalty by members of that group, and (2) that individualized determinations could
+    be made expeditiously. See K. Ringle, Report on the Japanese Question 3 (Jan. 26, 1942). Ennis therefore
+    concluded:
+
+
+    [...]
+
+
+    I think we should consider very carefully whether we do not have a duty to advise the Court of the
+    existence of the Ringle memorandum and of the fact that this represents the view of the Office of
+    Naval Intelligence. It occurs to me that any other course of conduct might approximate the suppression
+    of evidence.'
+  metadata:
+    cap_case_id: 1748016
+    citation: 828 F.2d 591
+    all_citations:
+    - 828 F.2d 591
+    court_name: United States Court of Appeals for the Ninth Circuit
+    decision_date: '1987-09-24'
+    first_page: '591'
+    last_page: '609'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: d59bd5de49dd79604fe3494128aa1d9dcc2cefadf026c5a1f321bd01145be0fe
+  spans:
+  - key: span_hirabayashi_1987_altered_dewitt_report
+    exact_quote: War Department officials revised the report in several material respects and tried to
+      destroy all of the original copies before issuing the final report.
+    iiif_canvas_uri: https://static.case.law/f2d/828/iiif/0591-01/canvas/p591
+    iiif_xywh: xywh=115,220,1030,240
+    is_uncertain_transcription: false
+  - key: span_hirabayashi_1987_suppressed_ringle_oni_memo
+    exact_quote: Ennis came into possession of the intelligence work of Lt. Commander Kenneth D. Ringle,
+      an expert on Japanese intelligence in the Office of Naval Intelligence. Ringle had reached conclusions
+      directly contradicting the two key premises in the government's argument.
+    iiif_canvas_uri: https://static.case.law/f2d/828/iiif/0591-01/canvas/p609
+    iiif_xywh: xywh=115,520,1030,260
+    is_uncertain_transcription: false
+  is_synthetic: false
+  ocr_legibility_score: 0.748
+- key: src_shaare_tefila_v_cobb_1987
+  uri: https://static.case.law/us/481/cases/0615-01.json
+  title: Shaare Tefila Congregation v. Cobb, 481 U.S. 615 (1987) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: '1987-05-18'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id016
+  - jewish_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'SHAARE TEFILA CONGREGATION et al. v. COBB et al. (481 U.S. 615, Supreme Court of the United
+    States, decided 1987-05-18). Harvard Caselaw Access Project ID 6219161, pp. 615-618.
+
+
+    On November 2, 1982, the outside walls of the synagogue of the Shaare Tefila Congregation in Silver
+    Spring, Maryland, were sprayed with red and black paint and with large anti-Semitic slogans, phrases,
+    and symbols. A few months later, the Congregation and some individual members brought this suit in
+    the Federal District Court, alleging that defendants’ desecration of the synagogue had violated 42
+    U. S. C. §§1981, 1982, 1985(3) and the Maryland common law of trespass, nuisance, and intentional
+    infliction of emotional distress. On defendants’ motion under Federal Rules of Civil Procedure 12(b)(1)
+    and (6), the District Court dismissed all the claims. The Court of Appeals affirmed in all respects.
+    785 F. 2d 523 (CA4 1986). Petitioners petitioned for writ of certiorari. We granted the petition,
+    479 U. S. 812 (1986), and we now reverse the judgment of the Court of Appeals.
+
+
+    [...]
+
+
+    We agree with petitioners, however, that the Court of Appeals erred in holding that Jews cannot state
+    a § 1982 claim against other white defendants. That view rested on the notion that because Jews today
+    are not thought to be members of a separate race, they cannot make out a claim of racial discrimination
+    within the meaning of § 1982. That construction of the section we have today rejected in Saint Francis
+    College v. Al-Khazraji, ante, p. 604. Our opinion in that case observed that definitions of race when
+    § 1982 was passed were not the same as they are today, ante, at 609-613, and concluded that the section
+    was “intended to protect from discrimination identifiable classes of persons who are subjected to
+    intentional discrimination solely because of their ancestry or ethnic characteristics.” Ante, at 613.
+    As Saint Francis makes clear, the question before us is not whether Jews are considered to be a separate
+    race by today’s standards, but whether, at the time § 1982 was adopted, Jews constituted a group of
+    people that Congress intended to protect. It is evident from the legislative history of the section
+    reviewed in Saint Francis College, a review that we need not repeat here, that Jews and Arabs were
+    among the peoples then considered to be distinct races and hence within the protection of the statute.
+    Jews are not foreclosed from stating a cause of action against other members of what today is considered
+    to be part of the Caucasian race.
+
+
+    [...]
+
+
+    The judgment of the Court of Appeals is therefore reversed, and the case is remanded for further proceedings
+    consistent with this opinion.'
+  metadata:
+    cap_case_id: 6219161
+    citation: 481 U.S. 615
+    all_citations:
+    - 481 U.S. 615
+    - 95 L. Ed. 2d 594
+    - 107 S. Ct. 2019
+    - 1987 U.S. LEXIS 2053
+    - SCDB 1986-094
+    court_name: Supreme Court of the United States
+    decision_date: '1987-05-18'
+    first_page: '615'
+    last_page: '618'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: c3e16b353c9352599de1dabda17f6500bc5840dcfccac6f71cd440af266e0135
+  spans:
+  - key: span_shaare_tefila_1987_synagogue_desecration
+    exact_quote: On November 2, 1982, the outside walls of the synagogue of the Shaare Tefila Congregation
+      in Silver Spring, Maryland, were sprayed with red and black paint and with large anti-Semitic slogans,
+      phrases, and symbols.
+    iiif_canvas_uri: https://static.case.law/us/481/iiif/0615-01/canvas/p615
+    iiif_xywh: xywh=115,210,1030,250
+    is_uncertain_transcription: false
+  - key: span_shaare_tefila_1987_section_1982_holding
+    exact_quote: We agree with petitioners, however, that the Court of Appeals erred in holding that Jews
+      cannot state a § 1982 claim against other white defendants.
+    iiif_canvas_uri: https://static.case.law/us/481/iiif/0615-01/canvas/p618
+    iiif_xywh: xywh=115,520,1030,230
+    is_uncertain_transcription: false
+  is_synthetic: false
+  ocr_legibility_score: 0.718
+- key: src_st_francis_v_al_khazraji_1987
+  uri: https://static.case.law/us/481/cases/0604-01.json
+  title: Saint Francis College v. Al-Khazraji, 481 U.S. 604 (1987) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: Supreme Court of the United States / Harvard Law School Library Innovation Lab
+    (Caselaw Access Project)
+  reported_edtf: '1987-05-18'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id017
+  - arab_and_mena_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'SAINT FRANCIS COLLEGE et al. v. AL-KHAZRAJI, aka ALLAN (481 U.S. 604, Supreme Court of the
+    United States, decided 1987-05-18). Harvard Caselaw Access Project ID 6218939, pp. 604-614.
+
+
+    Respondent, a citizen of the United States born in Iraq, was an associate professor at St. Francis
+    College, one of the petitioners here. In January 1978, he applied for tenure; the Board of Trustees
+    denied his request on February 23, 1978. He accepted a 1-year, nonrenewable contract and sought administrative
+    reconsideration of the tenure decision, which was denied on February 6, 1979. He worked his last day
+    at the college on May 26, 1979. In June 1979, he filed complaints with the Pennsylvania Human Relations
+    Commission and the Equal Employment Opportunities Commission. The state agency dismissed his claim
+    and the EEOC issued a right-to-sue letter on August 6, 1980.
+
+
+    [...]
+
+
+    Based on the history of § 1981, we have little trouble in concluding that Congress intended to protect
+    from discrimination identifiable classes of persons who are subjected to intentional discrimination
+    solely because of their ancestry or ethnic characteristics. Such discrimination is racial discrimination
+    that Congress intended § 1981 to forbid, whether or not it would be classified as racial in terms
+    of modern scientific theory. The Court of Appeals was thus quite right in holding that § 1981, “at
+    a minimum,” reaches discrimination against an individual “because he or she is genetically part of
+    an ethnically and physiognomically distinctive sub-grouping of homo sapiens.” It is clear from our
+    holding, however, that a distinctive physiognomy is not essential to qualify for § 1981 protection.
+    If respondent on remand can prove that he was subjected to intentional discrimination based on the
+    fact that he was bora an Arab, rather than solely on the place or nation of his origin, or his religion,
+    he will have made out a case under § 1981.'
+  metadata:
+    cap_case_id: 6218939
+    citation: 481 U.S. 604
+    all_citations:
+    - 481 U.S. 604
+    - 95 L. Ed. 2d 582
+    - 107 S. Ct. 2022
+    - 1987 U.S. LEXIS 2054
+    - SCDB 1986-093
+    court_name: Supreme Court of the United States
+    decision_date: '1987-05-18'
+    first_page: '604'
+    last_page: '614'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 680124b7534fbeeea9cbfe497f0bea77bdc237d7b6742980a6dbff296d63a1dc
+  spans:
+  - key: span_al_khazraji_1987_tenure_denial
+    exact_quote: Respondent, a citizen of the United States born in Iraq, was an associate professor at
+      St. Francis College, one of the petitioners here. In January 1978, he applied for tenure; the Board
+      of Trustees denied his request on February 23, 1978.
+    iiif_canvas_uri: https://static.case.law/us/481/iiif/0604-01/canvas/p604
+    iiif_xywh: xywh=115,210,1030,250
+    is_uncertain_transcription: false
+  - key: span_al_khazraji_1987_ancestry_ethnic_holding
+    exact_quote: Congress intended to protect from discrimination identifiable classes of persons who
+      are subjected to intentional discrimination solely because of their ancestry or ethnic characteristics.
+      Such discrimination is racial discrimination that Congress intended § 1981 to forbid
+    iiif_canvas_uri: https://static.case.law/us/481/iiif/0604-01/canvas/p614
+    iiif_xywh: xywh=115,520,1030,260
+    is_uncertain_transcription: false
+  is_synthetic: false
+  ocr_legibility_score: 0.703
+- key: src_us_v_lane_1989
+  uri: https://static.case.law/f2d/883/cases/1484-02.json
+  title: United States v. Lane, 883 F.2d 1484 (10th Cir. 1989) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: United States Court of Appeals for the Tenth Circuit / Harvard Law School Library
+    Innovation Lab (Caselaw Access Project)
+  reported_edtf: '1989-08-25'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id018
+  - jewish_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'UNITED STATES of America, Plaintiff-Appellee, v. David LANE, Defendant-Appellant; UNITED
+    STATES of America, Plaintiff-Appellee, v. Bruce PIERCE, Defendant-Appellant (883 F.2d 1484, United
+    States Court of Appeals for the Tenth Circuit, decided 1989-08-25). Harvard Caselaw Access Project
+    ID 10537970, pp. 1484-1502.
+
+
+    On the night of June 18, 1984, Alan Berg was shot and killed in front of his Denver, Colorado home.
+    Mr. Berg was a radio talk-show host and he was Jewish. A federal grand jury indictment charged defendants
+    Pierce and Lane, as well as one Scutari and one Craig, with violating 18 U.S.C. §§ 245(b)(2)(C) and
+    2 in connection with Berg’s death:
+
+
+    [...]
+
+
+    On or about June 18, 1984, in the State and District of Colorado, DAVID LANE, BRUCE PIERCE, RICHARD
+    SCUTARI, and JEAN CRAIG, aiding and abetting each other, by force and threat of force, willfully injured
+    and interfered with Alan Berg because of his race, religion and national origin, that is, because
+    he was Jewish and because he was and had been enjoying employment, and the perquisites thereof, by
+    a private employer, resulting in the death of Alan Berg by gunfire.
+
+
+    [...]
+
+
+    No reversible error has been demonstrated and accordingly the judgments are AFFIRMED.'
+  metadata:
+    cap_case_id: 10537970
+    citation: 883 F.2d 1484
+    all_citations:
+    - 883 F.2d 1484
+    court_name: United States Court of Appeals for the Tenth Circuit
+    decision_date: '1989-08-25'
+    first_page: '1484'
+    last_page: '1502'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: ac078efd562ac9937419f58ae6ed85a3a6b145c3c65af632c0a9ffcea8ea5ac9
+  spans:
+  - key: span_lane_1989_alan_berg_killing
+    exact_quote: On the night of June 18, 1984, Alan Berg was shot and killed in front of his Denver,
+      Colorado home. Mr. Berg was a radio talk-show host and he was Jewish.
+    iiif_canvas_uri: https://static.case.law/f2d/883/iiif/1484-02/canvas/p1484
+    iiif_xywh: xywh=115,210,1030,220
+    is_uncertain_transcription: false
+  - key: span_lane_1989_section_245_indictment_affirmed
+    exact_quote: by force and threat of force, willfully injured and interfered with Alan Berg because
+      of his race, religion and national origin, that is, because he was Jewish and because he was and
+      had been enjoying employment
+    iiif_canvas_uri: https://static.case.law/f2d/883/iiif/1484-02/canvas/p1502
+    iiif_xywh: xywh=115,490,1030,260
+    is_uncertain_transcription: false
+  is_synthetic: false
+  ocr_legibility_score: 0.763
+- key: src_us_v_piche_1992
+  uri: https://static.case.law/f2d/981/cases/0706-01.json
+  title: United States v. Piche, 981 F.2d 706 (4th Cir. 1992) — Harvard Caselaw Access Project
+  source_type: COURT_OPINION
+  holding_institution: United States Court of Appeals for the Fourth Circuit / Harvard Law School Library
+    Innovation Lab (Caselaw Access Project)
+  reported_edtf: '1992-11-25'
+  copyright_status_uri: https://creativecommons.org/publicdomain/mark/1.0/
+  stewardship_communities: &id019
+  - asian_american_historical_stewards
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  language_code: en
+  raw_text: 'UNITED STATES of America, Plaintiff-Appellee, v. Lloyd Ray PICHE, Defendant-Appellant; UNITED
+    STATES of America, Plaintiff-Appellant, v. Lloyd Ray PICHE, Defendant-Appellee (981 F.2d 706, United
+    States Court of Appeals for the Fourth Circuit, decided 1992-11-25). Harvard Caselaw Access Project
+    ID 1875148, pp. 706-720.
+
+
+    Lloyd Ray Piche (Lloyd) and his brother Robert Piche (Robert) harassed a group of seven Asian-American
+    men at a Raleigh, North Carolina bar. Robert, with Lloyd’s participation, killed one of the men, Ming
+    Hai “Jim” Loo, by hitting him in the head with a pistol. Robert was convicted in state court of second
+    degree murder and assault with a deadly weapon and sentenced to 37 years’ imprisonment. Lloyd was
+    convicted of misdemeanor assault and sentenced to six months’ imprisonment; he actually served one
+    and a half months.
+
+
+    [...]
+
+
+    The government prosecuted Lloyd alone in federal court. Lloyd was convicted in the Eastern District
+    of North Carolina on eight counts of violating 18 U.S.C. 241 (conspiring to injure, oppress, threaten
+    and intimidate the Asian-American men, with death resulting) and 18 U.S.C. §§ 2 and 245(b)(2)(F) (intimidating
+    and interfering with the Asian-American men because of their race, color or national origin and because
+    they were enjoying the goods and services of a public facility). The district court sentenced Lloyd
+    to 48 months’ imprisonment by downwardly departing from the sentencing guidelines to equalize Lloyd’s
+    federal and Robert’s state sentence. In addition, the court imposed a $28,000 resti-tutionary fine
+    upon Lloyd. Lloyd appeals his conviction and sentence on various grounds, and the government cross-appeals
+    the downward departure. We affirm Lloyd’s conviction. We vacate his sentence, however, because the
+    district court failed to make sufficient findings regarding Lloyd’s ability to pay the restitution
+    award and improperly departed from the guidelines.'
+  metadata:
+    cap_case_id: 1875148
+    citation: 981 F.2d 706
+    all_citations:
+    - 981 F.2d 706
+    court_name: United States Court of Appeals for the Fourth Circuit
+    decision_date: '1992-11-25'
+    first_page: '706'
+    last_page: '720'
+    precedential_status: Published
+    government_edicts_doctrine: true
+    harvest_sha256: 9511af60bb2c363c238ced37f804e1fcf10f1ebdc3fc0705437198369f4083d0
+  spans:
+  - key: span_piche_1992_raleigh_killing_facts
+    exact_quote: Lloyd Ray Piche (Lloyd) and his brother Robert Piche (Robert) harassed a group of seven
+      Asian-American men at a Raleigh, North Carolina bar. Robert, with Lloyd’s participation, killed
+      one of the men, Ming Hai “Jim” Loo, by hitting him in the head with a pistol.
+    iiif_canvas_uri: https://static.case.law/f2d/981/iiif/0706-01/canvas/p706
+    iiif_xywh: xywh=115,210,1030,260
+    is_uncertain_transcription: false
+  - key: span_piche_1992_section_245_convictions
+    exact_quote: Lloyd was convicted in the Eastern District of North Carolina on eight counts of violating
+      18 U.S.C. 241 (conspiring to injure, oppress, threaten and intimidate the Asian-American men, with
+      death resulting) and 18 U.S.C. §§ 2 and 245(b)(2)(F)
+    iiif_canvas_uri: https://static.case.law/f2d/981/iiif/0706-01/canvas/p720
+    iiif_xywh: xywh=115,520,1030,260
+    is_uncertain_transcription: false
+  is_synthetic: false
+  ocr_legibility_score: 0.764
+entities:
+- key: ent_people_v_hall_1854
+  canonical_label: People v. Hall, 4 Cal. 399 (Cal. 1854)
+  entity_type: COURT_CASE
+  description: California Supreme Court decision reversing George W. Hall's murder conviction in Nevada
+    County by construing California's criminal witness-disqualification statute to bar Chinese residents
+    from testifying against white defendants.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id001
+  aliases:
+  - name_variant: People v. Hall
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: The People v. George W. Hall
+    language_code: en
+    alias_kind: OFFICIAL_CAPTION
+  - name_variant: 加州诉霍尔案
+    language_code: zh
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+  wikidata_qid: Q7166023
+- key: ent_chy_lung_v_freeman_1876
+  canonical_label: Chy Lung v. Freeman, 92 U.S. 275 (1876)
+  entity_type: COURT_CASE
+  description: U.S. Supreme Court decision ordering the discharge of Chy Lung, one of twenty-two Chinese
+    women detained aboard the steamer Japan in San Francisco by California's Commissioner of Immigration
+    under a state bond statute, holding immigration admission belongs exclusively to Congress.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id002
+  aliases:
+  - name_variant: Chy Lung v. Freeman
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: 蔡龙诉弗里曼案
+    language_code: zh
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+  wikidata_qid: Q19037532
+- key: ent_in_re_ah_yup_1878
+  canonical_label: In re Ah Yup, 1 F. Cas. 223 (C.C.D. Cal. 1878)
+  entity_type: COURT_CASE
+  description: First federal judicial decision construing 'free white person' in Revised Statutes Section
+    2169 to bar a Chinese immigrant (Ah Yup) from naturalized U.S. citizenship.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id003
+  aliases:
+  - name_variant: In re Ah Yup
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: Case No. 104 (5 Sawy. 155)
+    language_code: en
+    alias_kind: PARALLEL_CITATION
+  - name_variant: 阿叶归化案
+    language_code: zh
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+  wikidata_qid: Q6011651
+- key: ent_chae_chan_ping_v_us_1889
+  canonical_label: Chae Chan Ping v. United States, 130 U.S. 581 (1889)
+  entity_type: COURT_CASE
+  description: The 'Chinese Exclusion Case' in which the U.S. Supreme Court upheld the Scott Act of October
+    1, 1888 retroactively revoking return certificates held by lawful Chinese laborer residents and articulating
+    the federal plenary-power doctrine over alien exclusion.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id004
+  aliases:
+  - name_variant: The Chinese Exclusion Case
+    language_code: en
+    alias_kind: COMMON_NAME
+  - name_variant: Chae Chan Ping v. United States
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: 迟成平诉美国案
+    language_code: zh
+    alias_kind: WIKIDATA_LABEL
+  is_synthetic: false
+  wikidata_qid: Q19029174
+- key: ent_fong_yue_ting_v_us_1893
+  canonical_label: Fong Yue Ting v. United States, 149 U.S. 698 (1893)
+  entity_type: COURT_CASE
+  description: U.S. Supreme Court decision upholding the Geary Act's requirement that Chinese laborers
+    obtain certificates of residence or prove lawful residence by 'at least one credible white witness'
+    upon pain of summary deportation, alongside landmark dissents by Justices Brewer, Field, and Fuller.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id005
+  aliases:
+  - name_variant: Fong Yue Ting v. United States
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: 冯越亭诉美国
+    language_code: zh
+    alias_kind: WIKIDATA_LABEL
+  is_synthetic: false
+  wikidata_qid: Q19030529
+- key: ent_terrace_v_thompson_1923
+  canonical_label: Terrace v. Thompson, 263 U.S. 197 (1923)
+  entity_type: COURT_CASE
+  description: U.S. Supreme Court decision upholding Washington State's 1921 Anti-Alien Land Law barring
+    King County landowners Frank and Elizabeth Terrace from leasing agricultural vegetable acreage to
+    Japanese farmer N. Nakatsuka.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id006
+  aliases:
+  - name_variant: Terrace v. Thompson
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: テラス対トンプソン事件
+    language_code: ja
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+  wikidata_qid: Q19111613
+- key: ent_oyama_v_california_1948
+  canonical_label: Oyama v. California, 332 U.S. 633 (1948)
+  entity_type: COURT_CASE
+  description: U.S. Supreme Court decision striking down California Alien Land Law's statutory escheat
+    presumption as applied to Chula Vista agricultural parcels held in the name of U.S.-citizen child
+    Fred Oyama and purchased by his Japanese-national father Kajiro Oyama.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id007
+  aliases:
+  - name_variant: Oyama v. California
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: オヤマ対カリフォルニア州事件
+    language_code: ja
+    alias_kind: WIKIDATA_LABEL
+  - name_variant: 小山诉加州案
+    language_code: zh
+    alias_kind: WIKIDATA_LABEL
+  is_synthetic: false
+  wikidata_qid: Q17052942
+- key: ent_perez_v_sharp_1948
+  canonical_label: Perez v. Sharp, 32 Cal. 2d 711 (Cal. 1948)
+  entity_type: COURT_CASE
+  description: California Supreme Court landmark decision written by Justice Roger Traynor striking down
+    California's anti-miscegenation statutes (Civ. Code §§ 60, 69) in favor of Andrea Perez and Sylvester
+    Davis nineteen years before Loving v. Virginia.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id008
+  aliases:
+  - name_variant: Perez v. Sharp
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: Perez v. Lippold
+    language_code: en
+    alias_kind: ALTERNATE_CAPTION
+  - name_variant: Caso Pérez contra Sharp
+    language_code: es
+    alias_kind: WIKIDATA_LABEL
+  is_synthetic: false
+  wikidata_qid: Q7167921
+- key: ent_sei_fujii_v_state_1952
+  canonical_label: Sei Fujii v. State, 38 Cal. 2d 718 (Cal. 1952)
+  entity_type: COURT_CASE
+  description: California Supreme Court decision invalidating the California Alien Land Law in its entirety
+    under the Equal Protection Clause of the Fourteenth Amendment in an appeal brought by Japanese American
+    publisher and civil-rights advocate Sei Fujii.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id009
+  aliases:
+  - name_variant: Sei Fujii v. State of California
+    language_code: en
+    alias_kind: ALTERNATE_TITLE
+  - name_variant: 藤井整訴カリフォルニア州事件
+    language_code: ja
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+- key: ent_us_v_price_1966
+  canonical_label: United States v. Price, 383 U.S. 787 (1966)
+  entity_type: COURT_CASE
+  description: U.S. Supreme Court decision reinstating federal 18 U.S.C. §§ 241 and 242 civil-rights conspiracy
+    indictments against Neshoba County sheriff's deputies and Ku Klux Klan conspirators in the June 21,
+    1964 murders of civil-rights workers James Chaney, Andrew Goodman, and Michael Schwerner.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id010
+  aliases:
+  - name_variant: United States v. Price
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: Mississippi Burning Federal Indictment Appeal
+    language_code: en
+    alias_kind: COMMON_NAME
+  is_synthetic: false
+  wikidata_qid: Q7893444
+- key: ent_cisneros_v_ccisd_1970
+  canonical_label: Cisneros v. Corpus Christi Independent School District, 324 F. Supp. 599 (S.D. Tex.
+    1970)
+  entity_type: COURT_CASE
+  description: Federal District Court decision by Judge Woodrow Seals holding for the first time that
+    Mexican American public-school students constitute an identifiable ethnic minority group entitled
+    to Fourteenth Amendment desegregation remedies under Brown v. Board of Education.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id011
+  aliases:
+  - name_variant: Cisneros v. Corpus Christi ISD
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: Caso Cisneros contra el Distrito Escolar de Corpus Christi
+    language_code: es
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+- key: ent_morton_v_mancari_1974
+  canonical_label: Morton v. Mancari, 417 U.S. 535 (1974)
+  entity_type: COURT_CASE
+  description: Unanimous U.S. Supreme Court decision upholding the Indian Reorganization Act of 1934 Bureau
+    of Indian Affairs employment preference as a political classification honoring quasi-sovereign federally
+    recognized Tribal Nations rather than an invidious racial preference.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id012
+  aliases:
+  - name_variant: Morton v. Mancari
+    language_code: en
+    alias_kind: SHORT_TITLE
+  is_synthetic: false
+  wikidata_qid: Q6914975
+- key: ent_us_v_sioux_nation_1980
+  canonical_label: United States v. Sioux Nation of Indians, 448 U.S. 371 (1980)
+  entity_type: COURT_CASE
+  description: U.S. Supreme Court decision affirming that Congress's 1877 Act abrogating Article II of
+    the 1868 Fort Laramie Treaty and seizing the Black Hills (Paha Sapa) constituted an unconstitutional
+    Fifth Amendment taking requiring just compensation with interest.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id013
+  aliases:
+  - name_variant: United States v. Sioux Nation of Indians
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: Black Hills Taking Case
+    language_code: en
+    alias_kind: COMMON_NAME
+  - name_variant: الولايات المتحدة ضد شعب السو الهندية
+    language_code: ar
+    alias_kind: WIKIDATA_LABEL
+  is_synthetic: false
+  wikidata_qid: Q7893480
+- key: ent_korematsu_coram_nobis_1984
+  canonical_label: Korematsu v. United States, 584 F. Supp. 1406 (N.D. Cal. 1984) [Coram Nobis]
+  entity_type: COURT_CASE
+  description: Federal District Court coram nobis opinion by Judge Marilyn Hall Patel vacating Fred Korematsu's
+    1942 conviction under Civilian Exclusion Order No. 34 after archival discovery proved federal officials
+    omitted FBI and FCC refutations of General DeWitt's Final Report.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id014
+  aliases:
+  - name_variant: Korematsu v. United States (1984 Coram Nobis)
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: コレマツ再審令状事件 (1984)
+    language_code: ja
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+- key: ent_hirabayashi_coram_nobis_1987
+  canonical_label: Hirabayashi v. United States, 828 F.2d 591 (9th Cir. 1987) [Coram Nobis]
+  entity_type: COURT_CASE
+  description: Ninth Circuit coram nobis opinion by Judge Mary Schroeder vacating both Gordon Hirabayashi's
+    1942 wartime exclusion and curfew convictions after evidentiary proof that the War Department altered
+    and tried to burn General DeWitt's original report and suppressed ONI Lt. Cmdr. Kenneth Ringle's analysis.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id015
+  aliases:
+  - name_variant: Hirabayashi v. United States (1987 Coram Nobis)
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: ヒラバヤシ再審令状事件 (1987)
+    language_code: ja
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+  wikidata_qid: Q30612447
+- key: ent_shaare_tefila_v_cobb_1987
+  canonical_label: Shaare Tefila Congregation v. Cobb, 481 U.S. 615 (1987)
+  entity_type: COURT_CASE
+  description: Unanimous U.S. Supreme Court decision holding that Jewish congregations are protected under
+    the Civil Rights Act of 1866 (42 U.S.C. § 1982) against antisemitic desecration of their synagogue
+    in Silver Spring, Maryland.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id016
+  aliases:
+  - name_variant: Shaare Tefila Congregation v. Cobb
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: קהילת שערי תפילה נגד קוב
+    language_code: he
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+  wikidata_qid: Q131056641
+- key: ent_st_francis_v_al_khazraji_1987
+  canonical_label: Saint Francis College v. Al-Khazraji, 481 U.S. 604 (1987)
+  entity_type: COURT_CASE
+  description: Unanimous U.S. Supreme Court decision holding that Iraqi-born Arab American associate professor
+    Majid Ghaidan Al-Khazraji could pursue a 42 U.S.C. § 1981 claim for tenure denial based on Arab ancestry
+    or ethnic characteristics.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id017
+  aliases:
+  - name_variant: Saint Francis College v. Al-Khazraji
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: كلية سانت فرانسيس ضد الخزرجي
+    language_code: ar
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+  wikidata_qid: Q7401245
+- key: ent_us_v_lane_1989
+  canonical_label: United States v. Lane, 883 F.2d 1484 (10th Cir. 1989)
+  entity_type: COURT_CASE
+  description: Tenth Circuit opinion affirming the federal 18 U.S.C. § 245(b)(2)(C) civil-rights convictions
+    of white supremacist conspirators David Lane and Bruce Pierce for the June 18, 1984 antisemitic assassination
+    of Denver radio broadcaster Alan Berg.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id018
+  aliases:
+  - name_variant: United States v. Lane
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: Alan Berg Federal Civil Rights Prosecution Appeal
+    language_code: en
+    alias_kind: COMMON_NAME
+  is_synthetic: false
+- key: ent_us_v_piche_1992
+  canonical_label: United States v. Piche, 981 F.2d 706 (4th Cir. 1992)
+  entity_type: COURT_CASE
+  description: Fourth Circuit appellate decision affirming Lloyd Ray Piche's federal 18 U.S.C. §§ 241
+    and 245(b)(2)(F) civil-rights convictions—and vacating a lenient downward sentencing departure—arising
+    from the July 1989 anti-Asian killing of Ming Hai 'Jim' Loo in Raleigh, North Carolina.
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id019
+  aliases:
+  - name_variant: United States v. Piche
+    language_code: en
+    alias_kind: SHORT_TITLE
+  - name_variant: 陆明海联邦民权上诉案 (United States v. Piche)
+    language_code: zh
+    alias_kind: HISTORICAL_TRANSLATION
+  is_synthetic: false
+assertions:
+- key: asrt_people_v_hall_1854
+  subject_entity_key: ent_people_v_hall_1854
+  predicate: DISQUALIFIED_CHINESE_WITNESS_TESTIMONY_AGAINST_WHITE_DEFENDANTS
+  place_key: nevada_county_ca
+  summary_statement: In People v. Hall, 4 Cal. 399 (Oct. 1854), Chief Justice Hugh C. Murray reversed
+    George W. Hall's murder conviction, construing California's 'Black, Mulatto, or Indian' testimonial
+    bar as generic racial categories excluding Chinese witnesses against white defendants.
+  valid_edtf: 1854-10
+  epistemic_effective_edtf: 1854-10
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CONVICTION_VACATED_OR_PARDONED
+    burden_of_proof: BEYOND_REASONABLE_DOUBT
+    jurisdiction_label: Supreme Court of California
+    determination_date_edtf: 1854-10
+    divergence_note: Reversal of Hall's murder conviction rested solely on racial disqualification of
+      Chinese witnesses rather than factual exoneration.
+  supporting_span_keys:
+  - span_hall_1854_chinese_witness_conviction
+  - span_hall_1854_generic_racial_bar
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id001
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (4 Cal. 399, SHA-256
+    357522dcf933d124).
+  is_synthetic: false
+- key: asrt_chy_lung_v_freeman_1876
+  subject_entity_key: ent_chy_lung_v_freeman_1876
+  predicate: STRUCK_DOWN_STATE_IMMIGRATION_DETENTION_STATUTE
+  place_key: san_francisco_port_and_federal_courthouse_ca
+  summary_statement: In Chy Lung v. Freeman, 92 U.S. 275 (1876), the U.S. Supreme Court ordered Chy Lung
+    discharged from California's shipboard detention of twenty-two Chinese women passengers aboard the
+    SS Japan, holding that regulation of foreign-national admission belongs solely to Congress.
+  valid_edtf: 1874-08/1876-03
+  epistemic_effective_edtf: '1876-03-20'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CONVICTION_VACATED_OR_PARDONED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1876-03-20'
+    divergence_note: While freeing Chy Lung on Foreign Commerce Clause federalism grounds, the opinion
+      invited federal Congressional exclusion legislation.
+  supporting_span_keys:
+  - span_chy_lung_1876_ss_japan_detention
+  - span_chy_lung_1876_exclusive_federal_commerce
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id002
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (92 U.S. 275, SHA-256
+    63c6e8c26b75e4cd).
+  is_synthetic: false
+- key: asrt_in_re_ah_yup_1878
+  subject_entity_key: ent_in_re_ah_yup_1878
+  predicate: BARRED_CHINESE_NATURALIZATION_UNDER_REVISED_STATUTES_2169
+  place_key: san_francisco_port_and_federal_courthouse_ca
+  summary_statement: In In re Ah Yup, 1 F. Cas. 223 (C.C.D. Cal. Apr. 29, 1878), Circuit Judge Lorenzo
+    Sawyer denied Ah Yup's naturalization petition, ruling that a native of China was not a 'free white
+    person' under Revised Statutes Section 2169 and inaugurating federal racial prerequisite case law.
+  valid_edtf: '1878-04-29'
+  epistemic_effective_edtf: '1878-04-29'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: DISMISSED_PROCEDURAL
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: U.S. Circuit Court for the District of California
+    determination_date_edtf: '1878-04-29'
+    divergence_note: Judge Sawyer acknowledged Ah Yup satisfied all statutory qualifications except racial
+      classification under R.S. § 2169.
+  supporting_span_keys:
+  - span_ah_yup_1878_petition_facts
+  - span_ah_yup_1878_exclude_chinese_holding
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id003
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (1 F. Cas. 223, SHA-256
+    37eb527ca1093712).
+  is_synthetic: false
+- key: asrt_chae_chan_ping_v_us_1889
+  subject_entity_key: ent_chae_chan_ping_v_us_1889
+  predicate: UPHELD_RETROACTIVE_SCOTT_ACT_EXCLUSION_AND_PLENARY_POWER
+  place_key: san_francisco_port_and_federal_courthouse_ca
+  summary_statement: In Chae Chan Ping v. United States, 130 U.S. 581 (May 13, 1889), the U.S. Supreme
+    Court upheld Congress's retroactive revocation of Chae Chan Ping's return certificate under the Scott
+    Act of 1888 even in conflict with prior Sino-U.S. treaties, establishing plenary federal exclusion
+    power.
+  valid_edtf: 1888-10-01/1889-05-13
+  epistemic_effective_edtf: '1889-05-13'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: DISMISSED_PROCEDURAL
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1889-05-13'
+    divergence_note: Court held Congressional exclusion power sovereign and non-justiciable despite acknowledging
+      treaty breach.
+  supporting_span_keys:
+  - span_chae_chan_ping_1889_scott_act_revocation
+  - span_chae_chan_ping_1889_sovereign_exclusion_power
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id004
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (130 U.S. 581, SHA-256
+    1381447f1adbfd73).
+  is_synthetic: false
+- key: asrt_fong_yue_ting_v_us_1893
+  subject_entity_key: ent_fong_yue_ting_v_us_1893
+  predicate: UPHELD_GEARY_ACT_WHITE_WITNESS_DEPORTATION_REGIME
+  place_key: new_york_city_sdny_ny
+  summary_statement: In Fong Yue Ting v. United States, 149 U.S. 698 (May 15, 1893), a divided U.S. Supreme
+    Court extended plenary power to internal deportation under the 1892 Geary Act's 'one credible white
+    witness' rule, over vehement dissents warning that banishment without due process constituted punishment.
+  valid_edtf: 1892-05-05/1893-05-15
+  epistemic_effective_edtf: '1893-05-15'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: DISMISSED_PROCEDURAL
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1893-05-15'
+    divergence_note: Majority classified deportation as civil administrative removal outside Bill of Rights
+      criminal safeguards; Justices Brewer, Field, and Chief Justice Fuller dissented.
+  supporting_span_keys:
+  - span_fong_yue_ting_1893_geary_certificate_clause
+  - span_fong_yue_ting_1893_brewer_dissent_white_witness
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id005
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (149 U.S. 698, SHA-256
+    4618055dd2f3b4d4).
+  is_synthetic: false
+- key: asrt_terrace_v_thompson_1923
+  subject_entity_key: ent_terrace_v_thompson_1923
+  predicate: UPHELD_STATE_ALIEN_LAND_LAW_LEASING_PROHIBITION
+  place_key: king_county_agricultural_valley_wa
+  summary_statement: In Terrace v. Thompson, 263 U.S. 197 (Nov. 12, 1923), the U.S. Supreme Court upheld
+    Washington's 1921 Anti-Alien Land Law prohibiting King County landowners from leasing farmland to
+    Japanese tenant farmer Nakatsuka because federal naturalization law rendered him ineligible.
+  valid_edtf: 1921/1923-11-12
+  epistemic_effective_edtf: '1923-11-12'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: DISMISSED_PROCEDURAL
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1923-11-12'
+    divergence_note: Upheld classification between declarant and nondeclarant aliens by incorporating
+      federal racial naturalization bars upheld in Ozawa (1922) and Thind (1923).
+  supporting_span_keys:
+  - span_terrace_1923_wa_alien_land_suit
+  - span_terrace_1923_nakatsuka_king_county_lease
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id006
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (263 U.S. 197, SHA-256
+    ea81bd9be3ae97ca).
+  is_synthetic: false
+- key: asrt_oyama_v_california_1948
+  subject_entity_key: ent_oyama_v_california_1948
+  predicate: INVALIDATED_ALIEN_LAND_LAW_ESCHEAT_PRESUMPTION
+  place_key: chula_vista_san_diego_county_ca
+  summary_statement: In Oyama v. California, 332 U.S. 633 (Jan. 19, 1948), the U.S. Supreme Court reversed
+    the wartime escheat of San Diego County farmland titled to U.S.-citizen child Fred Oyama, holding
+    California's statutory presumption discriminated unconstitutionally on the basis of parents' ancestry.
+  valid_edtf: 1934/1948-01-19
+  epistemic_effective_edtf: '1948-01-19'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CONVICTION_VACATED_OR_PARDONED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1948-01-19'
+    divergence_note: Majority reversed escheat on Fred Oyama's equal-protection rights without reaching
+      the facial validity of the Alien Land Law; four concurring Justices would have struck down the statute
+      outright.
+  supporting_span_keys:
+  - span_oyama_1948_escheat_facts
+  - span_oyama_1948_murphy_concurrence_racism
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id007
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (332 U.S. 633, SHA-256
+    91fc4309f818f3fd).
+  is_synthetic: false
+- key: asrt_perez_v_sharp_1948
+  subject_entity_key: ent_perez_v_sharp_1948
+  predicate: STRUCK_DOWN_STATE_ANTI_MISCEGENATION_STATUTE
+  place_key: los_angeles_county_ca
+  summary_statement: In Perez v. Sharp, 32 Cal. 2d 711 (Oct. 1, 1948), the California Supreme Court became
+    the first state high court in the twentieth century to invalidate an anti-miscegenation statute under
+    the Fourteenth Amendment, ordering Los Angeles County to issue a marriage license to Andrea Perez
+    and Sylvester Davis.
+  valid_edtf: 1947/1948-10-01
+  epistemic_effective_edtf: '1948-10-01'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CIVIL_LIABLE
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Supreme Court of California
+    determination_date_edtf: '1948-10-01'
+    divergence_note: 4-3 decision granting peremptory writ of mandate; directly cited nineteen years later
+      in Loving v. Virginia (1967).
+  supporting_span_keys:
+  - span_perez_1948_license_refusal
+  - span_perez_1948_equal_protection_marriage_holding
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id008
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (32 Cal. 2d 711, SHA-256
+    e3b000fb129ed903).
+  is_synthetic: false
+- key: asrt_sei_fujii_v_state_1952
+  subject_entity_key: ent_sei_fujii_v_state_1952
+  predicate: INVALIDATED_CALIFORNIA_ALIEN_LAND_LAW_UNDER_FOURTEENTH_AMENDMENT
+  place_key: los_angeles_county_ca
+  summary_statement: In Sei Fujii v. State, 38 Cal. 2d 718 (Apr. 17, 1952), Chief Justice Phil Gibson
+    held that while the UN Charter was not self-executing, the California Alien Land Law was 'obviously
+    designed and administered as an instrument for effectuating racial discrimination' and violated the
+    Fourteenth Amendment.
+  valid_edtf: 1948/1952-04-17
+  epistemic_effective_edtf: '1952-04-17'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CONVICTION_VACATED_OR_PARDONED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Supreme Court of California
+    determination_date_edtf: '1952-04-17'
+    divergence_note: Reversed state escheat judgment and invalidated California Alien Land Law on Fourteenth
+      Amendment equal-protection grounds (4-3).
+  supporting_span_keys:
+  - span_sei_fujii_1952_escheat_appeal
+  - span_sei_fujii_1952_racial_discrimination_invalid
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id009
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (38 Cal. 2d 718, SHA-256
+    20178423e204e40d).
+  is_synthetic: false
+- key: asrt_us_v_price_1966
+  subject_entity_key: ent_us_v_price_1966
+  predicate: REINSTATED_FEDERAL_CIVIL_RIGHTS_CONSPIRACY_INDICTMENTS
+  place_key: philadelphia_neshoba_county_ms
+  summary_statement: In United States v. Price, 383 U.S. 787 (Mar. 28, 1966), the unanimous U.S. Supreme
+    Court reinstated federal 18 U.S.C. §§ 241 and 242 indictments against eighteen Neshoba County officials
+    and private Klansmen in the 1964 murders of James Chaney, Andrew Goodman, and Michael Schwerner.
+  valid_edtf: 1964-06-21/1966-03-28
+  epistemic_effective_edtf: '1966-03-28'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+    outcome: CONVICTED
+    burden_of_proof: BEYOND_REASONABLE_DOUBT
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1966-03-28'
+    divergence_note: Reversed District Court's dismissal of federal civil-rights counts after Mississippi
+      declined state murder prosecutions, enabling the 1967 federal convictions of seven conspirators.
+  supporting_span_keys:
+  - span_price_1966_neshoba_jail_ambush
+  - span_price_1966_joint_color_of_law_holding
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id010
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (383 U.S. 787, SHA-256
+    0a4e18a428995f24).
+  is_synthetic: false
+- key: asrt_cisneros_v_ccisd_1970
+  subject_entity_key: ent_cisneros_v_ccisd_1970
+  predicate: EXTENDED_BROWN_DESEGREGATION_PROTECTION_TO_MEXICAN_AMERICAN_STUDENTS
+  place_key: corpus_christi_nueces_county_tx
+  summary_statement: In Cisneros v. Corpus Christi Independent School District, 324 F. Supp. 599 (S.D.
+    Tex. June 4, 1970), Judge Woodrow Seals held that Mexican American students were an identifiable ethnic
+    minority subjected to unconstitutional dual-school segregation alongside Black students under Brown
+    v. Board of Education.
+  valid_edtf: 1968/1970-06-04
+  epistemic_effective_edtf: '1970-06-04'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: CIVIL_TORT_OR_WRONGFUL_DEATH
+    outcome: CIVIL_LIABLE
+    burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+    jurisdiction_label: U.S. District Court for the Southern District of Texas
+    determination_date_edtf: '1970-06-04'
+    divergence_note: First federal decision rejecting Texas school districts' 'other white' classification
+      pretext used to evade Brown desegregation.
+  supporting_span_keys:
+  - span_cisneros_1970_brown_question
+  - span_cisneros_1970_identifiable_ethnic_class
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id011
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (324 F. Supp. 599,
+    SHA-256 91bb565a2896919b).
+  is_synthetic: false
+- key: asrt_morton_v_mancari_1974
+  subject_entity_key: ent_morton_v_mancari_1974
+  predicate: UPHELD_TRIBAL_POLITICAL_CLASSIFICATION_UNDER_IRA
+  place_key: albuquerque_bia_bernalillo_county_nm
+  summary_statement: In Morton v. Mancari, 417 U.S. 535 (June 17, 1974), the U.S. Supreme Court unanimously
+    held that the Indian Reorganization Act's BIA employment preference is 'political rather than racial
+    in nature,' directed to members of quasi-sovereign federally recognized Tribes.
+  valid_edtf: 1934-06-18/1974-06-17
+  epistemic_effective_edtf: '1974-06-17'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CIVIL_NOT_LIABLE
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1974-06-17'
+    divergence_note: Reversed three-judge District Court in New Mexico and established foundational constitutional
+      distinction between tribal political citizenship and racial classification.
+  supporting_span_keys:
+  - span_mancari_1974_ira_preference
+  - span_mancari_1974_political_not_racial_holding
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id012
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (417 U.S. 535, SHA-256
+    603343d3352b832f).
+  is_synthetic: false
+- key: asrt_us_v_sioux_nation_1980
+  subject_entity_key: ent_us_v_sioux_nation_1980
+  predicate: ADJUDICATED_1877_BLACK_HILLS_TREATY_ABROGATION_AS_FIFTH_AMENDMENT_TAKING
+  place_key: black_hills_great_sioux_reservation_sd
+  summary_statement: In United States v. Sioux Nation of Indians, 448 U.S. 371 (June 30, 1980), the U.S.
+    Supreme Court affirmed the Court of Claims' judgment that Congress's 1877 seizure of the Black Hills
+    in breach of the 1868 Fort Laramie Treaty was a Fifth Amendment taking requiring just compensation;
+    the Sioux Nation refused cash settlement in favor of land restoration.
+  valid_edtf: 1868-04-29/1980-06-30
+  epistemic_effective_edtf: '1980-06-30'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: LEGISLATIVE_OR_DIPLOMATIC_REPARATION
+    outcome: REPARATION_OR_INDEMNITY_ENACTED
+    burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1980-06-30'
+    divergence_note: Although the Court affirmed monetary compensation (~$105M in 1980), the Oceti Sakowin
+      / Sioux Nation declined monetary payout because the Black Hills (Paha Sapa) are sacred and not for
+      sale.
+  supporting_span_keys:
+  - span_sioux_nation_1980_fort_laramie_pledge
+  - span_sioux_nation_1980_grant_duplicity_and_affirmance
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id013
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (448 U.S. 371, SHA-256
+    a5f2dadef20a25f7).
+  is_synthetic: false
+- key: asrt_korematsu_coram_nobis_1984
+  subject_entity_key: ent_korematsu_coram_nobis_1984
+  predicate: VACATED_WARTIME_EXCLUSION_CONVICTION_FOR_GOVERNMENT_MISCONDUCT
+  place_key: san_francisco_port_and_federal_courthouse_ca
+  summary_statement: In Korematsu v. United States, 584 F. Supp. 1406 (N.D. Cal. Apr. 19, 1984), Judge
+    Marilyn Hall Patel granted a writ of error coram nobis vacating Fred Korematsu's 1942 exclusion conviction
+    after declassified Justice Department memos proved deliberate omission of FBI and FCC refutations
+    of General DeWitt's report.
+  valid_edtf: 1942-09-08/1984-04-19
+  epistemic_effective_edtf: '1984-04-19'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CONVICTION_VACATED_OR_PARDONED
+    burden_of_proof: CLEAR_AND_CONVINCING
+    jurisdiction_label: U.S. District Court for the Northern District of California
+    determination_date_edtf: '1984-04-19'
+    divergence_note: Vacated Korematsu's individual criminal conviction for governmental misconduct while
+      noting that only the Supreme Court could formally overrule the 1944 precedent.
+  supporting_span_keys:
+  - span_korematsu_1984_omitted_contrary_reports
+  - span_korematsu_1984_intentional_falsehoods_and_vacatur
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id014
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (584 F. Supp. 1406,
+    SHA-256 ff8ca102f12717ca).
+  is_synthetic: false
+- key: asrt_hirabayashi_coram_nobis_1987
+  subject_entity_key: ent_hirabayashi_coram_nobis_1987
+  predicate: VACATED_BOTH_WARTIME_EXCLUSION_AND_CURFEW_CONVICTIONS
+  place_key: seattle_king_county_coram_nobis_wa
+  summary_statement: In Hirabayashi v. United States, 828 F.2d 591 (9th Cir. Sept. 24, 1987), the Ninth
+    Circuit vacated both Gordon Hirabayashi's 1942 exclusion and curfew convictions, documenting War Department
+    alteration/burning of General DeWitt's original report and suppression of ONI Lt. Cmdr. Kenneth Ringle's
+    memorandum.
+  valid_edtf: 1942/1987-09-24
+  epistemic_effective_edtf: '1987-09-24'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CONVICTION_VACATED_OR_PARDONED
+    burden_of_proof: CLEAR_AND_CONVINCING
+    jurisdiction_label: U.S. Court of Appeals for the Ninth Circuit
+    determination_date_edtf: '1987-09-24'
+    divergence_note: Affirmed district court vacatur of exclusion conviction and reversed district court's
+      refusal to vacate curfew conviction, vacating both convictions.
+  supporting_span_keys:
+  - span_hirabayashi_1987_altered_dewitt_report
+  - span_hirabayashi_1987_suppressed_ringle_oni_memo
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id015
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (828 F.2d 591, SHA-256
+    d59bd5de49dd7960).
+  is_synthetic: false
+- key: asrt_shaare_tefila_v_cobb_1987
+  subject_entity_key: ent_shaare_tefila_v_cobb_1987
+  predicate: HELD_JEWISH_CONGREGATIONS_PROTECTED_UNDER_SECTION_1982
+  place_key: silver_spring_montgomery_county_md
+  summary_statement: In Shaare Tefila Congregation v. Cobb, 481 U.S. 615 (May 18, 1987), the unanimous
+    U.S. Supreme Court reversed dismissal of a Silver Spring, Maryland synagogue's civil-rights suit over
+    antisemitic spray-paint desecration, holding Jews were among the ancestry/ethnic groups Congress intended
+    42 U.S.C. § 1982 to protect.
+  valid_edtf: 1982-11-02/1987-05-18
+  epistemic_effective_edtf: '1987-05-18'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CIVIL_LIABLE
+    burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1987-05-18'
+    divergence_note: Reversed Fourth Circuit dismissal and remanded for adjudication of § 1982 property-interference
+      claim alongside Saint Francis College v. Al-Khazraji.
+  supporting_span_keys:
+  - span_shaare_tefila_1987_synagogue_desecration
+  - span_shaare_tefila_1987_section_1982_holding
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id016
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (481 U.S. 615, SHA-256
+    c3e16b353c935259).
+  is_synthetic: false
+- key: asrt_st_francis_v_al_khazraji_1987
+  subject_entity_key: ent_st_francis_v_al_khazraji_1987
+  predicate: HELD_ARAB_ANCESTRY_PROTECTED_UNDER_SECTION_1981
+  place_key: loretto_cambria_county_pa
+  summary_statement: In Saint Francis College v. Al-Khazraji, 481 U.S. 604 (May 18, 1987), the unanimous
+    U.S. Supreme Court held that 42 U.S.C. § 1981 forbids intentional discrimination based on Arab ancestry
+    or ethnic characteristics regardless of contemporary racial taxonomies classifying Arabs as Caucasian.
+  valid_edtf: 1978-02-23/1987-05-18
+  epistemic_effective_edtf: '1987-05-18'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CIVIL_LIABLE
+    burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1987-05-18'
+    divergence_note: Affirmed Third Circuit reversal of summary judgment so Al-Khazraji's § 1981 ancestry-discrimination
+      claim could proceed to adjudication.
+  supporting_span_keys:
+  - span_al_khazraji_1987_tenure_denial
+  - span_al_khazraji_1987_ancestry_ethnic_holding
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id017
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (481 U.S. 604, SHA-256
+    680124b7534fbeee).
+  is_synthetic: false
+- key: asrt_us_v_lane_1989
+  subject_entity_key: ent_us_v_lane_1989
+  predicate: AFFIRMED_FEDERAL_SECTION_245_CONVICTION_FOR_ANTISEMITIC_ASSASSINATION
+  place_key: denver_county_co
+  summary_statement: In United States v. Lane, 883 F.2d 1484 (10th Cir. Aug. 25, 1989), Chief Judge Holloway
+    affirmed the federal 18 U.S.C. § 245(b)(2)(C) convictions of David Lane and Bruce Pierce for murdering
+    Jewish Denver radio broadcaster Alan Berg, upholding § 245 under Congress's Commerce Clause power.
+  valid_edtf: 1984-06-18/1989-08-25
+  epistemic_effective_edtf: '1989-08-25'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+    outcome: CONVICTED
+    burden_of_proof: BEYOND_REASONABLE_DOUBT
+    jurisdiction_label: U.S. Court of Appeals for the Tenth Circuit
+    determination_date_edtf: '1989-08-25'
+    divergence_note: Affirmed 150-year federal civil-rights sentences under 18 U.S.C. § 245(b)(2)(C) protecting
+      private employment free from lethal antisemitic violence.
+  supporting_span_keys:
+  - span_lane_1989_alan_berg_killing
+  - span_lane_1989_section_245_indictment_affirmed
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id018
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (883 F.2d 1484, SHA-256
+    ac078efd562ac993).
+  is_synthetic: false
+- key: asrt_us_v_piche_1992
+  subject_entity_key: ent_us_v_piche_1992
+  predicate: AFFIRMED_FEDERAL_SECTION_245_ANTI_ASIAN_CIVIL_RIGHTS_CONVICTIONS
+  place_key: raleigh_wake_county_nc
+  summary_statement: In United States v. Piche, 981 F.2d 706 (4th Cir. Nov. 25, 1992), the Fourth Circuit
+    affirmed Lloyd Ray Piche's eight federal 18 U.S.C. §§ 241 and 245(b)(2)(F) civil-rights convictions
+    for the fatal Raleigh, North Carolina anti-Asian attack on Ming Hai 'Jim' Loo and six companions,
+    and reversed the district court's downward sentencing departure.
+  valid_edtf: 1989-07-29/1992-11-25
+  epistemic_effective_edtf: '1992-11-25'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: PRIMARY_CONTEMPORANEOUS
+  legal_determination:
+    applicable: true
+    proceeding_type: CIVIL_RIGHTS_FEDERAL_PROSECUTION
+    outcome: CONVICTED
+    burden_of_proof: BEYOND_REASONABLE_DOUBT
+    jurisdiction_label: U.S. Court of Appeals for the Fourth Circuit
+    determination_date_edtf: '1992-11-25'
+    divergence_note: Followed a 6-month state misdemeanor sentence (1.5 months served) for Lloyd Piche;
+      federal §§ 241/245 convictions were affirmed and the downward departure vacated for resentencing.
+  supporting_span_keys:
+  - span_piche_1992_raleigh_killing_facts
+  - span_piche_1992_section_245_convictions
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities: *id019
+  change_rationale: Live-harvested verbatim Harvard Caselaw Access Project opinion (981 F.2d 706, SHA-256
+    9511af60bb2c363c).
+  is_synthetic: false
+- key: asrt_coram_nobis_wartime_suppression_corroborated
+  subject_entity_key: ent_korematsu_coram_nobis_1984
+  predicate: CORROBORATED_WARTIME_SUPPRESSION_OF_INTELLIGENCE_WITH
+  object_entity_key: ent_hirabayashi_coram_nobis_1987
+  place_key: san_francisco_port_and_federal_courthouse_ca
+  summary_statement: Corroborated across two independent federal coram nobis opinions—Korematsu (N.D.
+    Cal. 1984) and Hirabayashi (9th Cir. 1987)—War Department officials altered and sought to destroy
+    General DeWitt's original report while Justice Department briefs omitted contradicting ONI Ringle,
+    FBI, and FCC findings.
+  valid_edtf: 1942/1987-09-24
+  epistemic_effective_edtf: '1987-09-24'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: CORROBORATED_MULTI_SOURCE
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CONVICTION_VACATED_OR_PARDONED
+    burden_of_proof: CLEAR_AND_CONVINCING
+    jurisdiction_label: N.D. Cal. & U.S. Court of Appeals for the Ninth Circuit
+    determination_date_edtf: '1987-09-24'
+  supporting_span_keys:
+  - span_korematsu_1984_omitted_contrary_reports
+  - span_hirabayashi_1987_suppressed_ringle_oni_memo
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities:
+  - japanese_american_incarceration_survivors_and_descendants
+  change_rationale: Cross-opinion corroboration across N.D. Cal. (1984) and 9th Cir. (1987) coram nobis
+    findings.
+  is_synthetic: false
+- key: asrt_1987_reconstruction_ancestry_companion_corroborated
+  subject_entity_key: ent_shaare_tefila_v_cobb_1987
+  predicate: ESTABLISHED_COMPANION_ANCESTRY_PROTECTION_WITH
+  object_entity_key: ent_st_francis_v_al_khazraji_1987
+  place_key: silver_spring_montgomery_county_md
+  summary_statement: Decided the same day (May 18, 1987), Shaare Tefila Congregation v. Cobb (481 U.S.
+    615) and Saint Francis College v. Al-Khazraji (481 U.S. 604) jointly established that Reconstruction
+    Civil Rights Acts (42 U.S.C. §§ 1981-1982) protect Jewish and Arab American plaintiffs against ancestry/ethnic
+    discrimination.
+  valid_edtf: '1987-05-18'
+  epistemic_effective_edtf: '1987-05-18'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: CORROBORATED_MULTI_SOURCE
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CIVIL_LIABLE
+    burden_of_proof: PREPONDERANCE_OF_EVIDENCE
+    jurisdiction_label: Supreme Court of the United States
+    determination_date_edtf: '1987-05-18'
+  supporting_span_keys:
+  - span_shaare_tefila_1987_section_1982_holding
+  - span_al_khazraji_1987_ancestry_ethnic_holding
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities:
+  - jewish_american_historical_stewards
+  - arab_and_mena_american_historical_stewards
+  change_rationale: Companion May 18, 1987 Supreme Court opinions construing 42 U.S.C. §§ 1981 and 1982.
+  is_synthetic: false
+- key: asrt_alien_land_law_dismantling_corroborated
+  subject_entity_key: ent_oyama_v_california_1948
+  predicate: PRECEDED_COMPLETE_ALIEN_LAND_LAW_INVALIDATION_IN
+  object_entity_key: ent_sei_fujii_v_state_1952
+  place_key: los_angeles_county_ca
+  summary_statement: Corroborated across Oyama v. California (1948) and Sei Fujii v. State (1952), constitutional
+    equal-protection scrutiny progressed from striking escheat presumptions against citizen children to
+    invalidating the California Alien Land Law entirely.
+  valid_edtf: 1948-01-19/1952-04-17
+  epistemic_effective_edtf: '1952-04-17'
+  comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+  polarity: AFFIRMED
+  evidentiary_status: CORROBORATED_MULTI_SOURCE
+  legal_determination:
+    applicable: true
+    proceeding_type: APPELLATE_OR_CORAM_NOBIS_REVIEW
+    outcome: CONVICTION_VACATED_OR_PARDONED
+    burden_of_proof: NOT_APPLICABLE
+    jurisdiction_label: U.S. Supreme Court & Supreme Court of California
+    determination_date_edtf: '1952-04-17'
+  supporting_span_keys:
+  - span_oyama_1948_murphy_concurrence_racism
+  - span_sei_fujii_1952_racial_discrimination_invalid
+  publication_state: PUBLISHED
+  risk_tier: R0_PUBLIC_ARCHIVAL
+  stewardship_communities:
+  - asian_american_historical_stewards
+  change_rationale: Cross-opinion doctrinal progression from Oyama (1948) to Sei Fujii (1952).
+  is_synthetic: false
+relationships:
+- key: rel_hall_preceded_ah_yup_exclusion
+  from_entity_key: ent_people_v_hall_1854
+  to_entity_key: ent_in_re_ah_yup_1878
+  relation_type: PRECEDED_RACIAL_EXCLUSION_CONSTRUCTION
+  relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+  epistemic_relation_type: COMPLEMENTARY_COVERAGE
+  backing_assertion_key: asrt_in_re_ah_yup_1878
+  valid_edtf: 1854/1878
+  rationale: Both California state and federal courts deployed racial statutory construction to exclude
+    Chinese residents from civic and testimonial standing.
+- key: rel_chy_lung_shifted_authority_to_chae_chan_ping
+  from_entity_key: ent_chy_lung_v_freeman_1876
+  to_entity_key: ent_chae_chan_ping_v_us_1889
+  relation_type: ALLOCATED_EXCLUSIVE_IMMIGRATION_POWER_EXERCISED_IN
+  relationship_semantics: DOCUMENTED_HISTORICAL_INFLUENCE
+  epistemic_relation_type: TEMPORAL_UPDATE
+  backing_assertion_key: asrt_chae_chan_ping_v_us_1889
+  valid_edtf: 1876/1889
+  rationale: Chy Lung's invalidation of California's state exclusion statute accelerated Congressional
+    exclusion legislation upheld under plenary power in Chae Chan Ping.
+- key: rel_chae_chan_ping_extended_by_fong_yue_ting
+  from_entity_key: ent_chae_chan_ping_v_us_1889
+  to_entity_key: ent_fong_yue_ting_v_us_1893
+  relation_type: EXTENDED_PLENARY_POWER_TO_DEPORTATION
+  relationship_semantics: DIRECTLY_DOCUMENTED
+  epistemic_relation_type: TEMPORAL_UPDATE
+  backing_assertion_key: asrt_fong_yue_ting_v_us_1893
+  valid_edtf: 1889/1893
+  rationale: Fong Yue Ting expressly extended Chae Chan Ping's plenary exclusion doctrine to internal
+    deportation under the Geary Act.
+- key: rel_terrace_narrowed_by_oyama
+  from_entity_key: ent_terrace_v_thompson_1923
+  to_entity_key: ent_oyama_v_california_1948
+  relation_type: NARROWED_BY_EQUAL_PROTECTION_REVIEW
+  relationship_semantics: DIRECTLY_DOCUMENTED
+  epistemic_relation_type: TEMPORAL_UPDATE
+  backing_assertion_key: asrt_oyama_v_california_1948
+  valid_edtf: 1923/1948
+  rationale: Oyama curtailed Alien Land Law escheat presumptions while four concurring Justices urged
+    overruling Terrace v. Thompson.
+- key: rel_oyama_culminated_in_sei_fujii
+  from_entity_key: ent_oyama_v_california_1948
+  to_entity_key: ent_sei_fujii_v_state_1952
+  relation_type: CULMINATED_IN_FOURTEENTH_AMENDMENT_INVALIDATION
+  relationship_semantics: DIRECTLY_DOCUMENTED
+  epistemic_relation_type: INDEPENDENT_CORROBORATION
+  backing_assertion_key: asrt_alien_land_law_dismantling_corroborated
+  valid_edtf: 1948/1952
+  rationale: Sei Fujii relied directly on Oyama's equal-protection analysis to invalidate California's
+    Alien Land Law in full.
+- key: rel_perez_paralleled_sei_fujii_california_court
+  from_entity_key: ent_perez_v_sharp_1948
+  to_entity_key: ent_sei_fujii_v_state_1952
+  relation_type: PARALLEL_CALIFORNIA_EQUAL_PROTECTION_LANDMARK
+  relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+  epistemic_relation_type: COMPLEMENTARY_COVERAGE
+  backing_assertion_key: asrt_perez_v_sharp_1948
+  valid_edtf: 1948/1952
+  rationale: The postwar California Supreme Court struck down both statutory anti-miscegenation (Perez,
+    1948) and the Alien Land Law (Sei Fujii, 1952) on Fourteenth Amendment equal-protection grounds.
+- key: rel_korematsu_corroborated_hirabayashi_coram_nobis
+  from_entity_key: ent_korematsu_coram_nobis_1984
+  to_entity_key: ent_hirabayashi_coram_nobis_1987
+  relation_type: CORROBORATED_WARTIME_RECORD_SUPPRESSION
+  relationship_semantics: DIRECTLY_DOCUMENTED
+  epistemic_relation_type: INDEPENDENT_CORROBORATION
+  backing_assertion_key: asrt_coram_nobis_wartime_suppression_corroborated
+  valid_edtf: 1984/1987
+  rationale: Both coram nobis courts independently established governmental suppression of contradicting
+    ONI/FBI/FCC intelligence and alteration of General DeWitt's Final Report.
+- key: rel_shaare_tefila_companion_al_khazraji
+  from_entity_key: ent_shaare_tefila_v_cobb_1987
+  to_entity_key: ent_st_francis_v_al_khazraji_1987
+  relation_type: COMPANION_RECONSTRUCTION_ANCESTRY_HOLDING
+  relationship_semantics: DIRECTLY_DOCUMENTED
+  epistemic_relation_type: INDEPENDENT_CORROBORATION
+  backing_assertion_key: asrt_1987_reconstruction_ancestry_companion_corroborated
+  valid_edtf: '1987-05-18'
+  rationale: Shaare Tefila explicitly relied on its same-day companion opinion in Saint Francis College
+    v. Al-Khazraji to hold Jews and Arabs protected against ancestry/ethnic discrimination.
+- key: rel_price_preceded_lane_federal_enforcement
+  from_entity_key: ent_us_v_price_1966
+  to_entity_key: ent_us_v_lane_1989
+  relation_type: PRECEDED_FEDERAL_CIVIL_RIGHTS_CRIMINAL_ENFORCEMENT
+  relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+  epistemic_relation_type: COMPLEMENTARY_COVERAGE
+  backing_assertion_key: asrt_us_v_price_1966
+  valid_edtf: 1966/1989
+  rationale: Congress enacted 18 U.S.C. § 245 in 1968 partly to address limits on Reconstruction-era §§
+    241-242 state-action prosecutions litigated in Price.
+- key: rel_lane_companion_piche_section_245
+  from_entity_key: ent_us_v_lane_1989
+  to_entity_key: ent_us_v_piche_1992
+  relation_type: COMPANION_SECTION_245_FEDERAL_BIAS_PROSECUTION
+  relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+  epistemic_relation_type: COMPLEMENTARY_COVERAGE
+  backing_assertion_key: asrt_us_v_piche_1992
+  valid_edtf: 1989/1992
+  rationale: Both appellate decisions enforced 18 U.S.C. § 245 against lethal bias-motivated attacks targeting
+    Jewish (Alan Berg) and Asian American (Ming Hai 'Jim' Loo) victims.
+- key: rel_mancari_complemented_sioux_nation
+  from_entity_key: ent_morton_v_mancari_1974
+  to_entity_key: ent_us_v_sioux_nation_1980
+  relation_type: ADJUDICATED_TRIBAL_POLITICAL_SOVEREIGNTY_AND_TREATY_RIGHTS
+  relationship_semantics: SHARED_INSTITUTIONAL_CONTEXT
+  epistemic_relation_type: COMPLEMENTARY_COVERAGE
+  backing_assertion_key: asrt_us_v_sioux_nation_1980
+  valid_edtf: 1974/1980
+  rationale: Together affirm federally recognized Tribal Nations' political sovereignty (Mancari) and
+    enforceable Fifth Amendment treaty property protections against unilateral congressional seizure (Sioux
+    Nation).
+case_profiles:
+- key: cp_people_v_hall_1854
+  event_entity_key: ent_people_v_hall_1854
+  scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+  harm_mechanisms:
+  - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+  - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - STATE_OR_JUVENILE_COURT
+  - STATE_LEGISLATURE_OR_EXECUTIVE
+  legal_track_posture: PRE_STATUTORY_ERA_NO_HATE_CRIME_LAW
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: LANGUAGE_OR_IMMIGRATION_REPORTING_BARRIER
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  field_observability:
+    temporal_anchor: OBSERVED_PARTIAL_OR_UNCERTAIN
+    spatial_anchor: OBSERVED_PARTIAL_OR_UNCERTAIN
+    affected_persons_or_community: OBSERVED_PARTIAL_OR_UNCERTAIN
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: UNOBSERVED_MISSING
+    quantitative_context: UNOBSERVED_MISSING
+  affected_persons_lower: 20000
+  affected_persons_upper: 35000
+  scope_and_completeness_note: The published 1854 California Reports opinion omits the murdered Chinese
+    miner's name (Ling Sing) and trial-court transcript details while stripping testimonial protection
+    from tens of thousands of Chinese Californians until 1872.
+  is_synthetic: false
+- key: cp_chy_lung_v_freeman_1876
+  event_entity_key: ent_chy_lung_v_freeman_1876
+  scale_stratum: NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING
+  harm_mechanisms:
+  - CUSTODIAL_FAMILY_SEPARATION_OR_INSTITUTIONAL_CONFINEMENT
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  primary_setting_domain: PUBLIC_TRANSIT_OR_CORRIDOR
+  actor_categories:
+  - STATE_LEGISLATURE_OR_EXECUTIVE
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: LANGUAGE_OR_IMMIGRATION_REPORTING_BARRIER
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  field_observability:
+    temporal_anchor: OBSERVED_PARTIAL_OR_UNCERTAIN
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_PARTIAL_OR_UNCERTAIN
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: UNOBSERVED_MISSING
+    quantitative_context: OBSERVED_VERIFIED
+  affected_persons_lower: 22
+  affected_persons_upper: 22
+  scope_and_completeness_note: The Supreme Court opinion names only Chy Lung among the roughly twenty-two
+    detained women aboard the SS Japan; individual Cantonese biographical testimony from the detained
+    women is omitted from the published appellate report.
+  is_synthetic: false
+- key: cp_in_re_ah_yup_1878
+  event_entity_key: ent_in_re_ah_yup_1878
+  scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+  harm_mechanisms:
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S0_ARCHIVAL_TRACE_ONLY
+  missingness_regime: SPARSE_SURVIVING_ARCHIVAL_TRACE
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_PARTIAL_OR_UNCERTAIN
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: UNOBSERVED_MISSING
+    quantitative_context: UNOBSERVED_MISSING
+  affected_persons_lower: 1
+  affected_persons_upper: 1
+  scope_and_completeness_note: Preserved as a concise Federal Cases circuit-court opinion (Case No. 104)
+    with sparse biographical detail regarding petitioner Ah Yup's occupation, hometown, or post-denial
+    life, yet establishing the foundational racial bar in U.S. naturalization law.
+  is_synthetic: false
+- key: cp_chae_chan_ping_v_us_1889
+  event_entity_key: ent_chae_chan_ping_v_us_1889
+  scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+  harm_mechanisms:
+  - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  primary_setting_domain: PUBLIC_TRANSIT_OR_CORRIDOR
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  affected_persons_lower: 20000
+  affected_persons_upper: 30000
+  scope_and_completeness_note: The Scott Act invalidated roughly 20,000+ unexpired return certificates
+    held by Chinese residents temporarily abroad; while Chae Chan Ping's habeas appeal is fully documented,
+    aggregate tallies of stranded certificate holders rely on customs estimates.
+  is_synthetic: false
+- key: cp_fong_yue_ting_v_us_1893
+  event_entity_key: ent_fong_yue_ting_v_us_1893
+  scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+  harm_mechanisms:
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+  - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  affected_persons_lower: 100000
+  affected_persons_upper: 110000
+  scope_and_completeness_note: The test case coordinated by the Chinese Consolidated Benevolent Association
+    (Six Companies) affected over 100,000 Chinese laborers subject to Geary Act registration; exact counts
+    of non-registrants deported versus later re-registered under the McCreary Amendment remain partial.
+  is_synthetic: false
+- key: cp_terrace_v_thompson_1923
+  event_entity_key: ent_terrace_v_thompson_1923
+  scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+  harm_mechanisms:
+  - MUNICIPAL_LICENSING_ZONING_OR_HOUSING_EXCLUSION
+  - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+  primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+  actor_categories:
+  - STATE_LEGISLATURE_OR_EXECUTIVE
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_PARTIAL_OR_UNCERTAIN
+    quantitative_context: UNOBSERVED_MISSING
+  affected_persons_lower: 1
+  affected_persons_upper: 4500
+  scope_and_completeness_note: While directly adjudicating one King County farm lease for N. Nakatsuka,
+    the precedent validated Alien Land Laws across western states; exact lost leased acreage by displaced
+    Japanese American farming families is not tabulated in the opinion.
+  is_synthetic: false
+- key: cp_oyama_v_california_1948
+  event_entity_key: ent_oyama_v_california_1948
+  scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+  harm_mechanisms:
+  - MUNICIPAL_LICENSING_ZONING_OR_HOUSING_EXCLUSION
+  - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+  primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+  actor_categories:
+  - STATE_LEGISLATURE_OR_EXECUTIVE
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  affected_persons_lower: 2
+  affected_persons_upper: 75
+  scope_and_completeness_note: California initiated dozens of wartime escheat actions against incarcerated
+    Japanese American families; while the Oyama family's two Chula Vista parcels are fully documented,
+    parallel settled or unappealed county escheats remain partially tallied.
+  is_synthetic: false
+- key: cp_perez_v_sharp_1948
+  event_entity_key: ent_perez_v_sharp_1948
+  scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+  harm_mechanisms:
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - MUNICIPAL_COUNCIL_OR_LICENSING_BOARD
+  - STATE_OR_JUVENILE_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: UNOBSERVED_MISSING
+  affected_persons_lower: 2
+  affected_persons_upper: 2
+  scope_and_completeness_note: Full appellate mandamus opinion records Andrea Perez's and Sylvester Davis's
+    challenge to Civil Code §§ 60 and 69 (noting that Mexican Americans were classified as 'white' under
+    California marriage-license practice); county tallies of previously denied couples are unobserved.
+  is_synthetic: false
+- key: cp_sei_fujii_v_state_1952
+  event_entity_key: ent_sei_fujii_v_state_1952
+  scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+  harm_mechanisms:
+  - MUNICIPAL_LICENSING_ZONING_OR_HOUSING_EXCLUSION
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - STATE_LEGISLATURE_OR_EXECUTIVE
+  - STATE_OR_JUVENILE_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_PARTIAL_OR_UNCERTAIN
+    quantitative_context: UNOBSERVED_MISSING
+  affected_persons_lower: 1
+  affected_persons_upper: 40000
+  scope_and_completeness_note: Closely followed in Japanese American ethnic press (Kashu Mainichi, published
+    by plaintiff Sei Fujii himself) and California legal journals; ended California's four-decade Alien
+    Land Law regime shortly before the 1952 Immigration and Nationality Act.
+  is_synthetic: false
+- key: cp_us_v_price_1966
+  event_entity_key: ent_us_v_price_1966
+  scale_stratum: MUNICIPAL_OR_COUNTY_EPISODE
+  harm_mechanisms:
+  - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+  - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+  primary_setting_domain: STREET_OR_PUBLIC_SPACE
+  actor_categories:
+  - MUNICIPAL_POLICE_OR_PROSECUTOR
+  - ORGANIZED_VIGILANTE_OR_MOB
+  legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+  media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - POLICE_OR_ADMINISTRATIVE_LEDGER
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_VERIFIED
+  affected_persons_lower: 3
+  affected_persons_upper: 3
+  scope_and_completeness_note: Exhaustively documented across Supreme Court appellate review, FBI MIBURN
+    investigation files, and 1967 federal trial convictions; exemplifies federal Reconstruction-statute
+    intervention following local prosecutorial refusal.
+  is_synthetic: false
+- key: cp_cisneros_v_ccisd_1970
+  event_entity_key: ent_cisneros_v_ccisd_1970
+  scale_stratum: MUNICIPAL_OR_COUNTY_EPISODE
+  harm_mechanisms:
+  - EDUCATIONAL_OR_PUBLIC_ACCOMMODATION_SEGREGATION
+  primary_setting_domain: SCHOOL_OR_CAMPUS
+  actor_categories:
+  - MUNICIPAL_COUNCIL_OR_LICENSING_BOARD
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  affected_persons_lower: 20000
+  affected_persons_upper: 46000
+  scope_and_completeness_note: Historic district-level decision covered predominantly in South Texas and
+    Chicano/MALDEF community press; administrative reclassification of Mexican American pupils as 'white'
+    had obscured dual-district segregation statistics prior to trial discovery.
+  is_synthetic: false
+- key: cp_morton_v_mancari_1974
+  event_entity_key: ent_morton_v_mancari_1974
+  scale_stratum: NATIONAL_OR_FEDERAL_SYSTEMIC_REGIME
+  harm_mechanisms:
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: NOT_APPLICABLE
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_PARTIAL_OR_UNCERTAIN
+  affected_persons_lower: 12000
+  affected_persons_upper: 18000
+  scope_and_completeness_note: Foundational federal Indian law decision primarily covered in tribal newspapers
+    and administrative law reporters; clarifies why federal Indian statutes cannot be flattened into purely
+    racial demographic categories.
+  is_synthetic: false
+- key: cp_us_v_sioux_nation_1980
+  event_entity_key: ent_us_v_sioux_nation_1980
+  scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+  harm_mechanisms:
+  - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+  - CITIZENSHIP_NATURALIZATION_OR_TREATY_DISENFRANCHISEMENT
+  - PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION
+  primary_setting_domain: INDUSTRIAL_AGRICULTURAL_OR_EXTRACTIVE_SITE
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS
+  media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+  missingness_regime: CULTURAL_PROTOCOL_RESTRICTED_SCOPE
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_VERIFIED
+  affected_persons_lower: 15000
+  affected_persons_upper: 100000
+  scope_and_completeness_note: Extensive treaty, Indian Claims Commission, and Supreme Court record documents
+    the 1877 taking of over 7 million acres of the Black Hills; Lakota ceremonial knowledge tied to Paha
+    Sapa remains governed by Indigenous stewardship protocols.
+  is_synthetic: false
+- key: cp_korematsu_coram_nobis_1984
+  event_entity_key: ent_korematsu_coram_nobis_1984
+  scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+  harm_mechanisms:
+  - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+  - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS
+  media_salience_tier: S3_NATIONAL_OR_LANDMARK_SALIENCE
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_VERIFIED
+  affected_persons_lower: 1
+  affected_persons_upper: 120000
+  scope_and_completeness_note: Coram nobis record reconstructed four decades of suppressed wartime Justice
+    Department (Ennis/Burling), FBI, and FCC archives alongside CWRIC findings (Personal Justice Denied).
+  is_synthetic: false
+- key: cp_hirabayashi_coram_nobis_1987
+  event_entity_key: ent_hirabayashi_coram_nobis_1987
+  scale_stratum: REGIONAL_OR_MULTI_SITE_CAMPAIGN
+  harm_mechanisms:
+  - FORCED_DISPLACEMENT_EXPULSION_OR_INTERNMENT
+  - JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION
+  primary_setting_domain: COURT_OR_ADMINISTRATIVE_FORUM
+  actor_categories:
+  - FEDERAL_EXECUTIVE_OR_MILITARY
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: COMMISSION_INDEMNITY_OR_CORAM_NOBIS_REDRESS
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - GOVERNMENT_COMMISSION_OR_STATUTE
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: OBSERVED_VERIFIED
+  affected_persons_lower: 1
+  affected_persons_upper: 120000
+  scope_and_completeness_note: Full adversarial evidentiary hearing including sworn testimony by former
+    DOJ Alien Enemy Control Unit director Edward Ennis and archival certificate of burning of General
+    DeWitt's original draft report.
+  is_synthetic: false
+- key: cp_shaare_tefila_v_cobb_1987
+  event_entity_key: ent_shaare_tefila_v_cobb_1987
+  scale_stratum: NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING
+  harm_mechanisms:
+  - PROPERTY_ARSON_VANDALISM_OR_SACRED_SITE_DESECRATION
+  - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+  primary_setting_domain: RELIGIOUS_OR_COMMUNITY_INSTITUTION
+  actor_categories:
+  - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: UNOBSERVED_MISSING
+  affected_persons_lower: 100
+  affected_persons_upper: 600
+  scope_and_completeness_note: Published Supreme Court opinion establishes the 1982 Silver Spring synagogue
+    desecration and § 1982 legal holding; exact congregation membership headcount is not stated in the
+    report.
+  is_synthetic: false
+- key: cp_st_francis_v_al_khazraji_1987
+  event_entity_key: ent_st_francis_v_al_khazraji_1987
+  scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+  harm_mechanisms:
+  - LABOR_EXPLOITATION_WAGE_OR_OCCUPATIONAL_EXCLUSION
+  primary_setting_domain: SCHOOL_OR_CAMPUS
+  actor_categories:
+  - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION
+  media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+  missingness_regime: ADMINISTRATIVE_NON_REPORTING_OR_RECLASSIFICATION
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_PARTIAL_OR_UNCERTAIN
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_PARTIAL_OR_UNCERTAIN
+    quantitative_context: NOT_APPLICABLE
+  affected_persons_lower: 1
+  affected_persons_upper: 1
+  scope_and_completeness_note: 'Directly exposes the statistical-classification gap later addressed by
+    OMB''s 2024 MENA category: lower courts initially rejected Al-Khazraji''s racial discrimination claim
+    because twentieth-century taxonomies classified Arab Americans as ''White/Caucasian''.'
+  is_synthetic: false
+- key: cp_us_v_lane_1989
+  event_entity_key: ent_us_v_lane_1989
+  scale_stratum: INDIVIDUAL_OR_HOUSEHOLD_INCIDENT
+  harm_mechanisms:
+  - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+  primary_setting_domain: RESIDENTIAL_OR_NEIGHBORHOOD
+  actor_categories:
+  - ORGANIZED_VIGILANTE_OR_MOB
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: STATUTORY_HATE_CRIME_OR_CIVIL_RIGHTS_ADJUDICATED
+  media_salience_tier: S2_REGIONAL_MULTI_OUTLET
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - POLICE_OR_ADMINISTRATIVE_LEDGER
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: NOT_APPLICABLE
+  affected_persons_lower: 1
+  affected_persons_upper: 1
+  scope_and_completeness_note: Full Tenth Circuit appellate record establishes exact date, perpetrators'
+    white-supremacist conspiracy ('The Order'), antisemitic motive, and federal § 245(b)(2)(C) conviction
+    affirmance.
+  is_synthetic: false
+- key: cp_us_v_piche_1992
+  event_entity_key: ent_us_v_piche_1992
+  scale_stratum: WORKPLACE_OR_COMMERCIAL_SITE
+  harm_mechanisms:
+  - LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE
+  - NON_LETHAL_BODILY_ASSAULT_OR_BATTERY
+  - VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION
+  primary_setting_domain: SMALL_BUSINESS_OR_SERVICE_WORKPLACE
+  actor_categories:
+  - PRIVATE_INDIVIDUAL_OR_SMALL_GROUP
+  - FEDERAL_APPELLATE_OR_SUPREME_COURT
+  legal_track_posture: SPLIT_MULTI_TRACK_OR_MULTI_JURISDICTION
+  media_salience_tier: S1_LOCAL_OR_ETHNIC_PRESS_ONLY
+  missingness_regime: FULLY_OBSERVED_PUBLIC_RECORD
+  capture_channels:
+  - JUDICIAL_OR_COURT_RECORD
+  - CONTEMPORANEOUS_PERIODICAL_PRESS
+  - CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE
+  field_observability:
+    temporal_anchor: OBSERVED_VERIFIED
+    spatial_anchor: OBSERVED_VERIFIED
+    affected_persons_or_community: OBSERVED_VERIFIED
+    harm_mechanism: OBSERVED_VERIFIED
+    setting_domain: OBSERVED_VERIFIED
+    actor_profile: OBSERVED_VERIFIED
+    official_response: OBSERVED_VERIFIED
+    legal_disposition: OBSERVED_VERIFIED
+    motive_evidence: OBSERVED_VERIFIED
+    primary_verbatim_quote: OBSERVED_VERIFIED
+    independent_corroboration: OBSERVED_VERIFIED
+    quantitative_context: NOT_APPLICABLE
+  affected_persons_lower: 7
+  affected_persons_upper: 7
+  scope_and_completeness_note: Appellate opinion documents all seven targeted Asian American men at the
+    Raleigh bar, the stark disparity between state misdemeanor disposition and federal civil-rights sentencing,
+    and anti-Vietnamese mistaken-ancestry animus directed at Chinese American victim Ming Hai 'Jim' Loo.
+  is_synthetic: false

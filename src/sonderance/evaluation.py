@@ -622,7 +622,7 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 for p in bundled_paths
             ]
             batch_manifests_verified = (
-                len(bundled_paths) == 7
+                len(bundled_paths) == 10
                 and all(
                     rep.ingested_count > 0 and rep.quarantined_count == 0
                     for rep in first_pass_reports
@@ -802,21 +802,46 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                     StatisticalDataset.slug == "us_state_decennial_census_denominators_2010_2020"
                 )
             )
+            county_census_ds = session.scalar(
+                select(StatisticalDataset).where(
+                    StatisticalDataset.slug == "us_county_decennial_denominators_2010_2020"
+                )
+            )
+            ny_dcjs_ds = session.scalar(
+                select(StatisticalDataset).where(
+                    StatisticalDataset.slug == "ny_state_dcjs_hate_crimes_by_county_2010_2024"
+                )
+            )
+            nyc_nypd_ds = session.scalar(
+                select(StatisticalDataset).where(
+                    StatisticalDataset.slug == "nyc_nypd_hate_crimes_borough_panel_2019_2026"
+                )
+            )
             census_denom_104_ok = (
                 census_denom_ds is not None and census_denom_ds.row_count == 104
             )
+            bulk_parquet_sidecars_ok = (
+                county_census_ds is not None
+                and county_census_ds.row_count == 6442
+                and ny_dcjs_ds is not None
+                and ny_dcjs_ds.row_count == 957
+                and nyc_nypd_ds is not None
+                and nyc_nypd_ds.row_count == 420
+            )
 
             case_stratification_and_catalog_verified = (
-                total_case_profiles >= 55
+                total_case_profiles >= 85
                 and stratification.headline_bias_warning is False
-                and stratification.non_lethal_case_share >= 0.30
-                and stratification.scale_stratum_shannon_evenness >= 0.80
+                and stratification.non_lethal_case_share >= 0.50
+                and stratification.scale_stratum_shannon_evenness >= 0.90
+                and stratification.media_salience_shannon_evenness >= 0.85
                 and stratification.min_observed_dimension_ratio < 0.60
                 and stratification.max_observed_dimension_ratio >= 0.95
                 and r3_envelopes_count >= 16
                 and all_r3_redacted
                 and liang_case_verified
                 and census_denom_104_ok
+                and bulk_parquet_sidecars_ok
             )
 
             session.commit()
