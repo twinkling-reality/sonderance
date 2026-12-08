@@ -6,6 +6,7 @@ AnalyticalRun routing (STATISTICAL_CAUSAL & SPATIAL), and automatic CaseClassifi
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from sonderance.config import Settings
+from sonderance.discovery.catalog_hypotheses import materialize_cross_community_hypotheses
+from sonderance.dynamics.catalog_analyses import (
+    ANALYSIS_KEY_NYC_MANSKI_2019_2024,
+    NY_DCJS_DATASET_SLUG,
+    NYC_NYPD_DATASET_SLUG,
+    materialize_catalog_analytical_runs,
+)
+from sonderance.dynamics.forecasting import register_forecast_request
 from sonderance.ingestion import (
     execute_batch_manifest,
     list_bundled_manifests,
@@ -28,6 +37,7 @@ from sonderance.kernel.models import (
     AnalyticalRun,
     CaseClassificationProfile,
     Entity,
+    ForecastRegistration,
     R3ContemporaryCaseEnvelope,
     StatisticalDataset,
 )
@@ -38,7 +48,17 @@ from sonderance.understanding.compiler import (
     resolve_understanding_plan,
     verify_understanding_plan,
 )
-from sonderance.understanding.contracts import DisclosureDepth, QueryModality
+from sonderance.understanding.contracts import (
+    AbstentionDiagnosticBlock,
+    DisclosureDepth,
+    EpistemicBadge,
+    GrammarVisualBlock,
+    QueryModality,
+    RelationalSubgraphBlock,
+    ResolvedUnderstandingResponse,
+    UncertaintySemantics,
+    UnderstandingPlan,
+)
 
 
 @pytest.fixture(scope="module")
@@ -671,3 +691,433 @@ def test_multi_run_disambiguation_across_ny_62_county_spatial_nypd_and_hrdag_mse
         assert _anchor_entity_id_from_plan(p_fallback_a) == _anchor_entity_id_from_plan(
             p_fallback_b
         )
+
+
+@pytest.fixture(scope="module")
+def enriched_catalog_db_and_cas(
+    full_catalog_db_and_cas: tuple[sessionmaker[Session], ContentAddressedStore, Settings],
+    tmp_path_factory: pytest.TempPathFactory,
+) -> tuple[sessionmaker[Session], ContentAddressedStore, Settings]:
+    """Clone the seeded catalog DB/CAS and materialize catalog analytical runs,
+    cross-community falsifiable hypotheses, and NYC NYPD / NY State DCJS abstained forecasts.
+    """
+    _, base_cas, base_settings = full_catalog_db_and_cas
+    base_db_path = Path(base_settings.database_url.removeprefix("sqlite:///"))
+    base_cas_dir = Path(base_cas.root_dir)
+
+    root = tmp_path_factory.mktemp("enriched_catalog_retrieval")
+    db_file = root / "enriched_catalog.sqlite"
+    cas_dir = root / "cas"
+    shutil.copy2(base_db_path, db_file)
+    shutil.copytree(base_cas_dir, cas_dir)
+
+    cas = ContentAddressedStore(cas_dir)
+    settings = Settings(
+        env="development",
+        database_url=f"sqlite:///{db_file}",
+        cas_dir=cas_dir,
+        llm_provider="none",
+        allow_synthetic_records=False,
+    )
+    engine = build_engine(settings.database_url)
+    session_factory = build_session_factory(engine)
+
+    with session_factory() as session:
+        materialize_catalog_analytical_runs(session, cas)
+        materialize_cross_community_hypotheses(session)
+
+        nypd_ds = session.scalar(
+            select(StatisticalDataset)
+            .where(StatisticalDataset.slug == NYC_NYPD_DATASET_SLUG)
+            .order_by(StatisticalDataset.created_at.desc())
+        )
+        dcjs_ds = session.scalar(
+            select(StatisticalDataset)
+            .where(StatisticalDataset.slug == NY_DCJS_DATASET_SLUG)
+            .order_by(StatisticalDataset.created_at.desc())
+        )
+        assert nypd_ds is not None
+        assert dcjs_ds is not None
+
+        existing_nypd_fc = session.scalar(
+            select(ForecastRegistration).where(ForecastRegistration.dataset_id == nypd_ds.id)
+        )
+        if existing_nypd_fc is None:
+            register_forecast_request(
+                session,
+                cas,
+                dataset_id=nypd_ds.id,
+                target_quantity="NYC NYPD Five-Borough Police-Reported Hate Crime Complaint Count",
+                geographic_scope="New York City (5 Boroughs)",
+                training_period="2019/2025",
+                horizon_periods=3,
+                value_col="incident_count",
+                time_col="year",
+                ascertainment_audited=False,
+            )
+        existing_dcjs_fc = session.scalar(
+            select(ForecastRegistration).where(ForecastRegistration.dataset_id == dcjs_ds.id)
+        )
+        if existing_dcjs_fc is None:
+            register_forecast_request(
+                session,
+                cas,
+                dataset_id=dcjs_ds.id,
+                target_quantity="New York State DCJS 62-County Police-Reported Hate Crime Count",
+                geographic_scope="New York State (62 Counties)",
+                training_period="2010/2024",
+                horizon_periods=3,
+                value_col="total_incidents",
+                time_col="year",
+                ascertainment_audited=False,
+            )
+        session.commit()
+
+    return session_factory, cas, settings
+
+
+def _assert_valid_across_all_disclosure_depths(
+    session: Session,
+    plan: UnderstandingPlan,
+    cas: ContentAddressedStore,
+) -> dict[DisclosureDepth, ResolvedUnderstandingResponse]:
+    """Verify a plan through Ring 0 and resolve cleanly at all 4 DisclosureDepth tiers."""
+    verified = verify_understanding_plan(session, plan, cas=cas, allow_synthetic=False)
+
+    for blk in verified.view_blocks:
+        if isinstance(blk, GrammarVisualBlock) and (
+            blk.mark_intent == "manski_bounds_bracket"
+            or blk.uncertainty_semantics == UncertaintySemantics.PARTIAL_IDENTIFICATION_MANSKI_BOUNDS
+        ):
+            assert blk.forbid_central_point_line is True
+
+    resolved_by_depth: dict[DisclosureDepth, ResolvedUnderstandingResponse] = {}
+    for depth in (
+        DisclosureDepth.SUMMARY,
+        DisclosureDepth.CONTEXTUAL,
+        DisclosureDepth.SCHOLARLY,
+        DisclosureDepth.RAW_EVIDENCE,
+    ):
+        res = resolve_understanding_plan(
+            session,
+            verified,
+            cas=cas,
+            requested_depth=depth,
+            allow_synthetic=False,
+        )
+        for seg in res.visible_narrative_segments:
+            assert "{{metric:" not in seg.rendered_text
+        for blk in res.visible_view_blocks:
+            if isinstance(blk, AbstentionDiagnosticBlock):
+                assert "{{metric:" not in blk.formal_obstruction_summary.template_text
+            elif isinstance(blk, GrammarVisualBlock) and (
+                blk.mark_intent == "manski_bounds_bracket"
+                or blk.uncertainty_semantics
+                == UncertaintySemantics.PARTIAL_IDENTIFICATION_MANSKI_BOUNDS
+            ):
+                assert blk.forbid_central_point_line is True
+        resolved_by_depth[depth] = res
+
+    return resolved_by_depth
+
+
+def test_query_aware_forecast_routing_nyc_national_fbi_ny_dcjs_and_bjs_ncvs(
+    enriched_catalog_db_and_cas: tuple[sessionmaker[Session], ContentAddressedStore, Settings],
+) -> None:
+    session_factory, cas, settings = enriched_catalog_db_and_cas
+    with session_factory() as session:
+        # 1. NYC / Jacky Liang forecast query -> NYC NYPD abstention + Manski fallback + R3 firewall
+        nyc_plan = compile_understanding_plan(
+            session,
+            "Forecast NYC hate crimes after Jacky Liang",
+            cas=cas,
+            settings=settings,
+        )
+        nyc_depths = _assert_valid_across_all_disclosure_depths(session, nyc_plan, cas)
+
+        assert nyc_plan.primary_modality == QueryModality.FORECAST_OR_ABSTENTION
+        assert nyc_plan.epistemic_headline_badge == EpistemicBadge.METHODOLOGICAL_ABSTENTION
+
+        nyc_fc_binding = next(
+            b for b in nyc_plan.data_bindings if b.source_kind == "forecast_registration_bounds"
+        )
+        nyc_fc = session.get(ForecastRegistration, nyc_fc_binding.target_artifact_id)
+        assert nyc_fc is not None
+        assert nyc_fc.eligibility_gate_passed is False
+        assert "NYC NYPD" in nyc_fc.target_quantity
+
+        nyc_abstain_blk = next(
+            blk for blk in nyc_plan.view_blocks if isinstance(blk, AbstentionDiagnosticBlock)
+        )
+        assert nyc_abstain_blk.failed_gate == "GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS"
+        assert nyc_abstain_blk.fallback_bounds_block_id == "blk_manski_historical_bounds"
+
+        nyc_manski_blk = next(
+            blk
+            for blk in nyc_plan.view_blocks
+            if isinstance(blk, GrammarVisualBlock) and blk.block_id == "blk_manski_historical_bounds"
+        )
+        assert nyc_manski_blk.mark_intent == "manski_bounds_bracket"
+        assert nyc_manski_blk.forbid_central_point_line is True
+
+        nyc_sum_segs = {
+            s.segment_id: s for s in nyc_depths[DisclosureDepth.SUMMARY].visible_narrative_segments
+        }
+        assert "seg_r3_legal_scope" in nyc_sum_segs
+        assert "bias_motive_established_in_law=False" in nyc_sum_segs["seg_r3_legal_scope"].rendered_text
+        assert (
+            "private_living_persons_redacted=True" in nyc_sum_segs["seg_r3_legal_scope"].rendered_text
+        )
+        nyc_ctx_segs = {
+            s.segment_id: s
+            for s in nyc_depths[DisclosureDepth.CONTEXTUAL].visible_narrative_segments
+        }
+        assert "seg_case_classification_profile" in nyc_ctx_segs
+
+        # 2. National FBI UCR query -> abstains on FBI UCR (never silently routes to BJS NCVS)
+        fbi_plan = compile_understanding_plan(
+            session,
+            "Forecast national FBI UCR police-reported hate crime counts for 2027-2029",
+            cas=cas,
+            settings=settings,
+        )
+        fbi_depths = _assert_valid_across_all_disclosure_depths(session, fbi_plan, cas)
+
+        assert fbi_plan.primary_modality == QueryModality.FORECAST_OR_ABSTENTION
+        assert fbi_plan.epistemic_headline_badge == EpistemicBadge.METHODOLOGICAL_ABSTENTION
+        fbi_fc_binding = next(
+            b for b in fbi_plan.data_bindings if b.source_kind == "forecast_registration_bounds"
+        )
+        fbi_fc = session.get(ForecastRegistration, fbi_fc_binding.target_artifact_id)
+        assert fbi_fc is not None
+        assert fbi_fc.eligibility_gate_passed is False
+        assert "FBI UCR" in fbi_fc.target_quantity
+        assert not any(
+            s.segment_id == "seg_r3_legal_scope"
+            for s in fbi_depths[DisclosureDepth.CONTEXTUAL].visible_narrative_segments
+        )
+
+        # 3. BJS NCVS audited household victimization survey query -> calibrated quantile_dotplot
+        ncvs_plan = compile_understanding_plan(
+            session,
+            "Forecast BJS NCVS audited household victimization survey calibrated quantile for 2027",
+            cas=cas,
+            settings=settings,
+        )
+        ncvs_depths = _assert_valid_across_all_disclosure_depths(session, ncvs_plan, cas)
+
+        assert ncvs_plan.primary_modality == QueryModality.FORECAST_OR_ABSTENTION
+        assert ncvs_plan.epistemic_headline_badge == EpistemicBadge.CORROBORATED
+        ncvs_fc_binding = next(
+            b for b in ncvs_plan.data_bindings if b.source_kind == "forecast_registration_bounds"
+        )
+        ncvs_fc = session.get(ForecastRegistration, ncvs_fc_binding.target_artifact_id)
+        assert ncvs_fc is not None
+        assert ncvs_fc.eligibility_gate_passed is True
+        assert "BJS NCVS" in ncvs_fc.target_quantity
+        ncvs_blk = next(
+            blk
+            for blk in ncvs_plan.view_blocks
+            if isinstance(blk, GrammarVisualBlock) and blk.block_id == "blk_calibrated_forecast"
+        )
+        assert ncvs_blk.mark_intent == "quantile_dotplot"
+        assert not any(
+            s.segment_id == "seg_r3_legal_scope"
+            for s in ncvs_depths[DisclosureDepth.CONTEXTUAL].visible_narrative_segments
+        )
+
+        # 4. New York State DCJS 62-county forecast query -> NY DCJS abstention
+        dcjs_plan = compile_understanding_plan(
+            session,
+            "Forecast New York State NY DCJS 62-county hate crime counts for 2027",
+            cas=cas,
+            settings=settings,
+        )
+        _assert_valid_across_all_disclosure_depths(session, dcjs_plan, cas)
+
+        assert dcjs_plan.primary_modality == QueryModality.FORECAST_OR_ABSTENTION
+        dcjs_fc_binding = next(
+            b for b in dcjs_plan.data_bindings if b.source_kind == "forecast_registration_bounds"
+        )
+        dcjs_fc = session.get(ForecastRegistration, dcjs_fc_binding.target_artifact_id)
+        assert dcjs_fc is not None
+        assert dcjs_fc.eligibility_gate_passed is False
+        assert "DCJS" in dcjs_fc.target_quantity
+
+
+def test_statistical_causal_query_with_named_entity_includes_nyc_manski_and_r3_firewall(
+    enriched_catalog_db_and_cas: tuple[sessionmaker[Session], ContentAddressedStore, Settings],
+) -> None:
+    session_factory, cas, settings = enriched_catalog_db_and_cas
+    with session_factory() as session:
+        plan = compile_understanding_plan(
+            session,
+            "How does the Jacky Liang case connect to NYC anti-Asian hate crime trends and partial identification?",
+            cas=cas,
+            settings=settings,
+        )
+        depths = _assert_valid_across_all_disclosure_depths(session, plan, cas)
+
+        assert plan.primary_modality == QueryModality.STATISTICAL_CAUSAL
+        assert plan.epistemic_headline_badge == EpistemicBadge.PARTIALLY_IDENTIFIED_BOUNDS
+
+        run_binding = next(
+            b for b in plan.data_bindings if b.binding_id == "analytical_run_estimates"
+        )
+        selected_run = session.get(AnalyticalRun, run_binding.target_artifact_id)
+        assert selected_run is not None
+        assert (selected_run.spec_ast_json or {}).get("analysis_key") == (
+            ANALYSIS_KEY_NYC_MANSKI_2019_2024
+        )
+
+        primary_blk = next(
+            blk
+            for blk in plan.view_blocks
+            if isinstance(blk, GrammarVisualBlock) and blk.block_id == "blk_stat_primary"
+        )
+        assert primary_blk.mark_intent == "manski_bounds_bracket"
+        assert primary_blk.forbid_central_point_line is True
+
+        ctx_segs = {
+            s.segment_id: s for s in depths[DisclosureDepth.CONTEXTUAL].visible_narrative_segments
+        }
+        assert "seg_r3_legal_scope" in ctx_segs
+        assert "seg_case_classification_profile" in ctx_segs
+        assert "Jacky" in ctx_segs["seg_r3_legal_scope"].rendered_text
+        assert "bias_motive_established_in_law=False" in ctx_segs["seg_r3_legal_scope"].rendered_text
+
+        # Pure statistical query without a named case entity must NOT attach R3 segments
+        pure_stat_plan = compile_understanding_plan(
+            session,
+            "Compare NYC NYPD vs NY DCJS Manski partial identification bounds",
+            cas=cas,
+            settings=settings,
+        )
+        pure_depths = _assert_valid_across_all_disclosure_depths(session, pure_stat_plan, cas)
+        assert not any(
+            s.segment_id == "seg_r3_legal_scope"
+            for s in pure_depths[DisclosureDepth.CONTEXTUAL].visible_narrative_segments
+        )
+
+
+def test_chronological_and_relational_cross_modal_case_briefing_jacky_liang_all_four_depths(
+    enriched_catalog_db_and_cas: tuple[sessionmaker[Session], ContentAddressedStore, Settings],
+) -> None:
+    session_factory, cas, settings = enriched_catalog_db_and_cas
+    with session_factory() as session:
+        liang_ent = session.scalar(
+            select(Entity).where(Entity.canonical_label.like("%Jie Cai%Liang%"))
+        )
+        assert liang_ent is not None
+
+        # 1. Chronological cross-modal case briefing
+        plan = compile_understanding_plan(
+            session,
+            "Jacky Liang Brooklyn D-train homicide",
+            cas=cas,
+            settings=settings,
+        )
+        depths = _assert_valid_across_all_disclosure_depths(session, plan, cas)
+
+        assert plan.primary_modality == QueryModality.CHRONOLOGICAL
+        assert _anchor_entity_id_from_plan(plan) == liang_ent.id
+
+        # SUMMARY depth surfaces lead chronology + R3 legal firewall
+        sum_seg_ids = {s.segment_id for s in depths[DisclosureDepth.SUMMARY].visible_narrative_segments}
+        assert "seg_chrono_summary" in sum_seg_ids
+        assert "seg_r3_legal_scope" in sum_seg_ids
+
+        # CONTEXTUAL depth unlocks classification profile, relational constellation, and regional Manski bounds
+        ctx = depths[DisclosureDepth.CONTEXTUAL]
+        ctx_segs = {s.segment_id: s for s in ctx.visible_narrative_segments}
+        ctx_blocks = {blk.block_id: blk for blk in ctx.visible_view_blocks}
+        assert "seg_r3_legal_scope" in ctx_segs
+        assert "seg_case_classification_profile" in ctx_segs
+        assert "seg_case_connections" in ctx_segs
+        assert "seg_case_statistical_context" in ctx_segs
+        assert "blk_case_relational_constellation" in ctx_blocks
+        assert "blk_case_statistical_context" in ctx_blocks
+        assert "case_relational_subgraph" in ctx.resolved_data_slices
+        assert "case_regional_analytical_run" in ctx.resolved_data_slices
+
+        rel_blk = ctx_blocks["blk_case_relational_constellation"]
+        assert isinstance(rel_blk, RelationalSubgraphBlock)
+        assert "Michelle Alyssa Go" in ctx_segs["seg_case_connections"].rendered_text
+        assert "Linked falsifiable connection hypotheses" in ctx_segs["seg_case_connections"].rendered_text
+
+        stat_blk = ctx_blocks["blk_case_statistical_context"]
+        assert isinstance(stat_blk, GrammarVisualBlock)
+        assert stat_blk.mark_intent == "manski_bounds_bracket"
+        assert stat_blk.forbid_central_point_line is True
+
+        reg_binding = next(
+            b for b in plan.data_bindings if b.binding_id == "case_regional_analytical_run"
+        )
+        reg_run = session.get(AnalyticalRun, reg_binding.target_artifact_id)
+        assert reg_run is not None
+        assert (reg_run.spec_ast_json or {}).get("analysis_key") == ANALYSIS_KEY_NYC_MANSKI_2019_2024
+
+        # SCHOLARLY depth unlocks regional forecast abstention companion linked to Manski fallback
+        sch = depths[DisclosureDepth.SCHOLARLY]
+        sch_segs = {s.segment_id: s for s in sch.visible_narrative_segments}
+        sch_blocks = {blk.block_id: blk for blk in sch.visible_view_blocks}
+        assert "seg_case_forecast_abstention" in sch_segs
+        assert "blk_case_forecast_abstention" in sch_blocks
+        fc_blk = sch_blocks["blk_case_forecast_abstention"]
+        assert isinstance(fc_blk, AbstentionDiagnosticBlock)
+        assert fc_blk.failed_gate == "GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS"
+        assert fc_blk.fallback_bounds_block_id == "blk_case_statistical_context"
+
+        # RAW_EVIDENCE depth unlocks primary source witnesses
+        raw = depths[DisclosureDepth.RAW_EVIDENCE]
+        assert len(raw.raw_evidence_witnesses) >= 1
+
+        # 2. Relational briefing for Jacky Liang skips duplicate relational subgraph block
+        rel_plan = compile_understanding_plan(
+            session,
+            "Institutional connection network for Jacky Liang Brooklyn D-train",
+            cas=cas,
+            settings=settings,
+        )
+        rel_depths = _assert_valid_across_all_disclosure_depths(session, rel_plan, cas)
+        assert rel_plan.primary_modality == QueryModality.RELATIONAL
+        rel_block_ids = {blk.block_id for blk in rel_plan.view_blocks}
+        assert "blk_relational_subgraph" in rel_block_ids
+        assert "blk_case_relational_constellation" not in rel_block_ids
+        assert "blk_case_statistical_context" in rel_block_ids
+        assert "blk_case_forecast_abstention" in rel_block_ids
+        rel_sch_seg_ids = {
+            s.segment_id for s in rel_depths[DisclosureDepth.SCHOLARLY].visible_narrative_segments
+        }
+        assert "seg_case_connections" in rel_sch_seg_ids
+        assert "seg_case_statistical_context" in rel_sch_seg_ids
+        assert "seg_case_forecast_abstention" in rel_sch_seg_ids
+
+
+def test_non_nyc_entities_remain_unaffected_by_nyc_regional_blocks(
+    enriched_catalog_db_and_cas: tuple[sessionmaker[Session], ContentAddressedStore, Settings],
+) -> None:
+    session_factory, cas, settings = enriched_catalog_db_and_cas
+    with session_factory() as session:
+        for query_text in (
+            "Chronological timeline of Rock Springs",
+            "United States v. Wong Kim Ark",
+        ):
+            plan = compile_understanding_plan(
+                session,
+                query_text,
+                cas=cas,
+                settings=settings,
+            )
+            _assert_valid_across_all_disclosure_depths(session, plan, cas)
+
+            binding_ids = {b.binding_id for b in plan.data_bindings}
+            block_ids = {blk.block_id for blk in plan.view_blocks}
+            seg_ids = {seg.segment_id for seg in plan.narrative_runs}
+
+            assert "case_regional_analytical_run" not in binding_ids
+            assert "blk_case_statistical_context" not in block_ids
+            assert "seg_case_statistical_context" not in seg_ids
+            assert "blk_case_forecast_abstention" not in block_ids
+            assert "seg_case_forecast_abstention" not in seg_ids
+

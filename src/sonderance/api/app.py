@@ -1750,6 +1750,22 @@ def create_app(
                 }
                 for key, run in report.runs_by_key.items()
             },
+            "created_forecast_keys": list(report.created_forecast_keys),
+            "reused_forecast_keys": list(report.reused_forecast_keys),
+            "skipped_forecast_keys": list(report.skipped_forecast_keys),
+            "forecast_count": len(report.forecasts_by_key),
+            "forecasts_by_key": {
+                key: {
+                    "id": str(fc.id),
+                    "ark_id": fc.ark_id,
+                    "dataset_id": str(fc.dataset_id),
+                    "eligibility_gate_passed": fc.eligibility_gate_passed,
+                    "failed_gate_code": fc.failed_gate_code,
+                    "preregistration_sha256": fc.preregistration_sha256,
+                    "freshness_status": fc.freshness_status,
+                }
+                for key, fc in report.forecasts_by_key.items()
+            },
         }
 
     @app.get("/api/v1/dynamics/runs/{run_id}")

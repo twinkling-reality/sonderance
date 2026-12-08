@@ -76,6 +76,7 @@ from sonderance.understanding.contracts import (
     AbstentionDiagnosticBlock,
     AnchoredTextRun,
     ChannelEncoding,
+    ChannelSemanticType,
     CrossViewSelection,
     DataBindingRef,
     DataBindingSourceKind,
@@ -102,6 +103,7 @@ from sonderance.understanding.contracts import (
 )
 
 _METRIC_TOKEN_SUB_RE = re.compile(r"\{\{metric:([a-zA-Z][a-zA-Z0-9_]{0,63})\}\}")
+_SAFE_COL_IDENT_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]{0,63}$")
 
 
 class PlanVerificationError(ValueError):
@@ -1176,12 +1178,17 @@ def _resolve_parquet_dataset_slice(
 def _extract_analytical_run_rows(run: AnalyticalRun) -> list[dict[str, Any]]:
     for container in (run.estimates_json, run.sensitivity_json, run.uncertainty_json):
         if isinstance(container, dict):
-            for list_key in ("rows", "series", "table", "bounds_grid", "event_study"):
+            for list_key in ("rows", "series", "table", "bounds_grid", "event_study", "bounds"):
                 candidate = container.get(list_key)
                 if (
                     isinstance(candidate, list)
                     and candidate
                     and all(isinstance(item, dict) for item in candidate)
+                    and candidate[0]
+                    and all(
+                        isinstance(k, str) and _SAFE_COL_IDENT_RE.match(k) is not None
+                        for k in candidate[0]
+                    )
                 ):
                     return [dict(item) for item in candidate]
 
@@ -2253,6 +2260,439 @@ _ANALYTICAL_DOMAIN_MARKERS: tuple[tuple[str, ...], ...] = (
     ("catalog", "multi scale", "multiscale", "completeness"),
 )
 
+_FORECAST_NYC_QUERY_MARKERS: tuple[str, ...] = (
+    " nyc ",
+    " nypd ",
+    " new york city ",
+    " brooklyn ",
+    " kings county ",
+    " manhattan ",
+    " queens ",
+    " bronx ",
+    " staten island ",
+    " borough ",
+    " boroughs ",
+    " five borough ",
+    " jacky liang ",
+    " jie cai ",
+    " michelle go ",
+    " michelle alyssa go ",
+    " yao pan ma ",
+    " christina yuna lee ",
+    " guiying ma ",
+)
+
+_FORECAST_NYC_RECORD_MARKERS: tuple[str, ...] = (
+    " nyc ",
+    " nypd ",
+    " new york city ",
+    " five borough ",
+    " 5 borough ",
+    " borough ",
+    " brooklyn ",
+)
+
+_FORECAST_NY_STATE_QUERY_MARKERS: tuple[str, ...] = (
+    " new york state ",
+    " ny state ",
+    " ny dcjs ",
+    " dcjs ",
+    " 62 county ",
+    " 62 counties ",
+    " sixty two county ",
+    " sixty two counties ",
+    " new york county ",
+    " new york counties ",
+    " buffalo ",
+    " erie county ",
+)
+
+_FORECAST_NY_DCJS_RECORD_MARKERS: tuple[str, ...] = (
+    " dcjs ",
+    " ny state ",
+    " new york state ",
+    " 62 county ",
+    " 62 counties ",
+)
+
+_FORECAST_SURVEY_QUERY_MARKERS: tuple[str, ...] = (
+    " bjs ",
+    " ncvs ",
+    " victimization survey ",
+    " household survey ",
+    " household probability ",
+    " audited survey ",
+    " probability sample ",
+    " calibrated quantile ",
+    " quantile ",
+    " calibrated forecast ",
+    " survey ",
+    " household ",
+)
+
+_FORECAST_EXPLICIT_SURVEY_TOKENS: tuple[str, ...] = (
+    " ncvs ",
+    " bjs ",
+    " survey ",
+    " household ",
+)
+
+_FORECAST_POLICE_ADMIN_QUERY_MARKERS: tuple[str, ...] = (
+    " fbi ",
+    " ucr ",
+    " nibrs ",
+    " cde ",
+    " police ",
+    " law enforcement ",
+    " administrative ",
+    " hate crime ",
+    " hate crimes ",
+    " bias incident ",
+    " bias incidents ",
+    " crime count ",
+    " crime counts ",
+    " incident count ",
+    " incident counts ",
+    " nypd ",
+    " dcjs ",
+)
+
+_FORECAST_NATIONAL_FBI_MARKERS: tuple[str, ...] = (
+    " fbi ",
+    " ucr ",
+    " nibrs ",
+    " cde ",
+    " national ",
+    " united states ",
+)
+
+_EXPLICIT_ENTITY_GENERIC_TOKENS: frozenset[str] = frozenset(
+    {
+        "100k",
+        "abstain",
+        "abstention",
+        "across",
+        "act",
+        "administrative",
+        "after",
+        "against",
+        "american",
+        "americans",
+        "analysis",
+        "analyze",
+        "anchored",
+        "annual",
+        "anti",
+        "arab",
+        "archival",
+        "archive",
+        "asian",
+        "assault",
+        "atlanta",
+        "attack",
+        "attribution",
+        "audit",
+        "audited",
+        "autocorrelation",
+        "bayes",
+        "bayesian",
+        "before",
+        "between",
+        "bias",
+        "bill",
+        "binomial",
+        "bjs",
+        "black",
+        "borough",
+        "boroughs",
+        "bounds",
+        "break",
+        "breaks",
+        "bronx",
+        "brooklyn",
+        "buffalo",
+        "calibrated",
+        "california",
+        "callaway",
+        "capita",
+        "capture",
+        "case",
+        "cases",
+        "causal",
+        "census",
+        "changepoint",
+        "changepoints",
+        "check",
+        "chinatown",
+        "chinese",
+        "city",
+        "civil",
+        "classification",
+        "clustering",
+        "compare",
+        "comparison",
+        "completeness",
+        "confidence",
+        "connect",
+        "connected",
+        "connection",
+        "connections",
+        "connects",
+        "contemporary",
+        "contested",
+        "corona",
+        "count",
+        "counties",
+        "counts",
+        "county",
+        "court",
+        "coverage",
+        "credible",
+        "crime",
+        "crimes",
+        "daily",
+        "dark",
+        "data",
+        "dataset",
+        "dcjs",
+        "decennial",
+        "denominator",
+        "denominators",
+        "detroit",
+        "did",
+        "directive",
+        "disposition",
+        "dispute",
+        "disputed",
+        "doj",
+        "draft",
+        "during",
+        "east",
+        "econometric",
+        "effect",
+        "effects",
+        "elder",
+        "empirical",
+        "enforcement",
+        "enhancement",
+        "estimate",
+        "estimates",
+        "estimation",
+        "estimator",
+        "estimators",
+        "examine",
+        "explain",
+        "fatal",
+        "fbi",
+        "federal",
+        "figure",
+        "filipino",
+        "forecast",
+        "francisco",
+        "future",
+        "gamma",
+        "georgia",
+        "grounded",
+        "harlem",
+        "hate",
+        "hispanic",
+        "historical",
+        "homicide",
+        "horizon",
+        "household",
+        "hrdag",
+        "identification",
+        "immigrant",
+        "immigrants",
+        "impact",
+        "incident",
+        "incidents",
+        "inspect",
+        "interval",
+        "intervals",
+        "island",
+        "japanese",
+        "jewish",
+        "killing",
+        "kings",
+        "korean",
+        "latino",
+        "law",
+        "linear",
+        "lisa",
+        "lookup",
+        "manhattan",
+        "manski",
+        "mar",
+        "massacre",
+        "mcar",
+        "measurement",
+        "michigan",
+        "missingness",
+        "mnar",
+        "model",
+        "modeling",
+        "models",
+        "modern",
+        "monthly",
+        "moran",
+        "motive",
+        "mse",
+        "murder",
+        "national",
+        "ncvs",
+        "negative",
+        "new",
+        "nibrs",
+        "non",
+        "nonlinear",
+        "north",
+        "nyc",
+        "nypd",
+        "observed",
+        "official",
+        "omb",
+        "order",
+        "oregon",
+        "over",
+        "overview",
+        "panel",
+        "partial",
+        "pelt",
+        "per",
+        "period",
+        "periods",
+        "pittsburgh",
+        "poisson",
+        "police",
+        "policy",
+        "population",
+        "predict",
+        "probabilistic",
+        "probability",
+        "proceedings",
+        "profile",
+        "profiles",
+        "projection",
+        "provisional",
+        "public",
+        "published",
+        "quantile",
+        "quarterly",
+        "queens",
+        "query",
+        "question",
+        "rate",
+        "rates",
+        "recapture",
+        "recent",
+        "record",
+        "recorded",
+        "records",
+        "reform",
+        "regime",
+        "regimes",
+        "regression",
+        "related",
+        "report",
+        "reported",
+        "reporting",
+        "reports",
+        "rights",
+        "riot",
+        "san",
+        "santanna",
+        "search",
+        "series",
+        "shooting",
+        "shrinkage",
+        "sikh",
+        "small",
+        "south",
+        "spatial",
+        "square",
+        "staggered",
+        "state",
+        "staten",
+        "states",
+        "statistical",
+        "statistics",
+        "statute",
+        "statutory",
+        "street",
+        "structural",
+        "subway",
+        "summary",
+        "survey",
+        "taxonomy",
+        "texas",
+        "thai",
+        "times",
+        "total",
+        "totals",
+        "transit",
+        "trend",
+        "trends",
+        "trial",
+        "ucr",
+        "unanchored",
+        "under",
+        "underreporting",
+        "united",
+        "unobserved",
+        "unreported",
+        "unverified",
+        "verified",
+        "versus",
+        "victimization",
+        "violence",
+        "weekly",
+        "west",
+        "within",
+        "wyoming",
+        "york",
+    }
+)
+
+_CASE_NYC_UNAMBIGUOUS_MARKERS: tuple[str, ...] = (
+    " brooklyn ",
+    " kings county ",
+    " manhattan ",
+    " queens ",
+    " bronx ",
+    " staten island ",
+    " new york city ",
+    " nyc ",
+    " times square ",
+    " east harlem ",
+    " borough park ",
+    " d train ",
+    " lower manhattan ",
+    " new york county ",
+)
+
+_CASE_NYC_CONTEXTUAL_MARKERS: tuple[str, ...] = (
+    " chinatown ",
+    " corona ",
+    " subway ",
+)
+
+_CASE_NY_STATE_MARKERS: tuple[str, ...] = (
+    " new york ",
+    " new york state ",
+    " buffalo ",
+    " erie county ",
+)
+
+_NYC_REGIONAL_ANALYSIS_KEYS: tuple[str, ...] = (
+    "nyc_nypd_vs_ny_dcjs_manski_partial_id_2019_2024",
+    "nyc_nypd_borough_pelt_breaks_2019_2025",
+)
+
+_NY_STATE_REGIONAL_ANALYSIS_KEYS: tuple[str, ...] = (
+    "ny_62_county_clayton_kaldor_eb_shrinkage_2024",
+)
+
 
 def _has_non_latin(text: str) -> bool:
     """Return True if `text` contains characters outside Basic Latin and Latin Extended blocks."""
@@ -2412,26 +2852,14 @@ class DeterministicUnderstandingCompiler:
             return QueryModality.SPATIAL
         return QueryModality.CHRONOLOGICAL
 
-    def _select_anchor_entity(
+    def _load_usable_entities_and_aliases(
         self,
         session: Session,
-        q: UnderstandingQuery,
         *,
         comms: set[str],
         roles: set[str],
         syn_ok: bool,
-    ) -> Entity:
-        if q.focal_entity_id is not None:
-            ent = session.get(Entity, q.focal_entity_id)
-            if ent is None:
-                raise PlanVerificationError(f"Focal Entity {q.focal_entity_id} not found.")
-            ok, err = _is_entity_usable(
-                session, ent, caller_communities=comms, caller_roles=roles, allow_synthetic=syn_ok
-            )
-            if not ok:
-                raise PlanVerificationError(err or f"Entity {ent.id} unusable.")
-            return ent
-
+    ) -> tuple[set[UUID], list[Entity], list[Entity], dict[UUID, list[str]]]:
         pairs = _published_assertions_for_entity_or_corpus(
             session,
             entity_id=None,
@@ -2469,21 +2897,25 @@ class DeterministicUnderstandingCompiler:
             if ok:
                 usable_entities.append(ent)
 
-        if not usable_entities:
-            raise PlanVerificationError("No published, accessible Entity available to compile plan.")
-
-        # Prefer entities with at least one published accessible Assertion when available,
-        # while still loading all usable entities so non-assertion entities can match if needed.
         aliases_by_entity: dict[UUID, list[str]] = {}
         for alias_row in session.scalars(
             select(EntityAlias).order_by(EntityAlias.entity_id.asc(), EntityAlias.name_variant.asc())
         ).all():
             aliases_by_entity.setdefault(alias_row.entity_id, []).append(alias_row.name_variant)
 
-        q_lower = unicodedata.normalize("NFC", q.query_text).lower().strip()
+        return published_entity_ids, fallback_published_subjects, usable_entities, aliases_by_entity
+
+    def _match_entity_tiers_1_2(
+        self,
+        *,
+        query_text: str,
+        usable_entities: list[Entity],
+        published_entity_ids: set[UUID],
+        aliases_by_entity: dict[UUID, list[str]],
+    ) -> Entity | None:
+        q_lower = unicodedata.normalize("NFC", query_text).lower().strip()
         q_folded_lower = _fold_token(q_lower) if not _has_non_latin(q_lower) else q_lower
-        q_tokens_list = _tokenize_query_text(q.query_text, filter_stopwords=True)
-        q_tokens = set(q_tokens_list)
+        q_tokens_list = _tokenize_query_text(query_text, filter_stopwords=True)
         q_non_latin_tokens: list[str] = [
             tok for tok in q_tokens_list if _has_non_latin(tok) and len(tok) >= 2
         ]
@@ -2539,6 +2971,51 @@ class DeterministicUnderstandingCompiler:
             tier2_matches.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
             return tier2_matches[0][4]
 
+        return None
+
+    def _select_anchor_entity(
+        self,
+        session: Session,
+        q: UnderstandingQuery,
+        *,
+        comms: set[str],
+        roles: set[str],
+        syn_ok: bool,
+    ) -> Entity:
+        if q.focal_entity_id is not None:
+            ent = session.get(Entity, q.focal_entity_id)
+            if ent is None:
+                raise PlanVerificationError(f"Focal Entity {q.focal_entity_id} not found.")
+            ok, err = _is_entity_usable(
+                session, ent, caller_communities=comms, caller_roles=roles, allow_synthetic=syn_ok
+            )
+            if not ok:
+                raise PlanVerificationError(err or f"Entity {ent.id} unusable.")
+            return ent
+
+        (
+            published_entity_ids,
+            fallback_published_subjects,
+            usable_entities,
+            aliases_by_entity,
+        ) = self._load_usable_entities_and_aliases(
+            session, comms=comms, roles=roles, syn_ok=syn_ok
+        )
+
+        if not usable_entities:
+            raise PlanVerificationError("No published, accessible Entity available to compile plan.")
+
+        matched_12 = self._match_entity_tiers_1_2(
+            query_text=q.query_text,
+            usable_entities=usable_entities,
+            published_entity_ids=published_entity_ids,
+            aliases_by_entity=aliases_by_entity,
+        )
+        if matched_12 is not None:
+            return matched_12
+
+        q_tokens = set(_tokenize_query_text(q.query_text, filter_stopwords=True))
+
         # Tier 3: Discriminative token-overlap scoring across canonical_label (3.0),
         # aliases (2.5), and description (0.5)
         if q_tokens:
@@ -2591,6 +3068,142 @@ class DeterministicUnderstandingCompiler:
         if fallback_published_subjects:
             return fallback_published_subjects[0]
         return usable_entities[0]
+
+    def _select_explicit_named_entity(
+        self,
+        session: Session,
+        q: UnderstandingQuery,
+        *,
+        comms: set[str],
+        roles: set[str],
+        syn_ok: bool,
+    ) -> Entity | None:
+        """Return an `Entity` only when explicitly referenced via focal ID or Tiers 1-3 matching.
+
+        Unlike `_select_anchor_entity`, this helper NEVER falls back to an arbitrary Tier 4
+        corpus entity and filters generic statistical/geographic vocabulary in Tier 3 so
+        purely aggregate statistical or forecast queries do not attach unrelated case envelopes.
+        """
+        if q.focal_entity_id is not None:
+            ent = session.get(Entity, q.focal_entity_id)
+            if ent is None:
+                return None
+            ok, _ = _is_entity_usable(
+                session, ent, caller_communities=comms, caller_roles=roles, allow_synthetic=syn_ok
+            )
+            return ent if ok else None
+
+        (
+            published_entity_ids,
+            _,
+            usable_entities,
+            aliases_by_entity,
+        ) = self._load_usable_entities_and_aliases(
+            session, comms=comms, roles=roles, syn_ok=syn_ok
+        )
+        if not usable_entities:
+            return None
+
+        matched_12 = self._match_entity_tiers_1_2(
+            query_text=q.query_text,
+            usable_entities=usable_entities,
+            published_entity_ids=published_entity_ids,
+            aliases_by_entity=aliases_by_entity,
+        )
+        if matched_12 is not None:
+            return matched_12
+
+        q_tokens = set(_tokenize_query_text(q.query_text, filter_stopwords=True))
+        disc_q_tokens = {
+            tok
+            for tok in q_tokens
+            if tok not in _EXPLICIT_ENTITY_GENERIC_TOKENS and not tok.isdigit()
+        }
+        if not disc_q_tokens:
+            return None
+
+        # Precompute label/alias token sets and corpus frequency to guard single-token matches
+        ent_token_sets: list[tuple[Entity, str, set[str], list[str], set[str], str, set[str]]] = []
+        token_entity_freq: dict[str, int] = {}
+        for ent in usable_entities:
+            label_lower = unicodedata.normalize("NFC", ent.canonical_label).lower()
+            label_tokens = set(_tokenize_query_text(ent.canonical_label, filter_stopwords=True))
+
+            ent_aliases = aliases_by_entity.get(ent.id, ())
+            alias_lowers = [unicodedata.normalize("NFC", a).lower() for a in ent_aliases]
+            alias_tokens: set[str] = set()
+            for alias_raw in ent_aliases:
+                alias_tokens.update(_tokenize_query_text(alias_raw, filter_stopwords=True))
+
+            desc_text = ent.description or ""
+            desc_lower = unicodedata.normalize("NFC", desc_text).lower()
+            desc_tokens = set(_tokenize_query_text(desc_text, filter_stopwords=True))
+
+            ent_token_sets.append(
+                (ent, label_lower, label_tokens, alias_lowers, alias_tokens, desc_lower, desc_tokens)
+            )
+            for tok in label_tokens | alias_tokens:
+                token_entity_freq[tok] = token_entity_freq.get(tok, 0) + 1
+
+        tier3_matches: list[tuple[float, int, str, Entity]] = []
+        for (
+            ent,
+            label_lower,
+            label_tokens,
+            alias_lowers,
+            alias_tokens,
+            desc_lower,
+            desc_tokens,
+        ) in ent_token_sets:
+            matched_label_tokens = {
+                tok
+                for tok in disc_q_tokens
+                if tok in label_tokens
+                or (_has_non_latin(tok) and len(tok) >= 2 and tok in label_lower)
+            }
+            matched_alias_tokens = {
+                tok
+                for tok in disc_q_tokens
+                if tok in alias_tokens
+                or (
+                    _has_non_latin(tok)
+                    and len(tok) >= 2
+                    and any(tok in al for al in alias_lowers)
+                )
+            }
+            matched_name_tokens = matched_label_tokens | matched_alias_tokens
+            if not matched_name_tokens:
+                continue
+
+            distinct_name_hits = len(matched_name_tokens)
+            has_non_latin_hit = any(
+                _has_non_latin(tok) and len(tok) >= 2 for tok in matched_name_tokens
+            )
+            has_unique_proper_label_hit = any(
+                len(tok) >= 6 and token_entity_freq.get(tok, 0) == 1
+                for tok in matched_label_tokens
+            )
+            if not (distinct_name_hits >= 2 or has_non_latin_hit or has_unique_proper_label_hit):
+                continue
+
+            desc_hits = sum(
+                1
+                for tok in disc_q_tokens
+                if tok in desc_tokens
+                or (_has_non_latin(tok) and len(tok) >= 2 and tok in desc_lower)
+            )
+            score = (
+                3.0 * len(matched_label_tokens)
+                + 2.5 * len(matched_alias_tokens)
+                + 0.5 * desc_hits
+            )
+            pub_rank = 0 if ent.id in published_entity_ids else 1
+            tier3_matches.append((-score, pub_rank, ent.ark_id, ent))
+
+        if tier3_matches:
+            tier3_matches.sort(key=lambda item: (item[0], item[1], item[2]))
+            return tier3_matches[0][3]
+        return None
 
     def _select_analytical_run(
         self,
@@ -2737,6 +3350,197 @@ class DeterministicUnderstandingCompiler:
         if require_positive_match:
             return None
         return usable_candidates[0][0]
+
+    def _select_forecast_registration(
+        self,
+        session: Session,
+        q: UnderstandingQuery,
+        *,
+        syn_ok: bool,
+    ) -> ForecastRegistration | None:
+        """Deterministically select the best matching usable `ForecastRegistration` for `q`."""
+        if q.focal_forecast_id is not None:
+            explicit = session.get(ForecastRegistration, q.focal_forecast_id)
+            if explicit is None:
+                return None
+            if explicit.freshness_status == FreshnessStatus.INVALIDATED_RETRACTED.value:
+                return None
+            if (
+                _check_synthetic_guard(
+                    allow_synthetic=syn_ok,
+                    record_label=f"ForecastRegistration {explicit.ark_id}",
+                    record_id=explicit.id,
+                )
+                is not None
+            ):
+                return None
+            explicit_ds = session.get(StatisticalDataset, explicit.dataset_id)
+            if explicit_ds is None:
+                return None
+            if (
+                _check_synthetic_guard(
+                    allow_synthetic=syn_ok,
+                    record_label=f"StatisticalDataset {explicit_ds.ark_id}",
+                    record_id=explicit_ds.id,
+                    is_synthetic_flag=explicit_ds.is_synthetic,
+                )
+                is not None
+            ):
+                return None
+            return explicit
+
+        stmt = select(ForecastRegistration).where(
+            ForecastRegistration.freshness_status != FreshnessStatus.INVALIDATED_RETRACTED.value
+        )
+        if q.focal_dataset_id is not None:
+            stmt = stmt.where(ForecastRegistration.dataset_id == q.focal_dataset_id)
+        stmt = stmt.order_by(
+            ForecastRegistration.preregistered_at.desc(),
+            ForecastRegistration.ark_id.asc(),
+        )
+
+        usable_candidates: list[tuple[ForecastRegistration, StatisticalDataset]] = []
+        for candidate in session.scalars(stmt).all():
+            if (
+                _check_synthetic_guard(
+                    allow_synthetic=syn_ok,
+                    record_label=f"ForecastRegistration {candidate.ark_id}",
+                    record_id=candidate.id,
+                )
+                is not None
+            ):
+                continue
+            ds = session.get(StatisticalDataset, candidate.dataset_id)
+            if ds is None:
+                continue
+            if (
+                _check_synthetic_guard(
+                    allow_synthetic=syn_ok,
+                    record_label=f"StatisticalDataset {ds.ark_id}",
+                    record_id=ds.id,
+                    is_synthetic_flag=ds.is_synthetic,
+                )
+                is not None
+            ):
+                continue
+            usable_candidates.append((candidate, ds))
+
+        if not usable_candidates:
+            return None
+
+        q_lower = q.query_text.lower()
+        q_norm = _normalize_analytical_haystack(q.query_text)
+        q_tokens = set(_tokenize_query_text(q.query_text, filter_stopwords=True))
+
+        q_has_nyc = any(m in q_norm for m in _FORECAST_NYC_QUERY_MARKERS)
+        q_has_ny_state = any(m in q_norm for m in _FORECAST_NY_STATE_QUERY_MARKERS) or (
+            " new york " in q_norm and not q_has_nyc
+        )
+        q_has_survey = any(m in q_norm for m in _FORECAST_SURVEY_QUERY_MARKERS)
+        q_has_explicit_survey = any(m in q_norm for m in _FORECAST_EXPLICIT_SURVEY_TOKENS)
+        q_has_police_admin = any(m in q_norm for m in _FORECAST_POLICE_ADMIN_QUERY_MARKERS)
+        q_has_national_fbi = (
+            (not q_has_nyc)
+            and (not q_has_ny_state)
+            and any(m in q_norm for m in _FORECAST_NATIONAL_FBI_MARKERS)
+        )
+
+        scored: list[tuple[float, float, str, ForecastRegistration]] = []
+        for fc, ds in usable_candidates:
+            model_spec = fc.model_spec_json if isinstance(fc.model_spec_json, dict) else {}
+            forecast_key = str(model_spec.get("forecast_key") or "")
+
+            fc_scope_norm = _normalize_analytical_haystack(
+                " ".join(
+                    [
+                        ds.slug or "",
+                        fc.target_quantity or "",
+                        fc.geographic_scope or "",
+                        forecast_key,
+                    ]
+                )
+            )
+            fc_target_geo_key_norm = _normalize_analytical_haystack(
+                " ".join(
+                    [
+                        fc.target_quantity or "",
+                        fc.geographic_scope or "",
+                        forecast_key,
+                    ]
+                )
+            )
+            fc_full_norm = _normalize_analytical_haystack(
+                " ".join(
+                    [
+                        ds.slug or "",
+                        ds.title or "",
+                        fc.target_quantity or "",
+                        fc.geographic_scope or "",
+                        forecast_key,
+                    ]
+                )
+            )
+
+            fc_is_nyc = any(m in fc_scope_norm for m in _FORECAST_NYC_RECORD_MARKERS)
+            fc_is_ny_dcjs = (not fc_is_nyc) and any(
+                m in fc_scope_norm for m in _FORECAST_NY_DCJS_RECORD_MARKERS
+            )
+            fc_is_audited_survey = bool(
+                fc.eligibility_gate_passed
+                and any(
+                    m in fc_full_norm
+                    for m in (" ncvs ", " bjs ", " survey ", " household ", " victimization ")
+                )
+            )
+            fc_is_national_fbi = (
+                (not fc.eligibility_gate_passed)
+                and (not fc_is_nyc)
+                and (not fc_is_ny_dcjs)
+                and any(m in fc_target_geo_key_norm for m in _FORECAST_NATIONAL_FBI_MARKERS)
+            )
+
+            target_tokens = set(_tokenize_query_text(fc.target_quantity or "", filter_stopwords=True))
+            geo_tokens = set(_tokenize_query_text(fc.geographic_scope or "", filter_stopwords=True))
+            ds_tokens = set(
+                _tokenize_query_text(
+                    f"{ds.title or ''} {ds.slug or ''} {forecast_key}",
+                    filter_stopwords=True,
+                )
+            )
+
+            score = (
+                3.0 * len(q_tokens & target_tokens)
+                + 2.5 * len(q_tokens & geo_tokens)
+                + 1.5 * len(q_tokens & ds_tokens)
+            )
+
+            if q_has_nyc and fc_is_nyc:
+                score += 18.0
+            if q_has_ny_state and fc_is_ny_dcjs:
+                score += 14.0 if not q_has_nyc else 8.0
+            elif q_has_nyc and fc_is_ny_dcjs:
+                score += 6.0
+            if q_has_survey and fc_is_audited_survey:
+                score += 16.0
+            if (
+                q_has_police_admin
+                and not q_has_explicit_survey
+                and not fc.eligibility_gate_passed
+            ):
+                score += 12.0
+            if q_has_national_fbi and not q_has_explicit_survey and fc_is_national_fbi:
+                score += 6.0
+
+            if forecast_key and forecast_key.lower() in q_lower:
+                score += 10.0
+            if ds.slug and ds.slug.lower() in q_lower:
+                score += 10.0
+
+            prereg_ts = fc.preregistered_at.timestamp() if fc.preregistered_at is not None else 0.0
+            scored.append((-score, -prereg_ts, fc.ark_id, fc))
+
+        scored.sort(key=lambda item: (item[0], item[1], item[2]))
+        return scored[0][3]
 
     def _first_usable_span_ids(
         self,
@@ -2921,6 +3725,790 @@ class DeterministicUnderstandingCompiler:
                         ),
                     ),
                     epistemic_status=badge,
+                )
+            )
+
+    def _append_named_entity_r3_context_if_matched(
+        self,
+        session: Session,
+        q: UnderstandingQuery,
+        *,
+        comms: set[str],
+        roles: set[str],
+        syn_ok: bool,
+        narrative_runs: list[AnchoredTextRun],
+        upstream_specs: list[tuple[str, UUID, str, str, str]],
+    ) -> None:
+        """Attach R3 firewall & CaseClassificationProfile when a statistical/forecast query names an entity."""
+        named_ent = self._select_explicit_named_entity(
+            session, q, comms=comms, roles=roles, syn_ok=syn_ok
+        )
+        if named_ent is None:
+            return
+        named_pairs = _published_assertions_for_entity_or_corpus(
+            session,
+            entity_id=named_ent.id,
+            caller_communities=comms,
+            caller_roles=roles,
+            allow_synthetic=syn_ok,
+        )
+        entity_scoped_pairs = [
+            (a, rev)
+            for a, rev in named_pairs
+            if a.subject_entity_id == named_ent.id or a.object_entity_id == named_ent.id
+        ]
+        if not entity_scoped_pairs:
+            return
+        named_lead_asrt, named_lead_rev = entity_scoped_pairs[0]
+        named_spans = self._first_usable_span_ids(
+            session, named_lead_rev.id, comms=comms, roles=roles, syn_ok=syn_ok
+        )
+        named_badge = _badge_for_evidentiary_status(named_lead_rev.evidentiary_status)
+        before_count = len(narrative_runs)
+        self._append_entity_classification_and_r3_runs(
+            session,
+            ent=named_ent,
+            pairs=entity_scoped_pairs,
+            lead_asrt=named_lead_asrt,
+            span_ids=named_spans,
+            badge=named_badge,
+            comms=comms,
+            roles=roles,
+            syn_ok=syn_ok,
+            narrative_runs=narrative_runs,
+        )
+        if len(narrative_runs) > before_count:
+            for a, rev in entity_scoped_pairs:
+                upstream_specs.append(
+                    ("ASSERTION", a.id, a.ark_id, rev.canonical_sha256, "CITED_ASSERTION")
+                )
+
+    def _detect_entity_region(
+        self,
+        session: Session,
+        ent: Entity,
+        entity_pairs: list[tuple[Assertion, AssertionRevision]],
+    ) -> Literal["NYC", "NY_STATE"] | None:
+        """Detect whether `ent` has a verified NYC or New York State geographic match."""
+        text_parts: list[str] = [ent.canonical_label or "", ent.description or ""]
+        seen_place_ids: set[UUID] = set()
+        for asrt, _ in entity_pairs:
+            if asrt.place_id is not None and asrt.place_id not in seen_place_ids:
+                seen_place_ids.add(asrt.place_id)
+                place = session.get(Place, asrt.place_id)
+                if place is not None and place.canonical_name:
+                    text_parts.append(place.canonical_name)
+
+        region_norm = _normalize_analytical_haystack(" ".join(text_parts))
+        region_norm = region_norm.replace(" new york times ", " ")
+
+        if any(m in region_norm for m in _CASE_NYC_UNAMBIGUOUS_MARKERS):
+            return "NYC"
+        if (" new york " in region_norm or " ny " in region_norm) and any(
+            m in region_norm for m in _CASE_NYC_CONTEXTUAL_MARKERS
+        ):
+            return "NYC"
+        if any(m in region_norm for m in _CASE_NY_STATE_MARKERS):
+            return "NY_STATE"
+        return None
+
+    def _find_regional_analytical_run(
+        self,
+        session: Session,
+        *,
+        region_code: Literal["NYC", "NY_STATE"],
+        syn_ok: bool,
+    ) -> tuple[AnalyticalRun, StatisticalDataset] | None:
+        """Find the highest-priority non-retracted regional `AnalyticalRun` for `region_code`."""
+        target_keys = (
+            _NYC_REGIONAL_ANALYSIS_KEYS
+            if region_code == "NYC"
+            else _NY_STATE_REGIONAL_ANALYSIS_KEYS
+        )
+        candidates = session.scalars(
+            select(AnalyticalRun)
+            .where(AnalyticalRun.freshness_status != FreshnessStatus.INVALIDATED_RETRACTED.value)
+            .order_by(AnalyticalRun.created_at.desc(), AnalyticalRun.ark_id.asc())
+        ).all()
+
+        usable_by_key: dict[str, tuple[AnalyticalRun, StatisticalDataset]] = {}
+        for run in candidates:
+            if (
+                _check_synthetic_guard(
+                    allow_synthetic=syn_ok,
+                    record_label=f"AnalyticalRun {run.ark_id}",
+                    record_id=run.id,
+                )
+                is not None
+            ):
+                continue
+            ds = session.get(StatisticalDataset, run.dataset_id)
+            if ds is None:
+                continue
+            if (
+                _check_synthetic_guard(
+                    allow_synthetic=syn_ok,
+                    record_label=f"StatisticalDataset {ds.ark_id}",
+                    record_id=ds.id,
+                    is_synthetic_flag=ds.is_synthetic,
+                )
+                is not None
+            ):
+                continue
+            spec_ast = run.spec_ast_json if isinstance(run.spec_ast_json, dict) else {}
+            estimates_map = run.estimates_json if isinstance(run.estimates_json, dict) else {}
+            run_key = str(spec_ast.get("analysis_key") or estimates_map.get("analysis_key") or "")
+            if run_key in target_keys and run_key not in usable_by_key:
+                usable_by_key[run_key] = (run, ds)
+
+        for key in target_keys:
+            if key in usable_by_key:
+                return usable_by_key[key]
+        return None
+
+    def _find_regional_abstained_forecast(
+        self,
+        session: Session,
+        *,
+        region_code: Literal["NYC", "NY_STATE"],
+        syn_ok: bool,
+    ) -> tuple[ForecastRegistration, StatisticalDataset] | None:
+        """Find a matching non-retracted abstained regional `ForecastRegistration`."""
+        candidates = session.scalars(
+            select(ForecastRegistration)
+            .where(
+                ForecastRegistration.eligibility_gate_passed.is_(False),
+                ForecastRegistration.freshness_status != FreshnessStatus.INVALIDATED_RETRACTED.value,
+            )
+            .order_by(
+                ForecastRegistration.preregistered_at.desc(),
+                ForecastRegistration.ark_id.asc(),
+            )
+        ).all()
+
+        nyc_match: tuple[ForecastRegistration, StatisticalDataset] | None = None
+        ny_dcjs_match: tuple[ForecastRegistration, StatisticalDataset] | None = None
+        for fc in candidates:
+            if (
+                _check_synthetic_guard(
+                    allow_synthetic=syn_ok,
+                    record_label=f"ForecastRegistration {fc.ark_id}",
+                    record_id=fc.id,
+                )
+                is not None
+            ):
+                continue
+            ds = session.get(StatisticalDataset, fc.dataset_id)
+            if ds is None:
+                continue
+            if (
+                _check_synthetic_guard(
+                    allow_synthetic=syn_ok,
+                    record_label=f"StatisticalDataset {ds.ark_id}",
+                    record_id=ds.id,
+                    is_synthetic_flag=ds.is_synthetic,
+                )
+                is not None
+            ):
+                continue
+            model_spec = fc.model_spec_json if isinstance(fc.model_spec_json, dict) else {}
+            forecast_key = str(model_spec.get("forecast_key") or "")
+            fc_scope_norm = _normalize_analytical_haystack(
+                " ".join(
+                    [
+                        ds.slug or "",
+                        fc.target_quantity or "",
+                        fc.geographic_scope or "",
+                        forecast_key,
+                    ]
+                )
+            )
+            fc_is_nyc = any(m in fc_scope_norm for m in _FORECAST_NYC_RECORD_MARKERS)
+            fc_is_ny_dcjs = (not fc_is_nyc) and any(
+                m in fc_scope_norm for m in _FORECAST_NY_DCJS_RECORD_MARKERS
+            )
+            if fc_is_nyc and nyc_match is None:
+                nyc_match = (fc, ds)
+            elif fc_is_ny_dcjs and ny_dcjs_match is None:
+                ny_dcjs_match = (fc, ds)
+
+        if region_code == "NYC":
+            return nyc_match or ny_dcjs_match
+        return ny_dcjs_match
+
+    def _append_cross_modal_case_context(
+        self,
+        session: Session,
+        *,
+        modality: QueryModality,
+        ent: Entity,
+        pairs: list[tuple[Assertion, AssertionRevision]],
+        lead_asrt: Assertion,
+        span_ids: tuple[UUID, ...],
+        badge: EpistemicBadge,
+        comms: set[str],
+        roles: set[str],
+        syn_ok: bool,
+        bindings: list[DataBindingRef],
+        narrative_runs: list[AnchoredTextRun],
+        view_blocks: list[ViewBlock],
+        upstream_specs: list[tuple[str, UUID, str, str, str]],
+    ) -> None:
+        """Enrich entity case briefings with relational constellation, regional econometrics, and forecast abstention."""
+        entity_pairs = [
+            (a, rev)
+            for a, rev in pairs
+            if a.subject_entity_id == ent.id or a.object_entity_id == ent.id
+        ]
+        if not entity_pairs:
+            return
+
+        supporting_assertion_ids = tuple(a.id for a, _ in entity_pairs)
+        ordered_spans: list[UUID] = list(span_ids)
+        seen_spans: set[UUID] = set(ordered_spans)
+        for _, rev in entity_pairs:
+            for sp_id in self._first_usable_span_ids(
+                session, rev.id, comms=comms, roles=roles, syn_ok=syn_ok
+            ):
+                if sp_id not in seen_spans:
+                    seen_spans.add(sp_id)
+                    ordered_spans.append(sp_id)
+        if not ordered_spans:
+            return
+
+        supporting_span_ids = tuple(ordered_spans)
+        case_lead_asrt = (
+            lead_asrt
+            if (lead_asrt.subject_entity_id == ent.id or lead_asrt.object_entity_id == ent.id)
+            else entity_pairs[0][0]
+        )
+        needs_r3_redaction = ent.risk_tier == RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL.value or any(
+            a.risk_tier == RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL.value for a, _ in entity_pairs
+        )
+        safe_ent_label = _sanitize_template_prose(
+            ent.canonical_label, redact_r3_pii=needs_r3_redaction
+        )
+
+        existing_segment_ids = {run.segment_id for run in narrative_runs}
+        existing_binding_ids = {b.binding_id for b in bindings}
+        existing_block_ids = {blk.block_id for blk in view_blocks}
+
+        # ------------------------------------------------------------------
+        # A. Verified Relational Constellation & Linked Falsifiable Hypotheses
+        # ------------------------------------------------------------------
+        incident_rels = session.scalars(
+            select(HistoricalRelationship)
+            .where(
+                (HistoricalRelationship.from_entity_id == ent.id)
+                | (HistoricalRelationship.to_entity_id == ent.id)
+            )
+            .order_by(HistoricalRelationship.ark_id.asc())
+        ).all()
+
+        usable_rels: list[HistoricalRelationship] = []
+        neighbor_labels: list[str] = []
+        seen_neighbor_ids: set[UUID] = set()
+        for rel in incident_rels:
+            if not syn_ok and is_synthetic_uuid(rel.id):
+                continue
+            if rel.backing_assertion_id is not None:
+                b_asrt = session.get(Assertion, rel.backing_assertion_id)
+                if b_asrt is None:
+                    continue
+                b_ok, _ = _is_assertion_usable(
+                    session,
+                    b_asrt,
+                    caller_communities=comms,
+                    caller_roles=roles,
+                    allow_synthetic=syn_ok,
+                )
+                if not b_ok:
+                    continue
+            from_ent = session.get(Entity, rel.from_entity_id)
+            to_ent = session.get(Entity, rel.to_entity_id)
+            if from_ent is None or to_ent is None:
+                continue
+            f_ok, _ = _is_entity_usable(
+                session, from_ent, caller_communities=comms, caller_roles=roles, allow_synthetic=syn_ok
+            )
+            t_ok, _ = _is_entity_usable(
+                session, to_ent, caller_communities=comms, caller_roles=roles, allow_synthetic=syn_ok
+            )
+            if not (f_ok and t_ok):
+                continue
+            usable_rels.append(rel)
+            neighbor = to_ent if rel.from_entity_id == ent.id else from_ent
+            if neighbor.id != ent.id and neighbor.id not in seen_neighbor_ids:
+                seen_neighbor_ids.add(neighbor.id)
+                n_redact = (
+                    neighbor.risk_tier == RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL.value
+                    or neighbor.is_living_person
+                )
+                neighbor_labels.append(
+                    _sanitize_template_prose(neighbor.canonical_label, redact_r3_pii=n_redact)
+                )
+
+        entity_assertion_id_strs = {str(a.id) for a, _ in entity_pairs}
+        linked_hyps: list[ConnectionHypothesisRecord] = []
+        hyp_titles: list[str] = []
+        seen_hyp_titles: set[str] = set()
+        for hyp in session.scalars(
+            select(ConnectionHypothesisRecord).order_by(ConnectionHypothesisRecord.ark_id.asc())
+        ).all():
+            if not syn_ok and is_synthetic_uuid(hyp.id):
+                continue
+            if (hyp.status or "").upper() in {"RETRACTED", "TOMBSTONED", "INVALIDATED"}:
+                continue
+            supp_strs = {str(x) for x in (hyp.supporting_assertion_ids_json or [])}
+            matches_ent = (
+                hyp.from_entity_id == ent.id
+                or hyp.to_entity_id == ent.id
+                or bool(supp_strs & entity_assertion_id_strs)
+            )
+            if not matches_ent:
+                continue
+            h_from = session.get(Entity, hyp.from_entity_id)
+            h_to = session.get(Entity, hyp.to_entity_id)
+            if h_from is None or h_to is None:
+                continue
+            hf_ok, _ = _is_entity_usable(
+                session, h_from, caller_communities=comms, caller_roles=roles, allow_synthetic=syn_ok
+            )
+            ht_ok, _ = _is_entity_usable(
+                session, h_to, caller_communities=comms, caller_roles=roles, allow_synthetic=syn_ok
+            )
+            if not (hf_ok and ht_ok):
+                continue
+            linked_hyps.append(hyp)
+            safe_title = _sanitize_template_prose(hyp.title, redact_r3_pii=needs_r3_redaction)
+            if safe_title and safe_title not in seen_hyp_titles:
+                seen_hyp_titles.add(safe_title)
+                hyp_titles.append(safe_title)
+            for peer in (h_from, h_to):
+                if peer.id != ent.id and peer.id not in seen_neighbor_ids:
+                    seen_neighbor_ids.add(peer.id)
+                    p_redact = (
+                        peer.risk_tier == RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL.value
+                        or peer.is_living_person
+                    )
+                    neighbor_labels.append(
+                        _sanitize_template_prose(peer.canonical_label, redact_r3_pii=p_redact)
+                    )
+
+        if usable_rels or linked_hyps:
+            if (
+                modality != QueryModality.RELATIONAL
+                and "case_relational_subgraph" not in existing_binding_ids
+                and "blk_case_relational_constellation" not in existing_block_ids
+            ):
+                rel_sha = _compute_binding_target_sha256(
+                    session,
+                    source_kind="entity_lineage_subgraph",
+                    target_artifact_id=ent.id,
+                    caller_communities=comms,
+                    caller_roles=roles,
+                    allow_synthetic=syn_ok,
+                )
+                bindings.append(
+                    DataBindingRef(
+                        binding_id="case_relational_subgraph",
+                        source_kind="entity_lineage_subgraph",
+                        target_artifact_id=ent.id,
+                        expected_content_sha256=rel_sha,
+                        projected_fields=(
+                            "edge_ark",
+                            "from_entity_label",
+                            "to_entity_label",
+                            "relation_type",
+                            "relationship_semantics",
+                            "hop_depth",
+                            "supporting_span_count",
+                            "independent_chain_count",
+                            "valid_edtf",
+                        ),
+                    )
+                )
+                existing_binding_ids.add("case_relational_subgraph")
+                view_blocks.append(
+                    RelationalSubgraphBlock(
+                        block_id="blk_case_relational_constellation",
+                        min_disclosure_depth=DisclosureDepth.CONTEXTUAL,
+                        title_semantic=f"Verified Relational Constellation: {ent.canonical_label}",
+                        data_binding_id="case_relational_subgraph",
+                        max_verified_hops=2,
+                        allowed_connection_classes=(
+                            "INSTITUTIONAL_OR_LEGAL_LINEAGE",
+                            "ACTOR_OR_CAPITAL_CONTINUITY",
+                            "SPATIAL_BOUNDARY_PERSISTENCE",
+                            "SHARED_CAUSAL_MECHANISM_HYPOTHESIS",
+                        ),
+                        require_edge_evidence_counts=True,
+                        require_contrast_and_negative_controls=True,
+                    )
+                )
+                existing_block_ids.add("blk_case_relational_constellation")
+
+            if "seg_case_connections" not in existing_segment_ids:
+                neighbor_clause = (
+                    f" Connected entities: {'; '.join(neighbor_labels[:5])}."
+                    if neighbor_labels
+                    else ""
+                )
+                hyp_clause = (
+                    f" Linked falsifiable connection hypotheses ({len(linked_hyps)}): "
+                    f"{'; '.join(hyp_titles[:3])}."
+                    if hyp_titles
+                    else ""
+                )
+                narrative_runs.append(
+                    AnchoredTextRun(
+                        segment_id="seg_case_connections",
+                        min_disclosure_depth=DisclosureDepth.CONTEXTUAL,
+                        template_text=(
+                            f"Verified Relational Constellation ({safe_ent_label}): "
+                            f"{len(usable_rels)} verified historical relationship edge(s)."
+                            f"{neighbor_clause}{hyp_clause} "
+                            "Corroborated across {{metric:case_conn_independent_chains}} "
+                            "independent provenance chain(s)."
+                        ),
+                        assertion_ids=supporting_assertion_ids,
+                        evidence_span_ids=supporting_span_ids,
+                        metric_tokens=(
+                            MetricTokenPointer(
+                                token_key="case_conn_independent_chains",
+                                assertion_id=case_lead_asrt.id,
+                                metric_name="independent_provenance_chain_count",
+                            ),
+                        ),
+                        epistemic_status=badge,
+                    )
+                )
+                existing_segment_ids.add("seg_case_connections")
+
+        # ------------------------------------------------------------------
+        # B. Regional Econometric Context (CONTEXTUAL)
+        # ------------------------------------------------------------------
+        region_code = self._detect_entity_region(session, ent, entity_pairs)
+        if region_code is None:
+            return
+        region_label = "New York City (5 Boroughs)" if region_code == "NYC" else "New York State (62 Counties)"
+
+        emitted_stat_block = False
+        reg_is_manski = False
+        reg_match = self._find_regional_analytical_run(
+            session, region_code=region_code, syn_ok=syn_ok
+        )
+        if (
+            reg_match is not None
+            and "case_regional_analytical_run" not in existing_binding_ids
+            and "seg_case_statistical_context" not in existing_segment_ids
+            and "blk_case_statistical_context" not in existing_block_ids
+        ):
+            reg_run, reg_ds = reg_match
+            reg_is_manski = (
+                "MANSKI" in reg_run.method_family.upper()
+                or "PARTIAL" in reg_run.method_family.upper()
+                or "manski_bounds" in (reg_run.uncertainty_json or {})
+                or str((reg_run.uncertainty_json or {}).get("uncertainty_semantics", "")).upper()
+                == "PARTIAL_IDENTIFICATION_MANSKI_BOUNDS"
+            )
+            reg_badge = (
+                EpistemicBadge.PARTIALLY_IDENTIFIED_BOUNDS
+                if reg_is_manski
+                else EpistemicBadge.CORROBORATED
+            )
+            reg_rows_preview = _extract_analytical_run_rows(reg_run)
+            reg_cols = (
+                tuple(reg_rows_preview[0].keys())
+                if reg_rows_preview
+                else ("metric", "estimate", "lower_bound", "upper_bound")
+            )
+            reg_first_est_key = next(
+                (
+                    k
+                    for k, v in sorted((reg_run.estimates_json or {}).items())
+                    if isinstance(v, (int, float))
+                    and not isinstance(v, bool)
+                    and (not isinstance(v, float) or math.isfinite(v))
+                ),
+                next(
+                    (
+                        k
+                        for k, v in sorted((reg_run.estimates_json or {}).items())
+                        if isinstance(v, str)
+                    ),
+                    "method_family",
+                ),
+            )
+
+            bindings.append(
+                DataBindingRef(
+                    binding_id="case_regional_analytical_run",
+                    source_kind="analytical_run_table",
+                    target_artifact_id=reg_run.id,
+                    expected_content_sha256=reg_run.canonical_sha256,
+                    projected_fields=reg_cols,
+                )
+            )
+            existing_binding_ids.add("case_regional_analytical_run")
+
+            safe_ds_title = _sanitize_template_prose(reg_ds.title)
+            backdrop_note = (
+                "Partial-identification Manski bounds enforce forbid_central_point_line=True "
+                "under MNAR police non-reporting regimes and provide ecological context only "
+                "(never inferring individual motive from aggregate rates)."
+                if reg_is_manski
+                else "Aggregate county/borough econometric context provides ecological background "
+                "only and never infers individual motive from regional rates."
+            )
+            narrative_runs.append(
+                AnchoredTextRun(
+                    segment_id="seg_case_statistical_context",
+                    min_disclosure_depth=DisclosureDepth.CONTEXTUAL,
+                    template_text=(
+                        f"Regional Econometric Context ({region_label}) for {safe_ent_label}: "
+                        f"Verified run ({reg_run.method_family}) on {safe_ds_title} reports "
+                        f"{reg_first_est_key} = {{{{metric:case_stat_est}}}} across "
+                        "{{metric:case_stat_rows}} observation row(s). "
+                        f"{backdrop_note}"
+                    ),
+                    assertion_ids=supporting_assertion_ids,
+                    evidence_span_ids=supporting_span_ids,
+                    metric_tokens=(
+                        MetricTokenPointer(
+                            token_key="case_stat_est",
+                            analytical_run_id=reg_run.id,
+                            metric_name=reg_first_est_key,
+                        ),
+                        MetricTokenPointer(
+                            token_key="case_stat_rows",
+                            dataset_id=reg_ds.id,
+                            metric_name="row_count",
+                        ),
+                    ),
+                    epistemic_status=reg_badge,
+                )
+            )
+            existing_segment_ids.add("seg_case_statistical_context")
+
+            reg_x_field = "year" if "year" in reg_cols else reg_cols[0]
+            reg_x_sem: ChannelSemanticType = (
+                "temporal_instant" if reg_x_field == "year" else "nominal_category"
+            )
+            if reg_is_manski:
+                reg_lo = (
+                    "lower_bound"
+                    if "lower_bound" in reg_cols
+                    else reg_cols[min(1, len(reg_cols) - 1)]
+                )
+                reg_hi = (
+                    "upper_bound" if "upper_bound" in reg_cols else reg_cols[-1]
+                )
+                view_blocks.append(
+                    GrammarVisualBlock(
+                        block_id="blk_case_statistical_context",
+                        min_disclosure_depth=DisclosureDepth.CONTEXTUAL,
+                        modality=QueryModality.STATISTICAL_CAUSAL,
+                        title_semantic=(
+                            f"Regional Partial-Identification Bounds ({region_label}): "
+                            f"{reg_run.research_question}"
+                        ),
+                        data_binding_id="case_regional_analytical_run",
+                        mark_intent="manski_bounds_bracket",
+                        encodings={
+                            "x": ChannelEncoding(
+                                field=reg_x_field,
+                                semantic_type=reg_x_sem,
+                            ),
+                            "y_lower": ChannelEncoding(
+                                field=reg_lo,
+                                semantic_type="quantitative_measure",
+                                denominator_note=reg_ds.denominator_methodology,
+                            ),
+                            "y_upper": ChannelEncoding(
+                                field=reg_hi,
+                                semantic_type="quantitative_measure",
+                                denominator_note=reg_ds.denominator_methodology,
+                            ),
+                        },
+                        uncertainty_semantics=UncertaintySemantics.PARTIAL_IDENTIFICATION_MANSKI_BOUNDS,
+                        forbid_central_point_line=True,
+                    )
+                )
+            else:
+                reg_y_field = (
+                    "estimate"
+                    if "estimate" in reg_cols
+                    else reg_cols[min(1, len(reg_cols) - 1)]
+                )
+                view_blocks.append(
+                    GrammarVisualBlock(
+                        block_id="blk_case_statistical_context",
+                        min_disclosure_depth=DisclosureDepth.CONTEXTUAL,
+                        modality=QueryModality.STATISTICAL_CAUSAL,
+                        title_semantic=(
+                            f"Regional Econometric Backdrop ({region_label}): "
+                            f"{reg_run.research_question}"
+                        ),
+                        data_binding_id="case_regional_analytical_run",
+                        mark_intent="distribution_interval_strip",
+                        encodings={
+                            "x": ChannelEncoding(
+                                field=reg_x_field,
+                                semantic_type=reg_x_sem,
+                            ),
+                            "y": ChannelEncoding(
+                                field=reg_y_field,
+                                semantic_type="quantitative_measure",
+                                denominator_note=reg_ds.denominator_methodology,
+                            ),
+                        },
+                        uncertainty_semantics=UncertaintySemantics.SAMPLING_CONFIDENCE_INTERVAL,
+                    )
+                )
+            existing_block_ids.add("blk_case_statistical_context")
+            emitted_stat_block = True
+
+            upstream_specs.append(
+                (
+                    "DATASET",
+                    reg_ds.id,
+                    reg_ds.ark_id,
+                    reg_ds.parquet_sha256,
+                    "REGIONAL_CONTEXT_DATASET",
+                )
+            )
+            upstream_specs.append(
+                (
+                    "ANALYTICAL_RUN",
+                    reg_run.id,
+                    reg_run.ark_id,
+                    reg_run.canonical_sha256,
+                    "REGIONAL_CONTEXT_RUN",
+                )
+            )
+
+        # ------------------------------------------------------------------
+        # C. Regional Forecast Abstention Companion (SCHOLARLY)
+        # ------------------------------------------------------------------
+        fc_match = self._find_regional_abstained_forecast(
+            session, region_code=region_code, syn_ok=syn_ok
+        )
+        if (
+            fc_match is not None
+            and "blk_case_forecast_abstention" not in existing_block_ids
+            and "seg_case_forecast_abstention" not in existing_segment_ids
+        ):
+            reg_fc, reg_fc_ds = fc_match
+            gate_code = _normalize_failed_gate(reg_fc.failed_gate_code)
+            raw_rationale = (reg_fc.abstention_rationale or "").strip()
+            if raw_rationale:
+                safe_rationale = _sanitize_template_prose(raw_rationale)
+                obs_template = (
+                    f"{safe_rationale} "
+                    "(Evaluated across {{metric:case_fc_obs_horizon}} horizon period(s); "
+                    "gate: {{metric:case_fc_obs_gate}}.)"
+                )
+            else:
+                obs_template = (
+                    "Observed regional administrative counts confound latent incidence with "
+                    "unidentified institutional reporting probability across "
+                    "{{metric:case_fc_obs_horizon}} horizon period(s) "
+                    "({{metric:case_fc_obs_gate}})."
+                )
+            obs_run = AnchoredTextRun(
+                segment_id="seg_case_forecast_obstruction",
+                min_disclosure_depth=DisclosureDepth.SCHOLARLY,
+                template_text=obs_template,
+                metric_tokens=(
+                    MetricTokenPointer(
+                        token_key="case_fc_obs_horizon",
+                        forecast_registration_id=reg_fc.id,
+                        metric_name="horizon_periods",
+                    ),
+                    MetricTokenPointer(
+                        token_key="case_fc_obs_gate",
+                        forecast_registration_id=reg_fc.id,
+                        metric_name="failed_gate_code",
+                    ),
+                ),
+                epistemic_status=EpistemicBadge.METHODOLOGICAL_ABSTENTION,
+            )
+            unlock_reqs = tuple(
+                str(item)
+                for item in (reg_fc.invalidation_conditions_json or [])
+                if str(item).strip()
+            ) or (
+                "Independent capture-recapture (MSE) or representative victimization survey audit",
+                "Consistent reporting regime without unmodeled statutory reclassification",
+            )
+            view_blocks.append(
+                AbstentionDiagnosticBlock(
+                    block_id="blk_case_forecast_abstention",
+                    min_disclosure_depth=DisclosureDepth.SCHOLARLY,
+                    failed_gate=gate_code,
+                    requested_target_description=(
+                        f"{reg_fc.target_quantity} ({reg_fc.geographic_scope})"
+                    ),
+                    formal_obstruction_summary=obs_run,
+                    fallback_bounds_block_id=(
+                        "blk_case_statistical_context"
+                        if (emitted_stat_block and reg_is_manski)
+                        else None
+                    ),
+                    unlock_requirements=unlock_reqs,
+                )
+            )
+            existing_block_ids.add("blk_case_forecast_abstention")
+
+            safe_fc_target = _sanitize_template_prose(reg_fc.target_quantity)
+            safe_fc_scope = _sanitize_template_prose(reg_fc.geographic_scope)
+            narrative_runs.append(
+                AnchoredTextRun(
+                    segment_id="seg_case_forecast_abstention",
+                    min_disclosure_depth=DisclosureDepth.SCHOLARLY,
+                    template_text=(
+                        f"Regional Forecast Abstention Companion ({region_label}): "
+                        f"Sonderance abstains from point/fan forecasting of {safe_fc_target} "
+                        f"({safe_fc_scope}) over {{{{metric:case_fc_horizon}}}} horizon period(s) "
+                        "due to {{metric:case_fc_gate}}, directing readers to partial-identification "
+                        "bounds rather than unidentifiable police-count extrapolations."
+                    ),
+                    assertion_ids=supporting_assertion_ids,
+                    evidence_span_ids=supporting_span_ids,
+                    metric_tokens=(
+                        MetricTokenPointer(
+                            token_key="case_fc_gate",
+                            forecast_registration_id=reg_fc.id,
+                            metric_name="failed_gate_code",
+                        ),
+                        MetricTokenPointer(
+                            token_key="case_fc_horizon",
+                            forecast_registration_id=reg_fc.id,
+                            metric_name="horizon_periods",
+                        ),
+                    ),
+                    epistemic_status=EpistemicBadge.METHODOLOGICAL_ABSTENTION,
+                )
+            )
+            existing_segment_ids.add("seg_case_forecast_abstention")
+
+            upstream_specs.append(
+                (
+                    "DATASET",
+                    reg_fc_ds.id,
+                    reg_fc_ds.ark_id,
+                    reg_fc_ds.parquet_sha256,
+                    "REGIONAL_FORECAST_DATASET",
+                )
+            )
+            upstream_specs.append(
+                (
+                    "FORECAST",
+                    reg_fc.id,
+                    reg_fc.ark_id,
+                    reg_fc.preregistration_sha256,
+                    "REGIONAL_FORECAST_ABSTENTION",
                 )
             )
 
@@ -3149,6 +4737,22 @@ class DeterministicUnderstandingCompiler:
                 upstream_specs.append(
                     ("ASSERTION", asrt.id, asrt.ark_id, rev.canonical_sha256, "CITED_ASSERTION")
                 )
+            self._append_cross_modal_case_context(
+                session,
+                modality=QueryModality.CHRONOLOGICAL,
+                ent=ent,
+                pairs=pairs,
+                lead_asrt=lead_asrt,
+                span_ids=span_ids,
+                badge=badge,
+                comms=comms,
+                roles=roles,
+                syn_ok=syn_ok,
+                bindings=bindings,
+                narrative_runs=narrative_runs,
+                view_blocks=view_blocks,
+                upstream_specs=upstream_specs,
+            )
 
         elif modality == QueryModality.SPATIAL:
             ent = self._select_anchor_entity(
@@ -3636,6 +5240,22 @@ class DeterministicUnderstandingCompiler:
                 upstream_specs.append(
                     ("ASSERTION", asrt.id, asrt.ark_id, rev.canonical_sha256, "CITED_ASSERTION")
                 )
+            self._append_cross_modal_case_context(
+                session,
+                modality=QueryModality.RELATIONAL,
+                ent=ent,
+                pairs=pairs,
+                lead_asrt=lead_asrt,
+                span_ids=span_ids,
+                badge=badge,
+                comms=comms,
+                roles=roles,
+                syn_ok=syn_ok,
+                bindings=bindings,
+                narrative_runs=narrative_runs,
+                view_blocks=view_blocks,
+                upstream_specs=upstream_specs,
+            )
 
         elif modality == QueryModality.EVIDENTIARY_DISPUTE:
             competing_pairs: list[tuple[Assertion, AssertionRevision]] = []
@@ -3796,6 +5416,8 @@ class DeterministicUnderstandingCompiler:
                 "MANSKI" in run.method_family.upper()
                 or "PARTIAL" in run.method_family.upper()
                 or "manski_bounds" in (run.uncertainty_json or {})
+                or str((run.uncertainty_json or {}).get("uncertainty_semantics", "")).upper()
+                == "PARTIAL_IDENTIFICATION_MANSKI_BOUNDS"
             )
             badge = (
                 EpistemicBadge.PARTIALLY_IDENTIFIED_BOUNDS
@@ -3814,7 +5436,9 @@ class DeterministicUnderstandingCompiler:
                 (
                     k
                     for k, v in sorted((run.estimates_json or {}).items())
-                    if isinstance(v, (int, float, str)) and not isinstance(v, bool)
+                    if isinstance(v, (int, float, str))
+                    and not isinstance(v, bool)
+                    and (not isinstance(v, float) or math.isfinite(v))
                 ),
                 "method_family",
             )
@@ -3977,29 +5601,18 @@ class DeterministicUnderstandingCompiler:
             upstream_specs.append(
                 ("ANALYTICAL_RUN", run.id, run.ark_id, run.canonical_sha256, "ESTIMATION_RUN")
             )
+            self._append_named_entity_r3_context_if_matched(
+                session,
+                q,
+                comms=comms,
+                roles=roles,
+                syn_ok=syn_ok,
+                narrative_runs=narrative_runs,
+                upstream_specs=upstream_specs,
+            )
 
         elif modality == QueryModality.FORECAST_OR_ABSTENTION:
-            if q.focal_forecast_id is not None:
-                fc = session.get(ForecastRegistration, q.focal_forecast_id)
-            elif q.focal_dataset_id is not None:
-                fc = session.scalars(
-                    select(ForecastRegistration)
-                    .where(
-                        ForecastRegistration.dataset_id == q.focal_dataset_id,
-                        ForecastRegistration.freshness_status
-                        != FreshnessStatus.INVALIDATED_RETRACTED.value,
-                    )
-                    .order_by(ForecastRegistration.preregistered_at.desc())
-                ).first()
-            else:
-                fc = session.scalars(
-                    select(ForecastRegistration)
-                    .where(
-                        ForecastRegistration.freshness_status
-                        != FreshnessStatus.INVALIDATED_RETRACTED.value
-                    )
-                    .order_by(ForecastRegistration.preregistered_at.desc())
-                ).first()
+            fc = self._select_forecast_registration(session, q, syn_ok=syn_ok)
 
             if fc is None:
                 raise PlanVerificationError(
@@ -4270,6 +5883,15 @@ class DeterministicUnderstandingCompiler:
             )
             upstream_specs.append(
                 ("FORECAST", fc.id, fc.ark_id, fc.preregistration_sha256, "FORECAST_LEDGER")
+            )
+            self._append_named_entity_r3_context_if_matched(
+                session,
+                q,
+                comms=comms,
+                roles=roles,
+                syn_ok=syn_ok,
+                narrative_runs=narrative_runs,
+                upstream_specs=upstream_specs,
             )
 
         # Ensure upstream lineage nodes exist without clobbering STALE_DEPENDENCY

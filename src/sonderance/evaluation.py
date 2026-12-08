@@ -853,15 +853,18 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 len(catalog_runs_first.created_keys) == 5
                 and len(catalog_runs_second.created_keys) == 0
                 and len(catalog_runs_second.reused_keys) == 5
+                and len(catalog_runs_first.created_forecast_keys) == 2
+                and len(catalog_runs_second.created_forecast_keys) == 0
+                and len(catalog_runs_second.reused_forecast_keys) == 2
             )
 
             catalog_hyps_first = materialize_cross_community_hypotheses(session)
             catalog_hyps_second = materialize_cross_community_hypotheses(session)
             catalog_hyps_verified = (
-                catalog_hyps_first.created_count == 6
+                catalog_hyps_first.created_count == 7
                 and catalog_hyps_first.skipped_missing_grounding_count == 0
                 and catalog_hyps_second.created_count == 0
-                and catalog_hyps_second.reused_count == 6
+                and catalog_hyps_second.reused_count == 7
             )
 
             case_stratification_and_catalog_verified = (

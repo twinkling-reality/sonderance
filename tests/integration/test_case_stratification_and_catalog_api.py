@@ -76,40 +76,84 @@ def test_full_catalog_seed_stratification_mse_r3_firewall_and_ark_signposting(
     assert exec_idem_body["skipped_idempotent_count"] == exec_idem_body["total_items"]
     assert exec_idem_body["quarantined_count"] == 0
 
-    # 2b. Materialize real-world catalog econometric/spatial runs & cross-community hypotheses via API
+    # 2b. Materialize real-world catalog econometric/spatial runs, Gate 1 forecasts & cross-community hypotheses via API
     mat_runs_res = client.post("/api/v1/dynamics/materialize-catalog-analyses")
     assert mat_runs_res.status_code == 200
     mat_runs = mat_runs_res.json()
     assert len(mat_runs["created_keys"]) == 5
     assert mat_runs["count"] == 5
+    assert len(mat_runs["created_forecast_keys"]) == 2
+    assert mat_runs["forecast_count"] == 2
 
     mat_runs_idem = client.post("/api/v1/dynamics/materialize-catalog-analyses")
     assert mat_runs_idem.status_code == 200
     assert len(mat_runs_idem.json()["created_keys"]) == 0
     assert len(mat_runs_idem.json()["reused_keys"]) == 5
+    assert len(mat_runs_idem.json()["created_forecast_keys"]) == 0
+    assert len(mat_runs_idem.json()["reused_forecast_keys"]) == 2
 
     mat_hyp_res = client.post("/api/v1/connections/materialize-catalog-hypotheses")
     assert mat_hyp_res.status_code == 200
     mat_hyp = mat_hyp_res.json()
-    assert mat_hyp["created_count"] == 6
+    assert mat_hyp["created_count"] == 7
     assert mat_hyp["skipped_missing_grounding_count"] == 0
 
     mat_hyp_idem = client.post("/api/v1/connections/materialize-catalog-hypotheses")
     assert mat_hyp_idem.status_code == 200
     assert mat_hyp_idem.json()["created_count"] == 0
-    assert mat_hyp_idem.json()["reused_count"] == 6
+    assert mat_hyp_idem.json()["reused_count"] == 7
+
+    # 2c. Verify cross-modal Jacky Liang briefing & NYC Gate 1 forecast abstention via POST /api/v1/understand
+    liang_brief_res = client.post(
+        "/api/v1/understand",
+        json={
+            "query_text": "Jacky Liang Brooklyn D-train homicide",
+            "disclosure_depth": "scholarly",
+        },
+    )
+    assert liang_brief_res.status_code == 200
+    liang_brief = liang_brief_res.json()
+    assert liang_brief["plan"]["epistemic_headline_badge"] == "corroborated"
+    liang_seg_ids = {s["segment_id"] for s in liang_brief["visible_narrative_segments"]}
+    assert {
+        "seg_r3_legal_scope",
+        "seg_case_classification_profile",
+        "seg_case_connections",
+        "seg_case_statistical_context",
+        "seg_case_forecast_abstention",
+    }.issubset(liang_seg_ids)
+
+    liang_fc_res = client.post(
+        "/api/v1/understand",
+        json={
+            "query_text": "Forecast NYC hate crimes after Jacky Liang",
+            "disclosure_depth": "scholarly",
+        },
+    )
+    assert liang_fc_res.status_code == 200
+    liang_fc = liang_fc_res.json()
+    assert liang_fc["plan"]["epistemic_headline_badge"] == "methodological_abstention"
+    assert any(
+        b.get("block_type") == "abstention_diagnostic"
+        and b.get("failed_gate") == "GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS"
+        for b in liang_fc["visible_view_blocks"]
+    )
+    assert any(
+        s["segment_id"] == "seg_r3_legal_scope"
+        for s in liang_fc["visible_narrative_segments"]
+    )
 
     # 3. Verify GET /api/v1/edition/summary full-catalog counts
     summary_res = client.get("/api/v1/edition/summary")
     assert summary_res.status_code == 200
     counts = summary_res.json()["counts"]
-    assert counts["sources"] >= 130
-    assert counts["entities"] >= 120
+    assert counts["sources"] >= 134
+    assert counts["entities"] >= 121
     assert counts["case_profiles"] >= 85
     assert counts["r3_case_envelopes"] >= 17
     assert counts["statistical_datasets"] >= 9
     assert counts["analytical_runs"] >= 9
-    assert counts["connection_hypotheses"] >= 9
+    assert counts["connection_hypotheses"] >= 10
 
     # Verify newly bundled nationwide county Census + NY/NYC + multi-region Parquet sidecars via API
     datasets_res = client.get("/api/v1/dynamics/datasets")
