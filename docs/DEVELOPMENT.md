@@ -1,6 +1,6 @@
 # Sonderance Developer & Operations Guide
 
-This guide covers full-stack local environment setup (`make dev`), database migrations, `sonderance-contracts` schema synchronization, `sonderance-worker` durable job processing, PostgreSQL 16/17 parity testing, multi-container Docker Compose deployment, Vitest and Playwright E2E verification, `Sonderance-Eval` benchmarking, and exporting 30-year self-contained Archival Editions with a bundled zero-server offline HTML5 reader.
+This guide covers full-stack local environment setup (`make dev`), database migrations (`34` relational tables across `0001`..`0004`), `sonderance-harvest` live open-data harvesting, `sonderance-ingest` 7-manifest batch corpus ingestion, `sonderance-contracts` schema synchronization, `sonderance-worker` durable job processing, PostgreSQL 16/17 parity testing, multi-container Docker Compose deployment, Vitest and Playwright E2E verification, `Sonderance-Eval` benchmarking, and exporting 30-year self-contained Archival Editions with a bundled zero-server offline HTML5 reader.
 
 ---
 
@@ -34,11 +34,11 @@ make dev
 You can also run the backend and frontend processes separately:
 
 ```bash
-# Run Alembic database schema migrations (0001_initial_kernel -> 0003_steward_attestations_and_crosswalks)
+# Run Alembic database schema migrations (0001_initial_kernel -> 0004_case_taxonomy_and_completeness, 34 tables)
 uv run alembic upgrade head
 
-# Start the FastAPI v1 server seeded with the verified multi-community Public Domain corpus
-uv run sonderance-api --seed-curated --host 127.0.0.1 --port 8000
+# Start the FastAPI v1 server seeded with the foundational Public Domain corpus and all 7 bundled YAML manifests
+uv run sonderance-api --seed-curated --seed-bundled-manifests --host 127.0.0.1 --port 8000
 
 # In a second terminal, start the Vite archival monograph reader
 cd web && npm run dev -- --host 127.0.0.1 --port 5173
@@ -48,7 +48,8 @@ Once running, inspect:
 - Interactive Archival Monograph Reader & Workbench: `http://127.0.0.1:5173`
 - Readiness & epistemic configuration: `http://127.0.0.1:8000/api/v1/health`
 - Edition inventory summary: `http://127.0.0.1:8000/api/v1/edition/summary`
-- Content-negotiated persistent ARK folio & FAIR Signposting: `http://127.0.0.1:8000/ark:/99999/sond/...`
+- Multi-factor case profiles & corpus stratification (+ MSE projection): `http://127.0.0.1:8000/api/v1/cases/stratification` & `http://127.0.0.1:8000/api/v1/cases/profiles`
+- Content-negotiated persistent ARK folio & FAIR Signposting (18 tables incl. `cp`): `http://127.0.0.1:8000/ark:/99999/sond/...`
 - Interactive OpenAPI 3.1 specification: `http://127.0.0.1:8000/docs`
 
 ---
@@ -81,23 +82,41 @@ Endpoints serving historical sources, witness spans, entities, assertions, subgr
 - `X-Steward-Roles`: Comma-separated institutional roles (e.g., `STEWARD_ADMIN`, `ETHICS_REVIEWER`, `SCHOLAR_REVIEWER`).
 - `X-Acknowledge-Trauma-Gate`: `true` or `false` indicating whether the reader has opted in to viewing distressing/graphic `R2`/`R3` primary testimony or archival imagery (unacknowledged requests to gated witnesses return structured `403 TRAUMA_CONTENT_GATE_REQUIRED`).
 
-### 3.3 Declarative Batch Corpus & Spatial Crosswalk Ingestion (`sonderance-ingest`)
+### 3.3 Declarative 7-Manifest Batch Corpus & Spatial Crosswalk Ingestion (`sonderance-ingest`)
 
-Implemented in [`src/sonderance/ingestion/batch_manifests.py`](../src/sonderance/ingestion/batch_manifests.py) and [`src/sonderance/ingestion/spatial_crosswalks.py`](../src/sonderance/ingestion/spatial_crosswalks.py), `sonderance-ingest` validates and executes declarative YAML collection manifests (`yaml.safe_load` only) with per-item `BatchIngestionCheckpoint` idempotency, crash-resume recovery, Tier-3 & appellate-only CourtListener guards, and CaMeL prompt-injection quarantine:
+Implemented in [`src/sonderance/ingestion/batch_manifests.py`](../src/sonderance/ingestion/batch_manifests.py) and [`src/sonderance/ingestion/spatial_crosswalks.py`](../src/sonderance/ingestion/spatial_crosswalks.py), `sonderance-ingest` validates and executes declarative YAML collection manifests (`yaml.safe_load` only) across SKOS-XL concepts, places, sources, IIIF spans, entities, 5D assertions, relationships, `SpatialCrosswalk`s, `CaseClassificationProfile`s (`case_profiles`), `R3ContemporaryCaseEnvelope`s (`r3_case_envelopes`), and Zstd Parquet `StatisticalDataset`s (`statistical_datasets`) with per-item `BatchIngestionCheckpoint` idempotency, Tier-3 & appellate-only CourtListener guards, juvenile `R3` anti-doxxing checks, and CaMeL prompt-injection quarantine.
+
+Sonderance ships **7 bundled Public Domain YAML manifests** in [`src/sonderance/ingestion/manifests/`](../src/sonderance/ingestion/manifests/):
+1. `exclusion-and-red-summer-press-1871-1921` (`1871`–`1923` Exclusion expulsions, Ida B. Wells & Red Summer/Tulsa press)
+2. `civil-rights-appellate-and-treaty-landmarks` (`1867`–`1978` Supreme Court/appellate opinions & Indigenous treaty landmarks)
+3. `historical-county-and-treaty-crosswalks-1870-2024` (2022 CT 8-county $\to$ 9-planning-region, Wyoming Territory & Fort Bridger treaty crosswalks)
+4. `local-labor-municipal-and-archival-trace-cases-1870-1999` (`15` multi-scale `S0`–`S3` local, municipal, labor, school & safe-rediscovered archival trace cases)
+5. `loc-nara-harvested-archival-traces-1870-1965` (Live-harvested LoC IIIF, NARA RG `210`/`75`/`85`/`60` & 11-language Wikidata traces)
+6. `us-state-census-and-dual-modality-panels-2010-2024` (52-jurisdiction Decennial Census PL 94-171 denominators + 2018–2023 regional NIBRS vs. NCVS panel)
+7. `contemporary-multi-track-and-r3-cases-2001-2026` (`16` contemporary multi-track, diversion, split-jurisdiction & juvenile-redacted `R3` case envelopes)
 
 ```bash
-# 1. List bundled verifiable Public Domain manifests (Exclusion/Red Summer press, appellate/treaty landmarks, historical crosswalks)
+# 1. List all 7 bundled verifiable Public Domain YAML manifests and item counts
 uv run sonderance-ingest --list-bundled
 
-# 2. Dry-run pre-flight schema, offset, GeoJSON ring, partition-of-unity & security validation without mutating the database
+# 2. Dry-run pre-flight schema, offset, GeoJSON ring, partition-of-unity, R3 minor-privacy & CaMeL validation
 uv run sonderance-ingest --bundled all --dry-run
 
-# 3. Execute all bundled manifests (or a custom YAML manifest file) idempotently with checkpoint resume
+# 3. Execute all 7 bundled manifests (or a specific slug / custom YAML manifest file) idempotently with checkpoint resume
 uv run sonderance-ingest --bundled all
 uv run sonderance-ingest --manifest-file ./path/to/collection_manifest.yaml
 ```
 
-### 3.4 Background `DurableJob` Worker (`sonderance-worker`)
+### 3.4 Live Tier-1 / Tier-2 Open-Data Harvester (`sonderance-harvest`)
+
+Implemented in [`src/sonderance/ingestion/harvester.py`](../src/sonderance/ingestion/harvester.py), `sonderance-harvest` executes governed HTTP harvests against U.S. Census Decennial APIs (`2010` & `2020`, with keyless CEDSci fallback across 52 jurisdictions), Library of Congress (`www.loc.gov`), National Archives Catalog / AWS Open Data Registry (`RG 210/75/85/174/60`), Wikidata (`wbgetentities` across `en|zh|es|ja|ko|tl|vi|hi|pa|yi|he`), and CourtListener published appellate opinions—enforcing Tier-3 domain blocks, RECAP trial-docket blocks, CaMeL prompt-injection quarantine, and cryptographic `# HarvestReceipt[...]` SHA-256 provenance headers over emitted YAML manifests:
+
+```bash
+# Inspect sonderance-harvest CLI options or harvest live open-data records with SHA-256 HarvestReceipt attestation
+uv run sonderance-harvest --help
+```
+
+### 3.5 Background `DurableJob` Worker (`sonderance-worker`)
 
 Implemented in [`src/sonderance/worker.py`](../src/sonderance/worker.py) and [`src/sonderance/kernel/jobs.py`](../src/sonderance/kernel/jobs.py), `sonderance-worker` executes asynchronous jobs (`seed_curated_corpus`, `analytical_run`, `extract_source_candidates`, `prioritize_research_tasks`, `export_archival_edition`, `ingest_batch_manifest`, `harmonize_spatial_crosswalk`) with atomic worker leases (`locked_by`, `lease_expires_at`, `max_attempts`), automatic stale-lease crash recovery, and cooperative cancellation:
 
@@ -114,7 +133,7 @@ uv run sonderance-worker --poll-interval 1.0 --lease-seconds 300 \
   --job-types analytical_run,extract_source_candidates,ingest_batch_manifest,harmonize_spatial_crosswalk,export_archival_edition
 ```
 
-### 3.5 Schema & TypeScript Contract Synchronization (`sonderance-contracts`)
+### 3.6 Schema & TypeScript Contract Synchronization (`sonderance-contracts`)
 
 Implemented in [`src/sonderance/api/contract_export.py`](../src/sonderance/api/contract_export.py), `sonderance-contracts` compiles FastAPI OpenAPI 3.1 and Pydantic v2 models into deterministic contract artifacts so Python schemas and [`web/src/generated/contracts.ts`](../web/src/generated/contracts.ts) never drift:
 
@@ -151,7 +170,7 @@ uv run sonderance-eval
 ### 4.2 PostgreSQL 16/17 Behavioral Parity Testing (`SONDERANCE_TEST_POSTGRES_URL`)
 
 [`tests/integration/test_postgres_sqlite_parity.py`](../tests/integration/test_postgres_sqlite_parity.py) provisions isolated ephemeral schemas (`test_sond_<hex>`) against a live PostgreSQL 16/17 instance to verify 100% behavioral parity with SQLite 3.45+ across:
-1. Alembic `0001_initial_kernel` $\leftrightarrow$ `0003_steward_attestations_and_crosswalks` upgrade/downgrade round-trips and the 8 `pg_trgm` + `to_tsvector('english', ...)` GIN indexes (`POSTGRES_SEARCH_INDEX_SPECS`),
+1. Alembic `0001_initial_kernel` $\leftrightarrow$ `0004_case_taxonomy_and_completeness` (`34` relational tables) upgrade/downgrade round-trips and the 8 `pg_trgm` + `to_tsvector('english', ...)` GIN indexes (`POSTGRES_SEARCH_INDEX_SPECS`),
 2. Concurrent multi-worker `FOR UPDATE SKIP LOCKED` `DurableJob` claiming, lease renewal, `max_attempts` enforcement, and expired-lease crash recovery,
 3. Cycle-safe SQL `WITH RECURSIVE` 1–4 hop subgraph traversal (`_query_reachable_subgraph_cte`) and Two-Lattice stewardship parity, and
 4. Hybrid lexical + trigram + vector search (`hybrid_search`) with Quad-Temporal EDTF Allen filtering and tombstone exclusion.
@@ -185,8 +204,8 @@ make verify
 
 [`Dockerfile`](../Dockerfile) defines three hardened targets (`backend` on `python:3.12-slim-bookworm` with `tests/` excluded via `.dockerignore` and `SONDERANCE_ENV=production` / `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false` / `SONDERANCE_LLM_PROVIDER=none`, `web-build` on `node:22-alpine`, and `web` on `nginx:1.27-alpine`). [`docker-compose.yml`](../docker-compose.yml) orchestrates four services with healthchecks and named persistent volumes (`sonderance_pgdata`, `sonderance_cas`):
 
-- **`postgres` (`postgres:16-alpine`):** Relational ledger on `127.0.0.1:5432`.
-- **`api`:** Runs `alembic upgrade head` and `sonderance-api --seed-curated` on `127.0.0.1:8000`.
+- **`postgres` (`postgres:16-alpine`):** Relational ledger (`34` tables) on `127.0.0.1:5432`.
+- **`api`:** Runs `alembic upgrade head` and `sonderance-api --seed-curated` (pass `--seed-bundled-manifests` to also seed all 7 bundled YAML manifests at boot) on `127.0.0.1:8000`.
 - **`worker`:** Runs stateless `sonderance-worker --poll-interval 1.0` sharing `sonderance_cas` and PostgreSQL `SKIP LOCKED` job leases.
 - **`web`:** Serves the compiled React archival reader and proxies `/api/v1/*` on `127.0.0.1:8080`.
 
@@ -226,5 +245,6 @@ uv run sonderance-export --output-dir ./artifacts_out/edition-2026-12 --edition-
    - **`403 TRAUMA_CONTENT_GATE_REQUIRED`:** Caller requested an `R2`/`R3` distressing witness dossier or span with `X-Acknowledge-Trauma-Gate: false`. Present an explicit opt-in content gate before re-requesting with `X-Acknowledge-Trauma-Gate: true`.
    - **`403 SYNTHETIC_ISOLATION_VIOLATION`:** Attempted to ingest or serialize a `SYNTHETIC://` URI or synthetic UUIDv8 (`00000000-5359-8...`) while `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=false`.
    - **`403 RESTRICTED_TIER3_SOURCE_DENIED`:** Attempted automated ingestion from a privacy- or copyright-restricted Tier-3 community domain (`stopaapihate.org`, `eji.org`, `ddr.densho.org`, `mappingviolence.com`, `monroeworktoday.org`, `crrjarchive.org`) or a non-precedential CourtListener RECAP trial-docket filing containing unredacted living-witness PII.
+   - **`422 R3_CONTEMPORARY_CASE_FIREWALL_VIOLATION`:** Rejected an `R3` contemporary case envelope with `private_living_persons_redacted=false`, a charging entry asserting `adjudicated_guilt` / `bias_motive_established_in_law`, or a minor-respondent (`is_minor_respondent` / `juvenile_proceeding`) track containing `full_legal_name` or `suspect_name`.
    - **`422 DENOMINATOR_MISMATCH_VIOLATION`:** `audit_denominator_consistency` rejected a longitudinal/spatial panel mixing unbridged Connecticut 2022 county vs. planning-region FIPS (`09001`–`09015` vs. `09110`–`09190`), mutually exclusive county renames, or unharmonized Census racial-taxonomy denominators under `strict_denominator_guard=True`.
    - **`422 PROHIBITED_ESTIMAND` / `ECOLOGICAL_FALLACY_VIOLATION`:** The static AST analyzer rejected an analytical specification targeting individual dangerousness, predictive policing, sub-municipal LISA neighborhood targeting, or individual motive attribution from aggregate spatial rates.
