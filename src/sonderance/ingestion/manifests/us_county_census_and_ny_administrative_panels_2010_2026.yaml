@@ -1,0 +1,230 @@
+# Verified Public-Domain Declarative Batch Manifest (Live Federal, State, and Municipal Open-Data Harvest)
+# HarvestReceipt[1]: source_system=us_census_cedsci_api fetched_at_iso=2026-12-08T19:02:11Z http_status=200 record_count=3221 response_sha256=e1828d5d0f4ab1a83cfd8ed198e15b507a1e62efcbfd6fb30bb17247d8b21fb3 request_uri=https://data.census.gov/api/access/data/table?id=DECENNIALSF12010.P3&g=010XX00US%240500000
+# HarvestReceipt[2]: source_system=us_census_cedsci_api fetched_at_iso=2026-12-08T19:02:11Z http_status=200 record_count=3221 response_sha256=9fe0baa3ad5abf007ebe56ed467cbb514e732019f591a99ba09136f14ac448e6 request_uri=https://data.census.gov/api/access/data/table?id=DECENNIALSF12010.P4&g=010XX00US%240500000
+# HarvestReceipt[3]: source_system=us_census_cedsci_api fetched_at_iso=2026-12-08T19:02:14Z http_status=200 record_count=3221 response_sha256=7c7d98f16dc6707e97a32d18f8b281b94539dacad3f9f367dc7d02a2d039d78f request_uri=https://data.census.gov/api/access/data/table?id=DECENNIALPL2020.P1&g=010XX00US%240500000
+# HarvestReceipt[4]: source_system=us_census_cedsci_api fetched_at_iso=2026-12-08T19:02:16Z http_status=200 record_count=3221 response_sha256=b3c83df7986f075baf729e9f42f67668c94eb171b55fc76619c1c79723c52d65 request_uri=https://data.census.gov/api/access/data/table?id=DECENNIALPL2020.P2&g=010XX00US%240500000
+# HarvestReceipt[5]: source_system=ny_state_open_data_dcjs fetched_at_iso=2026-12-08T19:02:21Z http_status=200 record_count=985 response_sha256=05853f919229f7570685a8d73c5f66dd2d2289ce4bec043262c70619c375fa27 request_uri=https://data.ny.gov/api/views/6xda-q7ev/rows.csv?accessType=DOWNLOAD
+# HarvestReceipt[6]: source_system=nyc_open_data_nypd fetched_at_iso=2026-12-08T19:02:32Z http_status=200 record_count=4575 response_sha256=9d394c3b4650313639f0405979d807666f20266f34a5fb62045f3c9f878c285f request_uri=https://data.cityofnewyork.us/api/views/bqiq-cu78/rows.csv?accessType=DOWNLOAD
+manifest_slug: us-county-census-and-ny-administrative-panels-2010-2026
+manifest_version: 1.0.0
+title: U.S. County Decennial Census Denominators (2010 & 2020), NY State DCJS 62-County Hate Crimes (2010-2024),
+  and NYC NYPD 5-Borough Hate Crimes Panel (2019-2026)
+description: Live-harvested Public Domain quantitative open-data batch combining all 3,221 U.S. counties
+  and county-equivalents across the 2010 (SF1 P3/P4) and 2020 (P.L. 94-171 P1/P2) Decennial Censuses (6,442
+  county-year denominators), official New York State Division of Criminal Justice Services (DCJS) 62-county
+  administrative hate-crime incident reports (2010-2024), and zero-PII borough-aggregated NYC Open Data
+  NYPD Hate Crime Task Force administrative incident counts (2019-2026 Q3), persisted as content-hashed
+  Zstd Parquet sidecar frames with explicit measurement-break documentation.
+curator_attribution: Sonderance Archival & Quantitative Research Collective
+license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+created_edtf: 2026-12
+statistical_datasets:
+- slug: us_county_decennial_denominators_2010_2020
+  version: 1.0.0
+  title: U.S. Census Bureau All-County Decennial Demographic Denominators (2010 SF1 & 2020 P.L. 94-171)
+  unit_of_analysis: county_year
+  universe_definition: Total resident population across all 3,221 U.S. counties and county-equivalents
+    (50 states, District of Columbia, and Puerto Rico) in the 2010 Decennial Census (SF1 Tables P3 & P4;
+    50+DC=308,745,538, PR=3,725,789) and 2020 Decennial Census (P.L. 94-171 Tables P1 & P2; 50+DC=331,449,281,
+    PR=3,285,874).
+  denominator_methodology: Official U.S. Census Bureau decennial resident population counts harvested
+    live from the keyless data.census.gov CEDSci API (DECENNIALSF12010.P3/P4 and DECENNIALPL2020.P1/P2,
+    geography 010XX00US$0500000) under 1997 OMB race and Hispanic-origin standards. Only total_population
+    is declared in population_cols because small rural counties legitimately record zero residents in
+    specific single-race subgroups (e.g., NHPI or AIAN).
+  temporal_coverage_edtf: 2010/2020
+  geographic_scope: US-ALL-COUNTIES-50-STATES-DC-PR
+  source_modality: CENSUS_HARMONIZED_PANEL
+  license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  missingness_regime: MCAR
+  known_measurement_breaks:
+  - year: 2020
+    edtf: '2020'
+    code: 2020_CENSUS_TOPDOWN_DAS_DIFFERENTIAL_PRIVACY
+    description: 2020 Decennial Census implemented the TopDown Differential Privacy Disclosure Avoidance
+      System (DAS), injecting bounded zero-mean noise into county and demographic subgroup counts relative
+      to the 2010 data-swapping confidentiality regime while holding state total populations invariant.
+  - year: 2020
+    edtf: '2020'
+    code: 2020_CENSUS_TWO_QUESTION_WRITEIN_CODING_MULTIRACIAL_SHIFT
+    description: 2020 Census questionnaire design and automated write-in coding enhancements under the
+      two-question Hispanic-origin and race format substantially increased Two-or-More-Races counts independently
+      of underlying demographic change.
+  - year: 2015
+    edtf: 2013/2019
+    code: 2010_2020_COUNTY_FIPS_RENAMES_AND_BOUNDARY_SPLITS
+    bridged: true
+    description: 'Four county-equivalent FIPS/boundary transitions occur between the 2010 and 2020 decennial
+      vintages and require explicit crosswalk bridging in longitudinal county joins: Bedford independent
+      city (51515) merged into Bedford County (51019, VA, 2013); Shannon County (46113) renamed Oglala
+      Lakota County (46102, SD, 2015); Wade Hampton Census Area (02270) renamed Kusilvak Census Area (02158,
+      AK, 2015); and Valdez-Cordova Census Area (02261) split into Chugach (02063) and Copper River (02066)
+      Census Areas (AK, 2019).'
+  - year: 2022
+    edtf: '2022'
+    code: 2022_CONNECTICUT_PLANNING_REGION_BOUNDARY_TRANSITION
+    bridged: true
+    description: Both 2010 and 2020 Decennial Census county tables retain Connecticut's 8 legacy county
+      FIPS codes (09001-09015), which the Census Bureau retired in June 2022 in favor of 9 Council of
+      Governments planning regions (09110-09190). Linking post-2022 Connecticut ACS or administrative
+      panels requires an explicit area/population crosswalk.
+  population_cols:
+  - total_population
+  boundary_harmonized: true
+  denominator_harmonized: true
+  source_uri: https://data.census.gov/api/access/data/table?id=DECENNIALPL2020.P1&g=010XX00US$0500000
+  rows_parquet_file: data/us_county_decennial_denominators_2010_2020.parquet
+  rows_parquet_sha256: 76816c962974d0fd4e2b88d6e058afb8497a077d4845c2f5a5607efa548bde68
+- slug: ny_state_dcjs_hate_crimes_by_county_2010_2024
+  version: 1.0.0
+  title: New York State DCJS Hate Crime Incidents by County and Bias Motivation (2010-2024)
+  unit_of_analysis: county_year_crime_type
+  universe_definition: Police-reported hate crime incidents compiled by the New York State Division of
+    Criminal Justice Services (DCJS, dataset 6xda-q7ev) across all 62 New York counties (FIPS 36001-36123)
+    from 2010 through 2024, disaggregated by crime type and bias motivation. Captures only incidents reported
+    to participating NY law-enforcement agencies and classified as bias-motivated under NYS Penal Law
+    Article 485 / DCJS UCR-IBR rules; excludes 28 non-county-specific rows (384 incidents) reported under
+    County='Multiple' for multi-county statewide agencies (e.g., MTA/regional jurisdictions).
+  denominator_methodology: 'Each of the 62 New York counties is joined by exact 5-digit county FIPS (36001-36123)
+    to live-harvested U.S. Census Bureau 2010 (SF1 P3/P4) and 2020 (P.L. 94-171 P1/P2) Decennial Census
+    county counts. For years 2010-2020, county_total_population, county_asian_alone_pop, county_black_alone_pop,
+    and county_hispanic_pop are linearly interpolated between exact 2010 and 2020 decennial counts (round(p2010
+    + ((year - 2010) / 10) * (p2020 - p2010))); for years 2021-2024, exact 2020 Decennial Census counts
+    are held as the constant decennial anchor. All 38 official DCJS bias columns are partitioned mutually
+    exclusively with exact accounting identity: anti_lgbtq_combined sums Anti-Transgender, Anti-Gender
+    Non-Conforming, Anti-Gay Male, Anti-Gay Female, Anti-Gay (Male and Female), and Anti-Bisexual; anti_other_combined
+    sums the remaining 25 DCJS bias categories so the 9 bias columns sum identically to total_incidents
+    on every row.'
+  temporal_coverage_edtf: 2010/2024
+  geographic_scope: US-NY-62-COUNTIES
+  source_modality: ADMINISTRATIVE_POLICE
+  license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  missingness_regime: MNAR
+  known_measurement_breaks:
+  - year: 2019
+    edtf: 2019/2021
+    code: NYPD_HCTF_EXPANSION_AND_COVID19_REPORTING_SHIFT
+    description: 2019-2020 restructuring of NYPD Hate Crime Task Force reporting, 2020 COVID-19 mobility
+      disruption, and 2021 heightened anti-Asian and anti-Jewish reporting outreach produced sharp administrative
+      volume shifts in NYC counties (36005, 36047, 36061, 36081, 36085) that reflect both incidence and
+      reporting propensity (MNAR).
+  - year: 2021
+    edtf: 2020/2024
+    code: DCJS_VS_NYPD_ADMINISTRATIVE_LAG_AND_STATUTORY_SCOPE
+    description: NY State DCJS annual county hate-crime totals diverge slightly from NYC Open Data NYPD
+      Hate Crime Task Force counts in 2020-2024 due to agency submission cutoffs, UCR/NIBRS validation
+      lags, and statutory classification boundaries. Administrative hate-crime series capture only incidents
+      formally classified as bias crimes by reporting agencies (such as NYPD Hate Crime Task Force) and
+      exclude uncharged or contested homicides — including active Youth Part / Family Court cases without
+      statutory bias charges.
+  - year: 2010
+    edtf: 2010/2024
+    code: DCJS_MULTI_COUNTY_AGENCY_BUCKET_EXCLUDED
+    description: 28 rows (384 total incidents across 2010-2024) coded by NY DCJS as County='Multiple'
+      (multi-county transit/statewide agencies lacking single-county FIPS attribution) are excluded from
+      this 62-county FIPS-linked panel to preserve strict one-to-one county denominator validity.
+  - year: 2024
+    edtf: '2024'
+    code: DCJS_2024_UPSTREAM_RECODE_ME_LABEL_ARTIFACT
+    description: Upstream NY State DCJS CSV contains 1 Kings County (36047) 2024 Anti-Jewish incident
+      row (2 victims, 1 offender) carrying the literal unrecoded Crime Type string 'Recode Me'; preserved
+      verbatim rather than silently dropped or imputed.
+  - year: 2020
+    edtf: 2020/2024
+    code: 2020_CENSUS_DAS_AND_POST_2020_CONSTANT_ANCHOR
+    description: County demographic denominators transition from 2010-2020 linear interpolation (ending
+      at 2020 TopDown DAS counts) to a constant 2020 Decennial Census anchor for 2021-2024.
+  population_cols:
+  - county_total_population
+  - county_asian_alone_pop
+  - county_black_alone_pop
+  - county_hispanic_pop
+  count_cols:
+  - total_incidents
+  - total_victims
+  - total_offenders
+  - anti_black
+  - anti_jewish
+  - anti_asian
+  - anti_hispanic
+  - anti_white
+  - anti_aian
+  - anti_islamic
+  - anti_lgbtq_combined
+  - anti_other_combined
+  boundary_harmonized: true
+  denominator_harmonized: true
+  source_uri: https://data.ny.gov/api/views/6xda-q7ev/rows.csv?accessType=DOWNLOAD
+  rows_parquet_file: data/ny_state_dcjs_hate_crimes_by_county_2010_2024.parquet
+  rows_parquet_sha256: 16aab6c741cdeeaced5d5d3b58215a8698362834ed314291f0b84024be9b2b95
+- slug: nyc_nypd_hate_crimes_borough_panel_2019_2026
+  version: 1.0.0
+  title: NYC Open Data NYPD Hate Crimes Five-Borough Zero-PII Administrative Panel (2019-2026 Q3)
+  unit_of_analysis: borough_year_bias_offense
+  universe_definition: Zero-PII borough-level aggregation of NYPD Hate Crime Task Force verified complaints
+    published on NYC Open Data (dataset bqiq-cu78) across all five New York City boroughs/counties (Bronx
+    36005, Kings/Brooklyn 36047, New York/Manhattan 36061, Queens 36081, Richmond/Staten Island 36085)
+    by NYPD record-creation reporting year (2019 through 2026-09-30 Q3), bias motive description, and
+    offense category. All complaint-level identifiers (Full Complaint ID, Arrest Id, Record Create Date,
+    Arrest Date) are stripped prior to persistence. Raw multi-arrest and pre/post-arrest duplicate rows
+    (4,575 CSV rows) are deduplicated in-memory by Full Complaint ID to 4,217 distinct complaints so incident_count
+    counts unique hate-crime complaints and arrest_recorded_count counts unique complaints with at least
+    one recorded arrest.
+  denominator_methodology: Each NYC borough is linked by exact 5-digit county FIPS (36005, 36047, 36061,
+    36081, 36085) to its exact live-harvested 2020 Decennial Census P.L. 94-171 total, Asian-alone, Black-alone,
+    and Hispanic/Latino resident population denominators (held constant across 2019-2026). All four borough
+    denominator columns are strictly positive across all five counties.
+  temporal_coverage_edtf: 2019/2026
+  geographic_scope: US-NYC-5-BOROUGHS
+  source_modality: ADMINISTRATIVE_POLICE
+  license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  missingness_regime: MNAR
+  known_measurement_breaks:
+  - year: 2019
+    edtf: 2019/2021
+    code: NYPD_HCTF_CREATION_AND_COVID19_REPORTING_SHIFT
+    description: Public NYPD Hate Crime Task Force open-data series begins January 1, 2019 (including
+      4 delayed-report complaints created in 2019-2020 with pre-2019 occurrence years). The 2020 COVID-19
+      lockdown suppressed overall reported complaints (266 unique complaints vs. 420 in 2019), followed
+      by a sharp 2021-2024 rebound driven by heightened anti-Asian and anti-Jewish reporting and NYPD
+      Hate Crime Task Force outreach.
+  - year: 2021
+    edtf: 2019/2026
+    code: NYPD_VS_DCJS_REPORTING_LAG_AND_STATUTORY_EXCLUSIONS
+    description: NYPD administrative hate-crime counts capture strictly incidents classified as bias crimes
+      by the NYPD Hate Crime Task Force and exclude uncharged or contested homicides (such as active Youth
+      Part / Family Court cases without statutory bias charges). Annual totals match NY State DCJS exactly
+      in 2019 (420) but diverge modestly in 2020-2024 due to state UCR/NIBRS submission cutoffs, reclassification
+      lags, and multi-county agency (MTA) attribution differences.
+  - year: 2019
+    edtf: 2019/2026
+    code: NYPD_MULTI_ARREST_COMPLAINT_DEDUPLICATION
+    description: Raw NYC Open Data CSV (4,575 rows) emits multiple rows per Full Complaint ID whenever
+      an incident involves multiple arrestees or an arrest update appended to an earlier unarrested row
+      (262 duplicated complaint IDs). Deduplicating by Full Complaint ID yields 4,217 unique complaints
+      (1,749 with >=1 recorded arrest) and guarantees 0 <= arrest_recorded_count <= incident_count.
+  - year: 2026
+    edtf: 2026-01/2026-09
+    code: 2026_PARTIAL_YEAR_Q1_Q3_RIGHT_TRUNCATION
+    description: 2026 observations cover only Q1-Q3 (Record Create Dates 2026-01-01 through 2026-09-30;
+      480 unique complaints) and are right-truncated relative to full calendar years 2019-2025; do not
+      compare raw 2026 counts against 12-month totals without annualization or exposure adjustment.
+  - year: 2020
+    edtf: '2020'
+    code: 2020_CENSUS_TOPDOWN_DAS_CONSTANT_BOROUGH_DENOMINATORS
+    description: Borough demographic denominators are anchored to 2020 Decennial Census P.L. 94-171 counts
+      (subject to TopDown Differential Privacy DAS) and held constant across 2019-2026.
+  population_cols:
+  - borough_total_population_2020
+  - borough_asian_alone_pop_2020
+  - borough_black_alone_pop_2020
+  - borough_hispanic_pop_2020
+  count_cols:
+  - incident_count
+  - arrest_recorded_count
+  - distinct_precinct_count
+  boundary_harmonized: true
+  denominator_harmonized: true
+  source_uri: https://data.cityofnewyork.us/api/views/bqiq-cu78/rows.csv?accessType=DOWNLOAD
+  rows_parquet_file: data/nyc_nypd_hate_crimes_borough_panel_2019_2026.parquet
+  rows_parquet_sha256: 8fc8678c613d0dfde23dc6a4ff3bf5b42baaf497b2fcb8c62d79430cba9a876c
