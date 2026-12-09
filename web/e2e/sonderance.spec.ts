@@ -347,10 +347,157 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
     await expect(page.getByTestId('provenance-subgraph-svg')).toBeVisible()
     await assertZeroWcagViolations('Chronicle & Subgraph')
 
-    // 5. Stewardship & Quorum view
+    // 5. Stewardship & Quorum view (Light mode)
     await page.getByTestId('nav-community').click()
     await expect(page.getByTestId('legal-scope-banner').first()).toBeVisible()
-    await assertZeroWcagViolations('Stewardship & Quorum')
+    await assertZeroWcagViolations('Stewardship & Quorum (Light)')
+
+    // 6. Toggle Deep Obsidian Dark Mode via [T] button and re-audit WCAG 2.1 AA across all views
+    const themeToggle = page.getByTestId('theme-toggle')
+    await themeToggle.click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await assertZeroWcagViolations('Stewardship & Quorum (Dark)')
+
+    await page.getByTestId('nav-understanding').click()
+    await expect(page.getByTestId('sentinel-canvas')).toBeVisible()
+    await assertZeroWcagViolations('Understanding Reader (Dark)')
+
+    await page.getByTestId('nav-dynamics').click()
+    await expect(page.getByTestId('manski-bounds-chart').first()).toBeVisible()
+    await assertZeroWcagViolations('Quantitative Grammar (Dark)')
+
+    await page.getByTestId('nav-explorer').click()
+    await expect(page.getByTestId('provenance-subgraph-svg')).toBeVisible()
+    await assertZeroWcagViolations('Chronicle & Subgraph (Dark)')
+  })
+
+  test('6. v19 Jacky Liang R3 firewall, zero-remount SentinelCanvas, 8-facet multi-community catalog, and all 5 research-grade visual instruments', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = []
+    const externalRequests: string[] = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text())
+      }
+    })
+    page.on('pageerror', (err) => {
+      consoleErrors.push(err.message)
+    })
+    page.on('request', (req) => {
+      const url = req.url()
+      if (/^https?:\/\//i.test(url) && !/^https?:\/\/(127\.0\.0\.1|localhost)/i.test(url)) {
+        externalRequests.push(url)
+      }
+    })
+
+    await page.goto('/')
+    await expect(page.getByTestId('staleness-banner')).toBeVisible()
+
+    // 1. Verify SentinelCanvas zero DOM remount on question hover (human <-> sphere)
+    const canvas = page.getByTestId('sentinel-canvas')
+    await expect(canvas).toBeVisible()
+    await expect(canvas).toHaveAttribute('data-sentinel-mode', 'human')
+    await canvas.evaluate((el) => {
+      ;(el as HTMLElement & { __sentinelIdentity?: string }).__sentinelIdentity =
+        'stable-node-01'
+    })
+
+    await page.getByTestId('question-honest-did').hover()
+    await expect(canvas).toHaveAttribute('data-sentinel-mode', 'sphere')
+    const sameNodeAfterSphere = await canvas.evaluate(
+      (el) =>
+        (el as HTMLElement & { __sentinelIdentity?: string }).__sentinelIdentity ===
+        'stable-node-01',
+    )
+    expect(sameNodeAfterSphere).toBe(true)
+
+    await page.getByTestId('question-jacky-liang-2026').hover()
+    await expect(canvas).toHaveAttribute('data-sentinel-mode', 'human')
+    const sameNodeAfterHuman = await canvas.evaluate(
+      (el) =>
+        (el as HTMLElement & { __sentinelIdentity?: string }).__sentinelIdentity ===
+        'stable-node-01',
+    )
+    expect(sameNodeAfterHuman).toBe(true)
+
+    // 2. Verify 8-facet progressive case selector covers all 32+ backend entities
+    const facetRail = page.getByTestId('inquiry-facet-rail')
+    await expect(facetRail.getByRole('button')).toHaveCount(8)
+    await page.getByTestId('toggle-all-inquiries-btn').click()
+    expect(await page.locator('.case-question-row').count()).toBeGreaterThanOrEqual(30)
+
+    // 3. Click Jacky Jie Cai Liang (2026) R3 inquiry -> verify live QuadripartiteR3FirewallCard + Provenance DAG (<= 2 visuals!)
+    await page.getByTestId('question-jacky-liang-2026').click()
+    const r3Card = page.getByTestId('quadripartite-r3-firewall')
+    await expect(r3Card).toBeVisible()
+    await expect(page.getByTestId('p06-redaction-badge')).toContainText('True')
+    await expect(r3Card).toContainText('Maimonides Medical Center')
+    await expect(r3Card).toContainText('10.00')
+    await expect(r3Card).toContainText('CHARGED_PENDING_TRIAL')
+    await expect(r3Card).toContainText('King Center')
+    await expect(r3Card).toContainText('485.05')
+    await expect(page.getByTestId('provenance-lineage-dag')).toBeVisible()
+
+    // Progressive visual discipline: strictly <= 2 visual instruments visible on inquiry stage
+    expect(await page.locator('#main-monograph-content figure.chart-figure').count()).toBeLessThanOrEqual(2)
+
+    // Audit Jacky Liang view in Light & Dark modes
+    const lightLiangAxe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .analyze()
+    expect(
+      lightLiangAxe.violations.filter((v) =>
+        ['critical', 'serious', 'moderate'].includes(v.impact ?? ''),
+      ),
+    ).toEqual([])
+
+    await page.keyboard.press('t')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    const darkLiangAxe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .analyze()
+    expect(
+      darkLiangAxe.violations.filter((v) =>
+        ['critical', 'serious', 'moderate'].includes(v.impact ?? ''),
+      ),
+    ).toEqual([])
+    await page.keyboard.press('t')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+    // 4. Verify live HonestDiD Breakdown Fan (forbid_central_point_line: true) paired with CausalEventStudyChart
+    await page.getByTestId('question-honest-did').click()
+    const honestSvg = page.getByTestId('honest-did-chart')
+    await expect(honestSvg).toBeVisible()
+    await expect(honestSvg).toHaveAttribute('data-forbid-central-line', 'true')
+    await expect(honestSvg.locator('path')).toHaveCount(0)
+    await expect(honestSvg.locator('polyline')).toHaveCount(0)
+    await expect(honestSvg.locator('line')).toHaveCount(0)
+    await expect(honestSvg.locator('circle')).toHaveCount(0)
+
+    // 5. Verify live Dual-Modality Reporting Gap (~30x) & Census Racial-Taxonomy Breaks
+    await page.getByTestId('question-dual-modality-gap').click()
+    await expect(page.getByTestId('dual-modality-reporting-chart')).toBeVisible()
+    await expect(page.getByTestId('census-taxonomy-breaks-strip')).toContainText('1870')
+    await expect(page.getByTestId('census-taxonomy-breaks-strip')).toContainText('2000')
+
+    // 6. Verify live 50-State + D.C. Albers Map (Moran's I / BH-FDR LISA + 2021 NIBRS Coverage + CT-2022 guard)
+    await page.getByTestId('question-albers-lisa').click()
+    const statesLayer = page.getByTestId('albers-states-layer')
+    await expect(statesLayer).toBeVisible()
+    await expect(statesLayer.locator('[data-state-abbr]')).toHaveCount(51)
+    await expect(page.getByTestId('albers-spatial-map')).toContainText(/Moran/i)
+
+    // 7. Verify live HRDAG MSE Capture-Recapture Massacre Bounds
+    await page.getByTestId('question-tulsa-1921-mse').click()
+    const mseSvg = page.getByTestId('mse-capture-recapture-chart')
+    await expect(mseSvg).toBeVisible()
+    await expect(page.locator('#main-monograph-content')).toContainText('1921 Tulsa Race Massacre')
+    await expect(page.locator('#main-monograph-content')).toContainText('1885 Rock Springs Massacre')
+
+    // Zero external CDNs and zero runtime/WebGL console errors
+    expect(externalRequests).toEqual([])
+    expect(consoleErrors).toEqual([])
   })
 
   test('5. 30-year offline static Pet Rock archival edition via file:// with zero backend server', async ({

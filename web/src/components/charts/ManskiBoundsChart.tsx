@@ -112,10 +112,11 @@ export function ManskiBoundsChart({
     <figure className="chart-figure" aria-label={title}>
       <div className="chart-caption-header">
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Nonparametric Partial-Identification Grammar (Manski 1990, 2003)
-          </span>
-          <h3 style={{ margin: 0 }}>{title}</h3>
+          <h3 style={{ margin: 0, fontWeight: 400 }}>{title}</h3>
+          <div className="chart-subtitle">
+            Nonparametric partial-identification intervals (Manski 1990, 2003) without central point
+            anchoring
+          </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
           <span className="epistemic-tag status-bounds">
@@ -162,8 +163,8 @@ export function ManskiBoundsChart({
                 patternUnits="userSpaceOnUse"
                 patternTransform="rotate(45)"
               >
-                <rect width="8" height="8" fill="rgba(27, 65, 95, 0.08)" />
-                <rect width="2" height="8" fill="rgba(27, 65, 95, 0.24)" />
+                <rect width="8" height="8" fill="var(--chart-band-neutral)" />
+                <rect width="2" height="8" fill="var(--chart-hatch-prussian)" />
               </pattern>
               <pattern
                 id={`manski_hatch_active_${patternId}`}
@@ -172,8 +173,8 @@ export function ManskiBoundsChart({
                 patternUnits="userSpaceOnUse"
                 patternTransform="rotate(45)"
               >
-                <rect width="8" height="8" fill="rgba(128, 38, 30, 0.12)" />
-                <rect width="2.2" height="8" fill="rgba(128, 38, 30, 0.34)" />
+                <rect width="8" height="8" fill="var(--wash-oxblood)" />
+                <rect width="2.2" height="8" fill="var(--chart-hatch-oxblood)" />
               </pattern>
             </defs>
 
@@ -187,14 +188,14 @@ export function ManskiBoundsChart({
                     y={py}
                     width={plotW}
                     height={1}
-                    fill="hsl(35, 16%, 83%)"
+                    fill="var(--rule)"
                   />
                   <text
                     x={padLeft - 10}
                     y={py + 4}
                     textAnchor="end"
                     fontSize="11"
-                    fill="hsl(215, 19%, 28%)"
+                    fill="var(--grey)"
                   >
                     {formatNumber(tv, 2)}
                   </text>
@@ -216,8 +217,8 @@ export function ManskiBoundsChart({
                 (activeGamma === null && idx === focusedRowIdx)
 
               const accentColor = isHighlighted
-                ? 'hsl(8, 62%, 30%)'
-                : 'hsl(206, 58%, 24%)'
+                ? 'var(--signal-oxblood)'
+                : 'var(--signal-prussian)'
 
               return (
                 <g
@@ -272,7 +273,7 @@ export function ManskiBoundsChart({
                     y={yTop - 7}
                     textAnchor="middle"
                     fontSize="10.5"
-                    fontWeight={isHighlighted ? '700' : '500'}
+                    fontWeight={isHighlighted ? '600' : '400'}
                     fill={accentColor}
                   >
                     {formatNumber(row.upper, 2)}
@@ -282,7 +283,7 @@ export function ManskiBoundsChart({
                     y={yBot + 14}
                     textAnchor="middle"
                     fontSize="10.5"
-                    fontWeight={isHighlighted ? '700' : '500'}
+                    fontWeight={isHighlighted ? '600' : '400'}
                     fill={accentColor}
                   >
                     {formatNumber(row.lower, 2)}
@@ -293,8 +294,8 @@ export function ManskiBoundsChart({
                     y={height - padBottom + 28}
                     textAnchor="middle"
                     fontSize="11"
-                    fontWeight={isHighlighted ? '700' : '500'}
-                    fill="hsl(215, 28%, 15%)"
+                    fontWeight={isHighlighted ? '600' : '400'}
+                    fill="var(--ink)"
                   >
                     {row.assumptionTier ??
                       (row.gamma !== null
@@ -314,9 +315,9 @@ export function ManskiBoundsChart({
             htmlFor={`manski-gamma-slider-${patternId}`}
             style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1 }}
           >
-            <span style={{ fontWeight: 600 }}>
+            <span style={{ fontWeight: 500 }}>
               Reporting Propensity Floor (<code>sel_gamma</code>):{' '}
-              <span className="mono" style={{ color: 'var(--accent-oxblood)' }}>
+              <span className="mono" style={{ color: 'var(--signal-oxblood)' }}>
                 γ = {activeGamma !== null ? activeGamma.toFixed(2) : '—'}
               </span>
             </span>
@@ -340,15 +341,15 @@ export function ManskiBoundsChart({
             />
           </label>
         ) : (
-          <span style={{ fontWeight: 600 }}>
+          <span style={{ fontWeight: 500 }}>
             Nested Identification Assumptions (Worst-Case ⊇ MTR ⊇ MTS ⊇ MTR+MIV)
           </span>
         )}
 
         {activeRow && (
-          <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+          <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--grey)' }}>
             Active Bracket: [{formatNumber(activeRow.lower, 3)},{' '}
-            {formatNumber(activeRow.upper, 3)}] · Width:{' '}
+            {formatNumber(activeRow.upper, 3)}] | Width:{' '}
             {formatNumber(activeRow.upper - activeRow.lower, 3)}
           </div>
         )}

@@ -252,9 +252,9 @@ export function EvidenceDrawer({
     >
       <div className="folio-header-row">
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Primary-Source Witness &amp; Custody Folio
-          </span>
+          <div className="chart-subtitle" style={{ marginTop: 0, marginBottom: '0.15rem' }}>
+            Primary-Source Witness and Custody Folio
+          </div>
           <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
             {activeArk}
           </div>
@@ -283,10 +283,10 @@ export function EvidenceDrawer({
           role="region"
           aria-labelledby="trauma-gate-heading"
         >
-          <span className="section-kicker">
-            Contextual Stewardship &amp; Historical Harm Advisory
-          </span>
-          <h3 id="trauma-gate-heading" style={{ marginTop: '0.2rem' }}>
+          <div className="chart-subtitle" style={{ marginTop: 0, marginBottom: '0.2rem' }}>
+            Contextual Stewardship and Historical Harm Advisory
+          </div>
+          <h3 id="trauma-gate-heading" style={{ marginTop: '0.2rem', fontWeight: 400 }}>
             Opt-In Archival Witness Record (
             {riskTierShortLabel(
               String(
@@ -397,7 +397,7 @@ export function EvidenceDrawer({
                   }
                   onClick={() => setSelectedWitnessIdx(idx)}
                 >
-                  Witness {idx + 1} · {w.stance}
+                  Witness {idx + 1} ({w.stance})
                 </button>
               ))}
             </div>
@@ -428,7 +428,7 @@ export function EvidenceDrawer({
                 ))}
               </div>
 
-              <h3 style={{ marginBottom: '0.3rem' }}>{activeWitness.source.title}</h3>
+              <h3 style={{ marginBottom: '0.3rem', fontWeight: 400 }}>{activeWitness.source.title}</h3>
               <div
                 style={{
                   fontFamily: 'var(--font-sans)',
@@ -464,7 +464,7 @@ export function EvidenceDrawer({
                   style={{
                     marginTop: '0.3rem',
                     paddingTop: '0.35rem',
-                    borderTop: '1px solid var(--rule-hairline)',
+                    borderTop: '1px solid var(--rule)',
                   }}
                 >
                   <strong>Genealogical Wire-Reprint Lineage:</strong> Root witness{' '}
@@ -474,8 +474,8 @@ export function EvidenceDrawer({
                     provenance chain(s)
                   </span>
                   {activeWitness.source.provenance_chain_root_id
-                    ? ' · derivative wire reprint deduplicated'
-                    : ' · primary root'}
+                    ? '; derivative wire reprint deduplicated'
+                    : '; primary root'}
                   )
                 </div>
               </div>
@@ -495,7 +495,7 @@ export function EvidenceDrawer({
                 }}
               >
                 <h4>Verbatim W3C Diplomatic Witness Span</h4>
-                <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--ink-muted)' }}>
+                <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--grey)' }}>
                   TextPositionSelector [{activeWitness.char_start ?? 0}..
                   {activeWitness.char_end ?? activeWitness.exact_quote.length}]
                 </span>
@@ -524,7 +524,7 @@ export function EvidenceDrawer({
 
               <blockquote className="diplomatic-quote-box">
                 {activeWitness.prefix_context && (
-                  <span style={{ color: 'var(--ink-muted)' }}>
+                  <span style={{ color: 'var(--grey)' }}>
                     …{activeWitness.prefix_context}
                   </span>
                 )}
@@ -535,7 +535,7 @@ export function EvidenceDrawer({
                   {activeWitness.exact_quote}
                 </mark>
                 {activeWitness.suffix_context && (
-                  <span style={{ color: 'var(--ink-muted)' }}>
+                  <span style={{ color: 'var(--grey)' }}>
                     {activeWitness.suffix_context}…
                   </span>
                 )}
@@ -550,8 +550,8 @@ export function EvidenceDrawer({
                 </div>
               )}
 
-              <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
-                Span ARK: {activeWitness.span_ark} · span_sha256:{' '}
+              <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--grey)' }}>
+                Span ARK: {activeWitness.span_ark} | span_sha256:{' '}
                 {shortenHash(activeWitness.span_sha256, 14)}
               </div>
             </section>
@@ -593,8 +593,8 @@ export function EvidenceDrawer({
 
               <div
                 style={{
-                  border: '1px solid var(--rule-hairline)',
-                  backgroundColor: 'hsl(37, 32%, 91%)',
+                  border: '1px solid var(--rule)',
+                  backgroundColor: 'var(--bg-subtle)',
                   overflow: 'hidden',
                   borderRadius: '2px',
                 }}
@@ -617,10 +617,10 @@ export function EvidenceDrawer({
                     Archival folio sheet highlighting witness bounding box xywh={iiifInfo.x},
                     {iiifInfo.y},{iiifInfo.w},{iiifInfo.h}
                   </desc>
-                  <rect x="24" y="18" width="952" height="504" fill="hsl(39, 38%, 95%)" stroke="hsl(35, 20%, 72%)" strokeWidth="2" />
-                  <line x1="60" y1="78" x2="940" y2="78" stroke="hsl(215, 22%, 28%)" strokeWidth="2" />
-                  <line x1="60" y1="84" x2="940" y2="84" stroke="hsl(215, 22%, 28%)" strokeWidth="0.8" />
-                  <text x="64" y="62" fontSize="20" fontFamily="Georgia, serif" fill="hsl(215, 28%, 18%)">
+                  <rect x="24" y="18" width="952" height="504" fill="var(--bg-elevated)" stroke="var(--rule-strong)" strokeWidth="2" />
+                  <line x1="60" y1="78" x2="940" y2="78" stroke="var(--rule-strong)" strokeWidth="2" />
+                  <line x1="60" y1="84" x2="940" y2="84" stroke="var(--rule)" strokeWidth="0.8" />
+                  <text x="64" y="62" fontSize="20" fontFamily="var(--font-serif)" fill="var(--ink)">
                     {activeWitness.source.title.slice(0, 68)}
                   </text>
                   {[115, 142, 169, 430, 458, 484].map((ry) => (
@@ -630,7 +630,7 @@ export function EvidenceDrawer({
                       y={ry}
                       width="860"
                       height="9"
-                      fill="hsl(35, 16%, 80%)"
+                      fill="var(--rule)"
                       rx="1"
                     />
                   ))}
@@ -647,8 +647,8 @@ export function EvidenceDrawer({
                           y={ry}
                           width={rw}
                           height={rh}
-                          fill="rgba(128, 38, 30, 0.09)"
-                          stroke="hsl(8, 62%, 30%)"
+                          fill="var(--wash-oxblood)"
+                          stroke="var(--signal-oxblood)"
                           strokeWidth="3"
                           strokeDasharray="8 4"
                         />
@@ -660,10 +660,10 @@ export function EvidenceDrawer({
                         >
                           <div
                             style={{
-                              fontFamily: 'Georgia, serif',
+                              fontFamily: 'var(--font-serif)',
                               fontSize: '17px',
                               lineHeight: 1.38,
-                              color: '#18202a',
+                              color: 'var(--ink)',
                               overflow: 'hidden',
                             }}
                           >
@@ -721,7 +721,7 @@ export function EvidenceDrawer({
                   <strong className="mono" style={{ fontSize: '0.75rem' }}>
                     {epistemicVec.comprehension_mode ?? 'EVALUATED_HISTORICAL_ASSERTION'}
                   </strong>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--grey)', marginTop: '0.15rem' }}>
                     {epistemicVec.comprehension_mode === 'SOURCE_INTENDED_MEANING'
                       ? 'CRMinf I13: What the archival document itself asserts'
                       : 'CRMinf I2: Evaluated multi-witness scholarly conclusion'}
@@ -733,7 +733,7 @@ export function EvidenceDrawer({
                   <strong className="mono" style={{ fontSize: '0.75rem' }}>
                     {epistemicVec.polarity ?? 'AFFIRMED'}
                   </strong>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--grey)', marginTop: '0.15rem' }}>
                     {epistemicVec.corroboration_profile?.absence_of_evidence_scope
                       ? `Absence Scope (NA ≠ 0): ${epistemicVec.corroboration_profile.absence_of_evidence_scope}`
                       : 'Explicitly distinguishes missing archival records (NA) from empirical zero (0)'}
@@ -755,7 +755,7 @@ export function EvidenceDrawer({
                       : 'NOT_APPLICABLE_HISTORICAL'}
                   </strong>
                   {epistemicVec.legal_determination?.jurisdiction_label && (
-                    <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
+                    <div style={{ fontSize: '0.73rem', color: 'var(--grey)', marginTop: '0.15rem' }}>
                       {epistemicVec.legal_determination.jurisdiction_label}
                     </div>
                   )}
@@ -774,10 +774,11 @@ export function EvidenceDrawer({
                       allWitnesses.length}{' '}
                     span(s)
                   </div>
-                  <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
-                    Origin: {epistemicVec.extraction_calibration?.origin_mode ?? 'CURATED_HUMAN'} ·{' '}
+                  <div style={{ fontSize: '0.73rem', color: 'var(--grey)', marginTop: '0.15rem' }}>
+                    Origin: {epistemicVec.extraction_calibration?.origin_mode ?? 'CURATED_HUMAN'} (
                     {epistemicVec.extraction_calibration?.human_review_status ??
                       'VERIFIED_BY_REVIEWER'}
+                    )
                   </div>
                 </div>
               </div>
@@ -796,11 +797,11 @@ export function EvidenceDrawer({
                   <button
                     key={la.assertion_id}
                     type="button"
-                    className="exemplar-card"
+                    className="case-question-row"
                     onClick={() => onSelectArk(la.ark_id)}
                   >
-                    <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--accent-prussian)' }}>
-                      {shortenArk(la.ark_id)} · EDTF {la.valid_edtf}
+                    <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--signal-prussian)' }}>
+                      {shortenArk(la.ark_id)} ({la.valid_edtf})
                     </span>
                     <span style={{ fontSize: '0.84rem' }}>{la.summary_statement}</span>
                   </button>

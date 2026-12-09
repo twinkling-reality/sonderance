@@ -1,52 +1,85 @@
 /* ==========================================================================
-   SONDERANCE — Archival Monograph & Public Historical Intelligence Design System
-   Aesthetic Heritage: Museum Archival Folio, Scholarly Monograph & Longform Journalism
+   SONDERANCE — v19 Progressive Epistemic UI/UX Design System
+   Dual Themes: Daylight Porcelain (#F3F1EC) & Deep Obsidian (#0A0E12)
+   100% Offline-Capable · Zero External CDNs · WCAG 2.1 AA Verified
    ========================================================================== */
 
-:root {
-  /* Archival Paper & Folio Surfaces */
-  --bg-parchment: hsl(38, 33%, 96%);
-  --bg-folio: hsl(36, 25%, 92%);
-  --bg-folio-deep: hsl(35, 21%, 88%);
-  --bg-paper-elevated: hsl(40, 45%, 98.5%);
+:root,
+[data-theme='light'] {
+  color-scheme: light;
 
-  /* Editorial Ink Hierarchy (Verified WCAG 2.1 AA / AAA >= 6.0:1 to 14.2:1) */
-  --ink-primary: hsl(215, 28%, 13%);
-  --ink-secondary: hsl(215, 19%, 26%);
-  --ink-muted: hsl(215, 15%, 35%);
-  --ink-inverse: hsl(38, 40%, 97%);
+  /* Core v19 Surfaces */
+  --bg: #f3f1ec;
+  --bg-elevated: #faf8f4;
+  --bg-subtle: #eae6de;
+  --bg-deep: #e1dcd2;
 
-  /* Scholarly Accents (Oxblood / Terracotta & Prussian Slate) */
-  --accent-oxblood: hsl(8, 62%, 30%);
-  --accent-oxblood-hover: hsl(8, 66%, 23%);
-  --accent-prussian: hsl(206, 58%, 24%);
-  --accent-prussian-hover: hsl(206, 62%, 18%);
-  --accent-amber-ink: hsl(33, 84%, 24%);
-  --accent-sage-ink: hsl(152, 50%, 22%);
-  --accent-slate-ink: hsl(215, 26%, 22%);
+  /* Core v19 Two-Tone Speaking Ink */
+  --ink: #161a1e;
+  --grey: #50575e;
+  --ink-inverse: #faf8f4;
 
-  /* Semantic Archival Washes */
-  --wash-oxblood: hsl(10, 44%, 94%);
-  --wash-prussian: hsl(206, 36%, 93%);
-  --wash-amber: hsl(40, 68%, 92%);
-  --wash-sage: hsl(148, 28%, 92%);
-  --wash-neutral: hsl(36, 22%, 90%);
+  /* Core v19 Hairline Rules */
+  --rule: rgba(22, 26, 30, 0.14);
+  --rule-subtle: rgba(22, 26, 30, 0.09);
+  --rule-strong: rgba(22, 26, 30, 0.34);
 
-  /* Typographic Families */
-  --font-serif: 'Source Serif 4', 'Newsreader', 'Iowan Old Style', 'Georgia', serif;
-  --font-display: 'Newsreader', 'Source Serif 4', 'Georgia', serif;
-  --font-sans: 'Public Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+  /* Core v19 High-Contrast Signal Accents (>= 6.5:1 on #F3F1EC / #FAF8F4) */
+  --signal-oxblood: #88231b;
+  --signal-oxblood-hover: #6c1913;
+  --signal-prussian: #174667;
+  --signal-prussian-hover: #10334d;
+  --signal-amber: #754606;
+  --signal-sage: #1b5439;
+  --signal-violet: #553485;
 
-  /* Archival Rules & Dividers */
-  --rule-hairline: hsl(35, 18%, 78%);
-  --rule-subtle: hsl(35, 16%, 84%);
-  --rule-strong: hsl(215, 24%, 22%);
-  --rule-oxblood: hsl(8, 42%, 62%);
-  --rule-amber: hsl(35, 58%, 54%);
-  --rule-prussian: hsl(206, 36%, 58%);
+  /* Quiet Semantic Washes */
+  --wash-oxblood: #f5e6e4;
+  --wash-prussian: #e3edf4;
+  --wash-amber: #f5ecdc;
+  --wash-sage: #e3f0e9;
+  --wash-violet: #ece7f4;
+  --wash-neutral: #ebe7df;
 
-  /* Spacing & Rhythm */
+  /* Semantic Border Accents */
+  --rule-oxblood: rgba(136, 35, 27, 0.38);
+  --rule-prussian: rgba(23, 70, 103, 0.36);
+  --rule-amber: rgba(117, 70, 6, 0.42);
+  --rule-sage: rgba(27, 84, 57, 0.36);
+  --rule-violet: rgba(85, 52, 133, 0.36);
+
+  /* Highlight wash for verbatim evidence exact quote */
+  --quote-highlight-bg: #f3e4b2;
+  --table-row-hover: rgba(22, 26, 30, 0.035);
+  --chart-band-neutral: rgba(23, 70, 103, 0.09);
+  --chart-hatch-prussian: rgba(23, 70, 103, 0.28);
+  --chart-hatch-oxblood: rgba(136, 35, 27, 0.34);
+  --map-land-fill: #e7e3da;
+  --map-land-stroke: rgba(22, 26, 30, 0.24);
+
+  /* Backward-compatible semantic aliases */
+  --bg-parchment: var(--bg);
+  --bg-paper-elevated: var(--bg-elevated);
+  --bg-folio: var(--bg-subtle);
+  --bg-folio-deep: var(--bg-deep);
+  --ink-primary: var(--ink);
+  --ink-secondary: #2e343a;
+  --ink-muted: var(--grey);
+  --accent-oxblood: var(--signal-oxblood);
+  --accent-oxblood-hover: var(--signal-oxblood-hover);
+  --accent-prussian: var(--signal-prussian);
+  --accent-prussian-hover: var(--signal-prussian-hover);
+  --accent-amber-ink: var(--signal-amber);
+  --accent-sage-ink: var(--signal-sage);
+  --rule-hairline: var(--rule);
+
+  /* Offline-Capable Editorial Font Stacks (Zero External CDNs) */
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SFMono-Regular', 'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing & Layout */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -57,16 +90,70 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
 
-  /* Layout Dimensions */
-  --max-monograph-width: 1440px;
-  --prose-measure: 70ch;
-  --drawer-width: 540px;
+  --max-stage-width: 1120px;
+  --max-monograph-width: 1280px;
+  --prose-measure: 68ch;
+  --drawer-width: 520px;
   --radius-sm: 2px;
   --radius-md: 4px;
 
-  /* Tactile Shadow (Subtle Paper Folio Lift, Zero Neon Glow) */
-  --shadow-folio: 0 1px 3px rgba(24, 32, 42, 0.06), 0 6px 18px rgba(24, 32, 42, 0.05);
-  --shadow-drawer: -6px 0 28px rgba(24, 32, 42, 0.12);
+  --shadow-folio: 0 1px 2px rgba(22, 26, 30, 0.04);
+  --shadow-drawer: -8px 0 30px rgba(22, 26, 30, 0.1);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Deep Obsidian (#0A0E12) */
+  --bg: #0a0e12;
+  --bg-elevated: #11161c;
+  --bg-subtle: #161d25;
+  --bg-deep: #1d2630;
+
+  /* Two-Tone Speaking Ink on Obsidian */
+  --ink: #edeae3;
+  --grey: #9ea6ae;
+  --ink-inverse: #0a0e12;
+
+  /* Architectural Hairline Rules */
+  --rule: rgba(237, 234, 227, 0.16);
+  --rule-subtle: rgba(237, 234, 227, 0.09);
+  --rule-strong: rgba(237, 234, 227, 0.34);
+
+  /* High-Contrast Signal Accents on Dark (>= 6.5:1 on #0A0E12 / #11161C) */
+  --signal-oxblood: #f28b80;
+  --signal-oxblood-hover: #f7a49b;
+  --signal-prussian: #7ec0ec;
+  --signal-prussian-hover: #9ed1f2;
+  --signal-amber: #e9ba6a;
+  --signal-sage: #73ce9f;
+  --signal-violet: #c3a8f0;
+
+  /* Quiet Dark Semantic Washes */
+  --wash-oxblood: rgba(242, 139, 128, 0.13);
+  --wash-prussian: rgba(126, 192, 236, 0.13);
+  --wash-amber: rgba(233, 186, 106, 0.13);
+  --wash-sage: rgba(115, 206, 159, 0.13);
+  --wash-violet: rgba(195, 168, 240, 0.13);
+  --wash-neutral: rgba(237, 234, 227, 0.06);
+
+  --rule-oxblood: rgba(242, 139, 128, 0.44);
+  --rule-prussian: rgba(126, 192, 236, 0.44);
+  --rule-amber: rgba(233, 186, 106, 0.46);
+  --rule-sage: rgba(115, 206, 159, 0.42);
+  --rule-violet: rgba(195, 168, 240, 0.44);
+
+  --quote-highlight-bg: rgba(233, 186, 106, 0.24);
+  --table-row-hover: rgba(237, 234, 227, 0.04);
+  --chart-band-neutral: rgba(126, 192, 236, 0.12);
+  --chart-hatch-prussian: rgba(126, 192, 236, 0.34);
+  --chart-hatch-oxblood: rgba(242, 139, 128, 0.38);
+  --map-land-fill: #171f28;
+  --map-land-stroke: rgba(237, 234, 227, 0.24);
+
+  --ink-secondary: #c9d0d6;
+  --shadow-folio: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-drawer: -10px 0 34px rgba(0, 0, 0, 0.46);
 }
 
 *,
@@ -84,24 +171,14 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--bg-parchment);
-  /* Subtle non-repeating warm rag-paper micro-grain */
-  background-image: radial-gradient(
-      rgba(120, 98, 68, 0.035) 1px,
-      transparent 0
-    ),
-    linear-gradient(
-      180deg,
-      hsl(38, 36%, 96.5%) 0%,
-      hsl(38, 33%, 95.5%) 100%
-    );
-  background-size: 22px 22px, 100% 100%;
-  color: var(--ink-primary);
-  font-family: var(--font-serif);
-  line-height: 1.65;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  line-height: 1.62;
   font-kerning: normal;
-  font-variant-numeric: oldstyle-nums proportional-nums;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 /* Accessible Skip Link */
@@ -111,11 +188,11 @@ body {
   top: var(--space-2);
   z-index: 1000;
   padding: var(--space-2) var(--space-4);
-  background: var(--ink-primary);
+  background: var(--ink);
   color: var(--ink-inverse);
   font-family: var(--font-sans);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 400;
   text-decoration: none;
   border-radius: var(--radius-sm);
 }
@@ -124,50 +201,73 @@ body {
   left: var(--space-4);
 }
 
-/* Focus Visibility (WCAG 2.1 AAA High-Contrast Ink Ring) */
 :focus-visible {
-  outline: 2px solid var(--accent-prussian);
+  outline: 2px solid var(--signal-prussian);
   outline-offset: 2px;
 }
 
-/* Editorial Headings */
+/* Thin v19 Editorial Typography (Zero Fat 600/700 Display Headlines) */
 h1,
 h2,
 h3,
 h4 {
   margin: 0 0 var(--space-3) 0;
-  color: var(--ink-primary);
+  color: var(--ink);
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.22;
+  font-weight: 300;
+  line-height: 1.28;
   letter-spacing: -0.015em;
   font-variant-numeric: lining-nums;
 }
 
 h1 {
-  font-size: clamp(1.75rem, 2.5vw, 2.35rem);
-  letter-spacing: -0.02em;
+  font-size: clamp(1.55rem, 2.2vw, 2.15rem);
+  letter-spacing: -0.022em;
 }
 
 h2 {
-  font-size: clamp(1.3rem, 1.8vw, 1.62rem);
+  font-size: clamp(1.2rem, 1.6vw, 1.48rem);
 }
 
 h3 {
-  font-size: 1.15rem;
+  font-size: 1.06rem;
+  font-weight: 400;
 }
 
 h4 {
   font-family: var(--font-sans);
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
+  font-size: 0.86rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--grey);
 }
 
 p {
   margin: 0 0 var(--space-4) 0;
+}
+
+/* Two-Tone Speaking Typography (.tone-ink + .tone-grey) */
+.speaking-voice {
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 1.48;
+  letter-spacing: -0.012em;
+  max-width: var(--prose-measure);
+}
+
+.speaking-voice-lead {
+  font-size: clamp(1.22rem, 1.75vw, 1.56rem);
+  line-height: 1.42;
+}
+
+.tone-ink {
+  color: var(--ink);
+  font-weight: 300;
+}
+
+.tone-grey {
+  color: var(--grey);
+  font-weight: 300;
 }
 
 code,
@@ -177,14 +277,14 @@ pre,
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Form Elements */
 button,
 input,
 select,
 textarea {
   font-family: var(--font-sans);
-  font-size: 0.9rem;
-  color: var(--ink-primary);
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--ink);
 }
 
 button {
@@ -197,11 +297,11 @@ input[type='search'],
 select,
 textarea {
   width: 100%;
-  padding: 0.52rem 0.7rem;
-  background-color: var(--bg-paper-elevated);
-  border: 1px solid var(--rule-hairline);
+  padding: 0.5rem 0.68rem;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  color: var(--ink-primary);
+  color: var(--ink);
   line-height: 1.4;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
@@ -209,46 +309,45 @@ textarea {
 input[type='text']:hover,
 select:hover,
 textarea:hover {
-  border-color: var(--ink-muted);
+  border-color: var(--rule-strong);
 }
 
 input[type='range'] {
-  accent-color: var(--accent-oxblood);
+  accent-color: var(--signal-oxblood);
   cursor: pointer;
 }
 
-/* Tables — Archival Tabular Numerals & Clean Horizontal Rules */
+/* Tables — Quiet Hairline Rules & Tabular Numerals */
 table {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-sans);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 400;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
 th {
   text-align: left;
-  padding: 0.55rem 0.65rem;
-  font-weight: 600;
-  font-size: 0.76rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-  border-bottom: 1.5px solid var(--rule-strong);
-  background-color: var(--bg-folio);
+  padding: 0.52rem 0.62rem;
+  font-weight: 500;
+  font-size: 0.78rem;
+  color: var(--grey);
+  border-bottom: 1px solid var(--rule-strong);
+  background-color: var(--bg-subtle);
 }
 
 td {
-  padding: 0.55rem 0.65rem;
+  padding: 0.52rem 0.62rem;
   border-bottom: 1px solid var(--rule-subtle);
   vertical-align: top;
+  color: var(--ink);
 }
 
 tr:hover td {
-  background-color: rgba(240, 235, 225, 0.55);
+  background-color: var(--table-row-hover);
 }
 
-/* Screen-reader Utility */
 .sr-only {
   position: absolute;
   width: 1px;

@@ -63,10 +63,11 @@ export function CausalEventStudyChart({
     <figure className="chart-figure" aria-label={title}>
       <div className="chart-caption-header">
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Callaway &amp; Sant’Anna (2021) Staggered DiD Dynamic Event-Study θ_es(e)
-          </span>
-          <h3 style={{ margin: 0 }}>{title}</h3>
+          <h3 style={{ margin: 0, fontWeight: 400 }}>{title}</h3>
+          <div className="chart-subtitle">
+            Callaway &amp; Sant’Anna (2021) staggered DiD dynamic event-study with simultaneous sup-t
+            uniform bands
+          </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
           <span className="epistemic-tag status-prussian">
@@ -108,7 +109,7 @@ export function CausalEventStudyChart({
                   y1={py}
                   x2={width - padRight}
                   y2={py}
-                  stroke={tv === 0 ? 'hsl(215, 24%, 28%)' : 'hsl(35, 16%, 84%)'}
+                  stroke={tv === 0 ? 'var(--rule-strong)' : 'var(--rule)'}
                   strokeWidth={tv === 0 ? '1.4' : '1'}
                   strokeDasharray={tv === 0 ? '5 3' : undefined}
                 />
@@ -117,7 +118,7 @@ export function CausalEventStudyChart({
                   y={py + 4}
                   textAnchor="end"
                   fontSize="10.5"
-                  fill="hsl(215, 19%, 28%)"
+                  fill="var(--grey)"
                 >
                   {formatNumber(tv, 2)}
                 </text>
@@ -128,7 +129,7 @@ export function CausalEventStudyChart({
           {sorted.map((pt, idx) => {
             const cx = xForIdx(idx)
             const isPost = pt.relative_time >= 0
-            const color = isPost ? 'hsl(206, 58%, 24%)' : 'hsl(215, 16%, 40%)'
+            const color = isPost ? 'var(--signal-prussian)' : 'var(--grey)'
             const simTop = yToPx(pt.simultaneous_ci_upper)
             const simBot = yToPx(pt.simultaneous_ci_lower)
             const pwTop = yToPx(pt.pointwise_ci_upper)
@@ -148,7 +149,7 @@ export function CausalEventStudyChart({
                     y1={padTop}
                     x2={cx - 14}
                     y2={height - padBottom}
-                    stroke="hsl(8, 62%, 30%)"
+                    stroke="var(--signal-oxblood)"
                     strokeWidth="1.2"
                     strokeDasharray="3 3"
                   />
@@ -181,7 +182,7 @@ export function CausalEventStudyChart({
                   cx={cx}
                   cy={attY}
                   r={4.4}
-                  fill={isPost ? color : 'hsl(40, 45%, 98%)'}
+                  fill={isPost ? color : 'var(--bg-elevated)'}
                   stroke={color}
                   strokeWidth="2"
                 />
@@ -191,8 +192,8 @@ export function CausalEventStudyChart({
                   y={height - padBottom + 20}
                   textAnchor="middle"
                   fontSize="10.5"
-                  fontWeight={isPost ? '600' : '400'}
-                  fill="hsl(215, 22%, 22%)"
+                  fontWeight={isPost ? '500' : '400'}
+                  fill="var(--ink)"
                 >
                   e={pt.relative_time >= 0 ? `+${pt.relative_time}` : pt.relative_time}
                 </text>
@@ -200,14 +201,26 @@ export function CausalEventStudyChart({
             )
           })}
 
-          <text
-            x={padLeft + 6}
-            y={zeroY - 6}
-            fontSize="10"
-            fill="hsl(215, 19%, 30%)"
-          >
-            θ = 0 (No Effect Baseline)
-          </text>
+          <g>
+            <rect
+              x={width - padRight - 148}
+              y={zeroY + 4}
+              width={144}
+              height={16}
+              rx={2}
+              fill="var(--bg-elevated)"
+              fillOpacity="0.92"
+            />
+            <text
+              x={width - padRight - 8}
+              y={zeroY + 15}
+              textAnchor="end"
+              fontSize="9.8"
+              fill="var(--grey)"
+            >
+              θ = 0 (No Effect Baseline)
+            </text>
+          </g>
         </svg>
       </div>
 
@@ -235,7 +248,7 @@ export function CausalEventStudyChart({
               <strong>Classic TWFE Comparison:</strong>{' '}
               <span className="mono">{twfeEstimate.toFixed(3)}</span>
               {typeof negWeightShare === 'number' && (
-                <span className="mono" style={{ color: 'var(--accent-oxblood)' }}>
+                <span className="mono" style={{ color: 'var(--signal-oxblood)' }}>
                   {' '}
                   (Neg-Weight Share: {(negWeightShare * 100).toFixed(1)}%)
                 </span>
@@ -263,7 +276,12 @@ export function CausalEventStudyChart({
             <div>
               <strong>Rambachan-Roth HonestDiD M̄*:</strong>{' '}
               <span className="mono">
-                {formatNumber(honestDid.breakdown_m_bar ?? honestDid.m_bar_star, 2)}
+                {formatNumber(
+                  honestDid.breakdown_m_star ??
+                    honestDid.breakdown_m_bar ??
+                    honestDid.m_bar_star,
+                  2,
+                )}
               </span>
             </div>
           )}
@@ -271,8 +289,8 @@ export function CausalEventStudyChart({
       </div>
 
       <figcaption className="chart-footnote">
-        Hollow gray markers denote pre-treatment leads (<code>e &lt; 0</code>) testing parallel
-        trends; filled Prussian markers denote post-adoption dynamic effects (<code>e ≥ 0</code>)
+        Hollow neutral markers denote pre-treatment leads (<code>e &lt; 0</code>) testing parallel
+        trends; filled signal markers denote post-adoption dynamic effects (<code>e ≥ 0</code>)
         free of staggered TWFE negative-weight contamination.
       </figcaption>
     </figure>

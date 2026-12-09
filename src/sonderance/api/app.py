@@ -118,6 +118,7 @@ from sonderance.ingestion import (
     persist_source_artifact,
     register_spatial_crosswalk,
     resolve_persona_clusters,
+    select_applicable_census_taxonomy_breaks,
 )
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.case_taxonomy import (
@@ -951,7 +952,7 @@ def create_app(
     @app.get("/api/v1/entities")
     def list_entities(
         entity_type: str | None = None,
-        limit: int = Query(default=50, ge=1, le=200),
+        limit: int = Query(default=50, ge=1, le=500),
         session: Session = Depends(get_db_session),
         caller: CallerStewardshipContext = Depends(get_caller_context),
     ) -> dict[str, Any]:
@@ -1061,7 +1062,7 @@ def create_app(
         publication_state: str = Query(default=PublicationState.PUBLISHED.value),
         subject_entity_id: uuid.UUID | None = None,
         temporal_edtf: str | None = None,
-        limit: int = Query(default=50, ge=1, le=200),
+        limit: int = Query(default=50, ge=1, le=500),
         offset: int = Query(default=0, ge=0),
         session: Session = Depends(get_db_session),
         caller: CallerStewardshipContext = Depends(get_caller_context),
@@ -1698,10 +1699,36 @@ def create_app(
             "geographic_scope": ds.geographic_scope,
             "source_modality": ds.source_modality,
             "missingness_regime": ds.missingness_regime,
+            "known_measurement_breaks": ds.known_measurement_breaks_json,
             "parquet_sha256": ds.parquet_sha256,
             "row_count": ds.row_count,
             "schema": ds.schema_json,
             "is_synthetic": ds.is_synthetic,
+        }
+
+    @app.get("/api/v1/dynamics/datasets/{dataset_id}/rows")
+    def get_dataset_rows(
+        dataset_id: uuid.UUID,
+        limit: int = Query(default=500, ge=1, le=2000),
+        session: Session = Depends(get_db_session),
+        cas_store: ContentAddressedStore = Depends(get_cas),
+    ) -> dict[str, Any]:
+        ds = session.get(StatisticalDataset, dataset_id)
+        if ds is None:
+            raise HTTPException(status_code=404, detail="StatisticalDataset not found")
+        arrow_table = cas_store.read_parquet_table(ds.parquet_sha256)
+        all_rows = arrow_table.to_pylist()
+        return {
+            "dataset_id": str(ds.id),
+            "ark_id": ds.ark_id,
+            "slug": ds.slug,
+            "version": ds.version,
+            "title": ds.title,
+            "parquet_sha256": ds.parquet_sha256,
+            "row_count": len(all_rows),
+            "rows": all_rows[:limit],
+            "known_measurement_breaks": ds.known_measurement_breaks_json,
+            "census_taxonomy_breaks": select_applicable_census_taxonomy_breaks(1870, 2024),
         }
 
     @app.post("/api/v1/dynamics/runs", status_code=201)

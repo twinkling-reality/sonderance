@@ -2760,60 +2760,88 @@ r3_case_envelopes:
   - key: r3_jacky_jie_cai_liang_brooklyn_2026
     event_entity_key: killing_of_jacky_jie_cai_liang_2026
     documented_event_summary: >-
-      On November 25, 2026 around 9:20 p.m., 42-year-old Cantonese restaurant chef and Chinese
-      immigrant Jie Cai 'Jacky' Liang (immigrated 2022) was harassed aboard a northbound D train
-      and fatally assaulted after exiting onto the Fort Hamilton Parkway subway platform in Borough
-      Park, Brooklyn. Mr. Liang died on December 4, 2026 at Maimonides Medical Center, and on
-      December 5, 2026 the NYC Office of Chief Medical Examiner ruled his death a homicide from
-      blunt-force head trauma. Three minors (aged 17, 15, and 12 on November 25, 2026; zero names
-      or initials recorded) were arrested and routed across split Supreme Court Youth Part and
-      Family Court tracks with no statutory hate-crime enhancement currently charged.
+      On the late night of November 25, 2026, 42-year-old Chinese immigrant restaurant chef Jie
+      Cai 'Jacky' Liang (immigrated 2022) was assaulted aboard a northbound D train and onto the
+      Fort Hamilton Parkway subway platform in Sunset Park / Borough Park, Brooklyn while
+      returning from an 11-hour shift. Following a 9-day coma at Maimonides Medical Center, Mr.
+      Liang died on December 4, 2026, donated his organs to save multiple lives, and on December 5,
+      2026 the NYC Office of Chief Medical Examiner ruled his death a homicide from blunt-force
+      head trauma. AAJC documented hospital and institutional language-access barriers faced by
+      his family; December 5–9, 2026 saw nationwide vigils, the Brooklyn Bridge march, and a
+      December 9, 2026 Congressional CAPAC / Tri-Caucus floor tribute. Three minors (aged 17, 12,
+      and 15 on November 25, 2026; zero names or initials recorded under P06 minor redaction)
+      entered New York's 3-way Penal Law § 10.00 / Raise the Age statutory split with no NY
+      Penal Law § 485.05 hate-crime enhancement charged.
     official_charges:
       - track: "Kings County Supreme Court Youth Part (Raise the Age Felony Track)"
+        docket_category: "17-year-old youth (redacted minor): Kings County Grand Jury Indictment"
         indictment_date_edtf: "2026-12-07"
         respondent_age_at_incident: 17
         is_minor_respondent: true
+        p06_minor_redacted: true
         presumed_innocent: true
+        filing_stage: "CHARGED_PENDING_TRIAL"
+        statutory_framework: "NY Penal Law § 10.00 / Raise the Age CPL Art. 722"
         charged_offenses:
           - "Murder in the Second Degree (NY Penal Law § 125.25)"
           - "Manslaughter in the First Degree (NY Penal Law § 125.20)"
           - "Assault in the First Degree (NY Penal Law § 120.10)"
         hate_crime_enhancement_charged: false
-        redaction_note: "Minor respondent name and initials strictly omitted under juvenile privacy rules."
-      - track: "Kings County Family Court Juvenile Delinquency Fact-Finding Track"
+        redaction_note: "Minor respondent name and initials strictly omitted under P06 juvenile privacy rules."
+      - track: "NY Family Court Juvenile Delinquency Petition"
+        docket_category: "12-year-old youth at date of offense (redacted minor): NY Family Court Petition"
         respondent_age_at_incident: 12
         is_minor_respondent: true
+        p06_minor_redacted: true
         presumed_innocent: true
-        statutory_framework: "NY Penal Law § 10.00(18) & NY Family Court Act Article 3"
+        filing_stage: "CHARGED_PENDING_TRIAL"
+        statutory_framework: "NY Penal Law § 10.00 & NY Family Court Act Article 3"
         hate_crime_enhancement_charged: false
-        procedural_note: "Routed exclusively to Family Court juvenile delinquency fact-finding subject to statutory placement limits; zero minor PII recorded."
-      - track: "Kings County Family Court Misdemeanor Delinquency Track"
+        procedural_note: "Statutorily ineligible for adult or juvenile-offender criminal court under NY Penal Law § 10.00; routed exclusively to Family Court juvenile delinquency petition with zero minor PII recorded."
+      - track: "NY Family Court Misdemeanor Delinquency Track"
+        docket_category: "15-year-old youth (redacted minor): NY Family Court Misdemeanor Counts"
         respondent_age_at_incident: 15
         is_minor_respondent: true
+        p06_minor_redacted: true
         presumed_innocent: true
-        statutory_framework: "NY Family Court Act Article 3 (charges reduced to misdemeanors)"
+        filing_stage: "CHARGED_PENDING_TRIAL"
+        statutory_framework: "NY Family Court Act Article 3 (misdemeanor counts)"
         hate_crime_enhancement_charged: false
-        procedural_note: "Minor respondent name and initials strictly omitted."
+        procedural_note: "Family Court misdemeanor counts after police determined non-participation in the platform beating; minor respondent name and initials strictly omitted."
     alleged_motives:
-      - asserted_by: "December 5, 2026 Brooklyn Bridge to City Hall Community Rally Organizers, Asian Law Caucus, and Stop AAPI Hate Public Statements"
-        alleged_bias_category: "Potential Anti-Asian / Immigrant Worker Bias Requiring Transparent Investigation"
+      - asserted_by: "AAJC, Stop AAPI Hate, OCA, and Congressional CAPAC"
+        alleged_bias_category: "Potential Anti-Asian / Immigrant Transit Violence & Institutional Language-Access Gaps"
         summary: >-
-          Community advocates and civil-rights organizations called for full, transparent inquiry
-          into whether racial or anti-immigrant bias contributed to the unprovoked harassment and
-          pursuit of a working-class Chinese immigrant chef returning from work.
-      - asserted_by: "Kings County District Attorney's Office and NYPD Public Briefings (December 2026)"
-        alleged_bias_category: "Insufficient Legal Evidence of Statutory Racial-Bias Selection at Current Stage"
+          Asian American civil-rights organizations (AAJC, Stop AAPI Hate, OCA, CAPAC) called for
+          full, transparent investigation amid post-2020 transit and street violence concerns and
+          documented hospital/institutional language-access barriers faced by the Liang family.
+      - asserted_by: "Liang Family (via Jiming Wu), AAJC, Congressional Tri-Caucus, and The King Center"
+        alleged_bias_category: "Cross-Community Solidarity Rejecting Anti-Black Instrumentalization"
         summary: >-
-          Prosecutors and NYPD stated Mr. Liang acted solely in self-defense while trying to exit
-          the subway car and that no NY Penal Law § 485.05 hate-crime enhancement is currently
-          charged due to insufficient admissible evidence of bias selection.
+          Cross-community solidarity statements by the Liang family (via Jiming Wu), AAJC, the
+          Congressional Tri-Caucus, and The King Center explicitly rejected anti-Black
+          instrumentalization while mourning Jacky Liang and calling for transit safety and
+          institutional language access.
+      - asserted_by: "Kings County District Attorney Eric Gonzalez and NYPD Public Briefings (December 2026)"
+        alleged_bias_category: "Insufficient Statutory Evidence of NY Penal Law § 485.05 Bias Selection"
+        summary: >-
+          Brooklyn DA Eric Gonzalez and NYPD stated Mr. Liang acted solely in self-defense while
+          trying to exit the subway car and that prosecutors lacked statutory evidence establishing
+          bias motivation under NY Penal Law § 485.05 at indictment stage.
     adjudicated_findings:
-      - forum: "Kings County Supreme Court Youth Part & Kings County Family Court"
+      - forum: "Kings County District Attorney Eric Gonzalez & Supreme Court Youth Part / Family Court"
+        proceeding: "Kings County DA Indictment & Statutory Bias-Enhancement Screening (Dec. 7, 2026)"
         outcome: "ACTIVE_INVESTIGATION_OR_PENDING"
         bias_enhancement_sustained: false
         verified: true
         determination_edtf: "2026-12-07"
-        procedural_note: "OCME homicide ruling entered 2026-12-05; Youth Part murder indictment (2026-12-07) and Family Court juvenile delinquency proceedings remain pending trial/fact-finding with presumption of innocence."
+        divergence_note: >-
+          Brooklyn DA Eric Gonzalez determined Mr. Liang acted solely in self-defense and indicted
+          murder/manslaughter counts while lacking statutory evidence establishing bias motivation
+          under NY Penal Law § 485.05 (bias_motive_established_in_law=false; ongoing
+          CHARGED_PENDING_TRIAL proceedings under presumption of innocence)—demonstrating why
+          absence of a statutory hate-crime enhancement does not erase lived community harm or
+          hospital/institutional language-access gaps.
     bias_motive_established_in_law: false
     private_living_persons_redacted: true
     disposition_verified_edtf: "2026-12"

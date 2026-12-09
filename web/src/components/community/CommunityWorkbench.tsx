@@ -308,30 +308,35 @@ export function CommunityWorkbench({
   return (
     <section aria-labelledby="community-heading">
       <header className="section-header">
-        <span className="section-kicker">
-          Section IV · Polycentric Sovereignty, Legal-Scope Firewalls &amp; 30-Year Transmission
-        </span>
-        <h1 id="community-heading">
-          Dignity, Scoped Legal Determinations &amp; Collective Intelligence Workbench
+        <h1
+          id="community-heading"
+          className="speaking-voice"
+          style={{ margin: 0 }}
+        >
+          <span className="tone-ink">
+            Contemporary legal records enforce quadripartite separation and
+            living-person redaction by default.
+          </span>{' '}
+          <span className="tone-grey">
+            Archival evidence gaps are prioritized via Expected Predictive
+            Information Gain, all 19 contribution workflows require independent
+            signed review quorums, and salted Merkle editions verify 30-year
+            permanence.
+          </span>
         </h1>
-        <p className="section-lede">
-          Sonderance rejects upvote truth-governance and unmoderated accusations. Contemporary{' '}
-          <code>R3</code> cases enforce quadripartite legal separation and living-person redaction;
-          archival gaps are prioritized via Expected Predictive Information Gain (<code>EPIG</code>
-          ); and all 19 contribution workflows require independent signed review quorums.
-        </p>
       </header>
 
       {/* 1. Quadripartite R3 Contemporary Case Envelopes & Historical Legal Divergence Banners */}
       <div className="folio-panel">
         <div className="folio-header-row">
           <div>
-            <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-              Invariant P07 · Fair Report Privilege &amp; Procedural Scope Separation
-            </span>
-            <h2 style={{ margin: 0 }}>
+            <h2 style={{ margin: 0, fontWeight: 400 }}>
               Quadripartite Contemporary Case Firewalls &amp; Historical Legal Divergences
             </h2>
+            <div className="chart-subtitle">
+              Invariant P07 fair-report privilege separating documented harm from charging status
+              and judicial findings
+            </div>
           </div>
           <span className="epistemic-tag status-r3">
             Living Private Persons Redacted by Default
@@ -352,7 +357,7 @@ export function CommunityWorkbench({
             {divergentAssertions.map((asrt) => (
               <div key={asrt.id} style={{ marginBottom: '0.75rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.4rem' }}>
-                  <strong style={{ fontSize: '0.94rem' }}>{asrt.summary_statement}</strong>
+                  <strong style={{ fontSize: '0.94rem', fontWeight: 500 }}>{asrt.summary_statement}</strong>
                   <button
                     type="button"
                     className="citation-badge"
@@ -376,12 +381,12 @@ export function CommunityWorkbench({
         <div className="folio-panel">
           <div className="folio-header-row">
             <div>
-              <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-                Where Archival Evidence Is Missing
-              </span>
-              <h2 style={{ margin: 0 }}>
+              <h2 style={{ margin: 0, fontWeight: 400 }}>
                 EPIG-Prioritized Open Research Tasks ({tasks.length})
               </h2>
+              <div className="chart-subtitle">
+                Where primary archival evidence is missing or requires corroboration
+              </div>
             </div>
             <button
               type="button"
@@ -412,7 +417,7 @@ export function CommunityWorkbench({
                     EPIG Priority: {task.priority_score.toFixed(3)}
                   </span>
                 </div>
-                <h3 style={{ fontSize: '0.98rem', marginBottom: '0.3rem' }}>
+                <h3 style={{ fontSize: '0.98rem', marginBottom: '0.3rem', fontWeight: 400 }}>
                   {task.title}
                 </h3>
                 {task.description && (
@@ -429,10 +434,10 @@ export function CommunityWorkbench({
                     gap: '0.4rem',
                   }}
                 >
-                  <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+                  <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--grey)' }}>
                     {Object.entries(task.priority_breakdown ?? {})
                       .map(([k, v]) => `${k}=${Number(v).toFixed(2)}`)
-                      .join(' · ')}
+                      .join(', ')}
                   </span>
                   <button
                     type="button"
@@ -451,14 +456,14 @@ export function CommunityWorkbench({
         <div className="folio-panel">
           <div className="folio-header-row">
             <div>
-              <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-                Invariant P13 · Anti-Euphemism &amp; Diplomatic Fidelity
-              </span>
-              <h2 style={{ margin: 0 }}>
+              <h2 style={{ margin: 0, fontWeight: 400 }}>
                 SKOS-XL Controlled Reparative Vocabulary
               </h2>
+              <div className="chart-subtitle">
+                Invariant P13 anti-euphemism index preserving verbatim archival terms for audit
+              </div>
             </div>
-            <span className="epistemic-tag">`/api/v1/vocabulary`</span>
+            <span className="epistemic-tag">/api/v1/vocabulary</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -469,8 +474,8 @@ export function CommunityWorkbench({
                 style={{ marginBottom: 0 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.25rem' }}>
-                  <strong style={{ fontSize: '0.96rem' }}>{sc.pref_label_en}</strong>
-                  <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+                  <strong style={{ fontSize: '0.96rem', fontWeight: 500 }}>{sc.pref_label_en}</strong>
+                  <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--grey)' }}>
                     {shortenArk(sc.ark_id)}
                   </span>
                 </div>
@@ -496,15 +501,15 @@ export function CommunityWorkbench({
       <div className="folio-panel" id="contribution-workbench-form">
         <div className="folio-header-row">
           <div>
-            <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-              Invariant P03 · Signed Evidentiary Rationales &amp; Spectral Reviewer Independence
-            </span>
-            <h2 style={{ margin: 0 }}>
+            <h2 style={{ margin: 0, fontWeight: 400 }}>
               19-Type Structured Contribution (CT-01..CT-19) &amp; Independent Review Quorum
             </h2>
+            <div className="chart-subtitle">
+              Invariant P03 signed evidentiary rationales and spectral reviewer independence
+            </div>
           </div>
           <span className="epistemic-tag status-prussian">
-            R0/R1 Quorum ≥ 1 · R2/R3 Quorum ≥ 2 Independent Approvals
+            R0/R1 Quorum ≥ 1 | R2/R3 Quorum ≥ 2 Independent Approvals
           </span>
         </div>
 
@@ -538,7 +543,7 @@ export function CommunityWorkbench({
                 >
                   {ContributionType_VALUES.map((ct) => (
                     <option key={ct} value={ct}>
-                      {contributionTypeCode(ct)} · {ct}
+                      {contributionTypeCode(ct)} — {ct}
                     </option>
                   ))}
                 </select>
@@ -646,8 +651,8 @@ export function CommunityWorkbench({
                   <option value="">Select submitted contribution…</option>
                   {contributions.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {contributionTypeCode(c.contribution_type)} · {c.contributor_id} (
-                      {c.status} · {c.reviews.length} rev)
+                      {contributionTypeCode(c.contribution_type)} — {c.contributor_id} (
+                      {c.status}, {c.reviews.length} rev)
                     </option>
                   ))}
                 </select>
@@ -791,7 +796,7 @@ export function CommunityWorkbench({
                 {contributions.map((c) => (
                   <tr key={c.id}>
                     <td className="mono">
-                      {contributionTypeCode(c.contribution_type)} · {c.contribution_type}
+                      {contributionTypeCode(c.contribution_type)} — {c.contribution_type}
                     </td>
                     <td>
                       <strong>{c.contributor_id}</strong>
@@ -823,12 +828,12 @@ export function CommunityWorkbench({
       <div className="folio-panel">
         <div className="folio-header-row">
           <div>
-            <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-              Capability 8 · 30-Year Archival Transmission &amp; Redactable Permanence
-            </span>
-            <h2 style={{ margin: 0 }}>
+            <h2 style={{ margin: 0, fontWeight: 400 }}>
               Salted-Envelope RFC 6962 Merkle Publication Snapshots
             </h2>
+            <div className="chart-subtitle">
+              30-year archival transmission and redactable cryptographic permanence
+            </div>
           </div>
           <button
             type="button"

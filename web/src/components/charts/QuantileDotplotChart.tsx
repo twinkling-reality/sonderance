@@ -110,10 +110,11 @@ export function QuantileDotplotChart({
     <figure className="chart-figure" aria-label={title}>
       <div className="chart-caption-header">
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Discrete Frequency Quantile Dotplot (Kay et al. 2016 · 5-Gate Passed)
-          </span>
-          <h3 style={{ margin: 0 }}>{title}</h3>
+          <h3 style={{ margin: 0, fontWeight: 400 }}>{title}</h3>
+          <div className="chart-subtitle">
+            Discrete equiprobable frequency quantile dotplot (Kay et al. 2016) passing all 5 forecast
+            eligibility gates
+          </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
           <button
@@ -171,7 +172,7 @@ export function QuantileDotplotChart({
                   y1={padTop}
                   x2={px}
                   y2={height - padBottom}
-                  stroke="hsl(35, 16%, 84%)"
+                  stroke="var(--rule)"
                   strokeWidth="1"
                 />
                 <text
@@ -179,7 +180,7 @@ export function QuantileDotplotChart({
                   y={height - padBottom + 20}
                   textAnchor="middle"
                   fontSize="11"
-                  fill="hsl(215, 19%, 28%)"
+                  fill="var(--grey)"
                 >
                   {formatNumber(xt, 1)}
                 </text>
@@ -209,7 +210,7 @@ export function QuantileDotplotChart({
                   y1={baseY + 4}
                   x2={width - padRight}
                   y2={baseY + 4}
-                  stroke="hsl(35, 18%, 78%)"
+                  stroke="var(--rule-strong)"
                   strokeWidth="1"
                 />
                 {/* 80% interval bar under dots */}
@@ -218,7 +219,7 @@ export function QuantileDotplotChart({
                   y1={baseY + 4}
                   x2={xToPx(iv.q90)}
                   y2={baseY + 4}
-                  stroke="hsl(206, 58%, 24%)"
+                  stroke="var(--signal-prussian)"
                   strokeWidth="3"
                 />
                 <text
@@ -226,8 +227,8 @@ export function QuantileDotplotChart({
                   y={baseY - 4}
                   textAnchor="end"
                   fontSize="12"
-                  fontWeight={isSelected ? '700' : '600'}
-                  fill="hsl(215, 28%, 15%)"
+                  fontWeight={isSelected ? '600' : '400'}
+                  fill="var(--ink)"
                 >
                   h+{iv.horizon_step}
                 </text>
@@ -248,10 +249,11 @@ export function QuantileDotplotChart({
                       r={radius}
                       fill={
                         inCentral80
-                          ? 'hsl(206, 58%, 26%)'
-                          : 'hsl(35, 32%, 66%)'
+                          ? 'var(--signal-prussian)'
+                          : 'var(--grey)'
                       }
-                      stroke="hsl(40, 45%, 98%)"
+                      fillOpacity={inCentral80 ? 1 : 0.55}
+                      stroke="var(--bg-elevated)"
                       strokeWidth="0.8"
                     />
                   )
@@ -309,7 +311,7 @@ export function QuantileDotplotChart({
       <figcaption className="chart-footnote">
         Each circle represents a 1-in-{dotResolution} (
         {(100 / dotResolution).toFixed(0)}%) equiprobable outcome under zero-lookahead rolling-origin
-        calibration. Navy dots lie inside the central 80% interval <code>[q10, q90]</code>.
+        calibration. Highlighted dots lie inside the central 80% interval <code>[q10, q90]</code>.
         {denominatorNote ? ` Denominator: ${denominatorNote}.` : ''}
       </figcaption>
     </figure>

@@ -41,7 +41,7 @@ export function EpistemicAbstentionCard({
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
           <span className="epistemic-tag status-abstention">
-            5-Stage ForecastEligibilityGate Refusal · {block.failed_gate}
+            5-Stage ForecastEligibilityGate Refusal ({block.failed_gate})
           </span>
           <span className={epistemicBadgeClass(block.formal_obstruction_summary.epistemic_status)}>
             {epistemicBadgeLabel(block.formal_obstruction_summary.epistemic_status)}
@@ -63,7 +63,7 @@ export function EpistemicAbstentionCard({
         </div>
       </div>
 
-      <h3 id={`abstention-title-${block.block_id}`} style={{ marginBottom: '0.4rem' }}>
+      <h3 id={`abstention-title-${block.block_id}`} style={{ marginBottom: '0.4rem', fontWeight: 400 }}>
         Methodological Abstention Dossier: {block.requested_target_description}
       </h3>
 

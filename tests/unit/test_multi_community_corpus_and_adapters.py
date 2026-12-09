@@ -1102,6 +1102,7 @@ def test_multi_community_seed_corpus_completeness_idempotency_and_governance(
 
         # R3ContemporaryCaseEnvelope 4-part epistemic separation & living-person redaction
         assert "shepard_byrd_public_exemplar" in manifest.r3_envelopes_by_key
+        assert "jacky_jie_cai_liang_2026" in manifest.r3_envelopes_by_key
         r3_env = manifest.r3_envelopes_by_key["shepard_byrd_public_exemplar"]
         assert r3_env.private_living_persons_redacted is True
         assert r3_env.bias_motive_established_in_law is True
@@ -1109,8 +1110,17 @@ def test_multi_community_seed_corpus_completeness_idempotency_and_governance(
         assert len(r3_env.alleged_motives_json) >= 1
         assert len(r3_env.adjudicated_findings_json) >= 1
 
-        # 6. Falsifiable ConnectionHypothesisRecord dossiers (>=3 dossiers, each >=3 divergences)
-        assert len(manifest.connection_hypotheses) >= 3
+        r3_liang = manifest.r3_envelopes_by_key["jacky_jie_cai_liang_2026"]
+        assert r3_liang.private_living_persons_redacted is True
+        assert r3_liang.bias_motive_established_in_law is False
+        assert len(r3_liang.official_charges_json) == 3
+        assert len(r3_liang.alleged_motives_json) >= 2
+        assert len(r3_liang.adjudicated_findings_json) >= 1
+        assert "Maimonides Medical Center" in r3_liang.documented_event_summary
+        assert "CAPAC" in r3_liang.documented_event_summary
+
+        # 6. Falsifiable ConnectionHypothesisRecord dossiers (>=4 dossiers, each >=3 divergences)
+        assert len(manifest.connection_hypotheses) >= 4
         for hyp in manifest.connection_hypotheses:
             assert hyp.status
             assert len(hyp.structural_divergences_json) >= 3
@@ -1118,23 +1128,34 @@ def test_multi_community_seed_corpus_completeness_idempotency_and_governance(
             assert len(hyp.supporting_assertion_ids_json) >= 2
             assert len(hyp.falsification_criteria) >= 30
 
-        # 7. Quantitative Datasets (3), AnalyticalRuns (4), Forecasts (2), Tasks & Snapshot
+        # 7. Quantitative Datasets (5), AnalyticalRuns (6), Forecasts (2), Tasks & Snapshot
         assert set(manifest.datasets_by_key.keys()) == {
             "dual_modality_fbi_ncvs",
             "county_census_denominators",
             "state_reporting_policy_did",
+            "us_50state_spatial_coverage",
+            "historical_massacre_multilist_mse",
         }
         assert set(manifest.analytical_runs_by_key.keys()) == {
             "pelt_measurement_breaks",
             "manski_partial_id_bounds",
             "clayton_kaldor_eb_shrinkage",
             "callaway_santanna_staggered_did",
+            "spatial_moran_lisa_diagnostics",
+            "hrdag_mse_massacre_casualties",
         }
-        assert (
-            manifest.analytical_runs_by_key["callaway_santanna_staggered_did"]
-            .estimates_json["overall_att"]
-            > 5.0
-        )
+        cs_run = manifest.analytical_runs_by_key["callaway_santanna_staggered_did"]
+        assert cs_run.estimates_json["overall_att"] > 5.0
+        assert "honest_did" in cs_run.sensitivity_json
+        assert cs_run.sensitivity_json["honest_did"]["forbid_central_point_line"] is True
+
+        moran_run = manifest.analytical_runs_by_key["spatial_moran_lisa_diagnostics"]
+        assert len(moran_run.estimates_json["lisa_units"]) == 51
+        assert "morans_i" in moran_run.estimates_json
+
+        mse_run = manifest.analytical_runs_by_key["hrdag_mse_massacre_casualties"]
+        assert mse_run.estimates_json["n_observed"] > 0
+        assert mse_run.uncertainty_json["ci_upper"] >= mse_run.uncertainty_json["ci_lower"]
 
         fc_abs = manifest.forecasts_by_key["fbi_unanchored_abstention"]
         fc_aud = manifest.forecasts_by_key["ncvs_audited_survey_forecast"]
@@ -1187,8 +1208,8 @@ def test_multi_community_seed_corpus_completeness_idempotency_and_governance(
             title="Sonderance Multi-Community Public Domain Verification Edition",
         )
         assert export_manifest.exported_assertion_count >= 30
-        assert export_manifest.exported_dataset_count == 3
-        assert export_manifest.exported_run_count == 4
+        assert export_manifest.exported_dataset_count == 5
+        assert export_manifest.exported_run_count == 6
         assert export_manifest.exported_forecast_count == 2
 
     verification = verify_archival_edition(edition_dir, raise_on_error=True)

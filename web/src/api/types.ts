@@ -229,6 +229,14 @@ export interface DatasetSummary {
   is_synthetic: boolean
 }
 
+export interface CensusTaxonomyBreakRecord {
+  year: number
+  edtf?: string
+  code: string
+  description: string
+  comparability_impact?: string
+}
+
 export interface DatasetDetail extends DatasetSummary {
   universe_definition: string
   denominator_methodology: string
@@ -236,7 +244,22 @@ export interface DatasetDetail extends DatasetSummary {
   geographic_scope: string
   source_modality: string
   missingness_regime: string
+  known_measurement_breaks?: Array<Record<string, unknown>>
   schema: Record<string, string>
+}
+
+export interface DatasetRowsResponse {
+  dataset_id: string
+  ark_id: string
+  slug: string
+  title: string
+  unit_of_analysis: string
+  row_count: number
+  returned_rows: number
+  columns: string[]
+  rows: Array<Record<string, unknown>>
+  known_measurement_breaks: Array<Record<string, unknown>>
+  census_taxonomy_breaks: CensusTaxonomyBreakRecord[]
 }
 
 export interface EBUnitEstimate {

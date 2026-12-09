@@ -27,9 +27,19 @@ export function PeltBreakOverlayChart({
   denominatorNote,
   onInspectArk,
 }: PeltBreakOverlayChartProps) {
-  const [selectedBreak, setSelectedBreak] = useState<AttributedBreakItem | null>(
-    breaks[0] ?? null,
+  const [clickedBreak, setClickedBreak] = useState<AttributedBreakItem | null>(
+    null,
   )
+  const selectedBreak =
+    clickedBreak ??
+    breaks.find(
+      (b) =>
+        b.classification.includes('MEASUREMENT_COVERAGE_BREAK') ||
+        String(b.break_period) === '2021',
+    ) ??
+    breaks[0] ??
+    null
+  const setSelectedBreak = setClickedBreak
 
   const width = 760
   const height = 310
@@ -75,10 +85,10 @@ export function PeltBreakOverlayChart({
     <figure className="chart-figure" aria-label={title}>
       <div className="chart-caption-header">
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            PELT Structural Break Detection &amp; 4-Gate Measurement Attribution
-          </span>
-          <h3 style={{ margin: 0 }}>{title}</h3>
+          <h3 style={{ margin: 0, fontWeight: 400 }}>{title}</h3>
+          <div className="chart-subtitle">
+            PELT structural break detection with 4-gate measurement-coverage attribution
+          </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
           {runArk && onInspectArk && (
@@ -128,7 +138,7 @@ export function PeltBreakOverlayChart({
                   y1={py}
                   x2={width - padRight}
                   y2={py}
-                  stroke="hsl(35, 16%, 84%)"
+                  stroke="var(--rule)"
                   strokeWidth="1"
                 />
                 <text
@@ -136,7 +146,7 @@ export function PeltBreakOverlayChart({
                   y={py + 4}
                   textAnchor="end"
                   fontSize="10.5"
-                  fill="hsl(215, 19%, 28%)"
+                  fill="var(--grey)"
                 >
                   {formatNumber(Math.round(tv), 0)}
                 </text>
@@ -148,7 +158,7 @@ export function PeltBreakOverlayChart({
             <>
               <polyline
                 fill="none"
-                stroke="hsl(34, 78%, 36%)"
+                stroke="var(--signal-amber)"
                 strokeWidth="1.8"
                 strokeDasharray="4 3"
                 points={coveragePoints}
@@ -158,7 +168,7 @@ export function PeltBreakOverlayChart({
                 y={padTop + 8}
                 textAnchor="end"
                 fontSize="10"
-                fill="hsl(34, 78%, 30%)"
+                fill="var(--signal-amber)"
               >
                 100% Cov
               </text>
@@ -167,7 +177,7 @@ export function PeltBreakOverlayChart({
                 y={padTop + plotH * 0.352}
                 textAnchor="end"
                 fontSize="10"
-                fill="hsl(34, 78%, 30%)"
+                fill="var(--signal-amber)"
               >
                 64.8% Cov
               </text>
@@ -177,7 +187,7 @@ export function PeltBreakOverlayChart({
           {series.length > 1 && (
             <polyline
               fill="none"
-              stroke="hsl(206, 58%, 24%)"
+              stroke="var(--signal-prussian)"
               strokeWidth="2.2"
               points={linePoints}
             />
@@ -197,7 +207,7 @@ export function PeltBreakOverlayChart({
                   cx={cx}
                   cy={cy}
                   r={3.3}
-                  fill="hsl(206, 58%, 24%)"
+                  fill="var(--signal-prussian)"
                 />
                 {showLabel && (
                   <text
@@ -205,7 +215,7 @@ export function PeltBreakOverlayChart({
                     y={height - padBottom + 20}
                     textAnchor="middle"
                     fontSize="10.5"
-                    fill="hsl(215, 19%, 28%)"
+                    fill="var(--grey)"
                   >
                     {String(pt.period)}
                   </text>
@@ -217,7 +227,6 @@ export function PeltBreakOverlayChart({
           {/* PELT 4-Gate Attributed Structural Break Vertical Markers */}
           {(() => {
             const placedBadgeXs: number[] = []
-            // Prioritize active/known-break badges first so e.g. 2021 NIBRS transition is always labeled cleanly
             const prioritizedIndices = breaks
               .map((_, i) => i)
               .sort((a, b) => {
@@ -260,8 +269,8 @@ export function PeltBreakOverlayChart({
                 brk.classification.includes('ADMINISTRATIVE') ||
                 brk.classification.includes('AMBIGUOUS')
               const markerColor = isMeasurementWarning
-                ? 'hsl(8, 62%, 30%)'
-                : 'hsl(152, 50%, 22%)'
+                ? 'var(--signal-oxblood)'
+                : 'var(--signal-sage)'
               const showBadge = showBadgeSet.has(bIdx)
 
               return (
@@ -306,7 +315,7 @@ export function PeltBreakOverlayChart({
                         width={148}
                         height={18}
                         rx={2}
-                        fill={isMeasurementWarning ? 'hsl(10, 44%, 94%)' : 'hsl(148, 28%, 92%)'}
+                        fill={isMeasurementWarning ? 'var(--wash-oxblood)' : 'var(--wash-sage)'}
                         stroke={markerColor}
                         strokeWidth="1"
                       />
@@ -315,10 +324,10 @@ export function PeltBreakOverlayChart({
                         y={padTop - 9}
                         textAnchor="middle"
                         fontSize="9.5"
-                        fontWeight="700"
+                        fontWeight="600"
                         fill={markerColor}
                       >
-                        {String(brk.break_period)} ·{' '}
+                        {String(brk.break_period)}{' '}
                         {isMeasurementWarning ? 'MEASUREMENT BREAK' : 'SOCIETAL SHIFT'}
                       </text>
                     </>
@@ -341,7 +350,7 @@ export function PeltBreakOverlayChart({
           style={{ marginTop: '0.6rem', marginBottom: 0 }}
         >
           <strong>
-            4-Gate Attribution [{String(selectedBreak.break_period)} ·{' '}
+            4-Gate Attribution [{String(selectedBreak.break_period)} |{' '}
             <code>{selectedBreak.classification}</code>]:
           </strong>{' '}
           {selectedBreak.matched_known_break_label
@@ -354,7 +363,7 @@ export function PeltBreakOverlayChart({
 
       <figcaption className="chart-footnote">
         Dashed oxblood vertical markers flag administrative or agency-participation measurement
-        breaks (e.g., 2021 FBI SRS-to-NIBRS drop to 64.8% coverage, dashed ochre curve); solid
+        breaks (e.g., 2021 FBI SRS-to-NIBRS drop to 64.8% coverage, dashed amber curve); solid
         markers denote corroborated substantive regime shifts.
         {denominatorNote ? ` Denominator: ${denominatorNote.replace(/\.+$/, '')}.` : ''}
       </figcaption>

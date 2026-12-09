@@ -1,4 +1,6 @@
 import type {
+  AnalyticalRunResponse,
+  AttributedBreakItem,
   DynamicEventStudyPoint,
   ForecastQuantileIntervalItem,
 } from '../../api/types'
@@ -9,18 +11,22 @@ import type {
   ResolvedDataSlice,
   ViewBlock,
 } from '../../generated/contracts'
+import { formatNumber, shortenArk, shortenHash } from '../../utils/formatting'
 import {
-  formatNumber,
-  relationshipStrokeStyle,
-  shortenArk,
-  shortenHash,
-  spatialPrecisionRankAndLabel,
-} from '../../utils/formatting'
+  AlbersSpatialMapChart,
+  type GazetteerPlacePoint,
+  type SpatialMoranSummary,
+  type StateCoverageDatum,
+} from '../charts/AlbersSpatialMapChart'
 import { CausalEventStudyChart } from '../charts/CausalEventStudyChart'
 import {
   FuzzyTimelineChart,
   type FuzzyTimelineItem,
 } from '../charts/FuzzyTimelineChart'
+import {
+  HonestDidBreakdownChart,
+  type HonestDidSensitivityPayload,
+} from '../charts/HonestDidBreakdownChart'
 import {
   ManskiBoundsChart,
   type ManskiBracketRow,
@@ -29,6 +35,10 @@ import {
   PeltBreakOverlayChart,
   type LongitudinalSeriesPoint,
 } from '../charts/PeltBreakOverlayChart'
+import {
+  ProvenanceLineageDagChart,
+  type ProvenanceEdgeRow,
+} from '../charts/ProvenanceLineageDagChart'
 import { QuantileDotplotChart } from '../charts/QuantileDotplotChart'
 import { EpistemicAbstentionCard } from './EpistemicAbstentionCard'
 
@@ -41,6 +51,9 @@ interface ViewBlockRendererProps {
   onSelectGamma: (gamma: number) => void
   onInspectArk: (arkId: string) => void
   onJumpToBlock: (blockId: string) => void
+  focalRun?: AnalyticalRunResponse | null
+  moranSummary?: SpatialMoranSummary | null
+  stateCoverageRows?: StateCoverageDatum[]
 }
 
 function renderGrammarBlock(
@@ -49,6 +62,9 @@ function renderGrammarBlock(
   selectedGamma: number | null,
   onSelectGamma: (gamma: number) => void,
   onInspectArk: (arkId: string) => void,
+  focalRun?: AnalyticalRunResponse | null,
+  moranSummary?: SpatialMoranSummary | null,
+  stateCoverageRows?: StateCoverageDatum[],
 ) {
   const rows = slice?.rows ?? []
   const denomNote =
@@ -129,7 +145,9 @@ function renderGrammarBlock(
         maxStart: Number(r.valid_max_start ?? minS),
         minEnd: Number(r.valid_min_end ?? maxE),
         maxEnd: maxE,
-        evidentiaryStatus: String(r.evidentiary_status ?? 'PRIMARY_CONTEMPORANEOUS'),
+        evidentiaryStatus: String(
+          r.evidentiary_status ?? 'PRIMARY_CONTEMPORANEOUS',
+        ),
       }
     })
     return (
@@ -142,132 +160,32 @@ function renderGrammarBlock(
   }
 
   if (block.mark_intent === 'choropleth_boundary_layer') {
+    const gazetteerPlaces: GazetteerPlacePoint[] = rows.map((r) => ({
+      placeName: String(r.place_name ?? 'Attested Place'),
+      spatialPrecision: String(
+        r.spatial_precision ?? 'COUNTY_OR_ADMIN_DISTRICT_POLYGON',
+      ),
+      uncertaintyRadiusMeters:
+        typeof r.uncertainty_radius_meters === 'number'
+          ? r.uncertainty_radius_meters
+          : null,
+      latitude: typeof r.latitude === 'number' ? r.latitude : null,
+      longitude: typeof r.longitude === 'number' ? r.longitude : null,
+      validEdtf: r.valid_edtf ? String(r.valid_edtf) : undefined,
+      assertionArk: r.assertion_ark ? String(r.assertion_ark) : undefined,
+      placeArk: r.place_ark ? String(r.place_ark) : undefined,
+    }))
+
     return (
-      <figure className="chart-figure" aria-label={block.title_semantic}>
-        <div className="chart-caption-header">
-          <div>
-            <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-              9-Tier Spatial Precision Historical Gazetteer Projection
-            </span>
-            <h3 style={{ margin: 0 }}>{block.title_semantic}</h3>
-          </div>
-          <span className="epistemic-tag status-prussian">
-            Uncertainty-Honest Halos (Zero False Exact Pins)
-          </span>
-        </div>
-
-        <div className="chart-svg-wrap">
-          <svg
-            className="chart-svg"
-            viewBox="0 0 760 270"
-            role="group"
-            aria-label={block.title_semantic}
-          >
-            <title>{block.title_semantic}</title>
-            <desc>
-              Spatial precision halo map projecting attested places across continental
-              longitude/latitude bounds with explicit meter-scale uncertainty radii.
-            </desc>
-            <rect x="20" y="16" width="720" height="232" fill="hsl(37, 28%, 93%)" stroke="hsl(35, 18%, 76%)" />
-            {[160, 300, 440, 580].map((gx) => (
-              <line key={gx} x1={gx} y1="16" x2={gx} y2="248" stroke="hsl(35, 16%, 84%)" strokeDasharray="3 3" />
-            ))}
-            {[74, 132, 190].map((gy) => (
-              <line key={gy} x1="20" y1={gy} x2="740" y2={gy} stroke="hsl(35, 16%, 84%)" strokeDasharray="3 3" />
-            ))}
-            {rows.map((r, idx) => {
-              const lat = typeof r.latitude === 'number' ? r.latitude : 39
-              const lon = typeof r.longitude === 'number' ? r.longitude : -105
-              const px = Math.min(705, Math.max(55, ((lon + 126) / 60) * 680 + 30))
-              const py = Math.min(225, Math.max(42, ((50 - lat) / 26) * 200 + 24))
-              const uncMeters =
-                typeof r.uncertainty_radius_meters === 'number'
-                  ? r.uncertainty_radius_meters
-                  : 12000
-              const haloR = Math.min(46, Math.max(12, Math.log10(Math.max(uncMeters, 100)) * 9))
-              const asrtArk = String(r.assertion_ark ?? '')
-              return (
-                <g
-                  key={`${asrtArk}-${idx}`}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`${String(r.place_name)}: precision ${String(r.spatial_precision)}, uncertainty radius ${uncMeters} meters`}
-                  onClick={() => asrtArk && onInspectArk(asrtArk)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <circle
-                    cx={px}
-                    cy={py}
-                    r={haloR}
-                    fill="rgba(27, 65, 95, 0.12)"
-                    stroke="hsl(206, 58%, 24%)"
-                    strokeWidth="1.4"
-                    strokeDasharray="4 2"
-                  />
-                  <circle cx={px} cy={py} r={4} fill="hsl(8, 62%, 30%)" />
-                  <text
-                    x={px + 8}
-                    y={py + 4}
-                    fontSize="11"
-                    fontWeight="600"
-                    fill="hsl(215, 28%, 15%)"
-                  >
-                    {String(r.place_name ?? 'Attested Place').slice(0, 34)}
-                  </text>
-                </g>
-              )
-            })}
-          </svg>
-        </div>
-
-        <div style={{ overflowX: 'auto', marginTop: '0.75rem' }}>
-          <table>
-            <thead>
-              <tr>
-                <th>Historical Toponym</th>
-                <th>9-Tier Spatial Precision</th>
-                <th>Uncertainty Radius</th>
-                <th>EDTF</th>
-                <th>Witness</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, idx) => {
-                const spInfo = spatialPrecisionRankAndLabel(String(r.spatial_precision ?? ''))
-                const asrtArk = String(r.assertion_ark ?? '')
-                return (
-                  <tr key={`${asrtArk}-${idx}`}>
-                    <td><strong>{String(r.place_name ?? 'Unlocated')}</strong></td>
-                    <td>
-                      <span className="epistemic-tag status-prussian">
-                        {spInfo.tier} · {spInfo.label}
-                      </span>
-                    </td>
-                    <td className="mono">
-                      {typeof r.uncertainty_radius_meters === 'number'
-                        ? `±${r.uncertainty_radius_meters.toLocaleString('en-US')} m`
-                        : 'Territorial Polygon'}
-                    </td>
-                    <td className="mono">{String(r.valid_edtf ?? '—')}</td>
-                    <td>
-                      {asrtArk && (
-                        <button
-                          type="button"
-                          className="citation-badge"
-                          data-testid="citation-badge"
-                          onClick={() => onInspectArk(asrtArk)}
-                        >
-                          {shortenArk(asrtArk)}
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </figure>
+      <AlbersSpatialMapChart
+        title={block.title_semantic}
+        defaultMode={gazetteerPlaces.length > 0 ? 'gazetteer' : 'lisa'}
+        gazetteerPlaces={gazetteerPlaces}
+        moranSummary={moranSummary}
+        stateCoverageRows={stateCoverageRows}
+        runArk={focalRun?.ark_id ?? null}
+        onInspectArk={onInspectArk}
+      />
     )
   }
 
@@ -285,47 +203,96 @@ function renderGrammarBlock(
       simultaneous_ci_lower: Number(r.simultaneous_ci_lower ?? r.att ?? 0),
       simultaneous_ci_upper: Number(r.simultaneous_ci_upper ?? r.att ?? 0),
     }))
+    const honestDidPayload = (focalRun?.sensitivity?.honest_did ??
+      null) as HonestDidSensitivityPayload | null
+
     return (
-      <CausalEventStudyChart
-        title={block.title_semantic}
-        eventStudy={esPoints}
-        onInspectArk={onInspectArk}
-      />
+      <div>
+        <CausalEventStudyChart
+          title={block.title_semantic}
+          eventStudy={esPoints}
+          overallAtt={
+            typeof focalRun?.estimates?.overall_att === 'number'
+              ? focalRun.estimates.overall_att
+              : null
+          }
+          twfeEstimate={
+            typeof focalRun?.estimates?.twfe_comparison_estimate === 'number'
+              ? focalRun.estimates.twfe_comparison_estimate
+              : null
+          }
+          diagnostics={focalRun?.diagnostics}
+          sensitivity={focalRun?.sensitivity}
+          runArk={focalRun?.ark_id ?? null}
+          onInspectArk={onInspectArk}
+        />
+        {honestDidPayload &&
+          Array.isArray(honestDidPayload.grid) &&
+          honestDidPayload.grid.length > 0 && (
+            <HonestDidBreakdownChart
+              honestDid={honestDidPayload}
+              runArk={focalRun?.ark_id ?? null}
+              onInspectArk={onInspectArk}
+            />
+          )}
+      </div>
     )
   }
 
   if (
     block.mark_intent === 'regime_annotated_series' &&
     rows.length > 0 &&
-    ('count' in rows[0] || 'outcome' in rows[0])
+    ('count' in rows[0] ||
+      'outcome' in rows[0] ||
+      'fbi_initial_release_incidents' in rows[0])
   ) {
     const xCol = block.encodings.x?.field ?? slice?.columns[0] ?? 'year'
-    const yCol = block.encodings.y?.field ?? 'count'
+    const yCol =
+      block.encodings.y?.field ??
+      ('fbi_initial_release_incidents' in rows[0]
+        ? 'fbi_initial_release_incidents'
+        : 'count')
     const series: LongitudinalSeriesPoint[] = rows.map((r, idx) => ({
       period: (r[xCol] ?? idx + 1) as string | number,
-      value: Number(r[yCol] ?? r.count ?? r.outcome ?? 0),
-      coverage: typeof r.agency_coverage === 'number' ? r.agency_coverage : null,
+      value: Number(
+        r[yCol] ??
+          r.fbi_initial_release_incidents ??
+          r.count ??
+          r.outcome ??
+          0,
+      ),
+      coverage:
+        typeof r.fbi_initial_coverage_share === 'number'
+          ? r.fbi_initial_coverage_share
+          : typeof r.agency_coverage === 'number'
+            ? r.agency_coverage
+            : null,
     }))
+    const breaks =
+      (focalRun?.estimates?.attributed_breaks as
+        | AttributedBreakItem[]
+        | undefined) ?? []
     return (
       <PeltBreakOverlayChart
         title={block.title_semantic}
         series={series}
-        breaks={[]}
+        breaks={breaks}
+        runArk={focalRun?.ark_id ?? null}
         denominatorNote={denomNote}
         onInspectArk={onInspectArk}
       />
     )
   }
 
-  // Fallback general checksummed tabular + bar representation for summary metric slices
+  // Fallback general checksummed tabular representation for summary metric slices
   return (
     <figure className="chart-figure" aria-label={block.title_semantic}>
       <div className="chart-caption-header">
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Checksummed Resolved Data Slice ({block.mark_intent})
-          </span>
-          <h3 style={{ margin: 0 }}>{block.title_semantic}</h3>
+          <h3 style={{ margin: 0, fontWeight: 400 }}>{block.title_semantic}</h3>
+          <div className="chart-subtitle">
+            Checksummed resolved data slice ({block.mark_intent})
+          </div>
         </div>
         {slice && (
           <span className="epistemic-tag">
@@ -379,75 +346,33 @@ function renderRelationalSubgraphBlock(
   onInspectArk: (arkId: string) => void,
 ) {
   const rows = slice?.rows ?? []
-  return (
-    <section className="folio-panel" aria-label={block.title_semantic}>
-      <div className="folio-header-row">
-        <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Bounded {block.max_verified_hops}-Hop Provenance Subgraph (Zero Embedding Edges)
-          </span>
-          <h3 style={{ margin: 0 }}>{block.title_semantic}</h3>
-        </div>
-        <span className="epistemic-tag status-prussian">
-          Max Verified Hops: {block.max_verified_hops}
-        </span>
-      </div>
+  const edges: ProvenanceEdgeRow[] = rows.map((r) => ({
+    edge_ark: r.edge_ark ? String(r.edge_ark) : undefined,
+    from_entity_label: String(r.from_entity_label ?? 'Origin Entity'),
+    to_entity_label: String(r.to_entity_label ?? 'Linked Entity'),
+    relation_type: String(r.relation_type ?? 'documented_relation'),
+    relationship_semantics: String(
+      r.relationship_semantics ?? 'DIRECTLY_DOCUMENTED',
+    ),
+    hop_depth: typeof r.hop_depth === 'number' ? r.hop_depth : 1,
+    supporting_span_count:
+      typeof r.supporting_span_count === 'number'
+        ? r.supporting_span_count
+        : 1,
+    independent_chain_count:
+      typeof r.independent_chain_count === 'number'
+        ? r.independent_chain_count
+        : 1,
+    valid_edtf: r.valid_edtf ? String(r.valid_edtf) : undefined,
+  }))
 
-      <div style={{ overflowX: 'auto' }}>
-        <table>
-          <thead>
-            <tr>
-              <th>From Entity</th>
-              <th>Typed Relation &amp; Semantics</th>
-              <th>To Entity</th>
-              <th>Hop</th>
-              <th>Witness Spans / Chains</th>
-              <th>EDTF</th>
-              <th>Edge ARK</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, idx) => {
-              const sem = String(r.relationship_semantics ?? 'DIRECTLY_DOCUMENTED')
-              const style = relationshipStrokeStyle(sem)
-              const edgeArk = String(r.edge_ark ?? '')
-              return (
-                <tr key={`${edgeArk}-${idx}`}>
-                  <td><strong>{String(r.from_entity_label ?? '')}</strong></td>
-                  <td>
-                    <div className="mono" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
-                      {String(r.relation_type ?? '')}
-                    </div>
-                    <div style={{ fontSize: '0.73rem', color: style.stroke }}>
-                      {style.categoryLabel}
-                    </div>
-                  </td>
-                  <td><strong>{String(r.to_entity_label ?? '')}</strong></td>
-                  <td className="mono">{String(r.hop_depth ?? 1)}</td>
-                  <td className="mono">
-                    {String(r.supporting_span_count ?? 1)} span(s) /{' '}
-                    {String(r.independent_chain_count ?? 1)} chain(s)
-                  </td>
-                  <td className="mono">{String(r.valid_edtf ?? '—')}</td>
-                  <td>
-                    {edgeArk && (
-                      <button
-                        type="button"
-                        className="citation-badge"
-                        data-testid="citation-badge"
-                        onClick={() => onInspectArk(edgeArk)}
-                      >
-                        {shortenArk(edgeArk)}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
+  return (
+    <ProvenanceLineageDagChart
+      title={block.title_semantic}
+      maxVerifiedHops={block.max_verified_hops}
+      edges={edges}
+      onInspectArk={onInspectArk}
+    />
   )
 }
 
@@ -464,10 +389,10 @@ function renderEvidentiaryDisputeBlock(
     >
       <div className="folio-header-row">
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Evidentiary Dispute Triptych (Anti-Flattening Plural Witness Comparison)
-          </span>
-          <h3 style={{ margin: 0 }}>{block.focal_question}</h3>
+          <h3 style={{ margin: 0, fontWeight: 400 }}>{block.focal_question}</h3>
+          <div className="chart-subtitle">
+            Evidentiary dispute triptych preserving plural primary witnesses without averaging
+          </div>
         </div>
         <span className="epistemic-tag status-contested">
           {rows.length} Competing Claims Preserved Without Averaging
@@ -477,14 +402,24 @@ function renderEvidentiaryDisputeBlock(
       <div className="two-col-grid">
         {rows.map((r, idx) => {
           const ark = String(r.assertion_ark ?? '')
-          const compMode = String(r.comprehension_mode ?? 'EVALUATED_HISTORICAL_ASSERTION')
+          const compMode = String(
+            r.comprehension_mode ?? 'EVALUATED_HISTORICAL_ASSERTION',
+          )
           return (
             <article
               key={`${ark}-${idx}`}
               className="folio-panel-subtle"
               style={{ marginBottom: 0 }}
             >
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.4rem', marginBottom: '0.5rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  gap: '0.4rem',
+                  marginBottom: '0.5rem',
+                }}
+              >
                 <span
                   className={
                     compMode === 'SOURCE_INTENDED_MEANING'
@@ -493,8 +428,8 @@ function renderEvidentiaryDisputeBlock(
                   }
                 >
                   {compMode === 'SOURCE_INTENDED_MEANING'
-                    ? 'CRMinf I13 · Source-Intended Claim'
-                    : 'CRMinf I2 · Evaluated Historical Assertion'}
+                    ? 'CRMinf I13 Source-Intended Claim'
+                    : 'CRMinf I2 Evaluated Historical Assertion'}
                 </span>
                 {ark && (
                   <button
@@ -503,12 +438,18 @@ function renderEvidentiaryDisputeBlock(
                     data-testid="citation-badge"
                     onClick={() => onInspectArk(ark)}
                   >
-                    Inspect Witness · {shortenArk(ark)}
+                    Inspect Witness ({shortenArk(ark)})
                   </button>
                 )}
               </div>
 
-              <p style={{ fontFamily: 'var(--font-serif)', fontSize: '0.98rem', marginBottom: '0.65rem' }}>
+              <p
+                style={{
+                  fontFamily: 'var(--font-serif)',
+                  fontSize: '0.98rem',
+                  marginBottom: '0.65rem',
+                }}
+              >
                 {String(r.summary_statement ?? '')}
               </p>
 
@@ -519,18 +460,22 @@ function renderEvidentiaryDisputeBlock(
                   gap: '0.4rem',
                   fontFamily: 'var(--font-sans)',
                   fontSize: '0.77rem',
-                  color: 'var(--ink-secondary)',
-                  borderTop: '1px solid var(--rule-hairline)',
+                  color: 'var(--grey)',
+                  borderTop: '1px solid var(--rule)',
                   paddingTop: '0.55rem',
                 }}
               >
                 <div>
                   <strong>Independent Chains:</strong>{' '}
-                  <span className="mono">{String(r.independent_chain_count ?? 1)}</span>
+                  <span className="mono">
+                    {String(r.independent_chain_count ?? 1)}
+                  </span>
                 </div>
                 <div>
                   <strong>Supporting Spans:</strong>{' '}
-                  <span className="mono">{String(r.corroborating_span_count ?? 1)}</span>
+                  <span className="mono">
+                    {String(r.corroborating_span_count ?? 1)}
+                  </span>
                 </div>
                 <div>
                   <strong>Recording Lag (T2−T1):</strong>{' '}
@@ -563,6 +508,9 @@ export function ViewBlockRenderer({
   onSelectGamma,
   onInspectArk,
   onJumpToBlock,
+  focalRun,
+  moranSummary,
+  stateCoverageRows,
 }: ViewBlockRendererProps) {
   return (
     <div id={`block-${block.block_id}`}>
@@ -574,12 +522,23 @@ export function ViewBlockRenderer({
           onInspectArk={onInspectArk}
           onJumpToFallbackBounds={onJumpToBlock}
         />
-      ) : block.block_type === 'relational_subgraph' || 'max_verified_hops' in block ? (
+      ) : block.block_type === 'relational_subgraph' ||
+        'max_verified_hops' in block ? (
         renderRelationalSubgraphBlock(block, slice, onInspectArk)
-      ) : block.block_type === 'evidentiary_dispute' || 'competing_assertion_ids' in block ? (
+      ) : block.block_type === 'evidentiary_dispute' ||
+        'competing_assertion_ids' in block ? (
         renderEvidentiaryDisputeBlock(block, slice, onInspectArk)
       ) : (
-        renderGrammarBlock(block, slice, selectedGamma, onSelectGamma, onInspectArk)
+        renderGrammarBlock(
+          block,
+          slice,
+          selectedGamma,
+          onSelectGamma,
+          onInspectArk,
+          focalRun,
+          moranSummary,
+          stateCoverageRows,
+        )
       )}
     </div>
   )

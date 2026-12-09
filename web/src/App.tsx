@@ -10,6 +10,7 @@ import type {
   HealthResponse,
   StewardshipHeaders,
 } from './api/types'
+import type { SonderanceTheme } from './components/canvas/SentinelCanvas'
 import { CommunityWorkbench } from './components/community/CommunityWorkbench'
 import { DynamicsWorkbench } from './components/dynamics/DynamicsWorkbench'
 import { EvidenceDrawer } from './components/evidence/EvidenceDrawer'
@@ -24,13 +25,27 @@ export type MonographSection =
 
 const SECTION_TITLES: Record<MonographSection, string> = {
   understanding:
-    'Sonderance — Evidence-Chained Historical & Quantitative Synthesis',
+    'Sonderance — Evidence-Chained Historical and Quantitative Synthesis',
   dynamics:
-    'Sonderance — Honest Quantitative & Partial-Identification Uncertainty Grammar',
+    'Sonderance — Honest Quantitative and Partial-Identification Uncertainty Grammar',
   explorer:
-    'Sonderance — Quad-Temporal Chronicle, Gazetteer & Provenance Subgraph',
+    'Sonderance — Quad-Temporal Chronicle, Gazetteer, and Provenance Subgraph',
   community:
-    'Sonderance — Dignity, Legal-Scope Firewalls & Collective Intelligence',
+    'Sonderance — Dignity, Legal-Scope Firewalls, and Collective Intelligence',
+}
+
+function readInitialTheme(): SonderanceTheme {
+  if (typeof document !== 'undefined') {
+    const attr = document.documentElement.getAttribute('data-theme')
+    if (attr === 'dark' || attr === 'light') return attr
+  }
+  try {
+    const saved = window.localStorage.getItem('sonderance-theme')
+    if (saved === 'dark' || saved === 'light') return saved
+  } catch {
+    // Fallback cleanly in restricted storage contexts
+  }
+  return 'light'
 }
 
 interface AppProps {
@@ -44,6 +59,7 @@ export function App({
 }: AppProps) {
   const [activeSection, setActiveSection] =
     useState<MonographSection>(initialSection)
+  const [theme, setTheme] = useState<SonderanceTheme>(readInitialTheme)
   const [stewardship, setStewardship] = useState<StewardshipHeaders>(
     DEFAULT_STEWARDSHIP_HEADERS,
   )
@@ -65,6 +81,41 @@ export function App({
   useEffect(() => {
     document.title = SECTION_TITLES[activeSection]
   }, [activeSection])
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    try {
+      window.localStorage.setItem('sonderance-theme', theme)
+    } catch {
+      // Ignore storage failures
+    }
+  }, [theme])
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
+  }, [])
+
+  // Keyboard shortcut [T] toggles Daylight Porcelain (#F3F1EC) <-> Deep Obsidian (#0A0E12)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key !== 't' && e.key !== 'T') return
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName ?? ''
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target?.isContentEditable
+      ) {
+        return
+      }
+      e.preventDefault()
+      handleToggleTheme()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [handleToggleTheme])
 
   const fetchBootstrapData = useCallback(async () => {
     const [h, summary] = await Promise.all([
@@ -141,36 +192,63 @@ export function App({
   }
 
   return (
-    <div className="sonderance-shell">
+    <div className="sonderance-shell" data-theme-active={theme}>
       <header className="masthead">
-        {/* Running Archival Folio Utility Bar */}
-        <div className="masthead-utility-bar">
-          <div className="masthead-edition-meta">
-            <span className="mono" style={{ fontWeight: 600 }}>
-              Edition {editionSummary?.edition_tag ?? health?.edition_tag ?? '2026.12'}
+        <div className="masthead-rail">
+          <div className="brand-lockup">
+            <span className="brand-wordmark">Sonderance</span>
+            <span className="brand-edition">
+              {editionSummary?.edition_tag ?? health?.edition_tag ?? '2026.12'}
             </span>
-            <span>·</span>
-            <span>
-              Zero-LLM Read Path (
-              <code style={{ fontSize: '0.74rem' }}>
-                {health?.llm_provider ?? editionSummary?.llm_provider ?? 'none'}
-              </code>
-              )
-            </span>
-            {editionSummary && (
-              <>
-                <span>·</span>
-                <span className="mono" style={{ fontSize: '0.74rem' }}>
-                  {editionSummary.counts.sources} Sources ·{' '}
-                  {editionSummary.counts.published_assertions} Assertions ·{' '}
-                  {editionSummary.counts.statistical_datasets} Parquet Panels
-                </span>
-              </>
-            )}
           </div>
 
+          <nav aria-label="Primary sections" className="primary-nav">
+            <button
+              type="button"
+              id="nav-section-understanding"
+              data-testid="nav-understanding"
+              className="nav-tab"
+              aria-current={activeSection === 'understanding' ? 'page' : undefined}
+              onClick={() => setActiveSection('understanding')}
+            >
+              Inquiry
+            </button>
+
+            <button
+              type="button"
+              id="nav-section-dynamics"
+              data-testid="nav-dynamics"
+              className="nav-tab"
+              aria-current={activeSection === 'dynamics' ? 'page' : undefined}
+              onClick={() => setActiveSection('dynamics')}
+            >
+              Quantitative
+            </button>
+
+            <button
+              type="button"
+              id="nav-section-explorer"
+              data-testid="nav-explorer"
+              className="nav-tab"
+              aria-current={activeSection === 'explorer' ? 'page' : undefined}
+              onClick={() => setActiveSection('explorer')}
+            >
+              Chronicle
+            </button>
+
+            <button
+              type="button"
+              id="nav-section-community"
+              data-testid="nav-community"
+              className="nav-tab"
+              aria-current={activeSection === 'community' ? 'page' : undefined}
+              onClick={() => setActiveSection('community')}
+            >
+              Stewardship
+            </button>
+          </nav>
+
           <div className="masthead-controls">
-            {/* Rolling-Agency R2/R3 Trauma Content Gate Toggle */}
             <button
               type="button"
               id="trauma-gate-toggle-btn"
@@ -180,12 +258,8 @@ export function App({
               onClick={handleToggleTraumaGate}
               title="Control rolling agency over R2/R3 distressing archival testimony and primary witnesses"
             >
-              <span>
-                R2/R3 Trauma Gate:{' '}
-                {stewardship.acknowledgeTraumaGate
-                  ? 'Opted In (Acknowledged)'
-                  : 'Gated (Opt-In Required)'}
-              </span>
+              R2/R3 Gate:{' '}
+              {stewardship.acknowledgeTraumaGate ? 'Opted In' : 'Protected'}
             </button>
 
             <button
@@ -195,12 +269,24 @@ export function App({
               aria-expanded={showStewardshipConfig}
               onClick={() => setShowStewardshipConfig((v) => !v)}
             >
-              Stewardship &amp; ARK Lookup
+              ARK Lookup
+            </button>
+
+            <button
+              type="button"
+              id="theme-toggle-btn"
+              data-testid="theme-toggle"
+              className="theme-toggle-btn"
+              aria-pressed={theme === 'dark'}
+              aria-label={`Switch color theme (currently ${theme === 'light' ? 'Daylight Porcelain' : 'Deep Obsidian'}, shortcut T)`}
+              onClick={handleToggleTheme}
+            >
+              [T] {theme === 'light' ? 'Porcelain' : 'Obsidian'}
             </button>
 
             {bootstrapping && (
-              <span className="mono" style={{ fontSize: '0.73rem' }}>
-                Syncing Archival Corpus…
+              <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--grey)' }}>
+                Syncing…
               </span>
             )}
           </div>
@@ -242,7 +328,7 @@ export function App({
                     id="apply-stewardship-context-btn"
                     className="btn btn-primary btn-compact"
                   >
-                    Apply Stewardship Headers
+                    Apply Headers
                   </button>
                 </div>
               </form>
@@ -281,70 +367,8 @@ export function App({
             </div>
           </div>
         )}
-
-        {/* Wordmark & Top-Level Scholarly Navigation */}
-        <div className="masthead-main">
-          <div className="brand-lockup">
-            <span className="brand-wordmark">Sonderance</span>
-            <span className="brand-subtitle">
-              Public Historical Intelligence, Partial-Identification Econometrics &amp;
-              Polycentric Memory
-            </span>
-          </div>
-
-          <nav aria-label="Primary sections" className="primary-nav">
-            <button
-              type="button"
-              id="nav-section-understanding"
-              data-testid="nav-understanding"
-              className="nav-tab"
-              aria-current={activeSection === 'understanding' ? 'page' : undefined}
-              onClick={() => setActiveSection('understanding')}
-            >
-              <span className="nav-numeral">I.</span>
-              Understanding Reader
-            </button>
-
-            <button
-              type="button"
-              id="nav-section-dynamics"
-              data-testid="nav-dynamics"
-              className="nav-tab"
-              aria-current={activeSection === 'dynamics' ? 'page' : undefined}
-              onClick={() => setActiveSection('dynamics')}
-            >
-              <span className="nav-numeral">II.</span>
-              Quantitative Grammar
-            </button>
-
-            <button
-              type="button"
-              id="nav-section-explorer"
-              data-testid="nav-explorer"
-              className="nav-tab"
-              aria-current={activeSection === 'explorer' ? 'page' : undefined}
-              onClick={() => setActiveSection('explorer')}
-            >
-              <span className="nav-numeral">III.</span>
-              Chronicle &amp; Subgraph
-            </button>
-
-            <button
-              type="button"
-              id="nav-section-community"
-              data-testid="nav-community"
-              className="nav-tab"
-              aria-current={activeSection === 'community' ? 'page' : undefined}
-              onClick={() => setActiveSection('community')}
-            >
-              <span className="nav-numeral">IV.</span>
-              Stewardship &amp; Quorum
-            </button>
-          </nav>
-        </div>
       </header>
 
-      {/* Split-Screen Reading Room: Monograph Main + Persistent Summonable Primary-Source Evidence Drawer */}
       <div
         className={`reading-room ${activeEvidenceArk ? 'drawer-open' : ''}`}
       >
@@ -353,6 +377,7 @@ export function App({
             <UnderstandingReader
               stewardship={stewardship}
               editionReadyVersion={editionReadyVersion}
+              theme={theme}
               onInspectArk={handleInspectArk}
             />
           )}
@@ -393,12 +418,14 @@ export function App({
       <footer className="monograph-colophon">
         <div className="colophon-inner">
           <div>
-            <strong>Project SONDERANCE</strong> · 30-Year Public Research Infrastructure
-            (Apache-2.0 Software · POSI v2.0 Aligned)
+            Project Sonderance — 30-Year Public Historical &amp; Quantitative
+            Research Infrastructure (Zero-LLM Read Path:{' '}
+            <code>{health?.llm_provider ?? editionSummary?.llm_provider ?? 'none'}</code>)
           </div>
-          <div className="mono" style={{ fontSize: '0.74rem' }}>
-            LoC Formats: SQLite · Zstd Parquet · ISO 8601-2 EDTF · W3C Annotation · IIIF 3.0 ·
-            SKOS-XL · RFC 6962 Merkle
+          <div className="mono" style={{ fontSize: '0.73rem' }}>
+            {editionSummary
+              ? `${editionSummary.counts.sources} sources, ${editionSummary.counts.entities} entities, ${editionSummary.counts.published_assertions} assertions, ${editionSummary.counts.statistical_datasets} Parquet panels`
+              : 'SQLite, Zstd Parquet, ISO 8601-2 EDTF, W3C Annotation, IIIF 3.0, RFC 6962 Merkle'}
           </div>
         </div>
       </footer>
