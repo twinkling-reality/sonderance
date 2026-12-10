@@ -166,7 +166,7 @@ export function EmpiricalBayesShrinkageChart({
 
             return (
               <g
-                key={u.unit_id}
+                key={`${u.unit_id}-${idx}`}
                 tabIndex={0}
                 role="group"
                 aria-label={`${u.unit_id} (population ${u.population.toLocaleString('en-US')}): crude rate ${u.crude_rate.toFixed(2)}, posterior shrunk rate ${u.shrunk_rate.toFixed(2)}, shrinkage weight ${u.shrinkage_weight.toFixed(2)}`}

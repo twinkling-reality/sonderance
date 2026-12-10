@@ -32,6 +32,7 @@ export interface HealthResponse {
   status: string
   version: string
   env: string
+  auth_mode?: string
   edition_tag: string
   database_dialect: string
   llm_provider: string
@@ -363,9 +364,177 @@ export interface ForecastRegistrationResponse {
   backtest_metrics: RollingOriginScorecardItem | null
   forecast_intervals: ForecastQuantileIntervalItem[]
   manski_bounds_fallback: ManskiFallbackBoundItem[]
+  realized_evaluation?: Record<string, unknown> | null
   invalidation_conditions?: string[]
   limitations?: string[]
   freshness_status: FreshnessStatus | string
+}
+
+export interface AuthMeResponse {
+  actor_id: string
+  role: string
+  auth_method: string
+  orcid_id: string | null
+  effective_auth_mode: string
+  orcid_oauth_configured: boolean
+  dev_steward_session_available: boolean
+}
+
+export interface DevSessionResponse {
+  authenticated: boolean
+  principal: {
+    actor_id: string
+    role: string
+    auth_method: string
+    orcid_id: string | null
+  }
+}
+
+export interface OrcidLoginResponse {
+  authorize_url: string
+  state: string
+  pkce_method: string
+}
+
+export interface GovernanceAuditEventItem {
+  id: string
+  sequence_number: number
+  event_type: string
+  actor_id: string
+  target_ark_id: string | null
+  attestation_mode: string
+  ed25519_signature_hex: string | null
+  signed_nonce: string | null
+  payload_sha256: string
+  event_metadata: Record<string, unknown>
+  prev_event_sha256: string
+  event_sha256: string
+  occurred_at: string
+}
+
+export interface AuditChainVerifyResponse {
+  is_valid: boolean
+  checked_event_count: number
+  head_event_sha256: string | null
+  first_broken_sequence: number | null
+  violation_detail: string | null
+}
+
+export interface StewardIdentityItem {
+  id: string
+  actor_id: string
+  display_label: string
+  attestation_mode: string
+  orcid_id: string | null
+  orcid_verified_at: string | null
+  key_fingerprint_sha256: string | null
+  communities: string[]
+  roles: string[]
+  affiliation_institution: string | null
+  registered_at: string
+  revoked_at: string | null
+  revocation_reason: string | null
+}
+
+export interface BundledManifestItem {
+  filename: string
+  manifest_slug: string
+  manifest_version: string
+  title: string
+  description: string
+  counts: Record<string, number>
+}
+
+export interface DurableJobItem {
+  id: string
+  job_type: string
+  status: string
+  progress_pct: number
+  progress_message?: string | null
+  cancel_requested?: boolean
+  attempts?: number
+  error_message?: string | null
+  result?: Record<string, unknown> | null
+  created_at?: string
+  updated_at?: string
+}
+
+export interface SpatialCrosswalkWeightItem {
+  source_unit_code: string
+  source_unit_label: string | null
+  target_unit_code: string
+  target_unit_label: string | null
+  allocation_weight: number
+  overlap_area_sq_km: number | null
+}
+
+export interface SpatialCrosswalkItem {
+  id: string
+  ark_id: string
+  slug: string
+  version: string
+  title: string
+  source_geography_regime: string
+  target_geography_regime: string
+  valid_edtf: string
+  weighting_method: string
+  methodology_note: string
+  source_uri: string | null
+  license_uri: string | null
+  canonical_sha256: string
+  is_synthetic: boolean
+  weight_count: number
+  weights: SpatialCrosswalkWeightItem[]
+}
+
+export interface HarmonizeCrosswalkRequestPayload {
+  dataset_id: string
+  unit_col: string
+  time_col: string
+  extensive_count_cols: string[]
+  intensive_rate_cols?: string[]
+  population_col?: string | null
+  output_slug?: string | null
+  output_version?: string
+}
+
+export interface HarmonizeCrosswalkResponse {
+  dataset_id: string
+  ark_id: string
+  slug: string
+  version: string
+  parquet_sha256: string
+  upstream_dataset_id: string
+  crosswalk_id: string
+  crosswalk_ark_id: string
+  source_units_matched: number
+  target_row_count: number
+  upstream_extensive_totals: Record<string, number>
+  harmonized_extensive_totals: Record<string, number>
+  mass_conservation_deltas: Record<string, number>
+}
+
+export interface ScoreForecastResponse {
+  id: string
+  ark_id: string
+  realized_evaluation: Record<string, unknown> | null
+}
+
+export interface CorpusSearchHit {
+  doc_kind: string
+  object_id: string
+  ark_id: string
+  title_or_predicate: string
+  snippet: string
+  combined_score: number
+  valid_edtf: string | null
+  evidentiary_status: string | null
+}
+
+export interface CorpusSearchResponse {
+  total_hits: number
+  filtered_by_stewardship_count: number
+  hits: CorpusSearchHit[]
 }
 
 export interface ResearchTaskItem {

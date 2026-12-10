@@ -920,7 +920,7 @@ describe('Sonderance Editorial Web Platform — Epistemic & Ethical Visual Invar
     render(<App initialSection="community" disableAutoBootstrap={true} />)
 
     // Verify all 19 ContributionType options CT-01..CT-19 exist
-    const ctSelect = screen.getByLabelText(
+    const ctSelect = await screen.findByLabelText(
       /Contribution Workflow Type \(CT-01 \.\. CT-19\)/i,
     )
     expect(within(ctSelect).getAllByRole('option')).toHaveLength(19)
@@ -1309,6 +1309,11 @@ describe('Sonderance Editorial Web Platform — Epistemic & Ethical Visual Invar
     vi.stubGlobal('fetch', fetchMock)
 
     render(<App disableAutoBootstrap={true} />)
+
+    // Allow initial mount catalog fetch Promise.all to settle cleanly inside Testing Library act()
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(7)
+    })
 
     // Verify default Light theme (#F3F1EC Daylight Porcelain) and [T] keyboard shortcut toggle
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')

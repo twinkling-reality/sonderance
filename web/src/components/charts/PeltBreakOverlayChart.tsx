@@ -248,8 +248,8 @@ export function PeltBreakOverlayChart({
                 matchIdx >= 0
                   ? matchIdx
                   : Math.min(Math.max(0, brk.break_index), Math.max(0, series.length - 1))
-              const bx = Math.min(width - padRight - 74, Math.max(padLeft + 74, xForIndex(idx)))
-              if (placedBadgeXs.every((px) => Math.abs(px - bx) >= 156)) {
+              const bx = Math.min(width - padRight - 92, Math.max(padLeft + 92, xForIndex(idx)))
+              if (placedBadgeXs.every((px) => Math.abs(px - bx) >= 190)) {
                 placedBadgeXs.push(bx)
                 showBadgeSet.add(bIdx)
               }
@@ -310,20 +310,20 @@ export function PeltBreakOverlayChart({
                   {showBadge && (
                     <>
                       <rect
-                        x={Math.min(width - padRight - 148, Math.max(padLeft, bx - 74))}
-                        y={padTop - 22}
-                        width={148}
-                        height={18}
-                        rx={2}
+                        x={Math.min(width - padRight - 184, Math.max(padLeft, bx - 92))}
+                        y={padTop - 24}
+                        width={184}
+                        height={20}
+                        rx={3}
                         fill={isMeasurementWarning ? 'var(--wash-oxblood)' : 'var(--wash-sage)'}
                         stroke={markerColor}
                         strokeWidth="1"
                       />
                       <text
-                        x={Math.min(width - padRight - 74, Math.max(padLeft + 74, bx))}
-                        y={padTop - 9}
+                        x={Math.min(width - padRight - 92, Math.max(padLeft + 92, bx))}
+                        y={padTop - 10}
                         textAnchor="middle"
-                        fontSize="9.5"
+                        fontSize="9"
                         fontWeight="600"
                         fill={markerColor}
                       >

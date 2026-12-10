@@ -27,6 +27,7 @@ import {
   shortenHash,
 } from '../../utils/formatting'
 import { LegalScopeBanner } from './LegalScopeBanner'
+import { StewardGovernancePanels } from './StewardGovernancePanels'
 
 interface CommunityWorkbenchProps {
   stewardship: StewardshipHeaders
@@ -388,18 +389,35 @@ export function CommunityWorkbench({
                 Where primary archival evidence is missing or requires corroboration
               </div>
             </div>
-            <button
-              type="button"
-              className="btn btn-compact"
-              id="reprioritize-epig-tasks-btn"
-              onClick={() =>
-                void sonderanceApi
-                  .prioritizeResearchTasks()
-                  .then((r) => setTasks(r.tasks))
-              }
-            >
-              Recompute EPIG
-            </button>
+            <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+              <select
+                aria-label="Filter research tasks by status"
+                data-testid="research-task-status-filter"
+                defaultValue="OPEN"
+                onChange={(e) =>
+                  void sonderanceApi
+                    .listResearchTasks(e.target.value)
+                    .then((r) => setTasks(r.tasks))
+                    .catch(() => {})
+                }
+              >
+                <option value="OPEN">OPEN</option>
+                <option value="IN_REVIEW">IN_REVIEW</option>
+                <option value="RESOLVED">RESOLVED</option>
+              </select>
+              <button
+                type="button"
+                className="btn btn-compact"
+                id="reprioritize-epig-tasks-btn"
+                onClick={() =>
+                  void sonderanceApi
+                    .prioritizeResearchTasks()
+                    .then((r) => setTasks(r.tasks))
+                }
+              >
+                Recompute EPIG
+              </button>
+            </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -927,6 +945,12 @@ export function CommunityWorkbench({
           })}
         </div>
       </div>
+
+      {/* 5. Steward Session / ORCID Auth, Ed25519 Audit Chain, Steward Roster & Operational Manifests/Jobs */}
+      <StewardGovernancePanels
+        editionReadyVersion={editionReadyVersion}
+        onInspectArk={onInspectArk}
+      />
     </section>
   )
 }

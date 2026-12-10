@@ -18,22 +18,35 @@ import type {
   AnalyticalRunResponse,
   AnalyticalSpecRequest,
   AssertionDetailResponse,
+  AuditChainVerifyResponse,
+  AuthMeResponse,
+  BundledManifestItem,
   ConnectionDossier,
   ContributionItem,
+  CorpusSearchResponse,
   DatasetDetail,
   DatasetRowsResponse,
   DatasetSummary,
+  DevSessionResponse,
+  DurableJobItem,
   EditionSummaryResponse,
   EntityDetail,
   EntitySummary,
   ForecastRegistrationResponse,
+  GovernanceAuditEventItem,
+  HarmonizeCrosswalkRequestPayload,
+  HarmonizeCrosswalkResponse,
   HealthResponse,
+  OrcidLoginResponse,
   PlaceRecord,
   PublicationSnapshotItem,
   R3CaseItem,
   ResearchTaskItem,
+  ScoreForecastResponse,
   SkosConceptItem,
   SnapshotVerificationResponse,
+  SpatialCrosswalkItem,
+  StewardIdentityItem,
   StewardshipHeaders,
   StructuredErrorDetail,
   SubgraphResponse,
@@ -86,6 +99,8 @@ const readResponseCache = new Map<string, { expiresAt: number; data: unknown }>(
 function isCacheableGetPath(path: string): boolean {
   if (import.meta.env?.MODE === 'test') return false
   if (path.startsWith('/api/v1/health')) return false
+  if (path.startsWith('/api/v1/auth/')) return false
+  if (path.startsWith('/api/v1/jobs')) return false
   if (path.startsWith('/api/v1/understand/')) return false
   if (path.includes('/verify')) return false
   return true
@@ -105,6 +120,7 @@ async function fetchJsonUncached<T>(
   const response = await fetch(path, {
     method,
     headers,
+    credentials: 'same-origin',
     body: hasBody ? JSON.stringify(body) : undefined,
   })
 
@@ -405,8 +421,155 @@ export const sonderanceApi = {
     )
   },
 
-  listResearchTasks(): Promise<{ tasks: ResearchTaskItem[]; count: number }> {
-    return requestJson('/api/v1/research-tasks')
+  scoreForecast(
+    forecastId: string,
+    realizedValues: number[],
+  ): Promise<ScoreForecastResponse> {
+    return requestJson<ScoreForecastResponse>(
+      `/api/v1/dynamics/forecasts/${encodeURIComponent(forecastId)}/score`,
+      {
+        method: 'POST',
+        body: { realized_values: realizedValues },
+      },
+    )
+  },
+
+  listCrosswalks(): Promise<{ items: SpatialCrosswalkItem[]; count: number }> {
+    return requestJson('/api/v1/dynamics/crosswalks')
+  },
+
+  harmonizeCrosswalk(
+    crosswalkId: string,
+    req: HarmonizeCrosswalkRequestPayload,
+  ): Promise<HarmonizeCrosswalkResponse> {
+    return requestJson<HarmonizeCrosswalkResponse>(
+      `/api/v1/dynamics/crosswalks/${encodeURIComponent(crosswalkId)}/harmonize`,
+      {
+        method: 'POST',
+        body: req,
+      },
+    )
+  },
+
+  searchCorpus(
+    q: string,
+    limit = 12,
+    stewardship?: StewardshipHeaders,
+  ): Promise<CorpusSearchResponse> {
+    const params = new URLSearchParams({
+      q: q.trim(),
+      limit: String(limit),
+    })
+    return requestJson<CorpusSearchResponse>(
+      `/api/v1/search?${params.toString()}`,
+      { stewardship },
+    )
+  },
+
+  getAuthMe(): Promise<AuthMeResponse> {
+    return requestJson<AuthMeResponse>('/api/v1/auth/me')
+  },
+
+  startOrcidLogin(): Promise<OrcidLoginResponse> {
+    return requestJson<OrcidLoginResponse>('/api/v1/auth/orcid/login')
+  },
+
+  startDevStewardSession(
+    actorId = 'local_steward',
+    role: 'STEWARD' | 'ADMIN' | 'PUBLIC_READER' = 'STEWARD',
+  ): Promise<DevSessionResponse> {
+    const params = new URLSearchParams({ actor_id: actorId, role })
+    return requestJson<DevSessionResponse>(
+      `/api/v1/auth/dev-session?${params.toString()}`,
+      { method: 'POST' },
+    )
+  },
+
+  logout(): Promise<{ logged_out: boolean }> {
+    return requestJson<{ logged_out: boolean }>('/api/v1/auth/logout', {
+      method: 'POST',
+    })
+  },
+
+  listAuditChain(limit = 50): Promise<{
+    count: number
+    offset: number
+    limit: number
+    items: GovernanceAuditEventItem[]
+  }> {
+    const params = new URLSearchParams({ limit: String(limit) })
+    return requestJson(`/api/v1/community/audit-chain?${params.toString()}`)
+  },
+
+  verifyAuditChain(): Promise<AuditChainVerifyResponse> {
+    return requestJson<AuditChainVerifyResponse>(
+      '/api/v1/community/audit-chain/verify',
+    )
+  },
+
+  listStewards(includeRevoked = false): Promise<{
+    count: number
+    items: StewardIdentityItem[]
+  }> {
+    const params = new URLSearchParams({
+      include_revoked: includeRevoked ? 'true' : 'false',
+    })
+    return requestJson(`/api/v1/community/stewards?${params.toString()}`)
+  },
+
+  listIngestionManifests(): Promise<{
+    count: number
+    items: BundledManifestItem[]
+  }> {
+    return requestJson('/api/v1/ingestion/manifests')
+  },
+
+  listJobs(status?: string, limit = 25): Promise<{
+    count: number
+    items: DurableJobItem[]
+  }> {
+    const params = new URLSearchParams({ limit: String(limit) })
+    if (status) params.set('status', status)
+    return requestJson(`/api/v1/jobs?${params.toString()}`)
+  },
+
+  getJob(jobId: string): Promise<DurableJobItem> {
+    return requestJson<DurableJobItem>(
+      `/api/v1/jobs/${encodeURIComponent(jobId)}`,
+    )
+  },
+
+  enqueueJob(req: {
+    job_type: string
+    payload?: Record<string, unknown>
+    dedup_key?: string | null
+  }): Promise<{
+    id: string
+    job_type: string
+    status: string
+    progress_pct: number
+  }> {
+    return requestJson('/api/v1/jobs', {
+      method: 'POST',
+      body: req,
+    })
+  },
+
+  cancelJob(jobId: string): Promise<{
+    id: string
+    status: string
+    cancel_requested: boolean
+  }> {
+    return requestJson(`/api/v1/jobs/${encodeURIComponent(jobId)}/cancel`, {
+      method: 'POST',
+    })
+  },
+
+  listResearchTasks(
+    status?: string,
+  ): Promise<{ tasks: ResearchTaskItem[]; count: number }> {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : ''
+    return requestJson(`/api/v1/research-tasks${qs}`)
   },
 
   prioritizeResearchTasks(): Promise<{

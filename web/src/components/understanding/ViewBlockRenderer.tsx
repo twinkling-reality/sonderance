@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import type {
   AnalyticalRunResponse,
   AttributedBreakItem,
@@ -12,12 +13,17 @@ import type {
   ViewBlock,
 } from '../../generated/contracts'
 import { formatNumber, shortenArk, shortenHash } from '../../utils/formatting'
-import {
-  AlbersSpatialMapChart,
-  type GazetteerPlacePoint,
-  type SpatialMoranSummary,
-  type StateCoverageDatum,
+import type {
+  GazetteerPlacePoint,
+  SpatialMoranSummary,
+  StateCoverageDatum,
 } from '../charts/AlbersSpatialMapChart'
+
+const LazyAlbersSpatialMapChart = lazy(() =>
+  import('../charts/AlbersSpatialMapChart').then((m) => ({
+    default: m.AlbersSpatialMapChart,
+  })),
+)
 import { CausalEventStudyChart } from '../charts/CausalEventStudyChart'
 import {
   FuzzyTimelineChart,
@@ -177,15 +183,23 @@ function renderGrammarBlock(
     }))
 
     return (
-      <AlbersSpatialMapChart
-        title={block.title_semantic}
-        defaultMode={gazetteerPlaces.length > 0 ? 'gazetteer' : 'lisa'}
-        gazetteerPlaces={gazetteerPlaces}
-        moranSummary={moranSummary}
-        stateCoverageRows={stateCoverageRows}
-        runArk={focalRun?.ark_id ?? null}
-        onInspectArk={onInspectArk}
-      />
+      <Suspense
+        fallback={
+          <div className="folio-panel-subtle" role="status">
+            Loading 50-state + D.C. USGS Albers Equal-Area cartography…
+          </div>
+        }
+      >
+        <LazyAlbersSpatialMapChart
+          title={block.title_semantic}
+          defaultMode={gazetteerPlaces.length > 0 ? 'gazetteer' : 'lisa'}
+          gazetteerPlaces={gazetteerPlaces}
+          moranSummary={moranSummary}
+          stateCoverageRows={stateCoverageRows}
+          runArk={focalRun?.ark_id ?? null}
+          onInspectArk={onInspectArk}
+        />
+      </Suspense>
     )
   }
 

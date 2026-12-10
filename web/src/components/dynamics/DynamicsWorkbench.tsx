@@ -37,6 +37,7 @@ import {
   type LongitudinalSeriesPoint,
 } from '../charts/PeltBreakOverlayChart'
 import { QuantileDotplotChart } from '../charts/QuantileDotplotChart'
+import { CrosswalksAndScoringPanels } from './CrosswalksAndScoringPanels'
 
 interface DynamicsWorkbenchProps {
   onInspectArk: (arkId: string) => void
@@ -212,23 +213,62 @@ export function DynamicsWorkbench({
     }
   }, [applyDynamicsBundle, fetchDynamicsBundle])
 
+  const dualDatasetObj =
+    datasets.find((d) => d.slug.includes('dual-modality')) ?? null
+  const spatialDatasetObj =
+    datasets.find((d) => d.slug.includes('us-50state-nibrs')) ?? null
+  const mseDatasetObj =
+    datasets.find((d) => d.slug.includes('multilist-mse')) ?? null
+
   const ebRun = runs.find((r) => r.method_family === 'EB_SHRINKAGE') ?? null
-  const peltRun = runs.find((r) => r.method_family === 'PELT_BREAKS') ?? null
+  const peltRun =
+    (dualDatasetObj
+      ? runs.find(
+          (r) =>
+            r.method_family === 'PELT_BREAKS' &&
+            r.dataset_id === dualDatasetObj.id,
+        )
+      : undefined) ??
+    runs.find((r) => r.method_family === 'PELT_BREAKS') ??
+    null
   const didRun =
     runs.find((r) => r.method_family === 'CALLAWAY_SANTANNA_DID') ?? null
   const manskiRun =
     runs.find((r) => r.method_family === 'MANSKI_BOUNDS') ?? null
   const spatialRun =
-    runs.find((r) => r.method_family === 'SPATIAL_MORAN') ?? null
+    (spatialDatasetObj
+      ? runs.find(
+          (r) =>
+            r.method_family === 'SPATIAL_MORAN' &&
+            r.dataset_id === spatialDatasetObj.id,
+        )
+      : undefined) ??
+    runs.find((r) => r.method_family === 'SPATIAL_MORAN') ??
+    null
   const mseRun =
-    runs.find((r) => r.method_family === 'MSE_CAPTURE_RECAPTURE') ?? null
+    (mseDatasetObj
+      ? runs.find(
+          (r) =>
+            r.method_family === 'MSE_CAPTURE_RECAPTURE' &&
+            r.dataset_id === mseDatasetObj.id,
+        )
+      : undefined) ??
+    runs.find((r) => r.method_family === 'MSE_CAPTURE_RECAPTURE') ??
+    null
 
   const passedForecast =
     forecasts.find(
       (f) => f.eligibility_gate_passed && f.forecast_intervals.length > 0,
     ) ?? null
   const abstainedForecast =
-    forecasts.find((f) => !f.eligibility_gate_passed) ?? null
+    forecasts.find(
+      (f) =>
+        !f.eligibility_gate_passed &&
+        (f.dataset_id === dualDatasetObj?.id ||
+          (f.target_quantity ?? '').toLowerCase().includes('fbi')),
+    ) ??
+    forecasts.find((f) => !f.eligibility_gate_passed) ??
+    null
 
   const ebUnits =
     (ebRun?.estimates?.units as EBUnitEstimate[] | undefined) ?? []
@@ -807,6 +847,13 @@ export function DynamicsWorkbench({
               />
             )}
           </div>
+
+          {/* 7. Spatial Boundary Crosswalks & Pre-Registered Forecast Proper Scoring Rule Ledger */}
+          <CrosswalksAndScoringPanels
+            forecasts={forecasts}
+            onInspectArk={onInspectArk}
+            onForecastScored={loadDynamicsState}
+          />
 
           {/* Registered CAS Parquet Dataset Provenance Ledger */}
           <div className="folio-panel" style={{ marginTop: '1.5rem' }}>

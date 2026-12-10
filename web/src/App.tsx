@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import './App.css'
 import {
   DEFAULT_STEWARDSHIP_HEADERS,
@@ -11,17 +11,32 @@ import type {
   StewardshipHeaders,
 } from './api/types'
 import type { SonderanceTheme } from './components/canvas/SentinelCanvas'
-import { CommunityWorkbench } from './components/community/CommunityWorkbench'
-import { DynamicsWorkbench } from './components/dynamics/DynamicsWorkbench'
 import { EvidenceDrawer } from './components/evidence/EvidenceDrawer'
-import { ChronicleExplorer } from './components/explorer/ChronicleExplorer'
 import { UnderstandingReader } from './components/understanding/UnderstandingReader'
+import type { DisclosureDepth } from './generated/contracts'
+import {
+  readUrlState,
+  syncUrlHistory,
+  type MonographSection,
+} from './utils/urlSync'
 
-export type MonographSection =
-  | 'understanding'
-  | 'dynamics'
-  | 'explorer'
-  | 'community'
+export type { MonographSection }
+
+const LazyDynamicsWorkbench = lazy(() =>
+  import('./components/dynamics/DynamicsWorkbench').then((m) => ({
+    default: m.DynamicsWorkbench,
+  })),
+)
+const LazyChronicleExplorer = lazy(() =>
+  import('./components/explorer/ChronicleExplorer').then((m) => ({
+    default: m.ChronicleExplorer,
+  })),
+)
+const LazyCommunityWorkbench = lazy(() =>
+  import('./components/community/CommunityWorkbench').then((m) => ({
+    default: m.CommunityWorkbench,
+  })),
+)
 
 const SECTION_TITLES: Record<MonographSection, string> = {
   understanding:
@@ -34,7 +49,8 @@ const SECTION_TITLES: Record<MonographSection, string> = {
     'Sonderance — Dignity, Legal-Scope Firewalls, and Collective Intelligence',
 }
 
-function readInitialTheme(): SonderanceTheme {
+function readInitialTheme(urlTheme?: SonderanceTheme): SonderanceTheme {
+  if (urlTheme === 'dark' || urlTheme === 'light') return urlTheme
   if (typeof document !== 'undefined') {
     const attr = document.documentElement.getAttribute('data-theme')
     if (attr === 'dark' || attr === 'light') return attr
@@ -54,12 +70,23 @@ interface AppProps {
 }
 
 export function App({
-  initialSection = 'understanding',
+  initialSection,
   disableAutoBootstrap = false,
 }: AppProps) {
-  const [activeSection, setActiveSection] =
-    useState<MonographSection>(initialSection)
-  const [theme, setTheme] = useState<SonderanceTheme>(readInitialTheme)
+  const [initialUrl] = useState(() => readUrlState())
+
+  const [activeSection, setActiveSection] = useState<MonographSection>(
+    () => initialUrl.section ?? initialSection ?? 'understanding',
+  )
+  const [activeInquiryId, setActiveInquiryId] = useState<string | undefined>(
+    () => initialUrl.inquiryId,
+  )
+  const [activeDepth, setActiveDepth] = useState<DisclosureDepth | undefined>(
+    () => initialUrl.depth,
+  )
+  const [theme, setTheme] = useState<SonderanceTheme>(() =>
+    readInitialTheme(initialUrl.theme),
+  )
   const [stewardship, setStewardship] = useState<StewardshipHeaders>(
     DEFAULT_STEWARDSHIP_HEADERS,
   )
@@ -70,7 +97,7 @@ export function App({
   const [directArkInput, setDirectArkInput] = useState<string>('')
 
   const [activeEvidenceArk, setActiveEvidenceArk] = useState<string | null>(
-    null,
+    () => initialUrl.ark ?? null,
   )
   const [health, setHealth] = useState<HealthResponse | null>(null)
   const [editionSummary, setEditionSummary] =
@@ -91,9 +118,77 @@ export function App({
     }
   }, [theme])
 
+  // Browser Back / Forward history synchronization without layout shift
+  useEffect(() => {
+    const onPopState = () => {
+      const next = readUrlState()
+      setActiveSection(next.section ?? initialSection ?? 'understanding')
+      setActiveInquiryId(next.inquiryId)
+      setActiveDepth(next.depth)
+      setActiveEvidenceArk(next.ark ?? null)
+      if (next.theme) {
+        setTheme(next.theme)
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [initialSection])
+
+  const handleSelectSection = useCallback(
+    (nextSection: MonographSection) => {
+      setActiveSection(nextSection)
+      syncUrlHistory(
+        {
+          section: nextSection,
+          inquiryId: activeInquiryId,
+          depth: activeDepth,
+          ark: activeEvidenceArk,
+          theme,
+        },
+        'push',
+      )
+    },
+    [activeDepth, activeEvidenceArk, activeInquiryId, theme],
+  )
+
+  const handleInquiryStateChange = useCallback(
+    (
+      nextInquiryId: string,
+      nextDepth: DisclosureDepth,
+      mode: 'push' | 'replace' = 'push',
+    ) => {
+      setActiveInquiryId(nextInquiryId)
+      setActiveDepth(nextDepth)
+      syncUrlHistory(
+        {
+          section: activeSection,
+          inquiryId: nextInquiryId,
+          depth: nextDepth,
+          ark: activeEvidenceArk,
+          theme,
+        },
+        mode,
+      )
+    },
+    [activeEvidenceArk, activeSection, theme],
+  )
+
   const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
-  }, [])
+    setTheme((prev) => {
+      const next: SonderanceTheme = prev === 'light' ? 'dark' : 'light'
+      syncUrlHistory(
+        {
+          section: activeSection,
+          inquiryId: activeInquiryId,
+          depth: activeDepth,
+          ark: activeEvidenceArk,
+          theme: next,
+        },
+        'replace',
+      )
+      return next
+    })
+  }, [activeDepth, activeEvidenceArk, activeInquiryId, activeSection])
 
   // Keyboard shortcut [T] toggles Daylight Porcelain (#F3F1EC) <-> Deep Obsidian (#0A0E12)
   useEffect(() => {
@@ -171,10 +266,37 @@ export function App({
     }))
   }, [])
 
-  const handleInspectArk = useCallback((arkId: string) => {
-    if (!arkId) return
-    setActiveEvidenceArk(arkId)
-  }, [])
+  const handleInspectArk = useCallback(
+    (arkId: string) => {
+      if (!arkId) return
+      setActiveEvidenceArk(arkId)
+      syncUrlHistory(
+        {
+          section: activeSection,
+          inquiryId: activeInquiryId,
+          depth: activeDepth,
+          ark: arkId,
+          theme,
+        },
+        'push',
+      )
+    },
+    [activeDepth, activeInquiryId, activeSection, theme],
+  )
+
+  const handleCloseEvidenceDrawer = useCallback(() => {
+    setActiveEvidenceArk(null)
+    syncUrlHistory(
+      {
+        section: activeSection,
+        inquiryId: activeInquiryId,
+        depth: activeDepth,
+        ark: null,
+        theme,
+      },
+      'replace',
+    )
+  }, [activeDepth, activeInquiryId, activeSection, theme])
 
   const handleApplyStewardshipCredentials = (e: React.FormEvent) => {
     e.preventDefault()
@@ -209,7 +331,7 @@ export function App({
               data-testid="nav-understanding"
               className="nav-tab"
               aria-current={activeSection === 'understanding' ? 'page' : undefined}
-              onClick={() => setActiveSection('understanding')}
+              onClick={() => handleSelectSection('understanding')}
             >
               Inquiry
             </button>
@@ -220,7 +342,7 @@ export function App({
               data-testid="nav-dynamics"
               className="nav-tab"
               aria-current={activeSection === 'dynamics' ? 'page' : undefined}
-              onClick={() => setActiveSection('dynamics')}
+              onClick={() => handleSelectSection('dynamics')}
             >
               Quantitative
             </button>
@@ -231,7 +353,7 @@ export function App({
               data-testid="nav-explorer"
               className="nav-tab"
               aria-current={activeSection === 'explorer' ? 'page' : undefined}
-              onClick={() => setActiveSection('explorer')}
+              onClick={() => handleSelectSection('explorer')}
             >
               Chronicle
             </button>
@@ -242,7 +364,7 @@ export function App({
               data-testid="nav-community"
               className="nav-tab"
               aria-current={activeSection === 'community' ? 'page' : undefined}
-              onClick={() => setActiveSection('community')}
+              onClick={() => handleSelectSection('community')}
             >
               Stewardship
             </button>
@@ -285,7 +407,10 @@ export function App({
             </button>
 
             {bootstrapping && (
-              <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--grey)' }}>
+              <span
+                className="mono"
+                style={{ fontSize: '0.72rem', color: 'var(--grey)' }}
+              >
                 Syncing…
               </span>
             )}
@@ -379,37 +504,64 @@ export function App({
               editionReadyVersion={editionReadyVersion}
               theme={theme}
               onInspectArk={handleInspectArk}
+              initialInquiryId={activeInquiryId}
+              initialDepth={activeDepth}
+              onInquiryStateChange={handleInquiryStateChange}
             />
           )}
 
           {activeSection === 'dynamics' && (
-            <DynamicsWorkbench
-              onInspectArk={handleInspectArk}
-              onBootstrapEdition={runEditionBootstrap}
-            />
+            <Suspense
+              fallback={
+                <div className="folio-panel" role="status">
+                  Loading Quantitative Grammar workbench…
+                </div>
+              }
+            >
+              <LazyDynamicsWorkbench
+                onInspectArk={handleInspectArk}
+                onBootstrapEdition={runEditionBootstrap}
+              />
+            </Suspense>
           )}
 
           {activeSection === 'explorer' && (
-            <ChronicleExplorer
-              stewardship={stewardship}
-              editionReadyVersion={editionReadyVersion}
-              onInspectArk={handleInspectArk}
-            />
+            <Suspense
+              fallback={
+                <div className="folio-panel" role="status">
+                  Loading Quad-Temporal Chronicle &amp; Provenance Explorer…
+                </div>
+              }
+            >
+              <LazyChronicleExplorer
+                stewardship={stewardship}
+                editionReadyVersion={editionReadyVersion}
+                onInspectArk={handleInspectArk}
+              />
+            </Suspense>
           )}
 
           {activeSection === 'community' && (
-            <CommunityWorkbench
-              stewardship={stewardship}
-              editionReadyVersion={editionReadyVersion}
-              onInspectArk={handleInspectArk}
-            />
+            <Suspense
+              fallback={
+                <div className="folio-panel" role="status">
+                  Loading Stewardship &amp; Quorum Governance workbench…
+                </div>
+              }
+            >
+              <LazyCommunityWorkbench
+                stewardship={stewardship}
+                editionReadyVersion={editionReadyVersion}
+                onInspectArk={handleInspectArk}
+              />
+            </Suspense>
           )}
         </main>
 
         <EvidenceDrawer
           activeArk={activeEvidenceArk}
           stewardship={stewardship}
-          onClose={() => setActiveEvidenceArk(null)}
+          onClose={handleCloseEvidenceDrawer}
           onSelectArk={handleInspectArk}
           onAcknowledgeTraumaGate={handleSetTraumaGate}
         />
@@ -420,7 +572,10 @@ export function App({
           <div>
             Project Sonderance — 30-Year Public Historical &amp; Quantitative
             Research Infrastructure (Zero-LLM Read Path:{' '}
-            <code>{health?.llm_provider ?? editionSummary?.llm_provider ?? 'none'}</code>)
+            <code>
+              {health?.llm_provider ?? editionSummary?.llm_provider ?? 'none'}
+            </code>
+            )
           </div>
           <div className="mono" style={{ fontSize: '0.73rem' }}>
             {editionSummary

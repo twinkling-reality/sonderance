@@ -475,11 +475,14 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
     await expect(honestSvg.locator('line')).toHaveCount(0)
     await expect(honestSvg.locator('circle')).toHaveCount(0)
 
-    // 5. Verify live Dual-Modality Reporting Gap (~30x) & Census Racial-Taxonomy Breaks
+    // 5. Verify live Dual-Modality Reporting Gap (~30x) & Census Racial-Taxonomy Breaks + dataset-first synthesis prose
     await page.getByTestId('question-dual-modality-gap').click()
     await expect(page.getByTestId('dual-modality-reporting-chart')).toBeVisible()
     await expect(page.getByTestId('census-taxonomy-breaks-strip')).toContainText('1870')
     await expect(page.getByTestId('census-taxonomy-breaks-strip')).toContainText('2000')
+    await expect(page.locator('.narrative-ledger')).toContainText(/NCVS|NIBRS|coverage/i)
+    await expect(page.locator('.narrative-ledger')).not.toContainText(/Rock Springs/i)
+    await expect.poll(() => page.url()).toContain('inquiry=inq-dual-modality-gap')
 
     // 6. Verify live 50-State + D.C. Albers Map (Moran's I / BH-FDR LISA + 2021 NIBRS Coverage + CT-2022 guard)
     await page.getByTestId('question-albers-lisa').click()
@@ -487,6 +490,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
     await expect(statesLayer).toBeVisible()
     await expect(statesLayer.locator('[data-state-abbr]')).toHaveCount(51)
     await expect(page.getByTestId('albers-spatial-map')).toContainText(/Moran/i)
+    await expect(page.locator('.narrative-ledger')).toContainText(/Moran/i)
 
     // 7. Verify live HRDAG MSE Capture-Recapture Massacre Bounds
     await page.getByTestId('question-tulsa-1921-mse').click()
@@ -494,6 +498,30 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
     await expect(mseSvg).toBeVisible()
     await expect(page.locator('#main-monograph-content')).toContainText('1921 Tulsa Race Massacre')
     await expect(page.locator('#main-monograph-content')).toContainText('1885 Rock Springs Massacre')
+
+    // 8. Verify collapsible custom inquiry & live corpus search (hidden by default on landing)
+    await expect(page.getByTestId('collapsible-corpus-search-panel')).toHaveCount(0)
+    await page.getByTestId('toggle-custom-inquiry-btn').click()
+    await expect(page.getByTestId('collapsible-corpus-search-panel')).toBeVisible()
+    await page.getByTestId('corpus-search-input').fill('Rosenwald')
+    await page.getByTestId('corpus-search-btn').click()
+    await expect(page.getByTestId('corpus-search-results')).toContainText(/Rosenwald/i)
+    await page.getByTestId('toggle-custom-inquiry-btn').click()
+
+    // 9. Verify newly surfaced Stewardship & Quantitative workbench panels (URL-synced lazy views)
+    await page.getByTestId('nav-community').click()
+    await expect(page.getByTestId('auth-session-panel')).toBeVisible()
+    await expect(page.getByTestId('audit-chain-panel')).toBeVisible()
+    await page.getByTestId('verify-audit-chain-btn').click()
+    await expect(page.getByTestId('audit-chain-verification-result')).toContainText(/Verified/i)
+    await expect(page.getByTestId('steward-roster-panel')).toBeVisible()
+    await expect(page.getByTestId('manifests-jobs-panel')).toBeVisible()
+    await expect.poll(() => page.url()).toContain('view=community')
+
+    await page.getByTestId('nav-dynamics').click()
+    await expect(page.getByTestId('crosswalks-panel')).toBeVisible()
+    await expect(page.getByTestId('forecast-scoring-ledger')).toBeVisible()
+    await expect.poll(() => page.url()).toContain('view=dynamics')
 
     // Zero external CDNs and zero runtime/WebGL console errors
     expect(externalRequests).toEqual([])
@@ -517,7 +545,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
     }
 
     try {
-      // Seed isolated corpus and export 30-year static Pet-Rock archival edition via CLI
+      // Seed isolated full-catalog corpus and export 30-year static Pet-Rock archival edition via CLI
       execFileSync(
         'uv',
         [
@@ -526,7 +554,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
           '-c',
           [
             'from sonderance.config import get_settings',
-            'from sonderance.ingestion import load_foundational_public_domain_corpus',
+            'from sonderance.ingestion.full_catalog import seed_full_catalog',
             'from sonderance.kernel.cas import ContentAddressedStore',
             'from sonderance.kernel.db import Base, build_engine, build_session_factory, init_fts5_if_sqlite',
             's = get_settings()',
@@ -536,7 +564,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
             'sf = build_session_factory(e)',
             'cas = ContentAddressedStore(s.cas_dir)',
             'with sf() as sess:',
-            '    load_foundational_public_domain_corpus(sess, cas)',
+            '    seed_full_catalog(sess, cas, include_curated=True, mint_snapshot=True)',
             '    sess.commit()',
           ].join('\n'),
         ],
@@ -578,7 +606,39 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
       await expect(page.locator('#edition-tag-badge')).toHaveText('2026.12-petrock')
       await expect(page.locator('.offline-pill')).toContainText('100% OFFLINE LONGEVITY')
 
-      // 1. Offline search & filtering
+      // 0. Verify v19 Daylight Porcelain (#F3F1EC) <-> Deep Obsidian (#0A0E12) offline theme toggle + WCAG 2.1 AA
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+      const lightOfflineAxe = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze()
+      expect(
+        lightOfflineAxe.violations.filter((v) =>
+          ['critical', 'serious'].includes(v.impact ?? ''),
+        ),
+      ).toEqual([])
+
+      await page.getByTestId('offline-theme-toggle').click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+      const darkOfflineAxe = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze()
+      expect(
+        darkOfflineAxe.violations.filter((v) =>
+          ['critical', 'serious'].includes(v.impact ?? ''),
+        ),
+      ).toEqual([])
+      await page.getByTestId('offline-theme-toggle').click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+      // 1A. Offline Quadripartite R3 Firewall (Jacky Liang 2026 + P06) on Tab 1 (#panel-knowledge)
+      const offlineR3Svg = page
+        .locator('#r3-firewall-container svg[data-chart-kind="r3-quadripartite-firewall"]')
+        .first()
+      await expect(offlineR3Svg).toBeVisible()
+      await expect(page.locator('#r3-firewall-container')).toContainText('P06')
+      await expect(page.locator('#r3-firewall-container')).toContainText(/Liang/i)
+
+      // 1B. Offline search & filtering
       await page.locator('#kind-filter').selectOption('ASSERTION')
       await page.locator('#search-input').fill('Rosenwald')
       await expect(page.locator('#search-status-line')).toContainText('matching "Rosenwald"')
@@ -587,7 +647,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
       await expect(rosenwaldCard).toBeVisible()
       await expect(rosenwaldCard).toContainText('Rosenwald')
 
-      // 2. Click assertion witness button -> inspect verbatim EvidenceSpan quote & IIIF xywh region preview
+      // 2. Click assertion witness button -> inspect verbatim EvidenceSpan quote, IIIF xywh & Provenance Lineage DAG
       await rosenwaldCard.locator('.inspect-span-btn').first().click()
       await expect(page.locator('#panel-witnesses')).toBeVisible()
 
@@ -604,7 +664,11 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
       await expect(witnessPane.locator('.iiif-preview-box')).toContainText(/xywh=170,400,1150,245/)
       await expect(witnessPane.locator('#witness-citation-preview')).toContainText('@misc')
 
-      // 3. Offline Quantitative & Manski Bounds tab: [data-forbid-central-line="true"] with zero central line
+      await expect(
+        page.locator('#provenance-dag-container svg[data-chart-kind="provenance-lineage-dag"]'),
+      ).toBeVisible()
+
+      // 3. Offline Quantitative tab: Manski, HonestDiD (0 central line), Dual-Modality, 50-State Albers & HRDAG MSE
       await page.locator('#tab-btn-quantitative').click()
       await expect(page.locator('#panel-quantitative')).toBeVisible()
 
@@ -615,7 +679,48 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
       expect(await offlineManskiSvg.locator('g.manski-bracket').count()).toBeGreaterThanOrEqual(3)
       await expect(offlineManskiSvg.locator('path')).toHaveCount(0)
       await expect(offlineManskiSvg.locator('polyline')).toHaveCount(0)
+      await expect(offlineManskiSvg.locator('line')).toHaveCount(0)
       await expect(offlineManskiSvg.locator('circle')).toHaveCount(0)
+
+      const offlineHonestDidSvg = page
+        .locator('svg[data-chart-kind="honest-did"][data-forbid-central-line="true"]')
+        .first()
+      await expect(offlineHonestDidSvg).toBeVisible()
+      await expect(offlineHonestDidSvg.locator('path')).toHaveCount(0)
+      await expect(offlineHonestDidSvg.locator('polyline')).toHaveCount(0)
+      await expect(offlineHonestDidSvg.locator('line')).toHaveCount(0)
+      await expect(offlineHonestDidSvg.locator('circle')).toHaveCount(0)
+
+      await expect(
+        page.locator('#dual-modality-container svg[data-chart-kind="dual-modality-gap"]'),
+      ).toBeVisible()
+      await expect(
+        page.locator('#dual-modality-container svg[data-chart-kind="census-taxonomy-breaks"]'),
+      ).toBeVisible()
+
+      const offlineAlbersSvg = page.locator(
+        '#albers-map-container svg[data-chart-kind="albers-spatial-map"]',
+      )
+      await expect(offlineAlbersSvg).toBeVisible()
+      await expect(offlineAlbersSvg.locator('[data-state-abbr]')).toHaveCount(51)
+      await expect(offlineAlbersSvg.locator('[data-treaty-id]')).toHaveCount(3)
+
+      await expect(
+        page.locator('svg[data-chart-kind="mse-capture-recapture"]').first(),
+      ).toBeVisible()
+
+      // Verify Quantitative offline tab passes WCAG 2.1 AA in Dark Mode too
+      await page.getByTestId('offline-theme-toggle').click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+      const darkQuantOfflineAxe = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze()
+      expect(
+        darkQuantOfflineAxe.violations.filter((v) =>
+          ['critical', 'serious'].includes(v.impact ?? ''),
+        ),
+      ).toEqual([])
+      await page.getByTestId('offline-theme-toggle').click()
 
       // 4. Cryptographic Integrity Audit tab: MANIFEST.sha256 digests, Merkle proofs & SubtleCrypto file check
       await page.locator('#tab-btn-integrity').click()

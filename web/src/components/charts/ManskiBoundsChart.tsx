@@ -68,11 +68,27 @@ export function ManskiBoundsChart({
   const activeSliderIndex =
     activeGamma !== null ? Math.max(0, availableGammas.indexOf(activeGamma)) : 0
 
+  // When a multi-period forecast fallback provides many (period × gamma) rows,
+  // focus on the active reporting-propensity floor γ (up to 10 most recent horizons)
+  // so every bracket and axis label remains crisp with zero overlapping text.
+  const displayRows = useMemo(() => {
+    if (rows.length <= 10) return rows
+    if (activeGamma !== null) {
+      const atGamma = rows.filter(
+        (r) => r.gamma !== null && Math.abs(r.gamma - activeGamma) < 1e-6,
+      )
+      if (atGamma.length > 0) {
+        return atGamma.length > 10 ? atGamma.slice(-10) : atGamma
+      }
+    }
+    return rows.slice(-10)
+  }, [rows, activeGamma])
+
   const { minY, maxY } = useMemo(() => {
-    if (rows.length === 0) return { minY: 0, maxY: 1 }
+    if (displayRows.length === 0) return { minY: 0, maxY: 1 }
     let lo = Infinity
     let hi = -Infinity
-    for (const r of rows) {
+    for (const r of displayRows) {
       if (r.lower < lo) lo = r.lower
       if (r.upper > hi) hi = r.upper
     }
@@ -82,7 +98,7 @@ export function ManskiBoundsChart({
       minY: Math.min(0, lo - span * 0.08),
       maxY: hi + span * 0.12,
     }
-  }, [rows])
+  }, [displayRows])
 
   const width = 760
   const height = 320
@@ -104,9 +120,9 @@ export function ManskiBoundsChart({
   const enforceNoCentralLine = forbidCentralPointLine !== false
 
   const activeRow =
-    rows.find((r) => activeGamma !== null && r.gamma === activeGamma) ??
-    rows[focusedRowIdx] ??
-    rows[0]
+    displayRows[Math.min(focusedRowIdx, Math.max(0, displayRows.length - 1))] ??
+    displayRows.find((r) => activeGamma !== null && r.gamma === activeGamma) ??
+    displayRows[0]
 
   return (
     <figure className="chart-figure" aria-label={title}>
@@ -116,6 +132,9 @@ export function ManskiBoundsChart({
           <div className="chart-subtitle">
             Nonparametric partial-identification intervals (Manski 1990, 2003) without central point
             anchoring
+            {rows.length > 10 && activeGamma !== null
+              ? ` — showing ${displayRows.length} horizons at γ ≥ ${activeGamma.toFixed(2)}`
+              : ''}
           </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
@@ -135,7 +154,7 @@ export function ManskiBoundsChart({
         </div>
       </div>
 
-      {rows.length === 0 ? (
+      {displayRows.length === 0 ? (
         <div className="folio-panel-subtle">
           No partial-identification bracket rows available for current slice filter.
         </div>
@@ -204,21 +223,27 @@ export function ManskiBoundsChart({
             })}
 
             {/* Manski Ignorance Region Brackets [y_lower, y_upper] — NO midpoint mark */}
-            {rows.map((row, idx) => {
-              const slotW = plotW / Math.max(rows.length, 1)
-              const boxW = Math.min(72, Math.max(24, slotW * 0.56))
+            {displayRows.map((row, idx) => {
+              const slotW = plotW / Math.max(displayRows.length, 1)
+              const boxW = Math.min(68, Math.max(20, slotW * 0.54))
               const cx = padLeft + slotW * idx + slotW / 2
               const x0 = cx - boxW / 2
               const yTop = yToPx(row.upper)
               const yBot = yToPx(row.lower)
               const bandH = Math.max(4, yBot - yTop)
-              const isHighlighted =
-                (activeGamma !== null && row.gamma === activeGamma) ||
-                (activeGamma === null && idx === focusedRowIdx)
+              const isMultiPeriodFiltered = rows.length > 10
+              const isHighlighted = isMultiPeriodFiltered
+                ? idx === Math.min(focusedRowIdx, displayRows.length - 1)
+                : (activeGamma !== null && row.gamma === activeGamma) ||
+                  (activeGamma === null && idx === focusedRowIdx)
 
               const accentColor = isHighlighted
                 ? 'var(--signal-oxblood)'
                 : 'var(--signal-prussian)'
+              const showValueLabels = slotW >= 62 || isHighlighted
+              const xTickStep = slotW < 62 ? 2 : 1
+              const showXLabel =
+                idx % xTickStep === 0 || idx === displayRows.length - 1 || isHighlighted
 
               return (
                 <g
@@ -268,40 +293,48 @@ export function ManskiBoundsChart({
                     fill={accentColor}
                   />
                   {/* Upper & Lower Bound Numeric Labels */}
-                  <text
-                    x={cx}
-                    y={yTop - 7}
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    fontWeight={isHighlighted ? '600' : '400'}
-                    fill={accentColor}
-                  >
-                    {formatNumber(row.upper, 2)}
-                  </text>
-                  <text
-                    x={cx}
-                    y={yBot + 14}
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    fontWeight={isHighlighted ? '600' : '400'}
-                    fill={accentColor}
-                  >
-                    {formatNumber(row.lower, 2)}
-                  </text>
+                  {showValueLabels && (
+                    <>
+                      <text
+                        x={cx}
+                        y={yTop - 7}
+                        textAnchor="middle"
+                        fontSize="10"
+                        fontWeight={isHighlighted ? '600' : '400'}
+                        fill={accentColor}
+                      >
+                        {formatNumber(row.upper, isMultiPeriodFiltered ? 0 : 2)}
+                      </text>
+                      <text
+                        x={cx}
+                        y={yBot + 14}
+                        textAnchor="middle"
+                        fontSize="10"
+                        fontWeight={isHighlighted ? '600' : '400'}
+                        fill={accentColor}
+                      >
+                        {formatNumber(row.lower, isMultiPeriodFiltered ? 0 : 2)}
+                      </text>
+                    </>
+                  )}
                   {/* X-Axis Category / Assumption Label */}
-                  <text
-                    x={cx}
-                    y={height - padBottom + 28}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fontWeight={isHighlighted ? '600' : '400'}
-                    fill="var(--ink)"
-                  >
-                    {row.assumptionTier ??
-                      (row.gamma !== null
-                        ? `γ ≥ ${row.gamma.toFixed(2)}`
-                        : row.label.slice(0, 16))}
-                  </text>
+                  {showXLabel && (
+                    <text
+                      x={cx}
+                      y={height - padBottom + 28}
+                      textAnchor="middle"
+                      fontSize="10.5"
+                      fontWeight={isHighlighted ? '600' : '400'}
+                      fill="var(--ink)"
+                    >
+                      {row.assumptionTier ??
+                        (isMultiPeriodFiltered
+                          ? row.label.slice(0, 12)
+                          : row.gamma !== null
+                            ? `γ ≥ ${row.gamma.toFixed(2)}`
+                            : row.label.slice(0, 14))}
+                    </text>
+                  )}
                 </g>
               )
             })}
