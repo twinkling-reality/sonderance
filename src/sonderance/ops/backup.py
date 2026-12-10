@@ -969,6 +969,7 @@ def restore_verified_postgresql_backup(
                         "--if-exists",
                         "--no-owner",
                         "--no-privileges",
+                        "--file=-",
                         str(src_dump),
                     ],
                     check=False,

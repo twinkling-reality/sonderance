@@ -885,6 +885,7 @@ def test_postgresql_restore_pg17_transaction_timeout_filtered_replay(
                     ),
                 )
             if cmd[0].endswith("pg_restore"):
+                assert "--file=-" in cmd, f"PG17+ pg_restore requires --file=- for stdout SQL: {cmd}"
                 return subprocess.CompletedProcess(
                     cmd,
                     0,
