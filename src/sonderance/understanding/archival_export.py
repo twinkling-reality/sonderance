@@ -59,6 +59,7 @@ from sonderance.kernel.models import (
     PlaceLocation,
     PlaceRelation,
     PublicationSnapshot,
+    R3ContemporaryCaseEnvelope,
     SkosConcept,
     SourceArtifact,
     StatisticalDataset,
@@ -931,6 +932,16 @@ def export_archival_edition(
         )
     ]
 
+    exported_r3_cases = [
+        r3
+        for r3 in session.scalars(
+            select(R3ContemporaryCaseEnvelope).order_by(R3ContemporaryCaseEnvelope.id.asc())
+        ).all()
+        if not is_synthetic_uuid(r3.id)
+        and r3.event_entity_id in exported_entity_ids
+        and r3.private_living_persons_redacted is True
+    ]
+
     exported_snapshots: list[PublicationSnapshot] = []
     exported_asrt_id_strs = {str(aid) for aid in exported_assertion_ids}
     for snap in session.scalars(
@@ -1057,6 +1068,8 @@ def export_archival_edition(
 
             for nl in exported_narratives:
                 dst.add(_clone_row(CommunityNarrativeLayer, nl))
+            for r3 in exported_r3_cases:
+                dst.add(_clone_row(R3ContemporaryCaseEnvelope, r3))
 
             for ds in exported_datasets:
                 dst.add(
@@ -1473,6 +1486,26 @@ def verify_archival_edition(
                         f"Living private person PII leaked in entities: {living_cnt} row(s)."
                     )
 
+                unredacted_r3_cnt = int(
+                    cur.execute(
+                        "SELECT COUNT(*) FROM r3_contemporary_case_envelopes "
+                        "WHERE private_living_persons_redacted = 0"
+                    ).fetchone()[0]
+                )
+                if unredacted_r3_cnt > 0:
+                    errors.append(
+                        f"Unredacted R3 contemporary case envelope leaked: {unredacted_r3_cnt} row(s)."
+                    )
+                for (raw_r3_id,) in cur.execute(
+                    "SELECT id FROM r3_contemporary_case_envelopes"
+                ).fetchall():
+                    if str(raw_r3_id).replace("-", "").lower().startswith(
+                        SYNTHETIC_UUID_PREFIX_HEX.lower()
+                    ):
+                        errors.append(
+                            f"Synthetic UUIDv8 prefix leaked in r3_contemporary_case_envelopes: {raw_r3_id}"
+                        )
+
                 # Sacred / Embargoed / Community-Gated leakage checks
                 gated_pol_cnt = int(
                     cur.execute(
@@ -1597,11 +1630,11 @@ def verify_archival_edition(
                             cs = run_obj.get("chart_spec")
                             if (
                                 isinstance(cs, dict)
-                                and cs.get("kind") == "manski_bounds"
+                                and cs.get("kind") in ("manski_bounds", "honest_did")
                                 and cs.get("forbid_central_point_line") is not True
                             ):
                                 errors.append(
-                                    "viewer/edition_data.js Manski analytical run missing forbid_central_point_line=true."
+                                    "viewer/edition_data.js partial-ID analytical run missing forbid_central_point_line=true."
                                 )
         except Exception as exc:
             errors.append(f"Invalid static viewer asset {viewer_rel}: {exc}")

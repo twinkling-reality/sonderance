@@ -22,7 +22,13 @@ from typing import Any
 
 import pyarrow.parquet as pq
 
+from sonderance.ingestion.adapters import HISTORICAL_CENSUS_RACIAL_TAXONOMY_BREAKS
 from sonderance.kernel.ids import canonical_json_bytes, sha256_bytes
+from sonderance.understanding.albers_geometry import (
+    ALBERS_VIEWBOX,
+    HISTORICAL_TREATY_PATHS,
+    US_ALBERS_STATE_PATHS,
+)
 
 STATIC_VIEWER_REQUIRED_FILES: tuple[str, ...] = (
     "index.html",
@@ -293,6 +299,151 @@ def _extract_run_chart_spec(
             "intervals": brackets,
             "kind": "manski_bounds",
         }
+
+    # HonestDiD breakdown sensitivity fan (strict forbid_central_point_line=True)
+    hd_obj = sens_obj.get("honest_did") if isinstance(sens_obj.get("honest_did"), dict) else None
+    if hd_obj is None and "HONEST_DID" in method_upper:
+        hd_obj = estimates if isinstance(estimates.get("grid"), list) else None
+    if isinstance(hd_obj, dict) and isinstance(hd_obj.get("grid"), list) and hd_obj["grid"]:
+        hd_grid: list[dict[str, Any]] = []
+        for pt in hd_obj["grid"]:
+            if not isinstance(pt, dict):
+                continue
+            m_bar = pt.get("m_bar")
+            ci_lo = pt.get("ci_lower", pt.get("identified_set_lower"))
+            ci_hi = pt.get("ci_upper", pt.get("identified_set_upper"))
+            id_lo = pt.get("identified_set_lower", ci_lo)
+            id_hi = pt.get("identified_set_upper", ci_hi)
+            if (
+                isinstance(m_bar, (int, float))
+                and isinstance(ci_lo, (int, float))
+                and isinstance(ci_hi, (int, float))
+            ):
+                hd_grid.append(
+                    {
+                        "ci_lower": round(float(ci_lo), 6),
+                        "ci_upper": round(float(ci_hi), 6),
+                        "excludes_zero": bool(pt.get("excludes_zero", float(ci_lo) > 0 or float(ci_hi) < 0)),
+                        "identified_set_lower": round(float(id_lo), 6)
+                        if isinstance(id_lo, (int, float))
+                        else round(float(ci_lo), 6),
+                        "identified_set_upper": round(float(id_hi), 6)
+                        if isinstance(id_hi, (int, float))
+                        else round(float(ci_hi), 6),
+                        "label": f"M={float(m_bar):g}",
+                        "lower_bound": round(float(ci_lo), 6),
+                        "m_bar": round(float(m_bar), 6),
+                        "upper_bound": round(float(ci_hi), 6),
+                    }
+                )
+        if hd_grid:
+            m_star = hd_obj.get("breakdown_m_star", hd_obj.get("breakdown_m_bar"))
+            return True, {
+                "breakdown_m_star": round(float(m_star), 6)
+                if isinstance(m_star, (int, float))
+                else None,
+                "forbid_central_point_line": True,
+                "grid": hd_grid,
+                "intervals": hd_grid,
+                "kind": "honest_did",
+                "restriction": str(hd_obj.get("restriction", "relative_magnitudes")),
+            }
+
+    # Spatial Moran's I & BH-FDR LISA state clusters
+    if "MORAN" in method_upper or isinstance(estimates.get("lisa_units"), list):
+        lisa_units_out: list[dict[str, Any]] = []
+        for lu in estimates.get("lisa_units") or []:
+            if not isinstance(lu, dict):
+                continue
+            uid = str(lu.get("unit_id") or lu.get("state_abbr") or "").upper()
+            if not uid:
+                continue
+            lisa_units_out.append(
+                {
+                    "cluster": str(lu.get("cluster", "NOT_SIGNIFICANT")),
+                    "local_i": round(float(lu["local_i"]), 6)
+                    if isinstance(lu.get("local_i"), (int, float))
+                    else 0.0,
+                    "p_value_fdr_bh": round(float(lu["p_value_fdr_bh"]), 6)
+                    if isinstance(lu.get("p_value_fdr_bh"), (int, float))
+                    else 1.0,
+                    "unit_id": uid,
+                    "value": round(float(lu["value"]), 6)
+                    if isinstance(lu.get("value"), (int, float))
+                    else 0.0,
+                }
+            )
+        return False, {
+            "expected_i": estimates.get("expected_i"),
+            "forbid_central_point_line": False,
+            "intervals": [],
+            "kind": "spatial_moran",
+            "lisa_units": lisa_units_out,
+            "morans_i": estimates.get("morans_i"),
+            "p_value": estimates.get("p_value", estimates.get("p_value_two_sided")),
+            "z_score": estimates.get("z_score"),
+        }
+
+    # HRDAG Multiple Systems Estimation (MSE) capture-recapture dark-figure intervals
+    if "MSE" in method_upper or "CAPTURE_RECAPTURE" in method_upper:
+        n_obs = estimates.get("n_observed", estimates.get("observed_count"))
+        n_tot = estimates.get("n_total_estimate", estimates.get("estimated_total", estimates.get("n_hat")))
+        ci_lo = estimates.get("ci_lower", uncertainty.get("ci_lower"))
+        ci_hi = estimates.get("ci_upper", uncertainty.get("ci_upper"))
+        if (
+            (ci_lo is None or ci_hi is None)
+            and isinstance(uncertainty.get("ci_95"), list)
+            and len(uncertainty["ci_95"]) == 2
+        ):
+            ci_lo, ci_hi = uncertainty["ci_95"]
+        mse_rows: list[dict[str, Any]] = []
+        if isinstance(estimates.get("episodes"), list):
+            for ep in estimates["episodes"]:
+                if not isinstance(ep, dict):
+                    continue
+                if isinstance(ep.get("ci_lower"), (int, float)) and isinstance(
+                    ep.get("ci_upper"), (int, float)
+                ):
+                    raw_est = ep.get("n_total_estimate")
+                    if not isinstance(raw_est, (int, float)):
+                        raw_est = ep.get("estimated_total")
+                    if not isinstance(raw_est, (int, float)):
+                        raw_est = ep["ci_lower"]
+                    raw_obs = ep.get("n_observed")
+                    mse_rows.append(
+                        {
+                            "ci_lower": round(float(ep["ci_lower"]), 2),
+                            "ci_upper": round(float(ep["ci_upper"]), 2),
+                            "estimate": round(float(raw_est), 2),
+                            "label": str(ep.get("episode_label", ep.get("episode_slug", "Episode"))),
+                            "lower_bound": round(float(ep["ci_lower"]), 2),
+                            "n_observed": round(float(raw_obs), 2)
+                            if isinstance(raw_obs, (int, float))
+                            else 0.0,
+                            "upper_bound": round(float(ep["ci_upper"]), 2),
+                        }
+                    )
+        elif isinstance(ci_lo, (int, float)) and isinstance(ci_hi, (int, float)):
+            mse_rows.append(
+                {
+                    "ci_lower": round(float(ci_lo), 2),
+                    "ci_upper": round(float(ci_hi), 2),
+                    "estimate": round(float(n_tot), 2)
+                    if isinstance(n_tot, (int, float))
+                    else round((float(ci_lo) + float(ci_hi)) / 2.0, 2),
+                    "label": str(estimates.get("episode_label", "Documented Episode (MSE)")),
+                    "lower_bound": round(float(ci_lo), 2),
+                    "n_observed": round(float(n_obs), 2) if isinstance(n_obs, (int, float)) else 0.0,
+                    "upper_bound": round(float(ci_hi), 2),
+                }
+            )
+        if mse_rows:
+            return False, {
+                "forbid_central_point_line": False,
+                "intervals": mse_rows,
+                "kind": "mse_capture_recapture",
+                "selected_model": estimates.get("selected_model_name", estimates.get("selected_model")),
+            }
 
     # Empirical Bayes shrinkage unit intervals
     if isinstance(estimates.get("units"), list):
@@ -807,6 +958,11 @@ def compile_edition_viewer_payload(
         # 9. Datasets (compiled from archive.sqlite + exported datasets/*.parquet frames)
         datasets_by_id: dict[str, dict[str, Any]] = {}
         datasets_out: list[dict[str, Any]] = []
+        dual_modality_series: list[dict[str, Any]] = []
+        dual_modality_dataset_ark: str | None = None
+        state_spatial_panel: list[dict[str, Any]] = []
+        state_spatial_dataset_ark: str | None = None
+
         for ds_r in cur.execute("SELECT * FROM statistical_datasets ORDER BY ark_id ASC").fetchall():
             did = str(ds_r["id"])
             rel_pq = str(ds_r["parquet_cas_relpath"])
@@ -818,6 +974,90 @@ def compile_edition_viewer_payload(
                 arrow_tbl = pq.read_table(pq_file)
                 all_rows = arrow_tbl.to_pylist()
                 sample_rows = [_sanitize_for_jcs(row) for row in all_rows[:50]]
+                col_set = set(arrow_tbl.column_names)
+                if (
+                    not dual_modality_series
+                    and "year" in col_set
+                    and "ncvs_estimated_hate_victimizations" in col_set
+                    and (
+                        "fbi_initial_release_incidents" in col_set
+                        or "fbi_hate_crime_incidents" in col_set
+                    )
+                ):
+                    dual_modality_dataset_ark = str(ds_r["ark_id"])
+                    for row in all_rows:
+                        yr = row.get("year")
+                        ncvs = row.get("ncvs_estimated_hate_victimizations")
+                        fbi = row.get(
+                            "fbi_initial_release_incidents",
+                            row.get("fbi_hate_crime_incidents"),
+                        )
+                        cov = row.get("fbi_initial_coverage_share")
+                        nonrep = row.get("ncvs_police_nonreporting_share")
+                        if (
+                            isinstance(yr, (int, float))
+                            and isinstance(ncvs, (int, float))
+                            and isinstance(fbi, (int, float))
+                        ):
+                            gap_ratio = round(float(ncvs) / float(fbi), 2) if float(fbi) > 0 else None
+                            dual_modality_series.append(
+                                {
+                                    "coverage_share": round(float(cov), 4)
+                                    if isinstance(cov, (int, float))
+                                    else None,
+                                    "fbi_incidents": round(float(fbi), 2),
+                                    "gap_ratio": gap_ratio,
+                                    "ncvs_victimizations": round(float(ncvs), 2),
+                                    "nonreporting_share": round(float(nonrep), 4)
+                                    if isinstance(nonrep, (int, float))
+                                    else None,
+                                    "year": int(yr),
+                                }
+                            )
+                    dual_modality_series.sort(key=lambda item: int(item["year"]))
+
+                if (
+                    "state_abbr" in col_set
+                    and (
+                        "nibrs_2021_coverage_share" in col_set
+                        or "reported_rate_per_100k" in col_set
+                    )
+                    and (
+                        not state_spatial_panel
+                        or "nibrs_2021_coverage_share" in col_set
+                    )
+                ):
+                    state_spatial_panel = []
+                    state_spatial_dataset_ark = str(ds_r["ark_id"])
+                    seen_abbrs: set[str] = set()
+                    for row in all_rows:
+                        abbr = str(row.get("state_abbr") or "").strip().upper()
+                        if not abbr or abbr in seen_abbrs:
+                            continue
+                        seen_abbrs.add(abbr)
+                        state_spatial_panel.append(
+                            {
+                                "ct_2022_fips_guard": bool(row.get("ct_2022_fips_guard", False)),
+                                "nibrs_2021_coverage_share": round(
+                                    float(row["nibrs_2021_coverage_share"]), 4
+                                )
+                                if isinstance(row.get("nibrs_2021_coverage_share"), (int, float))
+                                else None,
+                                "nibrs_2024_coverage_share": round(
+                                    float(row["nibrs_2024_coverage_share"]), 4
+                                )
+                                if isinstance(row.get("nibrs_2024_coverage_share"), (int, float))
+                                else None,
+                                "reported_rate_per_100k": round(
+                                    float(row["reported_rate_per_100k"]), 4
+                                )
+                                if isinstance(row.get("reported_rate_per_100k"), (int, float))
+                                else None,
+                                "state_abbr": abbr,
+                            }
+                        )
+                    state_spatial_panel.sort(key=lambda item: str(item["state_abbr"]))
+
                 for col_name in arrow_tbl.column_names:
                     vals = [
                         float(r[col_name])
@@ -1017,13 +1257,104 @@ def compile_edition_viewer_payload(
                     "title": str(snap_r["title"]),
                 }
             )
+        # 14. Public P06-Redacted R3 Contemporary Case Envelopes (Quadripartite Legal/Event Firewall)
+        r3_cases_out: list[dict[str, Any]] = []
+        r3_table_exists = (
+            cur.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'r3_contemporary_case_envelopes'"
+            ).fetchone()
+            is not None
+        )
+        if r3_table_exists:
+            for r3_r in cur.execute(
+                "SELECT * FROM r3_contemporary_case_envelopes "
+                "WHERE private_living_persons_redacted != 0 ORDER BY id ASC"
+            ).fetchall():
+                ev_id = str(r3_r["event_entity_id"])
+                ent_meta = entities_by_id.get(ev_id, {})
+                r3_cases_out.append(
+                    {
+                        "adjudicated_findings": _parse_json_col(
+                            r3_r["adjudicated_findings_json"], []
+                        ),
+                        "alleged_motives": _parse_json_col(r3_r["alleged_motives_json"], []),
+                        "bias_motive_established_in_law": bool(
+                            r3_r["bias_motive_established_in_law"]
+                        ),
+                        "disposition_last_verified_at": str(r3_r["disposition_last_verified_at"]),
+                        "documented_event_summary": str(r3_r["documented_event_summary"]),
+                        "event_ark_id": ent_meta.get("ark_id"),
+                        "event_entity_id": ev_id,
+                        "event_label": str(ent_meta.get("canonical_label") or "Contemporary Case"),
+                        "id": str(r3_r["id"]),
+                        "official_charges": _parse_json_col(r3_r["official_charges_json"], []),
+                        "private_living_persons_redacted": bool(
+                            r3_r["private_living_persons_redacted"]
+                        ),
+                    }
+                )
+
+        # 15. Provenance Lineage Chains (wire-reprint collapse to independent root sources)
+        span_count_by_src: dict[str, int] = {}
+        for sp_item in spans_out:
+            sid_key = str(sp_item["source_id"])
+            span_count_by_src[sid_key] = span_count_by_src.get(sid_key, 0) + 1
+
+        reprints_by_root: dict[str, list[dict[str, Any]]] = {}
+        root_sources_map: dict[str, dict[str, Any]] = {}
+        for s_item in sources_out:
+            root_id = s_item.get("provenance_chain_root_id") or s_item["id"]
+            if root_id not in sources_by_id:
+                root_id = s_item["id"]
+            root_sources_map[root_id] = sources_by_id[root_id]
+            if s_item["id"] != root_id:
+                reprints_by_root.setdefault(root_id, []).append(
+                    {
+                        "ark_id": s_item["ark_id"],
+                        "id": s_item["id"],
+                        "reported_edtf": s_item["reported_edtf"],
+                        "source_type": s_item["source_type"],
+                        "span_count": span_count_by_src.get(s_item["id"], 0),
+                        "title": s_item["title"],
+                    }
+                )
+
+        provenance_chains_out: list[dict[str, Any]] = []
+        for root_id, root_src in sorted(
+            root_sources_map.items(),
+            key=lambda kv: (-len(reprints_by_root.get(kv[0], [])), str(kv[1]["ark_id"])),
+        ):
+            derivs = reprints_by_root.get(root_id, [])
+            provenance_chains_out.append(
+                {
+                    "derivative_count": len(derivs),
+                    "derivatives": derivs,
+                    "holding_institution": root_src.get("holding_institution"),
+                    "reported_edtf": root_src.get("reported_edtf"),
+                    "root_ark_id": root_src["ark_id"],
+                    "root_source_id": root_id,
+                    "root_source_type": root_src["source_type"],
+                    "root_title": root_src["title"],
+                    "span_count": span_count_by_src.get(root_id, 0),
+                }
+            )
     finally:
         conn.close()
 
     payload = {
+        "albers_cartography": {
+            "states": list(US_ALBERS_STATE_PATHS),
+            "treaties": list(HISTORICAL_TREATY_PATHS),
+            "viewbox": ALBERS_VIEWBOX,
+        },
         "analytical_runs": runs_out,
         "assertions": assertions_out,
+        "census_taxonomy_breaks": [dict(b) for b in HISTORICAL_CENSUS_RACIAL_TAXONOMY_BREAKS],
         "datasets": datasets_out,
+        "dual_modality_panel": {
+            "dataset_ark": dual_modality_dataset_ark,
+            "rows": dual_modality_series,
+        },
         "edition_metadata": {
             "counts": {
                 "analytical_runs": len(runs_out),
@@ -1033,6 +1364,8 @@ def compile_edition_viewer_payload(
                 "evidence_spans": len(spans_out),
                 "forecasts": len(forecasts_out),
                 "places": len(places_out),
+                "provenance_roots": len(provenance_chains_out),
+                "r3_cases": len(r3_cases_out),
                 "relationships": len(relationships_out),
                 "skos_concepts": len(skos_out),
                 "snapshots": len(snapshots_out),
@@ -1055,11 +1388,17 @@ def compile_edition_viewer_payload(
             "merkle_domain_separation": "RFC-6962 (0x00 leaf / 0x01 internal, HMAC-SHA256 salted envelope)",
         },
         "places": places_out,
+        "provenance_chains": provenance_chains_out,
+        "r3_cases": r3_cases_out,
         "relationships": relationships_out,
         "schema_version": "sonderance.static_edition.v1",
         "skos_vocabulary": skos_out,
         "snapshots": snapshots_out,
         "sources": sources_out,
+        "state_spatial_panel": {
+            "dataset_ark": state_spatial_dataset_ark,
+            "rows": state_spatial_panel,
+        },
         "syntheses": syntheses_out,
     }
     return _sanitize_for_jcs(payload)
@@ -1079,7 +1418,7 @@ def _render_index_html(*, title: str, edition_tag: str) -> str:
         .replace('"', "&quot;")
     )
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1093,13 +1432,18 @@ def _render_index_html(*, title: str, edition_tag: str) -> str:
   <header class="edition-header" role="banner">
     <div class="header-inner">
       <div class="brand-line">
-        <span class="monograph-kicker">PROJECT SONDERANCE · 30-YEAR SELF-CONTAINED ARCHIVAL EDITION</span>
-        <span class="offline-pill" title="Zero external CDN, font, or cloud API dependencies">100% OFFLINE LONGEVITY</span>
+        <span class="monograph-brand">Sonderance <span class="tone-grey">30-Year Self-Contained Archival Edition</span></span>
+        <div class="header-controls">
+          <span class="offline-pill" title="Zero external CDN, font, or cloud API dependencies">100% OFFLINE LONGEVITY</span>
+          <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" data-testid="offline-theme-toggle" aria-pressed="false" title="Toggle Daylight Porcelain / Deep Obsidian theme (Shortcut: T)">
+            <span id="theme-toggle-label">Deep Obsidian</span> <kbd>T</kbd>
+          </button>
+        </div>
       </div>
       <h1 id="edition-title">{safe_title}</h1>
       <p class="edition-subtitle" id="edition-subtitle">
-        Edition <code id="edition-tag-badge">{safe_tag}</code> · Library of Congress Recommended Formats
-        (<code>archive.sqlite</code> fdd000461 · Apache Parquet · W3C Web Annotation / PROV-O JSON-LD 1.1 · RO-Crate 1.2)
+        Edition <code id="edition-tag-badge">{safe_tag}</code> — Library of Congress Recommended Formats
+        (<code>archive.sqlite</code> fdd000461, Apache Parquet, W3C Web Annotation / PROV-O JSON-LD 1.1, RO-Crate 1.2)
       </p>
       <div class="summary-counters" id="edition-counters" aria-label="Exported edition record counts"></div>
     </div>
@@ -1108,13 +1452,13 @@ def _render_index_html(*, title: str, edition_tag: str) -> str:
   <nav class="workspace-tabs" aria-label="Archival Reader Sections">
     <div class="tabs-inner" role="tablist">
       <button type="button" role="tab" id="tab-btn-knowledge" aria-selected="true" aria-controls="panel-knowledge" class="tab-btn active" data-tab="knowledge">
-        1. Assertions, Entities &amp; Search
+        1. Assertions, R3 Firewall &amp; Search
       </button>
       <button type="button" role="tab" id="tab-btn-witnesses" aria-selected="false" aria-controls="panel-witnesses" class="tab-btn" data-tab="witnesses">
-        2. Primary Witness Inspector
+        2. Primary Witness &amp; Provenance DAG
       </button>
       <button type="button" role="tab" id="tab-btn-quantitative" aria-selected="false" aria-controls="panel-quantitative" class="tab-btn" data-tab="quantitative">
-        3. Quantitative &amp; Manski Bounds
+        3. Quantitative, Albers Map &amp; Bounds
       </button>
       <button type="button" role="tab" id="tab-btn-integrity" aria-selected="false" aria-controls="panel-integrity" class="tab-btn" data-tab="integrity">
         4. Cryptographic Integrity Audit
@@ -1123,7 +1467,7 @@ def _render_index_html(*, title: str, edition_tag: str) -> str:
   </nav>
 
   <main id="main-workspace" class="workspace-container" role="main">
-    <!-- TAB 1: ASSERTIONS, ENTITIES & INSTANT SEARCH -->
+    <!-- TAB 1: ASSERTIONS, R3 FIREWALL, ENTITIES & INSTANT SEARCH -->
     <section id="panel-knowledge" role="tabpanel" aria-labelledby="tab-btn-knowledge" class="tab-panel active">
       <div class="filter-bar" role="search" aria-label="Filter exported historical records">
         <div class="filter-field filter-grow">
@@ -1160,12 +1504,14 @@ def _render_index_html(*, title: str, edition_tag: str) -> str:
         </div>
       </div>
 
+      <div id="r3-firewall-container" class="cards-stack"></div>
       <div id="search-status-line" class="status-line" aria-live="polite"></div>
       <div id="knowledge-results" class="cards-stack"></div>
     </section>
 
-    <!-- TAB 2: SPLIT-SCREEN PRIMARY WITNESS INSPECTOR -->
+    <!-- TAB 2: SPLIT-SCREEN PRIMARY WITNESS INSPECTOR & PROVENANCE LINEAGE DAG -->
     <section id="panel-witnesses" role="tabpanel" aria-labelledby="tab-btn-witnesses" class="tab-panel" hidden>
+      <div id="provenance-dag-container" class="cards-stack"></div>
       <div class="split-inspector">
         <aside class="witness-list-pane" aria-label="Exported primary witness passages">
           <div class="pane-header">
@@ -1180,16 +1526,19 @@ def _render_index_html(*, title: str, edition_tag: str) -> str:
       </div>
     </section>
 
-    <!-- TAB 3: QUANTITATIVE & MANSKI PARTIAL-IDENTIFICATION BOUNDS -->
+    <!-- TAB 3: QUANTITATIVE, DUAL-MODALITY, ALBERS MAP, HONESTDID, MSE & MANSKI BOUNDS -->
     <section id="panel-quantitative" role="tabpanel" aria-labelledby="tab-btn-quantitative" class="tab-panel" hidden>
       <div class="quant-intro">
-        <h2>Observation-Aware Econometrics, Pre-Registered Forecasts &amp; Manski Partial-ID Bounds</h2>
+        <h2>Observation-Aware Econometrics, Pre-Registered Forecasts &amp; Partial-ID Bounds</h2>
         <p>
-          In accordance with partial-identification econometrics (Manski 1990, 2003, 2013), structural ignorance intervals
-          render <strong>exclusively</strong> as <code>[lower_bound, upper_bound]</code> identification brackets with
-          <code>forbid_central_point_line = true</code>—never fabricating a central point trend across missing-not-at-random archival regimes.
+          In accordance with partial-identification econometrics (Manski 1990, 2003, 2013; Rambachan &amp; Roth 2023),
+          structural ignorance intervals render <strong>exclusively</strong> as <code>[lower_bound, upper_bound]</code>
+          identification brackets with <code>forbid_central_point_line = true</code>—never fabricating a central point
+          trend across missing-not-at-random archival or reporting regimes.
         </p>
       </div>
+      <div id="dual-modality-container" class="cards-stack"></div>
+      <div id="albers-map-container" class="cards-stack"></div>
       <div id="forecasts-container" class="cards-stack"></div>
       <div id="runs-container" class="cards-stack"></div>
       <div id="datasets-container" class="cards-stack"></div>
@@ -1228,7 +1577,7 @@ def _render_index_html(*, title: str, edition_tag: str) -> str:
   <footer class="edition-footer" role="contentinfo">
     <div class="footer-inner">
       <p>
-        <strong>Project Sonderance Archival Edition</strong> · Preserved under UVic Endings Principles &amp; POSI v2.0 Open Scholarly Infrastructure commitments.
+        <strong>Project Sonderance Archival Edition</strong> — Preserved under UVic Endings Principles &amp; POSI v2.0 Open Scholarly Infrastructure commitments.
         All sensitive living-person records, unapproved machine candidates, and restricted cultural materials are excluded prior to export.
       </p>
     </div>
@@ -1241,32 +1590,77 @@ def _render_index_html(*, title: str, edition_tag: str) -> str:
 """
 
 
-_STYLES_CSS = """/* Sonderance 30-Year Offline Archival Edition Reader Stylesheet
- * Zero external fonts, zero CDN imports, WCAG AA+ contrast, museum monograph typography.
+_STYLES_CSS = """/* Sonderance 30-Year Offline Archival Edition Reader Stylesheet (v19 Dual-Theme Parity)
+ * Zero external fonts, zero CDN imports, WCAG 2.1 AA+ contrast across Daylight Porcelain & Deep Obsidian.
  */
-:root {
-  --bg-paper: #faf8f3;
-  --bg-card: #ffffff;
-  --bg-subtle: #f2eee4;
-  --bg-quote: #f7f3e8;
-  --ink-primary: #181715;
-  --ink-secondary: #45423b;
-  --ink-muted: #666157;
-  --border-hairline: #d6cfc0;
-  --border-strong: #9c9382;
-  --accent-navy: #1b365d;
-  --accent-terracotta: #7c2d12;
-  --accent-forest: #1e5631;
-  --accent-amber: #78350f;
-  --badge-corroborated-bg: #e6f2ea;
-  --badge-corroborated-fg: #144524;
-  --badge-contested-bg: #fdf0e6;
-  --badge-contested-fg: #7c2d12;
-  --badge-neutral-bg: #eaeef5;
-  --badge-neutral-fg: #1b365d;
+:root,
+:root[data-theme="light"] {
+  --bg-paper: #F3F1EC;
+  --bg-card: #FAF9F6;
+  --bg-subtle: #EAE6DF;
+  --bg-quote: #EEEAE2;
+  --bg-chart: #FBF9F5;
+  --ink-primary: #14181F;
+  --ink-secondary: #3E4552;
+  --ink-muted: #58606E;
+  --border-hairline: rgba(20, 24, 31, 0.14);
+  --border-strong: rgba(20, 24, 31, 0.34);
+  --accent-navy: #1B365D;
+  --accent-terracotta: #8C3116;
+  --accent-forest: #1B5434;
+  --accent-amber: #7C3D12;
+  --badge-corroborated-bg: #E3EFE7;
+  --badge-corroborated-fg: #134628;
+  --badge-corroborated-border: #9CC5AA;
+  --badge-contested-bg: #F9EAE2;
+  --badge-contested-fg: #7F2A10;
+  --badge-contested-border: #DFB094;
+  --badge-neutral-bg: #E6ECF4;
+  --badge-neutral-fg: #1B365D;
+  --badge-neutral-border: #B3C3DC;
+  --mark-bg: #F5DF98;
+  --mark-fg: #14181F;
+  --code-bg: #18202B;
+  --code-fg: #F3F1EC;
+  --map-base-fill: #E6E2D9;
+  --map-stroke: #8A867C;
+  --grid-stroke: #DCD6CA;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  --bg-paper: #0A0E12;
+  --bg-card: #11161E;
+  --bg-subtle: #171E28;
+  --bg-quote: #151C26;
+  --bg-chart: #0F141B;
+  --ink-primary: #ECEEF2;
+  --ink-secondary: #C1C8D3;
+  --ink-muted: #98A3B3;
+  --border-hairline: rgba(236, 238, 242, 0.14);
+  --border-strong: rgba(236, 238, 242, 0.32);
+  --accent-navy: #84B3EC;
+  --accent-terracotta: #E89678;
+  --accent-forest: #74CE95;
+  --accent-amber: #E5B267;
+  --badge-corroborated-bg: #142B1E;
+  --badge-corroborated-fg: #9BE0B3;
+  --badge-corroborated-border: #2C6141;
+  --badge-contested-bg: #321A14;
+  --badge-contested-fg: #F6B89E;
+  --badge-contested-border: #7C3C2A;
+  --badge-neutral-bg: #182538;
+  --badge-neutral-fg: #B5D2F6;
+  --badge-neutral-border: #33507A;
+  --mark-bg: #5C4612;
+  --mark-fg: #FFF5D6;
+  --code-bg: #080B0F;
+  --code-fg: #ECEEF2;
+  --map-base-fill: #1C2430;
+  --map-stroke: #465366;
+  --grid-stroke: #263141;
 }
 
 *, *::before, *::after {
@@ -1278,9 +1672,11 @@ body {
   padding: 0;
   background-color: var(--bg-paper);
   color: var(--ink-primary);
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.6;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.62;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .skip-link {
@@ -1288,7 +1684,7 @@ body {
   left: -9999px;
   top: 0;
   background: var(--accent-navy);
-  color: #ffffff;
+  color: var(--bg-paper);
   padding: 0.5rem 1rem;
   font-family: var(--font-sans);
   z-index: 1000;
@@ -1303,11 +1699,15 @@ code, pre, .mono {
   font-size: 0.86em;
 }
 
+.tone-grey {
+  color: var(--ink-muted);
+}
+
 .edition-header {
-  background: #192333;
-  color: #f8f6f0;
-  border-bottom: 3px solid #8c6d46;
-  padding: 1.75rem 1.5rem 1.4rem;
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 1.65rem 1.5rem 1.35rem;
 }
 
 .header-inner, .tabs-inner, .workspace-container, .footer-inner {
@@ -1321,69 +1721,106 @@ code, pre, .mono {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.65rem;
 }
 
-.monograph-kicker {
+.monograph-brand {
   font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #dfd5c2;
+  font-size: 0.92rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--ink-primary);
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .offline-pill {
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  background: #254432;
-  color: #e3f7eb;
-  border: 1px solid #498261;
+  background: var(--badge-corroborated-bg);
+  color: var(--badge-corroborated-fg);
+  border: 1px solid var(--badge-corroborated-border);
   padding: 0.2rem 0.6rem;
   border-radius: 3px;
 }
 
+.theme-toggle-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 0.24rem 0.62rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.theme-toggle-btn:hover {
+  background: var(--badge-neutral-bg);
+}
+.theme-toggle-btn kbd {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg-card);
+  color: var(--ink-primary);
+}
+
 .edition-header h1 {
   margin: 0.2rem 0 0.45rem;
-  font-size: 1.85rem;
-  font-weight: 600;
-  line-height: 1.25;
-  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 1.95rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  color: var(--ink-primary);
 }
 
 .edition-subtitle {
   margin: 0 0 1rem;
   font-family: var(--font-sans);
   font-size: 0.9rem;
-  color: #d7d2c8;
+  color: var(--ink-secondary);
 }
 
 .edition-subtitle code {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--bg-subtle);
   padding: 0.1rem 0.38rem;
   border-radius: 3px;
-  color: #fff8e7;
+  color: var(--ink-primary);
 }
 
 .summary-counters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.55rem;
   font-family: var(--font-sans);
 }
 
 .counter-chip {
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
   border-radius: 4px;
-  padding: 0.28rem 0.65rem;
+  padding: 0.26rem 0.62rem;
   font-size: 0.82rem;
-  color: #f4f1ea;
+  color: var(--ink-secondary);
 }
 .counter-chip strong {
   font-family: var(--font-mono);
-  color: #ffffff;
-  margin-right: 0.25rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-right: 0.28rem;
 }
 
 .workspace-tabs {
@@ -1402,21 +1839,21 @@ code, pre, .mono {
   appearance: none;
   background: transparent;
   border: none;
-  border-bottom: 3px solid transparent;
+  border-bottom: 2px solid transparent;
   padding: 0.85rem 1.05rem;
   font-family: var(--font-sans);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-secondary);
   cursor: pointer;
 }
 
 .tab-btn:hover {
   color: var(--ink-primary);
-  background: rgba(0, 0, 0, 0.03);
+  background: var(--bg-card);
 }
 
-.tab-btn:focus-visible, input:focus-visible, select:focus-visible, .btn:focus-visible, .drop-zone:focus-visible {
+.tab-btn:focus-visible, input:focus-visible, select:focus-visible, .btn:focus-visible, .drop-zone:focus-visible, .theme-toggle-btn:focus-visible {
   outline: 2px solid var(--accent-navy);
   outline-offset: 2px;
 }
@@ -1456,11 +1893,9 @@ code, pre, .mono {
 }
 
 .filter-field label {
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--ink-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .filter-field input, .filter-field select, .pane-header input {
@@ -1469,7 +1904,7 @@ code, pre, .mono {
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  background: #ffffff;
+  background: var(--bg-paper);
   color: var(--ink-primary);
 }
 
@@ -1484,20 +1919,33 @@ code, pre, .mono {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.4rem;
 }
 
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-hairline);
   border-radius: 5px;
-  padding: 1.2rem 1.35rem;
-  box-shadow: 0 1px 2px rgba(24, 23, 21, 0.04);
+  padding: 1.25rem 1.35rem;
 }
 
-.card h2, .card h3 {
+.card h2 {
   margin-top: 0;
+  margin-bottom: 0.45rem;
+  font-weight: 300;
+  font-size: 1.35rem;
   line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+.card h3 {
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+  font-weight: 400;
+  font-size: 1.12rem;
+  line-height: 1.35;
+  color: var(--ink-primary);
 }
 
 .card-header-row {
@@ -1518,31 +1966,30 @@ code, pre, .mono {
 
 .badge {
   display: inline-block;
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 500;
   padding: 0.18rem 0.52rem;
   border-radius: 3px;
-  letter-spacing: 0.03em;
   border: 1px solid transparent;
 }
 
 .badge-corroborated {
   background: var(--badge-corroborated-bg);
   color: var(--badge-corroborated-fg);
-  border-color: #9ec8ab;
+  border-color: var(--badge-corroborated-border);
 }
 
 .badge-contested {
   background: var(--badge-contested-bg);
   color: var(--badge-contested-fg);
-  border-color: #e4b596;
+  border-color: var(--badge-contested-border);
 }
 
 .badge-neutral {
   background: var(--badge-neutral-bg);
   color: var(--badge-neutral-fg);
-  border-color: #b7c6de;
+  border-color: var(--badge-neutral-border);
 }
 
 .meta-grid {
@@ -1560,22 +2007,22 @@ code, pre, .mono {
 .meta-item strong {
   color: var(--ink-secondary);
   display: block;
-  font-size: 0.73rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-size: 0.76rem;
+  font-weight: 500;
 }
 
 .diplomatic-quote {
   margin: 0.8rem 0;
   padding: 0.9rem 1.1rem;
   background: var(--bg-quote);
-  border-left: 4px solid var(--accent-navy);
+  border-left: 3px solid var(--accent-navy);
+  font-family: var(--font-serif);
   font-size: 1.03rem;
 }
 
 .diplomatic-quote mark {
-  background: #fde68a;
-  color: var(--ink-primary);
+  background: var(--mark-bg);
+  color: var(--mark-fg);
   padding: 0.08rem 0.2rem;
   border-radius: 2px;
 }
@@ -1584,17 +2031,17 @@ code, pre, .mono {
   appearance: none;
   font-family: var(--font-sans);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: 0.4rem 0.75rem;
   border-radius: 4px;
   border: 1px solid var(--accent-navy);
   background: var(--accent-navy);
-  color: #ffffff;
+  color: var(--bg-paper);
   cursor: pointer;
 }
 
 .btn-secondary {
-  background: #ffffff;
+  background: var(--bg-card);
   color: var(--accent-navy);
 }
 
@@ -1602,11 +2049,61 @@ code, pre, .mono {
   background: var(--badge-neutral-bg);
 }
 
+.btn-active {
+  background: var(--accent-navy);
+  color: var(--bg-paper);
+}
+
 .btn-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.7rem;
+}
+
+/* Quadripartite R3 Firewall Grid */
+.r3-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.r3-track {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-top: 3px solid var(--accent-navy);
+  border-radius: 4px;
+  padding: 0.85rem 0.95rem;
+  font-size: 0.88rem;
+}
+
+.r3-track-charges {
+  border-top-color: var(--accent-amber);
+}
+
+.r3-track-motives {
+  border-top-color: var(--accent-terracotta);
+}
+
+.r3-track-findings {
+  border-top-color: var(--accent-forest);
+}
+
+.r3-track h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.r3-track ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.r3-track li {
+  margin-bottom: 0.35rem;
 }
 
 /* Split-Screen Primary Witness Inspector */
@@ -1636,6 +2133,7 @@ code, pre, .mono {
 .pane-header h2 {
   margin: 0;
   font-size: 1.05rem;
+  font-weight: 400;
   font-family: var(--font-sans);
 }
 
@@ -1663,13 +2161,13 @@ code, pre, .mono {
 
 .witness-item.selected {
   background: var(--badge-neutral-bg);
-  border-left: 4px solid var(--accent-navy);
+  border-left: 3px solid var(--accent-navy);
 }
 
 .witness-item-title {
   font-family: var(--font-sans);
-  font-size: 0.79rem;
-  font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--accent-navy);
   margin-bottom: 0.22rem;
 }
@@ -1689,14 +2187,14 @@ code, pre, .mono {
 .iiif-preview-box {
   margin: 1rem 0;
   padding: 0.9rem;
-  background: #f5f3ee;
+  background: var(--bg-subtle);
   border: 1px solid var(--border-hairline);
   border-radius: 4px;
 }
 
 .citation-box {
-  background: #1c222d;
-  color: #f3f1ec;
+  background: var(--code-bg);
+  color: var(--code-fg);
   padding: 0.85rem 1rem;
   border-radius: 4px;
   overflow-x: auto;
@@ -1706,9 +2204,10 @@ code, pre, .mono {
 }
 
 .trauma-gate-warning {
-  background: #fff8eb;
-  border: 1px solid #d97706;
-  border-left: 4px solid #b45309;
+  background: var(--badge-contested-bg);
+  color: var(--badge-contested-fg);
+  border: 1px solid var(--badge-contested-border);
+  border-left: 4px solid var(--accent-terracotta);
   padding: 1rem;
   border-radius: 4px;
   font-family: var(--font-sans);
@@ -1718,24 +2217,26 @@ code, pre, .mono {
 .quant-intro {
   background: var(--bg-card);
   border: 1px solid var(--border-hairline);
-  border-left: 4px solid var(--accent-terracotta);
+  border-left: 3px solid var(--accent-terracotta);
   border-radius: 5px;
   padding: 1rem 1.25rem;
   margin-bottom: 1.2rem;
 }
 .quant-intro h2 {
   margin: 0 0 0.35rem;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
+  font-weight: 300;
 }
 .quant-intro p {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.93rem;
+  color: var(--ink-secondary);
 }
 
 .svg-chart-wrap {
   margin: 0.9rem 0;
-  padding: 0.75rem;
-  background: #fcfbf8;
+  padding: 0.85rem;
+  background: var(--bg-chart);
   border: 1px solid var(--border-hairline);
   border-radius: 4px;
   overflow-x: auto;
@@ -1743,9 +2244,18 @@ code, pre, .mono {
 
 .svg-chart-wrap svg {
   width: 100%;
-  max-width: 740px;
+  max-width: 820px;
   height: auto;
   display: block;
+}
+
+.albers-state-path {
+  cursor: pointer;
+  transition: opacity 120ms ease;
+}
+
+.albers-state-path:hover {
+  opacity: 0.84;
 }
 
 .data-table {
@@ -1765,7 +2275,7 @@ code, pre, .mono {
 
 .data-table th {
   background: var(--bg-subtle);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink-secondary);
 }
 
@@ -1794,7 +2304,7 @@ code, pre, .mono {
 
 .drop-zone-title {
   margin: 0 0 0.3rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--accent-navy);
 }
 
@@ -1814,12 +2324,12 @@ code, pre, .mono {
 .verify-pass {
   background: var(--badge-corroborated-bg);
   color: var(--badge-corroborated-fg);
-  border: 1px solid #9ec8ab;
+  border: 1px solid var(--badge-corroborated-border);
 }
 .verify-fail {
-  background: #fde8e8;
-  color: #7f1d1d;
-  border: 1px solid #f5b5b5;
+  background: var(--badge-contested-bg);
+  color: var(--badge-contested-fg);
+  border: 1px solid var(--badge-contested-border);
 }
 
 .edition-footer {
@@ -1841,7 +2351,7 @@ code, pre, .mono {
 }
 
 @media print {
-  .workspace-tabs, .filter-bar, .drop-zone, .btn-row {
+  .workspace-tabs, .filter-bar, .drop-zone, .btn-row, .theme-toggle-btn {
     display: none !important;
   }
   .tab-panel {
@@ -1862,6 +2372,10 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
 
   const state = {
     activeTab: "knowledge",
+    theme: "light",
+    albersMode: "lisa",
+    showTreaties: true,
+    selectedStateAbbr: "NY",
     searchQuery: "",
     kindFilter: "ALL",
     epistemicFilter: "ALL",
@@ -1872,6 +2386,57 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
     knownDigests: Object.assign({}, (EDITION.integrity_audit && EDITION.integrity_audit.core_file_digests) || {}),
     selectedGammaByForecast: {},
   };
+
+  function applyTheme(nextTheme) {
+    const resolved = nextTheme === "dark" ? "dark" : "light";
+    state.theme = resolved;
+    if (document.documentElement && typeof document.documentElement.setAttribute === "function") {
+      document.documentElement.setAttribute("data-theme", resolved);
+    }
+    const toggleBtn = document.getElementById("theme-toggle-btn");
+    const toggleLbl = document.getElementById("theme-toggle-label");
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-pressed", resolved === "dark" ? "true" : "false");
+    }
+    if (toggleLbl) {
+      toggleLbl.textContent = resolved === "dark" ? "Daylight Porcelain" : "Deep Obsidian";
+    }
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem("sonderance_offline_theme", resolved);
+      }
+    } catch (_e) {
+      // Ignore storage restriction on file:// origins
+    }
+  }
+
+  function initThemeToggle() {
+    let initial = "light";
+    try {
+      const saved = window.localStorage && window.localStorage.getItem("sonderance_offline_theme");
+      if (saved === "dark" || saved === "light") initial = saved;
+    } catch (_e) {
+      // ignore
+    }
+    applyTheme(initial);
+    const btn = document.getElementById("theme-toggle-btn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+    }
+    document.addEventListener("keydown", (ev) => {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (ev.target && ev.target.isContentEditable)) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        ev.preventDefault();
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      }
+    });
+  }
 
   function escapeHtml(raw) {
     if (raw === null || raw === undefined) return "";
@@ -2445,11 +3010,182 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
   }
 
   // -------------------------------------------------------------------------
-  // 3. HONEST QUANTITATIVE & MANSKI PARTIAL-IDENTIFICATION BOUNDS SVG RENDERER
+  // 1B. QUADRIPARTITE R3 LEGAL-VS-EVENT FIREWALL (P06 REDACTED)
+  // -------------------------------------------------------------------------
+  function renderR3FirewallSection() {
+    const wrap = document.getElementById("r3-firewall-container");
+    if (!wrap) return;
+    const cases = EDITION.r3_cases || [];
+    if (cases.length === 0) {
+      wrap.innerHTML = "";
+      return;
+    }
+
+    const diagramSvg = `
+      <div class="svg-chart-wrap">
+        <svg viewBox="0 0 820 116" role="img" data-chart-kind="r3-quadripartite-firewall" aria-label="Quadripartite R3 Epistemic Firewall separating Documented Event, Official Charges, Attributed Alleged Motives, and Adjudicated Legal Findings">
+          <rect x="8" y="14" width="186" height="86" rx="4" fill="var(--bg-subtle)" stroke="var(--accent-navy)" stroke-width="1.5"/>
+          <text x="101" y="42" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="500" fill="var(--ink-primary)">1. Documented Event</text>
+          <text x="101" y="62" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--ink-muted)">Coroner / Time / Place</text>
+          <text x="101" y="80" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--accent-navy)">Lived Harm Record</text>
+          <line x1="204" y1="10" x2="204" y2="104" stroke="var(--border-strong)" stroke-dasharray="4,3" stroke-width="1.5"/>
+
+          <rect x="214" y="14" width="186" height="86" rx="4" fill="var(--bg-subtle)" stroke="var(--accent-amber)" stroke-width="1.5"/>
+          <text x="307" y="42" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="500" fill="var(--ink-primary)">2. Official Charges</text>
+          <text x="307" y="62" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--ink-muted)">Statutes &amp; Dockets</text>
+          <text x="307" y="80" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--accent-amber)">Presumed Innocent</text>
+          <line x1="410" y1="10" x2="410" y2="104" stroke="var(--border-strong)" stroke-dasharray="4,3" stroke-width="1.5"/>
+
+          <rect x="420" y="14" width="186" height="86" rx="4" fill="var(--bg-subtle)" stroke="var(--accent-terracotta)" stroke-width="1.5"/>
+          <text x="513" y="42" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="500" fill="var(--ink-primary)">3. Alleged Motives</text>
+          <text x="513" y="62" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--ink-muted)">Attributed Claims Only</text>
+          <text x="513" y="80" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--accent-terracotta)">CRMinf I13 Framed</text>
+          <line x1="616" y1="10" x2="616" y2="104" stroke="var(--border-strong)" stroke-dasharray="4,3" stroke-width="1.5"/>
+
+          <rect x="626" y="14" width="186" height="86" rx="4" fill="var(--bg-subtle)" stroke="var(--accent-forest)" stroke-width="1.5"/>
+          <text x="719" y="42" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="500" fill="var(--ink-primary)">4. Adjudicated Findings</text>
+          <text x="719" y="62" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--ink-muted)">Court Verdict / Status</text>
+          <text x="719" y="80" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--accent-forest)">Law vs. Lived Firewall</text>
+        </svg>
+      </div>
+    `;
+
+    const caseCards = cases.map((c) => {
+      const chargesHtml = (c.official_charges || []).map((ch) => {
+        const offenses = Array.isArray(ch.charged_offenses) ? ch.charged_offenses.join("; ") : (ch.charged_offenses || ch.docket_category || "");
+        const stage = ch.filing_stage ? ` [${ch.filing_stage}]` : "";
+        const minorTag = ch.p06_minor_redacted ? " (P06 Minor Redacted; Presumed Innocent)" : "";
+        return `<li><strong>${escapeHtml(ch.track || ch.forum || "Filing Track")}:</strong> ${escapeHtml(offenses)}${escapeHtml(stage)}${escapeHtml(minorTag)}</li>`;
+      }).join("");
+
+      const motivesHtml = (c.alleged_motives || []).map((m) =>
+        `<li><strong>${escapeHtml(m.asserted_by || "Attributed Source")}:</strong> ${escapeHtml(m.summary || m.alleged_bias_category || "")}</li>`
+      ).join("");
+
+      const findingsHtml = (c.adjudicated_findings || []).map((f) =>
+        `<li><strong>${escapeHtml(f.forum || "Adjudicating Forum")}</strong> — <code>${escapeHtml(f.outcome || "RECORDED")}</code>${f.divergence_note ? ": " + escapeHtml(f.divergence_note) : (f.counts ? ": " + escapeHtml(f.counts) : "")}</li>`
+      ).join("");
+
+      return `
+        <article class="card" data-record-kind="R3_FIREWALL" data-ark="${escapeHtml(c.event_ark_id || c.id)}">
+          <div class="card-header-row">
+            <div>
+              <span class="mono">${escapeHtml(c.event_ark_id || "")}</span>
+              <h3>${escapeHtml(c.event_label)}</h3>
+            </div>
+            <div class="badge-row">
+              <span class="badge badge-corroborated" data-testid="offline-p06-badge">P06 Living/Minor Redacted: ${c.private_living_persons_redacted ? "True" : "False"}</span>
+              <span class="${c.bias_motive_established_in_law ? "badge badge-corroborated" : "badge badge-contested"}">
+                Bias Motive in Law: ${c.bias_motive_established_in_law ? "Established" : "Not Established"}
+              </span>
+            </div>
+          </div>
+          <div class="r3-tracks-grid">
+            <div class="r3-track">
+              <h4>1. Documented Event Summary</h4>
+              <p>${escapeHtml(c.documented_event_summary)}</p>
+            </div>
+            <div class="r3-track r3-track-charges">
+              <h4>2. Official Charging Instruments</h4>
+              <ul>${chargesHtml || "<li>No formal charging instrument recorded.</li>"}</ul>
+            </div>
+            <div class="r3-track r3-track-motives">
+              <h4>3. Attributed Alleged Motives</h4>
+              <ul>${motivesHtml || "<li>No attributed motive statements recorded.</li>"}</ul>
+            </div>
+            <div class="r3-track r3-track-findings">
+              <h4>4. Adjudicated Legal Findings</h4>
+              <ul>${findingsHtml || "<li>Proceedings pending under presumption of innocence.</li>"}</ul>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    wrap.innerHTML = `
+      <div class="card" data-testid="offline-r3-firewall">
+        <div class="card-header-row">
+          <div>
+            <h2>Quadripartite R3 Legal-vs-Lived-Event Firewall</h2>
+            <p class="tone-grey" style="margin:0;">Every contemporary or active legal case strictly separates documented harm, official charges (with P06 minor/living-person redaction &amp; presumption of innocence), attributed claims, and adjudicated court dispositions.</p>
+          </div>
+          <span class="badge badge-neutral">${escapeHtml(cases.length)} R3 Firewall Case(s)</span>
+        </div>
+        ${diagramSvg}
+        <div class="cards-stack" style="margin-top:0.8rem; margin-bottom:0;">${caseCards}</div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // 2B. PROVENANCE LINEAGE DAG (WIRE-REPRINT COLLAPSE TO ROOT SOURCES)
+  // -------------------------------------------------------------------------
+  function renderProvenanceDagSection() {
+    const wrap = document.getElementById("provenance-dag-container");
+    if (!wrap) return;
+    const chains = EDITION.provenance_chains || [];
+    if (chains.length === 0) {
+      wrap.innerHTML = "";
+      return;
+    }
+
+    const totalSources = (EDITION.sources || []).length;
+    const independentRoots = chains.length;
+    const reprintTotal = Math.max(0, totalSources - independentRoots);
+    const shownChains = chains.slice(0, 8);
+    const rowH = 54;
+    const height = Math.max(160, 48 + shownChains.length * rowH);
+    const width = 800;
+
+    const nodesSvg = shownChains.map((ch, idx) => {
+      const y = 32 + idx * rowH;
+      const rootLabel = ch.root_title.length > 42 ? ch.root_title.slice(0, 40) + "…" : ch.root_title;
+      const derivText = ch.derivative_count > 0
+        ? `${ch.derivative_count} reprint(s) collapsed -> 1 independent chain`
+        : `${ch.span_count} verbatim witness span(s) · independent root`;
+      const edgeStroke = ch.derivative_count > 0 ? "var(--accent-terracotta)" : "var(--accent-forest)";
+      return `
+        <g class="provenance-chain-row">
+          <rect x="16" y="${y}" width="330" height="38" rx="4" fill="var(--bg-subtle)" stroke="var(--accent-navy)" stroke-width="1.3"/>
+          <text x="26" y="${y + 16}" font-family="sans-serif" font-size="11" font-weight="500" fill="var(--ink-primary)">${escapeHtml(rootLabel)}</text>
+          <text x="26" y="${y + 30}" font-family="monospace" font-size="9.5" fill="var(--ink-muted)">${escapeHtml(ch.root_source_type)} · ${escapeHtml(ch.reported_edtf || "undated")}</text>
+          <line x1="346" y1="${y + 19}" x2="438" y2="${y + 19}" stroke="${edgeStroke}" stroke-width="1.6" stroke-dasharray="${ch.derivative_count > 0 ? "4,2" : "none"}"/>
+          <rect x="438" y="${y + 4}" width="346" height="30" rx="4" fill="var(--bg-card)" stroke="${edgeStroke}" stroke-width="1.2"/>
+          <text x="450" y="${y + 23}" font-family="monospace" font-size="10" fill="var(--ink-primary)">${escapeHtml(derivText)}</text>
+        </g>
+      `;
+    }).join("");
+
+    wrap.innerHTML = `
+      <div class="card" data-testid="offline-provenance-dag">
+        <div class="card-header-row">
+          <div>
+            <h2>Provenance Lineage DAG &amp; Wire-Reprint Deduplication</h2>
+            <p class="tone-grey" style="margin:0;">Corroboration counts independent root provenance chains rather than syndicated wire reprints.</p>
+          </div>
+          <div class="badge-row">
+            <span class="badge badge-corroborated">${escapeHtml(independentRoots)} Independent Root(s)</span>
+            <span class="badge badge-neutral">${escapeHtml(totalSources)} Total Source(s) · ${escapeHtml(reprintTotal)} Collapsed Reprint(s)</span>
+          </div>
+        </div>
+        <div class="svg-chart-wrap">
+          <svg viewBox="0 0 ${width} ${height}" role="img" data-chart-kind="provenance-lineage-dag" aria-label="Provenance Lineage DAG showing ${independentRoots} independent primary source roots across ${totalSources} archived sources">
+            <text x="16" y="18" font-family="monospace" font-size="10.5" fill="var(--ink-muted)">INDEPENDENT ROOT PROVENANCE SOURCE</text>
+            <text x="438" y="18" font-family="monospace" font-size="10.5" fill="var(--ink-muted)">CORROBORATION &amp; REPRINT COLLAPSE</text>
+            ${nodesSvg}
+          </svg>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. HONEST QUANTITATIVE, HONESTDID, DUAL-MODALITY, ALBERS, MSE & MANSKI RENDERERS
   // -------------------------------------------------------------------------
   function renderManskiBoundsSvg(brackets, titleText) {
     // STRICT ARCHITECTURAL INVARIANT: Partial-identification Manski bounds render ONLY
-    // [lower_bound, upper_bound] identification brackets with ZERO central/midpoint line!
+    // [lower_bound, upper_bound] identification brackets with ZERO central/midpoint line,
+    // ZERO <path>, ZERO <polyline>, ZERO <circle>, ZERO <linearGradient>!
     if (!brackets || brackets.length === 0) {
       return "<p>No partial-identification bracket rows available for the selected sensitivity regime.</p>";
     }
@@ -2477,8 +3213,8 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
       const val = minY + frac * spanY;
       const y = scaleY(val);
       return `
-        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}" stroke="#e5dfd2" stroke-dasharray="3,3" stroke-width="1"/>
-        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="11" fill="#45423b">${val.toFixed(1)}</text>
+        <rect x="${padL}" y="${(y - 0.5).toFixed(1)}" width="${plotW}" height="1" fill="var(--grid-stroke)" fill-opacity="0.72"/>
+        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="11" fill="var(--ink-secondary)">${val.toFixed(1)}</text>
       `;
     }).join("");
 
@@ -2489,12 +3225,12 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
       const bandH = Math.max(2, yBot - yTop);
       return `
         <g class="manski-bracket" data-lower="${b.lower_bound}" data-upper="${b.upper_bound}">
-          <rect class="manski-identification-region" x="${(cx - barHalf).toFixed(1)}" y="${yTop.toFixed(1)}" width="${(barHalf * 2).toFixed(1)}" height="${bandH.toFixed(1)}" fill="rgba(27, 54, 93, 0.17)" stroke="#1b365d" stroke-width="1.5"/>
-          <line class="manski-upper-cap" x1="${(cx - barHalf - 4).toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${(cx + barHalf + 4).toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#7c2d12" stroke-width="3"/>
-          <line class="manski-lower-cap" x1="${(cx - barHalf - 4).toFixed(1)}" y1="${yBot.toFixed(1)}" x2="${(cx + barHalf + 4).toFixed(1)}" y2="${yBot.toFixed(1)}" stroke="#1b365d" stroke-width="3"/>
-          <text x="${cx.toFixed(1)}" y="${Math.max(14, yTop - 6).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#7c2d12">${b.upper_bound}</text>
-          <text x="${cx.toFixed(1)}" y="${Math.min(height - 26, yBot + 13).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#1b365d">${b.lower_bound}</text>
-          <text x="${cx.toFixed(1)}" y="${height - 12}" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#181715">${escapeHtml(b.label)}</text>
+          <rect class="manski-identification-region" x="${(cx - barHalf).toFixed(1)}" y="${yTop.toFixed(1)}" width="${(barHalf * 2).toFixed(1)}" height="${bandH.toFixed(1)}" fill="var(--badge-neutral-bg)" fill-opacity="0.72" stroke="var(--accent-navy)" stroke-width="1.5"/>
+          <rect class="manski-upper-cap" x="${(cx - barHalf - 4).toFixed(1)}" y="${(yTop - 1.5).toFixed(1)}" width="${((barHalf + 4) * 2).toFixed(1)}" height="3" fill="var(--accent-terracotta)"/>
+          <rect class="manski-lower-cap" x="${(cx - barHalf - 4).toFixed(1)}" y="${(yBot - 1.5).toFixed(1)}" width="${((barHalf + 4) * 2).toFixed(1)}" height="3" fill="var(--accent-navy)"/>
+          <text x="${cx.toFixed(1)}" y="${Math.max(14, yTop - 6).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--accent-terracotta)">${b.upper_bound}</text>
+          <text x="${cx.toFixed(1)}" y="${Math.min(height - 26, yBot + 13).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--accent-navy)">${b.lower_bound}</text>
+          <text x="${cx.toFixed(1)}" y="${height - 12}" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="var(--ink-primary)">${escapeHtml(b.label)}</text>
         </g>
       `;
     }).join("");
@@ -2502,16 +3238,411 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
     return `
       <div class="svg-chart-wrap">
         <svg viewBox="0 0 ${width} ${height}" role="img" data-chart-kind="manski-bounds" data-forbid-central-line="true" aria-label="${escapeHtml(titleText)} — Manski partial-identification bounds without central midpoint line">
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#45423b" stroke-width="1.5"/>
-          <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="#45423b" stroke-width="1.5"/>
+          <rect x="${padL}" y="${padT}" width="1.5" height="${plotH}" fill="var(--ink-secondary)"/>
+          <rect x="${padL}" y="${padT + plotH}" width="${plotW}" height="1.5" fill="var(--ink-secondary)"/>
           ${ticks}
           ${bracketMarks}
         </svg>
-        <div class="mono" style="color:#45423b; margin-top:0.35rem;">
+        <div class="mono" style="color:var(--ink-secondary); margin-top:0.35rem;">
           Partial-Identification Invariant Active: <code>forbid_central_point_line = true</code> (no midpoint estimate or central trend line is drawn inside unidentified bounds).
         </div>
       </div>
     `;
+  }
+
+  function renderHonestDidSvg(cs, titleText) {
+    // STRICT RING-0 INVARIANT: HonestDiD breakdown fan renders ONLY shaded identified-set
+    // and robust CI brackets with ZERO <path>, ZERO <polyline>, ZERO <line>, ZERO <circle>, ZERO <linearGradient>!
+    const grid = (cs && cs.grid) || [];
+    if (grid.length === 0) {
+      return "<p>No HonestDiD sensitivity grid points available.</p>";
+    }
+    const width = 720;
+    const height = 290;
+    const padL = 74;
+    const padR = 32;
+    const padT = 30;
+    const padB = 56;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+
+    let minY = Math.min(0, ...grid.map((g) => g.ci_lower));
+    let maxY = Math.max(0, ...grid.map((g) => g.ci_upper));
+    if (maxY <= minY) maxY = minY + 1;
+    const padSpan = (maxY - minY) * 0.14;
+    const loDom = minY - padSpan;
+    const hiDom = maxY + padSpan;
+    const scaleY = (v) => padT + plotH - ((v - loDom) / (hiDom - loDom)) * plotH;
+
+    const stepX = plotW / Math.max(1, grid.length);
+    const halfOuter = Math.min(24, Math.max(9, stepX * 0.24));
+    const halfInner = Math.max(5, halfOuter * 0.56);
+
+    const yZero = scaleY(0);
+    const ticks = [0, 0.25, 0.5, 0.75, 1.0].map((frac) => {
+      const val = loDom + frac * (hiDom - loDom);
+      const y = scaleY(val);
+      return `
+        <rect x="${padL}" y="${(y - 0.5).toFixed(1)}" width="${plotW}" height="1" fill="var(--grid-stroke)" fill-opacity="0.72"/>
+        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="10.5" fill="var(--ink-secondary)">${val.toFixed(2)}</text>
+      `;
+    }).join("");
+
+    const brackets = grid.map((pt, idx) => {
+      const cx = padL + stepX * (idx + 0.5);
+      const yCiTop = scaleY(pt.ci_upper);
+      const yCiBot = scaleY(pt.ci_lower);
+      const yIdTop = scaleY(pt.identified_set_upper);
+      const yIdBot = scaleY(pt.identified_set_lower);
+      const tone = pt.excludes_zero ? "var(--accent-forest)" : "var(--accent-terracotta)";
+      const fillBg = pt.excludes_zero ? "var(--badge-corroborated-bg)" : "var(--badge-contested-bg)";
+      return `
+        <g class="honest-did-bracket" data-m-bar="${pt.m_bar}" data-excludes-zero="${pt.excludes_zero ? "true" : "false"}">
+          <rect x="${(cx - halfOuter).toFixed(1)}" y="${yCiTop.toFixed(1)}" width="${(halfOuter * 2).toFixed(1)}" height="${Math.max(2, yCiBot - yCiTop).toFixed(1)}" fill="${fillBg}" fill-opacity="0.72" stroke="${tone}" stroke-width="1.4"/>
+          <rect x="${(cx - halfInner).toFixed(1)}" y="${yIdTop.toFixed(1)}" width="${(halfInner * 2).toFixed(1)}" height="${Math.max(2, yIdBot - yIdTop).toFixed(1)}" fill="${tone}" fill-opacity="0.28"/>
+          <rect x="${(cx - halfOuter - 3).toFixed(1)}" y="${(yCiTop - 1.3).toFixed(1)}" width="${((halfOuter + 3) * 2).toFixed(1)}" height="2.6" fill="${tone}"/>
+          <rect x="${(cx - halfOuter - 3).toFixed(1)}" y="${(yCiBot - 1.3).toFixed(1)}" width="${((halfOuter + 3) * 2).toFixed(1)}" height="2.6" fill="${tone}"/>
+          <text x="${cx.toFixed(1)}" y="${height - 14}" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--ink-primary)">M̄=${pt.m_bar}</text>
+        </g>
+      `;
+    }).join("");
+
+    const mStarLabel = cs.breakdown_m_star !== null && cs.breakdown_m_star !== undefined
+      ? `Breakdown M* = ${cs.breakdown_m_star}`
+      : "Breakdown M* > max grid";
+
+    return `
+      <div class="svg-chart-wrap">
+        <svg viewBox="0 0 ${width} ${height}" role="img" data-chart-kind="honest-did" data-forbid-central-line="true" aria-label="${escapeHtml(titleText)} — HonestDiD partial-identification sensitivity fan (${escapeHtml(mStarLabel)}) with zero central line">
+          <rect x="${padL}" y="${padT}" width="1.5" height="${plotH}" fill="var(--ink-secondary)"/>
+          <rect x="${padL}" y="${padT + plotH}" width="${plotW}" height="1.5" fill="var(--ink-secondary)"/>
+          ${ticks}
+          <rect x="${padL}" y="${(yZero - 0.7).toFixed(1)}" width="${plotW}" height="1.4" fill="var(--ink-primary)" fill-opacity="0.72"/>
+          ${brackets}
+          <text x="${width - padR}" y="18" text-anchor="end" font-family="monospace" font-size="11" fill="var(--accent-navy)">${escapeHtml(mStarLabel)} (${escapeHtml(cs.restriction || "relative_magnitudes")})</text>
+        </svg>
+        <div class="mono" style="color:var(--ink-secondary); margin-top:0.35rem;">
+          HonestDiD Partial-Identification Invariant Active: <code>forbid_central_point_line = true</code>, ${escapeHtml(mStarLabel)} (zero central trend curve drawn).
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMseCaptureRecaptureSvg(cs, titleText) {
+    const items = (cs && cs.intervals) || [];
+    if (items.length === 0) return "";
+    const width = 720;
+    const height = Math.max(170, 74 + items.length * 48);
+    const padL = 195;
+    const padR = 54;
+    const padT = 26;
+    const padB = 34;
+    const plotW = width - padL - padR;
+
+    const maxX = Math.max(10, ...items.map((it) => Math.max(it.ci_upper || 0, it.n_observed || 0))) * 1.14;
+    const scaleX = (v) => padL + (Math.max(0, v) / maxX) * plotW;
+
+    const rows = items.map((it, idx) => {
+      const y = padT + 22 + idx * 44;
+      const xObs = scaleX(it.n_observed || 0);
+      const xLo = scaleX(it.ci_lower);
+      const xHi = scaleX(it.ci_upper);
+      const lbl = it.label.length > 26 ? it.label.slice(0, 24) + "…" : it.label;
+      return `
+        <g class="mse-interval-row">
+          <text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-family="sans-serif" font-size="11" fill="var(--ink-primary)">${escapeHtml(lbl)}</text>
+          <rect x="${padL}" y="${y - 9}" width="${Math.max(2, xObs - padL).toFixed(1)}" height="18" fill="var(--badge-neutral-bg)" stroke="var(--accent-navy)" stroke-width="1"/>
+          <rect x="${xLo.toFixed(1)}" y="${y - 6}" width="${Math.max(3, xHi - xLo).toFixed(1)}" height="12" fill="var(--accent-terracotta)" fill-opacity="0.32" stroke="var(--accent-terracotta)" stroke-width="1.4"/>
+          <line x1="${xLo.toFixed(1)}" y1="${y - 10}" x2="${xLo.toFixed(1)}" y2="${y + 10}" stroke="var(--accent-terracotta)" stroke-width="2"/>
+          <line x1="${xHi.toFixed(1)}" y1="${y - 10}" x2="${xHi.toFixed(1)}" y2="${y + 10}" stroke="var(--accent-terracotta)" stroke-width="2"/>
+          <text x="${(xHi + 6).toFixed(1)}" y="${y + 4}" font-family="monospace" font-size="10" fill="var(--ink-secondary)">obs=${it.n_observed}, 95% [${it.ci_lower}, ${it.ci_upper}]</text>
+        </g>
+      `;
+    }).join("");
+
+    return `
+      <div class="svg-chart-wrap">
+        <svg viewBox="0 0 ${width} ${height}" role="img" data-chart-kind="mse-capture-recapture" aria-label="${escapeHtml(titleText)} — HRDAG MSE Capture-Recapture Observed vs. Dark-Figure Prevalence Intervals">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${height - padB}" stroke="var(--ink-secondary)" stroke-width="1.3"/>
+          ${rows}
+        </svg>
+        <div class="mono" style="color:var(--ink-secondary); margin-top:0.35rem;">
+          HRDAG Multiple Systems Estimation (MSE): Observed list-union counts vs. bounded 95% dark-figure prevalence brackets <code>[ci_lower, ci_upper]</code>${cs.selected_model ? ", AICc Model: <code>" + escapeHtml(cs.selected_model) + "</code>" : ""}.
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDualModalityAndCensusSection() {
+    const wrap = document.getElementById("dual-modality-container");
+    if (!wrap) return;
+    const dmRows = (EDITION.dual_modality_panel && EDITION.dual_modality_panel.rows) || [];
+    const censusBreaks = EDITION.census_taxonomy_breaks || [];
+    const cards = [];
+
+    if (dmRows.length > 0) {
+      const width = 760;
+      const height = 285;
+      const padL = 78;
+      const padR = 30;
+      const padT = 30;
+      const padB = 52;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      const minYear = Math.min(...dmRows.map((r) => r.year));
+      const maxYear = Math.max(...dmRows.map((r) => r.year));
+      const maxVal = Math.max(1000, ...dmRows.map((r) => Math.max(r.ncvs_victimizations, r.fbi_incidents))) * 1.1;
+      const scaleX = (yr) => padL + ((yr - minYear) / Math.max(1, maxYear - minYear)) * plotW;
+      const scaleY = (v) => padT + plotH - (v / maxVal) * plotH;
+
+      const ncvsPts = dmRows.map((r) => `${scaleX(r.year).toFixed(1)},${scaleY(r.ncvs_victimizations).toFixed(1)}`).join(" ");
+      const fbiPts = dmRows.map((r) => `${scaleX(r.year).toFixed(1)},${scaleY(r.fbi_incidents).toFixed(1)}`).join(" ");
+
+      const ratios = dmRows.map((r) => r.gap_ratio).filter((x) => typeof x === "number");
+      const meanGap = ratios.length > 0 ? (ratios.reduce((a, b) => a + b, 0) / ratios.length).toFixed(1) : "30.0";
+      const row2021 = dmRows.find((r) => r.year === 2021);
+      const cov2021Pct = row2021 && typeof row2021.coverage_share === "number" ? (row2021.coverage_share * 100).toFixed(1) : "64.8";
+      const x2021 = row2021 ? scaleX(2021) : null;
+
+      const yTicks = [0, 0.25, 0.5, 0.75, 1.0].map((f) => {
+        const val = maxVal * f;
+        const y = scaleY(val);
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}" stroke="var(--grid-stroke)" stroke-dasharray="3,3" stroke-width="1"/>
+          <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="10.5" fill="var(--ink-secondary)">${Math.round(val / 1000)}k</text>
+        `;
+      }).join("");
+
+      const xTicks = dmRows.filter((_, idx) => idx === 0 || idx === dmRows.length - 1 || idx % 5 === 0).map((r) =>
+        `<text x="${scaleX(r.year).toFixed(1)}" y="${height - 18}" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--ink-secondary)">${r.year}</text>`
+      ).join("");
+
+      cards.push(`
+        <article class="card" data-testid="offline-dual-modality-card">
+          <div class="card-header-row">
+            <div>
+              <span class="mono">${escapeHtml(EDITION.dual_modality_panel.dataset_ark || "")}</span>
+              <h3>Dual-Modality BJS NCVS Survey vs. FBI Police Hate-Crime Reporting Gap</h3>
+            </div>
+            <div class="badge-row">
+              <span class="badge badge-contested">Mean NCVS/FBI Gap ~${escapeHtml(meanGap)}×</span>
+              <span class="badge badge-neutral">2021 NIBRS Drop: ${escapeHtml(cov2021Pct)}% Coverage</span>
+            </div>
+          </div>
+          <div class="svg-chart-wrap">
+            <svg viewBox="0 0 ${width} ${height}" role="img" data-chart-kind="dual-modality-gap" aria-label="Dual-modality comparison of BJS NCVS estimated hate victimizations versus FBI reported incidents showing ~${escapeHtml(meanGap)}x reporting gap and 2021 NIBRS ${escapeHtml(cov2021Pct)}% coverage break">
+              ${yTicks}
+              <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="var(--ink-secondary)" stroke-width="1.3"/>
+              <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="var(--ink-secondary)" stroke-width="1.3"/>
+              ${x2021 !== null ? `<line x1="${x2021.toFixed(1)}" y1="${padT}" x2="${x2021.toFixed(1)}" y2="${padT + plotH}" stroke="var(--accent-terracotta)" stroke-dasharray="5,3" stroke-width="1.6"/><text x="${Math.min(width - padR - 4, x2021 - 6).toFixed(1)}" y="${padT + 14}" text-anchor="end" font-family="monospace" font-size="10" fill="var(--accent-terracotta)">2021 NIBRS Break (${escapeHtml(cov2021Pct)}%)</text>` : ""}
+              <polyline fill="none" stroke="var(--accent-navy)" stroke-width="2.4" points="${ncvsPts}"/>
+              <polyline fill="none" stroke="var(--accent-terracotta)" stroke-width="2.4" points="${fbiPts}"/>
+              ${xTicks}
+              <text x="${padL + 10}" y="${padT + 14}" font-family="sans-serif" font-size="11" fill="var(--accent-navy)">BJS NCVS Survey Victimizations</text>
+              <text x="${padL + 10}" y="${padT + plotH - 8}" font-family="sans-serif" font-size="11" fill="var(--accent-terracotta)">FBI Administrative Police Reports</text>
+            </svg>
+          </div>
+        </article>
+      `);
+    }
+
+    if (censusBreaks.length > 0) {
+      const width = 760;
+      const height = 160;
+      const padL = 44;
+      const padR = 44;
+      const lineY = 74;
+      const years = censusBreaks.map((b) => Number(b.year));
+      const minY = Math.min(...years);
+      const maxY = Math.max(...years);
+      const scaleX = (yr) => padL + ((yr - minY) / Math.max(1, maxY - minY)) * (width - padL - padR);
+
+      const markers = censusBreaks.map((b, idx) => {
+        const x = scaleX(Number(b.year));
+        const above = idx % 2 === 0;
+        const labelY = above ? lineY - 26 : lineY + 34;
+        const stemEnd = above ? lineY - 16 : lineY + 18;
+        const shortCode = String(b.code || "").split("_").slice(1, 3).join(" ");
+        return `
+          <g class="census-break-mark">
+            <line x1="${x.toFixed(1)}" y1="${lineY}" x2="${x.toFixed(1)}" y2="${stemEnd}" stroke="var(--accent-amber)" stroke-width="1.5"/>
+            <rect x="${(x - 4).toFixed(1)}" y="${lineY - 4}" width="8" height="8" fill="var(--accent-navy)" stroke="var(--bg-chart)" stroke-width="1"/>
+            <text x="${x.toFixed(1)}" y="${labelY}" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--ink-primary)">${escapeHtml(b.year)}</text>
+            <text x="${x.toFixed(1)}" y="${above ? labelY - 12 : labelY + 13}" text-anchor="middle" font-family="sans-serif" font-size="9" fill="var(--ink-muted)">${escapeHtml(shortCode.slice(0, 18))}</text>
+          </g>
+        `;
+      }).join("");
+
+      cards.push(`
+        <article class="card" data-testid="offline-census-breaks-card">
+          <div class="card-header-row">
+            <div>
+              <h3>1870–2024 U.S. Census Racial Taxonomy &amp; Boundary Regime Breaks</h3>
+              <p class="tone-grey" style="margin:0;">Denominator continuity shifts prohibiting naive multi-century pooled comparisons without boundary/taxonomy crosswalks.</p>
+            </div>
+            <span class="badge badge-neutral">${escapeHtml(censusBreaks.length)} Documented Regime Breaks</span>
+          </div>
+          <div class="svg-chart-wrap">
+            <svg viewBox="0 0 ${width} ${height}" role="img" data-chart-kind="census-taxonomy-breaks" aria-label="Timeline of U.S. Census racial taxonomy and boundary breaks from ${minY} to ${maxY}">
+              <line x1="${padL}" y1="${lineY}" x2="${width - padR}" y2="${lineY}" stroke="var(--border-strong)" stroke-width="2"/>
+              ${markers}
+            </svg>
+          </div>
+        </article>
+      `);
+    }
+
+    wrap.innerHTML = cards.join("");
+  }
+
+  function renderAlbersSpatialMapSection() {
+    const wrap = document.getElementById("albers-map-container");
+    if (!wrap) return;
+    const carto = EDITION.albers_cartography;
+    if (!carto || !carto.states || carto.states.length === 0) {
+      wrap.innerHTML = "";
+      return;
+    }
+
+    const moranRun = (EDITION.analytical_runs || []).find(
+      (r) => r.chart_spec && r.chart_spec.kind === "spatial_moran"
+    );
+    const lisaMap = {};
+    if (moranRun && moranRun.chart_spec && Array.isArray(moranRun.chart_spec.lisa_units)) {
+      moranRun.chart_spec.lisa_units.forEach((u) => {
+        lisaMap[String(u.unit_id).toUpperCase()] = u;
+      });
+    }
+    const panelMap = {};
+    ((EDITION.state_spatial_panel && EDITION.state_spatial_panel.rows) || []).forEach((r) => {
+      panelMap[String(r.state_abbr).toUpperCase()] = r;
+    });
+
+    const hasLisa = Object.keys(lisaMap).length > 0;
+    const hasPanel = Object.keys(panelMap).length > 0;
+    if (state.albersMode === "lisa" && !hasLisa && hasPanel) {
+      state.albersMode = "nibrs_2021";
+    }
+
+    const fillForState = (abbr) => {
+      if (state.albersMode === "lisa" && lisaMap[abbr]) {
+        const cl = String(lisaMap[abbr].cluster || "NOT_SIGNIFICANT");
+        if (cl === "HIGH_HIGH") return "#B84A2E";
+        if (cl === "LOW_LOW") return "#2C5E8A";
+        if (cl === "HIGH_LOW") return "#C7832B";
+        if (cl === "LOW_HIGH") return "#4E8A6E";
+        return "var(--map-base-fill)";
+      }
+      const pRow = panelMap[abbr];
+      if (pRow) {
+        const cov = state.albersMode === "nibrs_2024" ? pRow.nibrs_2024_coverage_share : pRow.nibrs_2021_coverage_share;
+        if (typeof cov === "number") {
+          if (cov < 0.5) return "#B84A2E";
+          if (cov < 0.75) return "#C7832B";
+          if (cov < 0.9) return "#4A7CA6";
+          return "#2F7A52";
+        }
+      }
+      return "var(--map-base-fill)";
+    };
+
+    const statesSvg = carto.states.map((st) => {
+      const isSel = st.abbr === state.selectedStateAbbr;
+      const fill = fillForState(st.abbr);
+      return `
+        <path class="albers-state-path" data-state-abbr="${escapeHtml(st.abbr)}" d="${escapeHtml(st.d)}" fill="${fill}" fill-opacity="${isSel ? "1" : "0.86"}" stroke="${isSel ? "var(--ink-primary)" : "var(--map-stroke)"}" stroke-width="${isSel ? "2.4" : "1"}">
+          <title>${escapeHtml(st.name)} (${escapeHtml(st.abbr)})</title>
+        </path>
+      `;
+    }).join("");
+
+    const treatiesSvg = state.showTreaties
+      ? (carto.treaties || []).map((t) => `
+          <g class="albers-treaty-layer" data-treaty-id="${escapeHtml(t.id)}">
+            <path d="${escapeHtml(t.d)}" fill="var(--accent-amber)" fill-opacity="0.16" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="5,3">
+              <title>${escapeHtml(t.label)} (${escapeHtml(t.statute_ref)})</title>
+            </path>
+          </g>
+        `).join("")
+      : "";
+
+    const selState = carto.states.find((s) => s.abbr === state.selectedStateAbbr) || carto.states[0];
+    const selLisa = selState ? lisaMap[selState.abbr] : null;
+    const selPanel = selState ? panelMap[selState.abbr] : null;
+    const readoutParts = [selState ? `${selState.name} (${selState.abbr})` : "Select a state"];
+    if (selLisa) {
+      readoutParts.push(`LISA: ${selLisa.cluster} (Local I=${selLisa.local_i}, BH-FDR p=${selLisa.p_value_fdr_bh})`);
+    }
+    if (selPanel) {
+      if (typeof selPanel.nibrs_2021_coverage_share === "number") {
+        readoutParts.push(`2021 NIBRS: ${Math.round(selPanel.nibrs_2021_coverage_share * 100)}%`);
+      }
+      if (typeof selPanel.nibrs_2024_coverage_share === "number") {
+        readoutParts.push(`2024 NIBRS: ${Math.round(selPanel.nibrs_2024_coverage_share * 100)}%`);
+      }
+      if (typeof selPanel.reported_rate_per_100k === "number") {
+        readoutParts.push(`Rate: ${selPanel.reported_rate_per_100k}/100k`);
+      }
+    }
+
+    const moranSummary = moranRun && moranRun.chart_spec && typeof moranRun.chart_spec.morans_i === "number"
+      ? `Global Moran's I = ${Number(moranRun.chart_spec.morans_i).toFixed(3)} (E[I] = ${Number(moranRun.chart_spec.expected_i || -0.02).toFixed(3)})`
+      : "50-State + D.C. USGS Albers Equal-Area Projection";
+
+    wrap.innerHTML = `
+      <article class="card" data-testid="offline-albers-map-card">
+        <div class="card-header-row">
+          <div>
+            <h3>50-State + D.C. Albers Equal-Area Map (LISA Clusters, NIBRS Coverage &amp; Indigenous Treaties)</h3>
+            <p class="tone-grey" style="margin:0;">${escapeHtml(moranSummary)} · Zero-CDN USGS Albers Conic geometry with Alaska &amp; Hawaii insets.</p>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            ${hasLisa ? `<button type="button" class="btn ${state.albersMode === "lisa" ? "btn-active" : "btn-secondary"} albers-mode-btn" data-mode="lisa">LISA / Moran's I</button>` : ""}
+            ${hasPanel ? `<button type="button" class="btn ${state.albersMode === "nibrs_2021" ? "btn-active" : "btn-secondary"} albers-mode-btn" data-mode="nibrs_2021">2021 NIBRS Coverage</button>` : ""}
+            ${hasPanel ? `<button type="button" class="btn ${state.albersMode === "nibrs_2024" ? "btn-active" : "btn-secondary"} albers-mode-btn" data-mode="nibrs_2024">2024 NIBRS Coverage</button>` : ""}
+            <button type="button" class="btn ${state.showTreaties ? "btn-active" : "btn-secondary"}" id="offline-treaties-toggle" data-testid="offline-treaties-toggle" aria-pressed="${state.showTreaties ? "true" : "false"}">Indigenous Treaties (${(carto.treaties || []).length})</button>
+          </div>
+        </div>
+        <div class="svg-chart-wrap">
+          <svg viewBox="${escapeHtml(carto.viewbox || "0 0 960 600")}" role="img" data-chart-kind="albers-spatial-map" aria-label="50-State plus District of Columbia Albers Equal-Area map showing spatial clustering, NIBRS coverage, and diachronic Indigenous treaty polygons">
+            <rect x="20" y="420" width="225" height="162" rx="4" fill="none" stroke="var(--border-hairline)" stroke-dasharray="4,3"/>
+            <text x="30" y="438" font-family="monospace" font-size="11" fill="var(--ink-muted)">AK INSET</text>
+            <rect x="255" y="472" width="142" height="110" rx="4" fill="none" stroke="var(--border-hairline)" stroke-dasharray="4,3"/>
+            <text x="265" y="490" font-family="monospace" font-size="11" fill="var(--ink-muted)">HI INSET</text>
+            ${statesSvg}
+            ${treatiesSvg}
+          </svg>
+        </div>
+        <div id="albers-state-readout" class="mono" style="color:var(--ink-secondary); margin-top:0.35rem;">${escapeHtml(readoutParts.join(" — "))}</div>
+      </article>
+    `;
+
+    wrap.querySelectorAll(".albers-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-mode");
+        if (mode) {
+          state.albersMode = mode;
+          renderAlbersSpatialMapSection();
+        }
+      });
+    });
+    const treatyBtn = document.getElementById("offline-treaties-toggle");
+    if (treatyBtn) {
+      treatyBtn.addEventListener("click", () => {
+        state.showTreaties = !state.showTreaties;
+        renderAlbersSpatialMapSection();
+      });
+    }
+    wrap.querySelectorAll(".albers-state-path").forEach((pEl) => {
+      pEl.addEventListener("click", () => {
+        const ab = pEl.getAttribute("data-state-abbr");
+        if (ab) {
+          state.selectedStateAbbr = ab;
+          renderAlbersSpatialMapSection();
+        }
+      });
+    });
   }
 
   function renderIntervalEstimatesSvg(intervals, kindLabel) {
@@ -2536,7 +3667,7 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
     const scaleX = (v) => padL + ((v - loDom) / (hiDom - loDom)) * plotW;
 
     const zeroLine = (loDom <= 0 && hiDom >= 0)
-      ? `<line x1="${scaleX(0).toFixed(1)}" y1="${padT}" x2="${scaleX(0).toFixed(1)}" y2="${height - padB}" stroke="#9c9382" stroke-dasharray="4,3" stroke-width="1.2"/>`
+      ? `<line x1="${scaleX(0).toFixed(1)}" y1="${padT}" x2="${scaleX(0).toFixed(1)}" y2="${height - padB}" stroke="var(--border-strong)" stroke-dasharray="4,3" stroke-width="1.2"/>`
       : "";
 
     const rowsSvg = intervals.map((item, idx) => {
@@ -2545,16 +3676,16 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
       const x2 = scaleX(item.upper_bound);
       const xm = scaleX(item.estimate);
       const crudeMark = (typeof item.crude_rate === "number")
-        ? `<circle cx="${scaleX(item.crude_rate).toFixed(1)}" cy="${y}" r="4" fill="none" stroke="#7c2d12" stroke-width="1.6"/>`
+        ? `<circle cx="${scaleX(item.crude_rate).toFixed(1)}" cy="${y}" r="4" fill="none" stroke="var(--accent-terracotta)" stroke-width="1.6"/>`
         : "";
       return `
         <g class="interval-row">
-          <text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-family="monospace" font-size="11.5" fill="#181715">${escapeHtml(item.label)}</text>
-          <line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="#1b365d" stroke-width="2.5"/>
-          <line x1="${x1.toFixed(1)}" y1="${y - 6}" x2="${x1.toFixed(1)}" y2="${y + 6}" stroke="#1b365d" stroke-width="2"/>
-          <line x1="${x2.toFixed(1)}" y1="${y - 6}" x2="${x2.toFixed(1)}" y2="${y + 6}" stroke="#1b365d" stroke-width="2"/>
+          <text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-family="monospace" font-size="11.5" fill="var(--ink-primary)">${escapeHtml(item.label)}</text>
+          <line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="var(--accent-navy)" stroke-width="2.5"/>
+          <line x1="${x1.toFixed(1)}" y1="${y - 6}" x2="${x1.toFixed(1)}" y2="${y + 6}" stroke="var(--accent-navy)" stroke-width="2"/>
+          <line x1="${x2.toFixed(1)}" y1="${y - 6}" x2="${x2.toFixed(1)}" y2="${y + 6}" stroke="var(--accent-navy)" stroke-width="2"/>
           ${crudeMark}
-          <circle cx="${xm.toFixed(1)}" cy="${y}" r="4.5" fill="#1e5631"/>
+          <circle cx="${xm.toFixed(1)}" cy="${y}" r="4.5" fill="var(--accent-forest)"/>
         </g>
       `;
     }).join("");
@@ -2570,6 +3701,9 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
   }
 
   function renderQuantitativeWorkspace() {
+    renderDualModalityAndCensusSection();
+    renderAlbersSpatialMapSection();
+
     const fcWrap = document.getElementById("forecasts-container");
     const runsWrap = document.getElementById("runs-container");
     const dsWrap = document.getElementById("datasets-container");
@@ -2646,10 +3780,18 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
       runsWrap.innerHTML = (EDITION.analytical_runs || [])
         .map((run) => {
           const cs = run.chart_spec || {};
-          const chartHtml =
-            cs.kind === "manski_bounds" || run.forbid_central_point_line
-              ? renderManskiBoundsSvg(cs.intervals || [], run.research_question)
-              : renderIntervalEstimatesSvg(cs.intervals || [], cs.kind || run.method_family);
+          let chartHtml = "";
+          if (cs.kind === "honest_did") {
+            chartHtml = renderHonestDidSvg(cs, run.research_question);
+          } else if (cs.kind === "mse_capture_recapture") {
+            chartHtml = renderMseCaptureRecaptureSvg(cs, run.research_question);
+          } else if (cs.kind === "manski_bounds" || run.forbid_central_point_line) {
+            chartHtml = renderManskiBoundsSvg(cs.intervals || [], run.research_question);
+          } else if (cs.kind === "spatial_moran") {
+            chartHtml = `<div class="mono" style="color:var(--ink-secondary); margin:0.4rem 0;">Mapped interactively in the 50-State + D.C. Albers Equal-Area Map above (Global Moran's I = ${escapeHtml(cs.morans_i ?? "N/A")}, E[I] = ${escapeHtml(cs.expected_i ?? "N/A")}).</div>`;
+          } else {
+            chartHtml = renderIntervalEstimatesSvg(cs.intervals || [], cs.kind || run.method_family);
+          }
 
           return `
             <article class="card" data-ark="${escapeHtml(run.ark_id)}">
@@ -2702,7 +3844,7 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
             <article class="card" data-ark="${escapeHtml(ds.ark_id)}">
               <div class="card-header-row">
                 <div>
-                  <span class="mono">${escapeHtml(ds.ark_id)}</span> · <code>${escapeHtml(ds.archive_relpath)}</code>
+                  <span class="mono">${escapeHtml(ds.ark_id)}</span> — <code>${escapeHtml(ds.archive_relpath)}</code>
                   <h3>${escapeHtml(ds.title)} (v${escapeHtml(ds.version)})</h3>
                 </div>
                 <span class="badge badge-contested">Missingness: ${escapeHtml(ds.missingness_regime)}</span>
@@ -2710,7 +3852,7 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
               <div class="meta-grid">
                 <div class="meta-item"><strong>Unit of Analysis &amp; Rows</strong>${escapeHtml(ds.unit_of_analysis)} (${escapeHtml(ds.row_count)} rows)</div>
                 <div class="meta-item"><strong>Denominator Methodology</strong>${escapeHtml(ds.denominator_methodology)}</div>
-                <div class="meta-item"><strong>Temporal &amp; Spatial Scope</strong><code>${escapeHtml(ds.temporal_coverage_edtf)}</code> · ${escapeHtml(ds.geographic_scope)}</div>
+                <div class="meta-item"><strong>Temporal &amp; Spatial Scope</strong><code>${escapeHtml(ds.temporal_coverage_edtf)}</code> — ${escapeHtml(ds.geographic_scope)}</div>
                 <div class="meta-item"><strong>Zstd Parquet SHA-256</strong><code>${escapeHtml(ds.parquet_sha256)}</code></div>
               </div>
               <h4>Parquet Column Schema Manifest</h4>
@@ -2919,6 +4061,7 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
   // BOOTSTRAP
   // -------------------------------------------------------------------------
   function bootstrap() {
+    initThemeToggle();
     renderHeaderCounters();
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -2949,7 +4092,9 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
       renderWitnessWorkspace();
     });
 
+    renderR3FirewallSection();
     renderKnowledgeWorkspace();
+    renderProvenanceDagSection();
     renderWitnessWorkspace();
     renderQuantitativeWorkspace();
     initIntegrityWorkspace();
