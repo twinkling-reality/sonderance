@@ -4,6 +4,7 @@ import type {
   RollingOriginScorecardItem,
 } from '../../api/types'
 import { formatNumber, shortenArk, shortenHash } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 interface QuantileDotplotChartProps {
   title: string
@@ -148,6 +149,12 @@ export function QuantileDotplotChart({
         </div>
       </div>
 
+      <ChartReadingCue
+        tone="sage"
+        lead={`Imagine ${dotResolution} equally likely futures — each dot is a ${(100 / dotResolution).toFixed(0)}% chance.`}
+        detail="Only series that pass all 5 Forecast Eligibility Gates unlock discrete frequency dotplots; highlighted blue dots span the central 80% range."
+      />
+
       <div className="chart-svg-wrap">
         <svg
           className="chart-svg"
@@ -201,6 +208,7 @@ export function QuantileDotplotChart({
                 tabIndex={0}
                 role="group"
                 aria-label={`Horizon h+${iv.horizon_step}: 95% predictive interval ${formatNumber(iv.q025, 1)} to ${formatNumber(iv.q975, 1)}, median ${formatNumber(iv.q50, 1)}`}
+                onMouseEnter={() => setSelectedStep(rowIdx)}
                 onFocus={() => setSelectedStep(rowIdx)}
                 onClick={() => setSelectedStep(rowIdx)}
                 style={{ cursor: 'pointer' }}

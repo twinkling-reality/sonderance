@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AttributedBreakItem } from '../../api/types'
 import { formatNumber, shortenArk } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 export interface LongitudinalSeriesPoint {
   period: string | number
@@ -27,6 +28,7 @@ export function PeltBreakOverlayChart({
   denominatorNote,
   onInspectArk,
 }: PeltBreakOverlayChartProps) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const [clickedBreak, setClickedBreak] = useState<AttributedBreakItem | null>(
     null,
   )
@@ -79,6 +81,13 @@ export function PeltBreakOverlayChart({
     .map((pt, idx) => `${xForIndex(idx)},${yForValue(pt.value)}`)
     .join(' ')
 
+  const areaPath =
+    series.length > 1
+      ? `M ${xForIndex(0)},${height - padBottom} ` +
+        series.map((pt, idx) => `L ${xForIndex(idx)},${yForValue(pt.value)}`).join(' ') +
+        ` L ${xForIndex(series.length - 1)},${height - padBottom} Z`
+      : ''
+
   const hasCoverage = series.some(
     (pt) => typeof pt.coverage === 'number' && Number.isFinite(pt.coverage),
   )
@@ -89,6 +98,7 @@ export function PeltBreakOverlayChart({
     : ''
 
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * maxVal)
+  const activePoint = hoveredIdx !== null ? (series[hoveredIdx] ?? null) : null
 
   return (
     <figure className="chart-figure" aria-label={title}>
@@ -122,6 +132,12 @@ export function PeltBreakOverlayChart({
           )}
         </div>
       </div>
+
+      <ChartReadingCue
+        tone="oxblood"
+        lead="Not every sharp drop or jump in police numbers is a real change on the street."
+        detail="Dashed crimson lines flag administrative reporting breaks (like the 2021 FBI NIBRS drop to 64.8% coverage), while solid green lines mark corroborated societal shifts."
+      />
 
       <div className="chart-svg-wrap">
         <svg
@@ -163,6 +179,10 @@ export function PeltBreakOverlayChart({
             )
           })}
 
+          {areaPath && (
+            <path d={areaPath} fill="var(--signal-prussian)" fillOpacity="0.075" />
+          )}
+
           {hasCoverage && (
             <>
               <polyline
@@ -197,7 +217,8 @@ export function PeltBreakOverlayChart({
             <polyline
               fill="none"
               stroke="var(--signal-prussian)"
-              strokeWidth="2.2"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
               points={linePoints}
             />
           )}
@@ -205,18 +226,45 @@ export function PeltBreakOverlayChart({
           {series.map((pt, idx) => {
             const cx = xForIndex(idx)
             const cy = yForValue(pt.value)
+            const isHovered = hoveredIdx === idx
             const tickStep = Math.max(1, Math.ceil(series.length / 8))
             const showLabel =
               series.length <= 12 ||
               (idx % tickStep === 0 && series.length - 1 - idx >= Math.ceil(tickStep * 0.6)) ||
               idx === series.length - 1
+            const laneW = plotW / Math.max(series.length, 1)
             return (
-              <g key={`${pt.period}-${idx}`}>
+              <g
+                key={`${pt.period}-${idx}`}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+                style={{ cursor: 'pointer' }}
+              >
+                <rect
+                  x={cx - laneW / 2}
+                  y={padTop}
+                  width={Math.max(12, laneW)}
+                  height={plotH}
+                  fill="transparent"
+                />
+                {isHovered && (
+                  <line
+                    x1={cx}
+                    y1={padTop}
+                    x2={cx}
+                    y2={height - padBottom}
+                    stroke="var(--chart-crosshair)"
+                    strokeWidth="1.1"
+                    strokeDasharray="3 3"
+                  />
+                )}
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={3.3}
+                  r={isHovered ? 5 : 3.3}
                   fill="var(--signal-prussian)"
+                  stroke={isHovered ? 'var(--bg-elevated)' : 'none'}
+                  strokeWidth={isHovered ? 1.5 : 0}
                 />
                 {showLabel && (
                   <text
@@ -224,7 +272,7 @@ export function PeltBreakOverlayChart({
                     y={height - padBottom + 20}
                     textAnchor="middle"
                     fontSize="10.5"
-                    fill="var(--grey)"
+                    fill={isHovered ? 'var(--ink)' : 'var(--grey)'}
                   >
                     {String(pt.period)}
                   </text>
@@ -347,6 +395,21 @@ export function PeltBreakOverlayChart({
           })()}
         </svg>
       </div>
+
+      {activePoint && (
+        <div className="chart-controls-bar">
+          <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink)' }}>
+            Period {String(activePoint.period)} — Value:{' '}
+            <strong>{formatNumber(activePoint.value, 0)}</strong>
+            {typeof activePoint.coverage === 'number'
+              ? ` | Agency Coverage: ${(activePoint.coverage * 100).toFixed(1)}%`
+              : ''}
+          </div>
+          <span style={{ fontSize: '0.75rem', color: 'var(--grey)' }}>
+            Hover any period or click a break marker to audit attribution
+          </span>
+        </div>
+      )}
 
       {selectedBreak && (
         <div

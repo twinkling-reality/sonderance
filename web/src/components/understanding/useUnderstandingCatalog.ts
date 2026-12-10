@@ -94,8 +94,9 @@ export interface LoadedCatalogSnapshot {
 export function useUnderstandingCatalog(options: {
   stewardship: StewardshipHeaders
   editionReadyVersion: number
+  enabled?: boolean
 }) {
-  const { stewardship, editionReadyVersion } = options
+  const { stewardship, editionReadyVersion, enabled = true } = options
 
   const [entities, setEntities] = useState<EntitySummary[]>([])
   const [assertions, setAssertions] = useState<AssertionDetailResponse[]>([])
@@ -135,6 +136,7 @@ export function useUnderstandingCatalog(options: {
   )
 
   useEffect(() => {
+    if (!enabled) return
     let mounted = true
     const permissiveHeaders: StewardshipHeaders = {
       ...stewardshipRef.current,
@@ -168,7 +170,7 @@ export function useUnderstandingCatalog(options: {
     return () => {
       mounted = false
     }
-  }, [editionReadyVersion])
+  }, [editionReadyVersion, enabled])
 
   const dualDataset = useMemo(
     () =>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { formatNumber, shortenArk } from '../../utils/formatting'
 import type { MseEpisodeBracket } from '../../utils/mseBrackets'
+import { ChartReadingCue } from './ChartReadingCue'
 
 interface MseCaptureRecaptureChartProps {
   title?: string
@@ -87,6 +88,12 @@ export function MseCaptureRecaptureChart({
         </div>
       </div>
 
+      <ChartReadingCue
+        tone="oxblood"
+        lead="Green bars show people named across surviving lists; crimson brackets bound how many were missed by all three."
+        detail="Like wildlife capture-recapture, smaller overlap across press, commission, and registry lists signals a larger undocumented dark figure."
+      />
+
       <div className="chart-svg-wrap">
         <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={title}>
           <title>{title}</title>
@@ -134,6 +141,7 @@ export function MseCaptureRecaptureChart({
                 tabIndex={0}
                 role="group"
                 aria-label={`${ep.label}: observed ${ep.nObserved}, bounded 95% prevalence interval ${ep.ciLower.toFixed(1)} to ${ep.ciUpper.toFixed(1)}`}
+                onMouseEnter={() => setSelectedIdx(idx)}
                 onFocus={() => setSelectedIdx(idx)}
                 onClick={() => {
                   setSelectedIdx(idx)
@@ -141,15 +149,13 @@ export function MseCaptureRecaptureChart({
                 }}
                 style={{ cursor: 'pointer' }}
               >
-                {isSel && (
-                  <rect
-                    x={4}
-                    y={cy - rowH / 2 + 4}
-                    width={width - 8}
-                    height={rowH - 8}
-                    fill="var(--bg-subtle)"
-                  />
-                )}
+                <rect
+                  x={4}
+                  y={cy - rowH / 2 + 4}
+                  width={width - 8}
+                  height={rowH - 8}
+                  fill={isSel ? 'var(--bg-subtle)' : 'transparent'}
+                />
 
                 <text
                   x={padLeft - 12}

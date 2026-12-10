@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import type { DynamicEventStudyPoint } from '../../api/types'
 import { formatNumber, shortenArk } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 interface CausalEventStudyChartProps {
   title: string
@@ -22,6 +24,7 @@ export function CausalEventStudyChart({
   runArk,
   onInspectArk,
 }: CausalEventStudyChartProps) {
+  const [focusedIdx, setFocusedIdx] = useState<number | null>(null)
   const width = 760
   const height = 310
   const padLeft = 68
@@ -58,6 +61,10 @@ export function CausalEventStudyChart({
   const honestDid = (sensitivity?.honest_did ?? null) as Record<string, unknown> | null
   const negWeightShare = diagnostics?.twfe_negative_weight_share
   const pretrendP = diagnostics?.pretrend_wald_pvalue
+  const postStartIdx = sorted.findIndex((p) => p.relative_time >= 0)
+  const postZoneX = postStartIdx >= 0 ? xForIdx(postStartIdx) - 14 : null
+  const activePt =
+    focusedIdx !== null ? (sorted[focusedIdx] ?? null) : (sorted[postStartIdx] ?? sorted[0] ?? null)
 
   return (
     <figure className="chart-figure" aria-label={title}>
@@ -86,6 +93,12 @@ export function CausalEventStudyChart({
         </div>
       </div>
 
+      <ChartReadingCue
+        tone="prussian"
+        lead="Hollow pre-policy markers should sit near zero; solid blue post-policy markers show change after enactment."
+        detail="Hover or focus any year relative to adoption (e) to inspect both narrow pointwise and wider simultaneous sup-t uncertainty bands."
+      />
+
       <div className="chart-svg-wrap">
         <svg
           className="chart-svg"
@@ -99,6 +112,18 @@ export function CausalEventStudyChart({
             Dynamic event-study treatment effect estimates across relative event time e with
             simultaneous sup-t outer bands and pointwise 95% inner intervals.
           </desc>
+
+          {/* Subtle shaded post-enactment policy zone */}
+          {postZoneX !== null && (
+            <rect
+              x={postZoneX}
+              y={padTop}
+              width={Math.max(0, width - padRight - postZoneX)}
+              height={plotH}
+              fill="var(--wash-prussian)"
+              fillOpacity="0.34"
+            />
+          )}
 
           {yTicks.map((tv, idx) => {
             const py = yToPx(tv)
@@ -129,12 +154,14 @@ export function CausalEventStudyChart({
           {sorted.map((pt, idx) => {
             const cx = xForIdx(idx)
             const isPost = pt.relative_time >= 0
+            const isActive = activePt?.relative_time === pt.relative_time
             const color = isPost ? 'var(--signal-prussian)' : 'var(--grey)'
             const simTop = yToPx(pt.simultaneous_ci_upper)
             const simBot = yToPx(pt.simultaneous_ci_lower)
             const pwTop = yToPx(pt.pointwise_ci_upper)
             const pwBot = yToPx(pt.pointwise_ci_lower)
             const attY = yToPx(pt.att)
+            const laneW = plotW / Math.max(sorted.length, 1)
 
             return (
               <g
@@ -142,17 +169,37 @@ export function CausalEventStudyChart({
                 tabIndex={0}
                 role="group"
                 aria-label={`Event time e=${pt.relative_time}: ATT=${pt.att.toFixed(3)}, simultaneous sup-t band [${pt.simultaneous_ci_lower.toFixed(3)}, ${pt.simultaneous_ci_upper.toFixed(3)}]`}
+                onMouseEnter={() => setFocusedIdx(idx)}
+                onFocus={() => setFocusedIdx(idx)}
+                style={{ cursor: 'pointer' }}
               >
+                <rect
+                  x={cx - laneW / 2}
+                  y={padTop}
+                  width={Math.max(16, laneW)}
+                  height={plotH}
+                  fill={isActive ? 'var(--table-row-hover)' : 'transparent'}
+                />
                 {pt.relative_time === 0 && (
-                  <line
-                    x1={cx - 14}
-                    y1={padTop}
-                    x2={cx - 14}
-                    y2={height - padBottom}
-                    stroke="var(--signal-oxblood)"
-                    strokeWidth="1.2"
-                    strokeDasharray="3 3"
-                  />
+                  <>
+                    <line
+                      x1={cx - 14}
+                      y1={padTop}
+                      x2={cx - 14}
+                      y2={height - padBottom}
+                      stroke="var(--signal-oxblood)"
+                      strokeWidth="1.2"
+                      strokeDasharray="3 3"
+                    />
+                    <text
+                      x={cx - 10}
+                      y={padTop + 12}
+                      fontSize="9.5"
+                      fill="var(--signal-oxblood)"
+                    >
+                      Statute Enacted →
+                    </text>
+                  </>
                 )}
                 {/* Simultaneous sup-t outer whisker */}
                 <line
@@ -161,8 +208,8 @@ export function CausalEventStudyChart({
                   x2={cx}
                   y2={simBot}
                   stroke={color}
-                  strokeWidth="1.4"
-                  opacity="0.65"
+                  strokeWidth={isActive ? '1.8' : '1.4'}
+                  opacity={isActive ? '0.9' : '0.65'}
                 />
                 <line x1={cx - 5} y1={simTop} x2={cx + 5} y2={simTop} stroke={color} strokeWidth="1.4" />
                 <line x1={cx - 5} y1={simBot} x2={cx + 5} y2={simBot} stroke={color} strokeWidth="1.4" />
@@ -174,14 +221,14 @@ export function CausalEventStudyChart({
                   x2={cx}
                   y2={pwBot}
                   stroke={color}
-                  strokeWidth="3.2"
+                  strokeWidth={isActive ? '4.2' : '3.2'}
                 />
 
                 {/* Point estimate */}
                 <circle
                   cx={cx}
                   cy={attY}
-                  r={4.4}
+                  r={isActive ? 5.4 : 4.4}
                   fill={isPost ? color : 'var(--bg-elevated)'}
                   stroke={color}
                   strokeWidth="2"
@@ -192,8 +239,8 @@ export function CausalEventStudyChart({
                   y={height - padBottom + 20}
                   textAnchor="middle"
                   fontSize="10.5"
-                  fontWeight={isPost ? '500' : '400'}
-                  fill="var(--ink)"
+                  fontWeight={isActive || isPost ? '500' : '400'}
+                  fill={isActive ? 'var(--ink)' : 'var(--grey)'}
                 >
                   e={pt.relative_time >= 0 ? `+${pt.relative_time}` : pt.relative_time}
                 </text>
@@ -223,6 +270,22 @@ export function CausalEventStudyChart({
           </g>
         </svg>
       </div>
+
+      {activePt && (
+        <div className="chart-controls-bar">
+          <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink)' }}>
+            Selected Event Time e={activePt.relative_time >= 0 ? `+${activePt.relative_time}` : activePt.relative_time} | ATT:{' '}
+            <strong>{activePt.att.toFixed(3)}</strong> | Simultaneous sup-t Band: [
+            {activePt.simultaneous_ci_lower.toFixed(3)},{' '}
+            {activePt.simultaneous_ci_upper.toFixed(3)}]
+          </div>
+          <span style={{ fontSize: '0.76rem', color: 'var(--grey)' }}>
+            {activePt.relative_time < 0
+              ? 'Pre-treatment parallel-trends check'
+              : 'Post-adoption dynamic policy estimate'}
+          </span>
+        </div>
+      )}
 
       <div
         className="folio-panel-subtle"

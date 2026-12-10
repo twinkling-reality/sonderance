@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { StewardshipHeaders } from '../../api/types'
 import { CASE_INQUIRIES, type InquiryFacet } from '../../data/caseInquiries'
+import { getInquiryGeoAnchor } from '../../data/inquiryGeoIndex'
 import type { DisclosureDepth } from '../../generated/contracts'
 import {
   DISCLOSURE_TIERS,
@@ -11,11 +12,12 @@ import {
   shortenHash,
   splitSpeakingSentences,
 } from '../../utils/formatting'
-import {
-  SentinelCanvas,
-  type SentinelMode,
-  type SonderanceTheme,
+import type {
+  SentinelMode,
+  SonderanceTheme,
 } from '../canvas/SentinelCanvas'
+import { GuideCompanionDock } from '../guide/GuideCompanionDock'
+import { resolveGuideState } from '../guide/guideStates'
 import { CustomInquiryForm } from './CustomInquiryForm'
 import { InquirySelectorPanel } from './InquirySelectorPanel'
 import { InquiryVisualStage } from './InquiryVisualStage'
@@ -28,8 +30,10 @@ interface UnderstandingReaderProps {
   editionReadyVersion: number
   theme: SonderanceTheme
   onInspectArk: (arkId: string) => void
+  onOpenAtlas?: (inquiryId?: string) => void
   initialInquiryId?: string
   initialDepth?: DisclosureDepth
+  externalQueryTrigger?: { id: number; text: string } | null
   onInquiryStateChange?: (
     inquiryId: string,
     depth: DisclosureDepth,
@@ -42,8 +46,10 @@ export function UnderstandingReader({
   editionReadyVersion,
   theme,
   onInspectArk,
+  onOpenAtlas,
   initialInquiryId,
   initialDepth,
+  externalQueryTrigger,
   onInquiryStateChange,
 }: UnderstandingReaderProps) {
   const [activeFacet, setActiveFacet] = useState<InquiryFacet>('All')
@@ -70,6 +76,18 @@ export function UnderstandingReader({
     initialDepth,
     onInquiryStateChange,
   })
+
+  const lastExternalTriggerIdRef = useRef<number>(0)
+  useEffect(() => {
+    if (
+      externalQueryTrigger &&
+      externalQueryTrigger.id !== lastExternalTriggerIdRef.current &&
+      externalQueryTrigger.text.trim()
+    ) {
+      lastExternalTriggerIdRef.current = externalQueryTrigger.id
+      runner.runCustomQueryText(externalQueryTrigger.text)
+    }
+  }, [externalQueryTrigger, runner])
 
   const { activeInquiry, response, activeDepth } = runner
   const {
@@ -105,13 +123,22 @@ export function UnderstandingReader({
     ensureDatasetRowsLoaded,
   ])
 
-  const displaySentinelMode: SentinelMode =
-    hoveredSentinelMode ??
-    activeInquiry?.sentinelMode ??
-    (runner.modalityHint === 'statistical_causal' ||
-    runner.modalityHint === 'forecast_or_abstention'
-      ? 'sphere'
-      : 'human')
+  const guideState = useMemo(
+    () =>
+      resolveGuideState({
+        activeInquiry,
+        hoveredMode: hoveredSentinelMode,
+        response,
+        depth: activeDepth,
+        isCompiling: runner.loading,
+      }),
+    [activeInquiry, hoveredSentinelMode, response, activeDepth, runner.loading],
+  )
+
+  const activeGeoAnchor = useMemo(
+    () => (activeInquiry ? getInquiryGeoAnchor(activeInquiry.id) : null),
+    [activeInquiry],
+  )
 
   const visibleInquiries = useMemo(() => {
     if (activeFacet === 'All') {
@@ -171,9 +198,8 @@ export function UnderstandingReader({
     catalog.peltRun,
   ])
 
-  // Calm v19 two-tone editorial speaking lead without duplicating narrative synthesis text
   const heroSpeakingLead = useMemo(() => {
-    if (displaySentinelMode === 'sphere') {
+    if (guideState.mode === 'sphere') {
       return {
         lead: 'Quantitative intervals here are bound to immutable Parquet frames and explicit reporting assumptions.',
         continuation:
@@ -185,13 +211,13 @@ export function UnderstandingReader({
       continuation:
         'Select any community or legal-lineage inquiry to inspect plural records, statutory firewalls, and uncertainty-honest geography.',
     }
-  }, [displaySentinelMode])
+  }, [guideState.mode])
 
   return (
     <section aria-labelledby="understanding-heading">
-      {/* v19 Calm Hero Stage: Two-Tone Speaking Lead + Persistent Dual-Mode SentinelCanvas (Zero Remounts) */}
+      {/* Serene Editorial Hero Stage: Two-Tone Speaking Lead + Living Archival Guide Companion (Zero DOM Remounts) */}
       <div className="v19-stage-hero">
-        <div>
+        <div className="v19-stage-lead-col">
           <h1
             id="understanding-heading"
             className="speaking-voice"
@@ -207,21 +233,33 @@ export function UnderstandingReader({
               </>
             )}
           </h1>
+
+          {activeGeoAnchor && onOpenAtlas && (
+            <div className="stage-geo-ribbon">
+              <span className="stage-geo-location mono">
+                {activeGeoAnchor.regionLabel} · {activeGeoAnchor.eraLabel}
+              </span>
+              <button
+                type="button"
+                className="stage-atlas-jump-btn"
+                data-testid="reader-open-atlas-btn"
+                onClick={() => onOpenAtlas(activeInquiry?.id)}
+              >
+                <kbd className="keycap keycap-sm">G</kbd>
+                <span>Locate on Globe / Flat Atlas</span>
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className="v19-sentinel-wrap">
-          <SentinelCanvas
-            mode={displaySentinelMode}
-            theme={theme}
-            width={196}
-            height={196}
-          />
-          <span className="v19-sentinel-caption">
-            {displaySentinelMode === 'human'
-              ? 'Archival human witness'
-              : 'Quantitative partial bounds'}
-          </span>
-        </div>
+        <GuideCompanionDock
+          mode={guideState.mode}
+          theme={theme}
+          feeling={guideState.feeling}
+          note={guideState.note}
+          size={172}
+          testId="sentinel-canvas"
+        />
       </div>
 
       <InquirySelectorPanel
@@ -287,15 +325,7 @@ export function UnderstandingReader({
             >
               <span className="disclosure-tier-code">{tier.code}</span>
               <span className="disclosure-tier-label">{tier.label}</span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: '0.72rem',
-                  opacity: isSelected ? 0.88 : 0.72,
-                }}
-              >
-                {tier.subtitle}
-              </span>
+              <span className="disclosure-tier-sub">{tier.subtitle}</span>
             </button>
           )
         })}
@@ -310,7 +340,7 @@ export function UnderstandingReader({
 
       {response && (
         <div>
-          {/* Universal Lineage DAG Freshness / Staleness Banner */}
+          {/* Quiet Single-Line Lineage Verification Strip (Expands Only When Stale) */}
           <StalenessBanner
             freshnessBanner={response.freshness_banner}
             lineageManifest={response.plan.lineage_manifest}
@@ -326,17 +356,10 @@ export function UnderstandingReader({
           />
 
           {/* Monograph Synthesis & Progressive Visual Stage */}
-          <div className="folio-panel">
+          <div className="folio-panel reading-dossier-panel">
             <div className="folio-header-row">
               <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '0.4rem',
-                    marginBottom: '0.35rem',
-                  }}
-                >
+                <div className="dossier-status-row">
                   <span
                     className={epistemicBadgeClass(
                       response.plan.epistemic_headline_badge,
@@ -345,20 +368,17 @@ export function UnderstandingReader({
                     {epistemicBadgeLabel(response.plan.epistemic_headline_badge)}
                   </span>
                   <span className="epistemic-tag">
-                    Modality: {response.plan.primary_modality}
-                  </span>
-                  <span className="epistemic-tag">
-                    Planner: {response.plan.planner_mode}
+                    {response.plan.primary_modality.replace(/_/g, ' ')}
                   </span>
                 </div>
-                <h2 style={{ margin: 0, fontWeight: 300 }}>
+                <h2 className="dossier-title">
                   {activeInquiry?.question ??
                     response.plan.query_text ??
                     'Verified Understanding Synthesis'}
                 </h2>
               </div>
 
-              <div style={{ textAlign: 'right' }}>
+              <div className="dossier-custody-col">
                 {response.plan.synthesis_ark_id && (
                   <button
                     type="button"
@@ -369,16 +389,6 @@ export function UnderstandingReader({
                     Plan {shortenArk(response.plan.synthesis_ark_id)}
                   </button>
                 )}
-                <div
-                  className="mono"
-                  style={{
-                    fontSize: '0.72rem',
-                    color: 'var(--grey)',
-                    marginTop: '0.2rem',
-                  }}
-                >
-                  response_sha256: {shortenHash(response.response_sha256, 12)}
-                </div>
               </div>
             </div>
 
@@ -397,24 +407,12 @@ export function UnderstandingReader({
                   (seg.artifact_arks?.length ?? 0) > 0
                 return (
                   <article key={seg.segment_id} className="narrative-segment">
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '0.4rem',
-                        marginBottom: '0.4rem',
-                      }}
-                    >
+                    <div className="narrative-segment-meta">
                       <span className={epistemicBadgeClass(seg.epistemic_status)}>
                         {epistemicBadgeLabel(seg.epistemic_status)}
                       </span>
-                      <span
-                        className="mono"
-                        style={{ fontSize: '0.72rem', color: 'var(--grey)' }}
-                      >
-                        Depth: {seg.min_disclosure_depth}
+                      <span className="mono narrative-depth-label">
+                        {seg.min_disclosure_depth.replace(/_/g, ' ')}
                       </span>
                     </div>
 
@@ -436,32 +434,17 @@ export function UnderstandingReader({
                         >
                           {Object.entries(seg.resolved_metrics).map(([k, v]) => (
                             <span key={k} className="metric-chip">
-                              {k}: <strong>{formatNumber(v, 3)}</strong>
+                              {k.replace(/_/g, ' ')}:{' '}
+                              <strong>{formatNumber(v, 3)}</strong>
                             </span>
                           ))}
                         </div>
                       )}
 
                     {hasCitations && (
-                      <div
-                        style={{
-                          marginTop: '0.55rem',
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
-                          gap: '0.3rem',
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontFamily: 'var(--font-sans)',
-                            fontSize: '0.74rem',
-                            fontWeight: 500,
-                            color: 'var(--grey)',
-                            marginRight: '0.2rem',
-                          }}
-                        >
-                          Primary Citations:
+                      <div className="narrative-citations-row">
+                        <span className="narrative-citations-lbl">
+                          Primary Witnesses:
                         </span>
                         {(seg.assertion_arks ?? []).map((ark) => (
                           <button
@@ -549,7 +532,8 @@ export function UnderstandingReader({
                     </h3>
                     <div className="chart-subtitle">
                       L3 replication and paleographic audit layer with W3C
-                      selectors and SHA-256 hashes
+                      selectors and SHA-256 hashes (plan digest{' '}
+                      {shortenHash(response.response_sha256, 12)})
                     </div>
                   </div>
                   <span className="epistemic-tag status-corroborated">

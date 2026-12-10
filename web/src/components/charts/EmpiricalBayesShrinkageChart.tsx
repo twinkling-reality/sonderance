@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { EBUnitEstimate } from '../../api/types'
 import { formatNumber, shortenArk } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 interface EmpiricalBayesShrinkageChartProps {
   title: string
@@ -104,6 +105,12 @@ export function EmpiricalBayesShrinkageChart({
         </div>
       </div>
 
+      <ChartReadingCue
+        tone="prussian"
+        lead="Small counties swing wildly on raw rates; Empirical Bayes pulls tiny-denominator spikes back toward the prior."
+        detail="Compare hollow squares (raw rates) against solid blue circles (stabilized posterior rates) — notice how weight w_i approaches 0 in the smallest counties."
+      />
+
       {Boolean(denomMismatchAlert) && (
         <div className="legal-divergence-callout" style={{ marginBottom: '0.75rem' }}>
           <strong>Denominator-Mismatch Guard Alert:</strong> {String(denomMismatchAlert)}
@@ -189,19 +196,18 @@ export function EmpiricalBayesShrinkageChart({
                 tabIndex={0}
                 role="group"
                 aria-label={`${u.unit_id} (population ${u.population.toLocaleString('en-US')}): crude rate ${u.crude_rate.toFixed(2)}, posterior shrunk rate ${u.shrunk_rate.toFixed(2)}, shrinkage weight ${u.shrinkage_weight.toFixed(2)}`}
+                onMouseEnter={() => setSelectedUnitIdx(idx)}
                 onFocus={() => setSelectedUnitIdx(idx)}
                 onClick={() => setSelectedUnitIdx(idx)}
                 style={{ cursor: 'pointer' }}
               >
-                {isSelected && (
-                  <rect
-                    x={4}
-                    y={cy - rowHeight / 2 + 2}
-                    width={width - 8}
-                    height={rowHeight - 4}
-                    fill="var(--wash-neutral)"
-                  />
-                )}
+                <rect
+                  x={4}
+                  y={cy - rowHeight / 2 + 2}
+                  width={width - 8}
+                  height={rowHeight - 4}
+                  fill={isSelected ? 'var(--wash-neutral)' : 'transparent'}
+                />
                 <text
                   x={padLeft - 10}
                   y={cy + 4}

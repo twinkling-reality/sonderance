@@ -1,15 +1,21 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import {
   HISTORICAL_TREATY_POLYGONS,
   US_ALBERS_STATES,
-  projectAlbersUsa,
-  ringsToSvgPath,
 } from '../../data/usAlbersStates'
+import { WORLD_CONTINENTS } from '../../data/worldAtlasGeometry'
 import {
   formatNumber,
   shortenArk,
   spatialPrecisionRankAndLabel,
 } from '../../utils/formatting'
+import {
+  normalizeLon,
+  projectMorphed,
+  ringsToMorphedSvgPath,
+  type GlobeViewParams,
+} from '../atlas/atlasProjections'
+import { ChartReadingCue } from './ChartReadingCue'
 
 export interface GazetteerPlacePoint {
   placeName: string
@@ -131,29 +137,66 @@ export function AlbersSpatialMapChart({
           ? 'nibrs_coverage'
           : 'gazetteer')
 
+  const uid = useId().replace(/:/g, '_')
   const [mode, setMode] = useState<AlbersMapMode>(resolvedDefault)
+  const [projectionMode, setProjectionMode] = useState<'flat' | 'globe'>('flat')
+  const [rotLon, setRotLon] = useState<number>(-96.5)
+  const [rotLat, setRotLat] = useState<number>(37.5)
   const [selectedStateAbbr, setSelectedStateAbbr] = useState<string | null>(null)
   const [selectedTreatyId, setSelectedTreatyId] = useState<string | null>(null)
   const [selectedPlaceIdx, setSelectedPlaceIdx] = useState<number>(0)
 
+  const dragRef = useRef<{
+    active: boolean
+    startX: number
+    startY: number
+    startLon: number
+    startLat: number
+  }>({ active: false, startX: 0, startY: 0, startLon: -96.5, startLat: 37.5 })
+
+  const morphT = projectionMode === 'flat' ? 1 : 0
+  const globeParams = useMemo<GlobeViewParams>(
+    () => ({ rotLon, rotLat, cx: 480, cy: 298, radius: 248 }),
+    [rotLon, rotLat],
+  )
+
+  const worldBackdropPaths = useMemo(
+    () =>
+      projectionMode === 'globe'
+        ? WORLD_CONTINENTS.map((c) => ({
+            id: c.id,
+            d: ringsToMorphedSvgPath(c.rings, 0, globeParams),
+          })).filter((c) => c.d.length > 0)
+        : [],
+    [globeParams, projectionMode],
+  )
+
   const statePaths = useMemo(
     () =>
-      US_ALBERS_STATES.map((st) => ({
-        ...st,
-        d: ringsToSvgPath(st.rings),
-        xy: projectAlbersUsa(st.centroid[1], st.centroid[0]),
-      })),
-    [],
+      US_ALBERS_STATES.map((st) => {
+        const pt = projectMorphed(st.centroid[1], st.centroid[0], morphT, globeParams)
+        return {
+          ...st,
+          d: ringsToMorphedSvgPath(st.rings, morphT, globeParams),
+          xy: [pt.x, pt.y] as [number, number],
+          visible: pt.visible,
+        }
+      }),
+    [globeParams, morphT],
   )
 
   const treatyPaths = useMemo(
     () =>
-      HISTORICAL_TREATY_POLYGONS.map((tp) => ({
-        ...tp,
-        d: ringsToSvgPath(tp.rings),
-        xy: projectAlbersUsa(tp.centroid[1], tp.centroid[0]),
-      })),
-    [],
+      HISTORICAL_TREATY_POLYGONS.map((tp) => {
+        const pt = projectMorphed(tp.centroid[1], tp.centroid[0], morphT, globeParams)
+        return {
+          ...tp,
+          d: ringsToMorphedSvgPath(tp.rings, morphT, globeParams),
+          xy: [pt.x, pt.y] as [number, number],
+          visible: pt.visible,
+        }
+      }),
+    [globeParams, morphT],
   )
 
   const lisaByAbbr = useMemo(() => {
@@ -177,12 +220,12 @@ export function AlbersSpatialMapChart({
       gazetteerPlaces
         .filter((p) => typeof p.latitude === 'number' && typeof p.longitude === 'number')
         .map((p) => {
-          const [px, py] = projectAlbersUsa(p.latitude!, p.longitude!)
+          const pt = projectMorphed(p.latitude!, p.longitude!, morphT, globeParams)
           const uncMeters = p.uncertaintyRadiusMeters ?? 12000
           const haloR = Math.min(44, Math.max(11, Math.log10(Math.max(uncMeters, 100)) * 8.4))
-          return { ...p, px, py, haloR }
+          return { ...p, px: pt.x, py: pt.y, haloR, visible: pt.visible }
         }),
-    [gazetteerPlaces],
+    [gazetteerPlaces, globeParams, morphT],
   )
 
   const compactPlaceLabel = (name: string): string => {
@@ -236,6 +279,7 @@ export function AlbersSpatialMapChart({
 
     for (const idx of order) {
       const pl = projectedPlaces[idx]
+      if (!pl.visible) continue
       const label = compactPlaceLabel(pl.placeName)
       const boxW = Math.max(54, label.length * 6.2 + 12)
       const halfW = boxW / 2
@@ -282,6 +326,7 @@ export function AlbersSpatialMapChart({
       aria-label={title}
       data-testid="albers-spatial-map"
       data-map-mode={mode}
+      data-map-projection={projectionMode}
     >
       <div className="chart-caption-header">
         <div>
@@ -297,6 +342,25 @@ export function AlbersSpatialMapChart({
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+          <div className="mode-switch-group" role="group" aria-label="Projection view">
+            <button
+              type="button"
+              className="mode-switch-btn"
+              aria-pressed={projectionMode === 'flat'}
+              onClick={() => setProjectionMode('flat')}
+            >
+              Flat Albers
+            </button>
+            <button
+              type="button"
+              className="mode-switch-btn"
+              aria-pressed={projectionMode === 'globe'}
+              onClick={() => setProjectionMode('globe')}
+            >
+              Globe 3D
+            </button>
+          </div>
+
           {(hasGazetteer || hasEcological || hasCoverage) && (
             <div className="mode-switch-group" role="group" aria-label="Cartographic layer mode">
               <button
@@ -353,12 +417,24 @@ export function AlbersSpatialMapChart({
         </div>
       </div>
 
+      <ChartReadingCue
+        tone={mode === 'nibrs_coverage' ? 'oxblood' : mode === 'gazetteer' ? 'violet' : 'prussian'}
+        lead={
+          mode === 'gazetteer'
+            ? 'Dashed halos reflect archival geographic uncertainty instead of false GPS pins.'
+            : mode === 'nibrs_coverage'
+              ? 'Deep crimson states fell below 35% FBI agency coverage during the 2021 NIBRS transition.'
+              : 'Colored states mark statistically significant aggregate reporting clusters (BH-FDR corrected).'
+        }
+        detail="Click any state, treaty territory, or halo to inspect details, or toggle between Flat Albers Equal-Area and draggable Globe 3D."
+      />
+
       {/* Diagnostic summary pills for ecological & coverage modes */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.75rem' }}>
         {mode === 'gazetteer' && (
           <>
             <span className="epistemic-tag status-prussian">
-              Albers Equal-Area Conic (50 States + D.C.)
+              {projectionMode === 'globe' ? 'Orthographic 3D Globe' : 'Albers Equal-Area Conic'} (50 States + D.C.)
             </span>
             <span className="epistemic-tag status-violet">
               3 Diachronic Treaty Polygons (1848, 1866, 1868)
@@ -403,42 +479,103 @@ export function AlbersSpatialMapChart({
           role="group"
           aria-label={title}
           data-testid="albers-usa-svg"
+          onPointerDown={(e) => {
+            if (projectionMode !== 'globe') return
+            if ((e.target as HTMLElement)?.closest('[role="button"]')) return
+            dragRef.current = {
+              active: true,
+              startX: e.clientX,
+              startY: e.clientY,
+              startLon: rotLon,
+              startLat: rotLat,
+            }
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={(e) => {
+            if (!dragRef.current.active || projectionMode !== 'globe') return
+            setRotLon(normalizeLon(dragRef.current.startLon - (e.clientX - dragRef.current.startX) * 0.28))
+            setRotLat(Math.max(-60, Math.min(68, dragRef.current.startLat + (e.clientY - dragRef.current.startY) * 0.28)))
+          }}
+          onPointerUp={(e) => {
+            dragRef.current.active = false
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId)
+            }
+          }}
+          style={{ cursor: projectionMode === 'globe' ? 'grab' : 'default' }}
         >
           <title>{title}</title>
           <desc>
-            Zero-CDN 50-state plus District of Columbia Albers Equal-Area Conic projection
-            supporting historical uncertainty halos, diachronic Indigenous treaty boundaries,
-            aggregate Moran’s I and BH-FDR LISA cluster classifications, and 2021 NIBRS agency
-            participation coverage.
+            Zero-CDN 50-state plus District of Columbia Albers Equal-Area Conic and Orthographic
+            3D Globe projection supporting historical uncertainty halos, diachronic Indigenous
+            treaty boundaries, aggregate Moran’s I and BH-FDR LISA cluster classifications, and
+            2021 NIBRS agency participation coverage.
           </desc>
 
-          {/* Subtle Inset Frame Separators for Alaska & Hawaii */}
-          <rect
-            x="24"
-            y="416"
-            width="216"
-            height="160"
-            rx="3"
-            fill="none"
-            stroke="var(--rule)"
-            strokeDasharray="3 3"
-          />
-          <text x="34" y="566" fontSize="10" fill="var(--grey)">
-            Alaska (Albers Inset)
-          </text>
-          <rect
-            x="252"
-            y="470"
-            width="136"
-            height="106"
-            rx="3"
-            fill="none"
-            stroke="var(--rule)"
-            strokeDasharray="3 3"
-          />
-          <text x="262" y="484" fontSize="10" fill="var(--grey)">
-            Hawaii (Inset)
-          </text>
+          {projectionMode === 'globe' && (
+            <>
+              <defs>
+                <radialGradient id={`emb_ocean_${uid}`} cx="42%" cy="38%" r="64%">
+                  <stop offset="0%" stopColor="var(--atlas-ocean-inner)" />
+                  <stop offset="100%" stopColor="var(--atlas-ocean-outer)" />
+                </radialGradient>
+                <clipPath id={`emb_clip_${uid}`}>
+                  <circle cx={globeParams.cx} cy={globeParams.cy} r={globeParams.radius} />
+                </clipPath>
+              </defs>
+              <circle
+                cx={globeParams.cx}
+                cy={globeParams.cy}
+                r={globeParams.radius}
+                fill={`url(#emb_ocean_${uid})`}
+                stroke="var(--atlas-rim-warm)"
+                strokeWidth="1.3"
+              />
+              <g clipPath={`url(#emb_clip_${uid})`} aria-hidden="true">
+                {worldBackdropPaths.map((c) => (
+                  <path
+                    key={c.id}
+                    d={c.d}
+                    fill="var(--atlas-world-land)"
+                    stroke="var(--atlas-world-stroke)"
+                    strokeWidth="0.7"
+                  />
+                ))}
+              </g>
+            </>
+          )}
+
+          {/* Subtle Inset Frame Separators for Alaska & Hawaii (Flat Albers mode) */}
+          {projectionMode === 'flat' && (
+            <>
+              <rect
+                x="24"
+                y="416"
+                width="216"
+                height="160"
+                rx="3"
+                fill="none"
+                stroke="var(--rule)"
+                strokeDasharray="3 3"
+              />
+              <text x="34" y="566" fontSize="10" fill="var(--grey)">
+                Alaska (Albers Inset)
+              </text>
+              <rect
+                x="252"
+                y="470"
+                width="136"
+                height="106"
+                rx="3"
+                fill="none"
+                stroke="var(--rule)"
+                strokeDasharray="3 3"
+              />
+              <text x="262" y="484" fontSize="10" fill="var(--grey)">
+                Hawaii (Inset)
+              </text>
+            </>
+          )}
 
           {/* 50 States + D.C. Albers Base & Choropleth Layer */}
           <g data-testid="albers-states-layer">
@@ -571,6 +708,7 @@ export function AlbersSpatialMapChart({
                   return (
                     <g
                       key={tp.id}
+                      data-treaty-id={tp.id}
                       tabIndex={0}
                       role="button"
                       aria-label={`${tp.label} (${tp.edtf}, ${tp.statuteRef})`}

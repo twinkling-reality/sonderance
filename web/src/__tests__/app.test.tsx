@@ -540,7 +540,7 @@ describe('Sonderance Editorial Web Platform — Epistemic & Ethical Visual Invar
 
     vi.stubGlobal('fetch', fetchMock)
 
-    render(<App disableAutoBootstrap={true} />)
+    render(<App initialSection="understanding" disableAutoBootstrap={true} />)
 
     // Verify single <h1> per view and default unacknowledged trauma gate toggle
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
@@ -1308,7 +1308,7 @@ describe('Sonderance Editorial Web Platform — Epistemic & Ethical Visual Invar
     })
     vi.stubGlobal('fetch', fetchMock)
 
-    render(<App disableAutoBootstrap={true} />)
+    render(<App initialSection="understanding" disableAutoBootstrap={true} />)
 
     // Allow initial mount catalog fetch Promise.all to settle cleanly inside Testing Library act()
     await waitFor(() => {

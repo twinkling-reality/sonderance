@@ -194,7 +194,7 @@ describe('Sonderance Sprint Features — Deep-Linking, Dataset-First Artifacts, 
     )
     vi.stubGlobal('fetch', fetchMock)
 
-    render(<App disableAutoBootstrap={true} />)
+    render(<App initialSection="understanding" disableAutoBootstrap={true} />)
 
     // Verify landing Inquiry stage has ZERO visible search inputs (v19 calm invariant)
     expect(screen.queryByTestId('collapsible-corpus-search-panel')).not.toBeInTheDocument()

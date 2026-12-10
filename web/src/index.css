@@ -1,160 +1,9 @@
 /* ==========================================================================
-   SONDERANCE — v19 Progressive Epistemic UI/UX Design System
-   Dual Themes: Daylight Porcelain (#F3F1EC) & Deep Obsidian (#0A0E12)
-   100% Offline-Capable · Zero External CDNs · WCAG 2.1 AA Verified
+   SONDERANCE — Global Base Styles & Editorial Typography
+   Tokens live in ./styles/tokens.css (Daylight Paper #F2EFEA & Obsidian #0B1012)
    ========================================================================== */
 
-:root,
-[data-theme='light'] {
-  color-scheme: light;
-
-  /* Core v19 Surfaces */
-  --bg: #f3f1ec;
-  --bg-elevated: #faf8f4;
-  --bg-subtle: #eae6de;
-  --bg-deep: #e1dcd2;
-
-  /* Core v19 Two-Tone Speaking Ink */
-  --ink: #161a1e;
-  --grey: #50575e;
-  --ink-inverse: #faf8f4;
-
-  /* Core v19 Hairline Rules */
-  --rule: rgba(22, 26, 30, 0.14);
-  --rule-subtle: rgba(22, 26, 30, 0.09);
-  --rule-strong: rgba(22, 26, 30, 0.34);
-
-  /* Core v19 High-Contrast Signal Accents (>= 6.5:1 on #F3F1EC / #FAF8F4) */
-  --signal-oxblood: #88231b;
-  --signal-oxblood-hover: #6c1913;
-  --signal-prussian: #174667;
-  --signal-prussian-hover: #10334d;
-  --signal-amber: #754606;
-  --signal-sage: #1b5439;
-  --signal-violet: #553485;
-
-  /* Quiet Semantic Washes */
-  --wash-oxblood: #f5e6e4;
-  --wash-prussian: #e3edf4;
-  --wash-amber: #f5ecdc;
-  --wash-sage: #e3f0e9;
-  --wash-violet: #ece7f4;
-  --wash-neutral: #ebe7df;
-
-  /* Semantic Border Accents */
-  --rule-oxblood: rgba(136, 35, 27, 0.38);
-  --rule-prussian: rgba(23, 70, 103, 0.36);
-  --rule-amber: rgba(117, 70, 6, 0.42);
-  --rule-sage: rgba(27, 84, 57, 0.36);
-  --rule-violet: rgba(85, 52, 133, 0.36);
-
-  /* Highlight wash for verbatim evidence exact quote */
-  --quote-highlight-bg: #f3e4b2;
-  --table-row-hover: rgba(22, 26, 30, 0.035);
-  --chart-band-neutral: rgba(23, 70, 103, 0.09);
-  --chart-hatch-prussian: rgba(23, 70, 103, 0.28);
-  --chart-hatch-oxblood: rgba(136, 35, 27, 0.34);
-  --map-land-fill: #e7e3da;
-  --map-land-stroke: rgba(22, 26, 30, 0.24);
-
-  /* Backward-compatible semantic aliases */
-  --bg-parchment: var(--bg);
-  --bg-paper-elevated: var(--bg-elevated);
-  --bg-folio: var(--bg-subtle);
-  --bg-folio-deep: var(--bg-deep);
-  --ink-primary: var(--ink);
-  --ink-secondary: #2e343a;
-  --ink-muted: var(--grey);
-  --accent-oxblood: var(--signal-oxblood);
-  --accent-oxblood-hover: var(--signal-oxblood-hover);
-  --accent-prussian: var(--signal-prussian);
-  --accent-prussian-hover: var(--signal-prussian-hover);
-  --accent-amber-ink: var(--signal-amber);
-  --accent-sage-ink: var(--signal-sage);
-  --rule-hairline: var(--rule);
-
-  /* Offline-Capable Editorial Font Stacks (Zero External CDNs) */
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'SFMono-Regular', 'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
-
-  /* Spacing & Layout */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-
-  --max-stage-width: 1120px;
-  --max-monograph-width: 1280px;
-  --prose-measure: 68ch;
-  --drawer-width: 520px;
-  --radius-sm: 2px;
-  --radius-md: 4px;
-
-  --shadow-folio: 0 1px 2px rgba(22, 26, 30, 0.04);
-  --shadow-drawer: -8px 0 30px rgba(22, 26, 30, 0.1);
-}
-
-[data-theme='dark'] {
-  color-scheme: dark;
-
-  /* Deep Obsidian (#0A0E12) */
-  --bg: #0a0e12;
-  --bg-elevated: #11161c;
-  --bg-subtle: #161d25;
-  --bg-deep: #1d2630;
-
-  /* Two-Tone Speaking Ink on Obsidian */
-  --ink: #edeae3;
-  --grey: #9ea6ae;
-  --ink-inverse: #0a0e12;
-
-  /* Architectural Hairline Rules */
-  --rule: rgba(237, 234, 227, 0.16);
-  --rule-subtle: rgba(237, 234, 227, 0.09);
-  --rule-strong: rgba(237, 234, 227, 0.34);
-
-  /* High-Contrast Signal Accents on Dark (>= 6.5:1 on #0A0E12 / #11161C) */
-  --signal-oxblood: #f28b80;
-  --signal-oxblood-hover: #f7a49b;
-  --signal-prussian: #7ec0ec;
-  --signal-prussian-hover: #9ed1f2;
-  --signal-amber: #e9ba6a;
-  --signal-sage: #73ce9f;
-  --signal-violet: #c3a8f0;
-
-  /* Quiet Dark Semantic Washes */
-  --wash-oxblood: rgba(242, 139, 128, 0.13);
-  --wash-prussian: rgba(126, 192, 236, 0.13);
-  --wash-amber: rgba(233, 186, 106, 0.13);
-  --wash-sage: rgba(115, 206, 159, 0.13);
-  --wash-violet: rgba(195, 168, 240, 0.13);
-  --wash-neutral: rgba(237, 234, 227, 0.06);
-
-  --rule-oxblood: rgba(242, 139, 128, 0.44);
-  --rule-prussian: rgba(126, 192, 236, 0.44);
-  --rule-amber: rgba(233, 186, 106, 0.46);
-  --rule-sage: rgba(115, 206, 159, 0.42);
-  --rule-violet: rgba(195, 168, 240, 0.44);
-
-  --quote-highlight-bg: rgba(233, 186, 106, 0.24);
-  --table-row-hover: rgba(237, 234, 227, 0.04);
-  --chart-band-neutral: rgba(126, 192, 236, 0.12);
-  --chart-hatch-prussian: rgba(126, 192, 236, 0.34);
-  --chart-hatch-oxblood: rgba(242, 139, 128, 0.38);
-  --map-land-fill: #171f28;
-  --map-land-stroke: rgba(237, 234, 227, 0.24);
-
-  --ink-secondary: #c9d0d6;
-  --shadow-folio: 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-drawer: -10px 0 34px rgba(0, 0, 0, 0.46);
-}
+@import './styles/tokens.css';
 
 *,
 *::before,
@@ -206,7 +55,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Thin v19 Editorial Typography (Zero Fat 600/700 Display Headlines) */
+/* Thin Editorial Typography (Zero Fat 600/700 Display Headlines) */
 h1,
 h2,
 h3,
@@ -221,12 +70,12 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(1.55rem, 2.2vw, 2.15rem);
+  font-size: clamp(1.55rem, 2.25vw, 2.2rem);
   letter-spacing: -0.022em;
 }
 
 h2 {
-  font-size: clamp(1.2rem, 1.6vw, 1.48rem);
+  font-size: clamp(1.2rem, 1.65vw, 1.5rem);
 }
 
 h3 {
@@ -246,12 +95,12 @@ p {
   margin: 0 0 var(--space-4) 0;
 }
 
-/* Two-Tone Speaking Typography (.tone-ink + .tone-grey) */
+/* Two-Tone Thin Speaking Typography (.tone-ink + .tone-grey) */
 .speaking-voice {
   font-family: var(--font-display);
   font-weight: 300;
-  line-height: 1.48;
-  letter-spacing: -0.012em;
+  line-height: 1.46;
+  letter-spacing: -0.014em;
   max-width: var(--prose-measure);
 }
 

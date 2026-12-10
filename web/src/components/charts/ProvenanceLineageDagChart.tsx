@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { relationshipStrokeStyle, shortenArk } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 export interface ProvenanceEdgeRow {
   edge_ark?: string
@@ -222,6 +223,12 @@ export function ProvenanceLineageDagChart({
           )}
         </div>
       </div>
+
+      <ChartReadingCue
+        tone="violet"
+        lead="Copied newspaper wire stories collapse into a single root provenance chain."
+        detail="Click or hover any directed edge to inspect how many raw spans resolve to independent primary records — plus mandatory structural divergences."
+      />
 
       {edges.length === 0 ? (
         <div className="folio-panel-subtle">

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { formatNumber, shortenArk } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 export interface DualModalityYearRow {
   year: number
@@ -180,6 +181,12 @@ export function DualModalityReportingChart({
         </div>
       </div>
 
+      <ChartReadingCue
+        tone="amber"
+        lead="The shaded amber expanse is the unreported dark figure between household surveys and police logs."
+        detail="Glide across any year to compare BJS NCVS survey estimates against voluntary FBI counts, then inspect the Census taxonomy breaks below to see why historical decades cannot be stitched blindly."
+      />
+
       {/* Panel 1: Dual-Modality ~30x Reporting Gap SVG */}
       <div className="chart-svg-wrap">
         <svg
@@ -229,7 +236,8 @@ export function DualModalityReportingChart({
               d={ncvsPath}
               fill="none"
               stroke="var(--signal-sage)"
-              strokeWidth="2.2"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
             />
           )}
 
@@ -238,7 +246,8 @@ export function DualModalityReportingChart({
               d={fbiPath}
               fill="none"
               stroke="var(--signal-oxblood)"
-              strokeWidth="2.2"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
             />
           )}
 
@@ -262,6 +271,7 @@ export function DualModalityReportingChart({
             const isSelected = idx === selectedYearIdx
             const is2021 = r.year === 2021
             const showTick = visibleTickIndices.has(idx)
+            const laneW = plotW / Math.max(sortedRows.length, 1)
 
             return (
               <g
@@ -269,6 +279,7 @@ export function DualModalityReportingChart({
                 tabIndex={0}
                 role="button"
                 aria-label={`${r.year}: BJS NCVS ${r.ncvs_estimated_hate_victimizations.toLocaleString('en-US')} victimizations vs FBI UCR/NIBRS ${r.fbi_initial_release_incidents.toLocaleString('en-US')} recorded incidents`}
+                onMouseEnter={() => setSelectedYearIdx(idx)}
                 onFocus={() => setSelectedYearIdx(idx)}
                 onClick={() => {
                   setSelectedYearIdx(idx)
@@ -282,28 +293,39 @@ export function DualModalityReportingChart({
                 }}
                 style={{ cursor: 'pointer' }}
               >
+                <rect
+                  x={cx - laneW / 2}
+                  y={padTop}
+                  width={Math.max(12, laneW)}
+                  height={plotH}
+                  fill="transparent"
+                />
                 {(isSelected || is2021) && (
                   <line
                     x1={cx}
                     y1={padTop}
                     x2={cx}
                     y2={topHeight - padBottom}
-                    stroke={is2021 ? 'var(--signal-oxblood)' : 'var(--rule-strong)'}
-                    strokeWidth={isSelected ? '1.3' : '1'}
+                    stroke={is2021 ? 'var(--signal-oxblood)' : 'var(--chart-crosshair)'}
+                    strokeWidth={isSelected ? '1.4' : '1'}
                     strokeDasharray="4 3"
                   />
                 )}
                 <circle
                   cx={cx}
                   cy={yNcvs}
-                  r={isSelected ? 4.5 : 2.8}
+                  r={isSelected ? 5.2 : 3}
                   fill="var(--signal-sage)"
+                  stroke="var(--bg-elevated)"
+                  strokeWidth={isSelected ? 1.5 : 0}
                 />
                 <circle
                   cx={cx}
                   cy={yFbi}
-                  r={isSelected ? 4.5 : 2.8}
+                  r={isSelected ? 5.2 : 3}
                   fill="var(--signal-oxblood)"
+                  stroke="var(--bg-elevated)"
+                  strokeWidth={isSelected ? 1.5 : 0}
                 />
                 {is2021 && (
                   <text

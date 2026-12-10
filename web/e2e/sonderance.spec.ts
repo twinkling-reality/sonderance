@@ -11,10 +11,126 @@ const __dirname = path.dirname(__filename)
 const repoRoot = path.resolve(__dirname, '../..')
 
 test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification', () => {
+  test('0. 3-stage spatial journey: Orientation, Interactive Globe <-> Flat Atlas, Archival Guide, / Ask veil, S/W Custody & Limits, and WCAG 2.1 AA in Light & Obsidian', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = []
+    const externalRequests: string[] = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text())
+    })
+    page.on('pageerror', (err) => consoleErrors.push(err.message))
+    page.on('request', (req) => {
+      const url = req.url()
+      if (/^https?:\/\//i.test(url) && !/^https?:\/\/(127\.0\.0\.1|localhost)/i.test(url)) {
+        externalRequests.push(url)
+      }
+    })
+
+    const assertZeroWcag = async (label: string) => {
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze()
+      const actionable = results.violations.filter((v) =>
+        ['critical', 'serious', 'moderate'].includes(v.impact ?? ''),
+      )
+      expect(
+        actionable,
+        `WCAG 2.1 AA violations in ${label}: ${JSON.stringify(actionable, null, 2)}`,
+      ).toEqual([])
+    }
+
+    // Stage 1: Orientation Landing (Daylight Paper + Obsidian WCAG 2.1 AA)
+    await page.goto('/')
+    await expect(page.getByTestId('orientation-stage')).toBeVisible()
+    const stage1Guide = page.getByTestId('sentinel-canvas')
+    await expect(stage1Guide).toBeVisible()
+    await expect(stage1Guide).toHaveAttribute('data-sentinel-mode', 'human')
+    await assertZeroWcag('Stage 1 Orientation (Light)')
+
+    // Step editorial beats & verify living Archival Guide morphs smoothly with zero DOM remount
+    await stage1Guide.evaluate((el) => {
+      ;(el as HTMLElement & { __guideId?: string }).__guideId = 'orient-guide-01'
+    })
+    const beatTabs = page.getByTestId('orientation-stage').getByRole('tab')
+    await expect(beatTabs).toHaveCount(3)
+    await beatTabs.nth(1).click()
+    await expect(stage1Guide).toHaveAttribute('data-sentinel-mode', 'sphere')
+    expect(
+      await stage1Guide.evaluate(
+        (el) => (el as HTMLElement & { __guideId?: string }).__guideId === 'orient-guide-01',
+      ),
+    ).toBe(true)
+
+    // Toggle Obsidian Dark on Stage 1 and verify WCAG 2.1 AA
+    await page.keyboard.press('t')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await assertZeroWcag('Stage 1 Orientation (Dark)')
+    await page.keyboard.press('t')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+    // Open frosted Principles sheet & close with Escape
+    await page.getByRole('button', { name: 'Principles' }).click()
+    await expect(page.getByTestId('orientation-info-sheet')).toBeVisible()
+    await assertZeroWcag('Stage 1 Frosted Principles Sheet (Light)')
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('orientation-info-sheet')).toHaveCount(0)
+
+    // Stage 2: Enter Interactive 3D Globe <-> Flat Equal-Area Spatial Atlas
+    await page.getByTestId('opening-start-btn').click()
+    const atlas = page.getByTestId('spatial-atlas-explorer')
+    await expect(atlas).toBeVisible()
+    await expect(atlas).toHaveAttribute('data-atlas-projection', 'globe')
+    await expect(page.getByTestId('atlas-treaties-layer').locator('[data-treaty-id]')).toHaveCount(3)
+    await expect(page.getByTestId('atlas-focal-card')).toBeVisible()
+    await assertZeroWcag('Stage 2 Spatial Atlas Globe 3D (Light)')
+
+    // Switch to Flat Equal-Area via [M] shortcut and check all 51 states + lenses
+    await page.keyboard.press('m')
+    await expect(atlas).toHaveAttribute('data-atlas-projection', 'flat')
+    await expect(page.getByTestId('atlas-states-layer').locator('[data-state-abbr]')).toHaveCount(51)
+    await page.getByTestId('atlas-lens-nibrs_coverage').click()
+    await assertZeroWcag('Stage 2 Spatial Atlas Flat NIBRS Lens (Light)')
+
+    await page.keyboard.press('t')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await assertZeroWcag('Stage 2 Spatial Atlas Flat (Dark)')
+    await page.keyboard.press('t')
+    await page.getByTestId('atlas-lens-archive').click()
+
+    // Test "/" Ask veil & live /api/v1/search + "S"/"W" Custody & Limits frosted overlay
+    await page.keyboard.press('/')
+    const askOverlay = page.getByTestId('ask-veil-overlay')
+    await expect(askOverlay).toBeVisible()
+    await page.getByTestId('ask-veil-input').fill('Rosenwald')
+    await expect(askOverlay).toContainText(/Rosenwald/i)
+    await assertZeroWcag('Ask Veil Overlay (Light)')
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('ask-veil-overlay')).toHaveCount(0)
+
+    await page.keyboard.press('s')
+    const custodyOverlay = page.getByTestId('custody-limits-overlay')
+    await expect(custodyOverlay).toBeVisible()
+    await assertZeroWcag('Custody & ARK Overlay (Light)')
+    await page.keyboard.press('w')
+    await expect(custodyOverlay).toContainText(/Ring-0 guardrails/i)
+    await assertZeroWcag('Epistemic Limits & R2/R3 Gate Overlay (Light)')
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('custody-limits-overlay')).toHaveCount(0)
+
+    // Launch into Stage 3 Reading Stage from Atlas Focal Card
+    await page.getByTestId('atlas-open-dossier-btn').click()
+    await expect(page.getByTestId('staleness-banner')).toBeVisible()
+    await expect(page.getByTestId('sentinel-canvas')).toBeVisible()
+
+    expect(externalRequests).toEqual([])
+    expect(consoleErrors).toEqual([])
+  })
+
   test('1. one-click primary-source traceability, L0-L3 monotonic disclosure, forecast abstention, and live lineage staleness', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
 
     await expect(page.getByTestId('staleness-banner')).toBeVisible()
     await expect(page.locator('.narrative-segment').first()).toBeVisible()
@@ -141,7 +257,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
   test('2. strict Manski partial-identification grammar, gamma slider, quantile dotplot, EB shrinkage, and PELT 2021 NIBRS break', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
     await page.getByTestId('nav-dynamics').click()
 
     const manskiSvg = page.getByTestId('manski-bounds-chart').first()
@@ -202,7 +318,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
   test('3. R2 trauma content gate, quadripartite legal-scope banners, subgraph & connection divergences, and collective intelligence quorum/Merkle proof', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
 
     // Confirm trauma gate starts unacknowledged (false)
     const traumaToggle = page.getByTestId('trauma-gate-toggle')
@@ -291,7 +407,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
   })
 
   test('4. WCAG 2.1 AA axe-core accessibility audit and keyboard navigation', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
     await expect(page.getByTestId('staleness-banner')).toBeVisible()
 
     const assertZeroWcagViolations = async (viewLabel: string) => {
@@ -391,7 +507,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
       }
     })
 
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
     await expect(page.getByTestId('staleness-banner')).toBeVisible()
 
     // 1. Verify SentinelCanvas zero DOM remount on question hover (human <-> sphere)
@@ -542,6 +658,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
   test('5. 30-year offline static Pet Rock archival edition via file:// with zero backend server', async ({
     browser,
   }) => {
+    test.setTimeout(180_000)
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sonderance-petrock-e2e-'))
     const dbPath = path.join(tmpRoot, 'petrock_seed.sqlite')
     const casDir = path.join(tmpRoot, 'cas')

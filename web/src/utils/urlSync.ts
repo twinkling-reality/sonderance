@@ -1,13 +1,19 @@
-import type { DisclosureDepth } from '../generated/contracts'
 import type { SonderanceTheme } from '../components/canvas/SentinelCanvas'
+import type { DisclosureDepth } from '../generated/contracts'
 
 export type MonographSection =
+  | 'atlas'
   | 'understanding'
   | 'dynamics'
   | 'explorer'
   | 'community'
 
-export type UrlViewParam = 'inquiry' | 'dynamics' | 'explorer' | 'community'
+export type UrlViewParam =
+  | 'atlas'
+  | 'inquiry'
+  | 'dynamics'
+  | 'explorer'
+  | 'community'
 
 export interface DeepLinkState {
   section?: MonographSection
@@ -28,9 +34,12 @@ export function sectionToUrlView(section: MonographSection): UrlViewParam {
   return section === 'understanding' ? 'inquiry' : section
 }
 
-export function urlViewToSection(raw: string | null): MonographSection | undefined {
+export function urlViewToSection(
+  raw: string | null,
+): MonographSection | undefined {
   if (!raw) return undefined
   const norm = raw.trim().toLowerCase()
+  if (norm === 'atlas' || norm === 'globe') return 'atlas'
   if (norm === 'inquiry' || norm === 'understanding') return 'understanding'
   if (norm === 'dynamics') return 'dynamics'
   if (norm === 'explorer') return 'explorer'

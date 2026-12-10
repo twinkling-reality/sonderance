@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { formatNumber, shortenArk } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 export interface CountyLisaUnitItem {
   unit_id: string
@@ -212,6 +213,12 @@ export function CountySpatialMoranPanel({
           )}
         </div>
       </div>
+
+      <ChartReadingCue
+        tone="prussian"
+        lead="Upper-right counties (High-High) have elevated stabilized rates surrounded by elevated neighbors."
+        detail="Click or hover any county dot to inspect its Empirical Bayes rate and BH-FDR significance — aggregate ecological measure only."
+      />
 
       {/* Moran Scatterplot SVG */}
       <div className="chart-svg-wrap">

@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { formatNumber, shortenArk } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 export interface HonestDidGridPointItem {
   m_bar: number
@@ -116,6 +117,12 @@ export function HonestDidBreakdownChart({
         </div>
       </div>
 
+      <ChartReadingCue
+        tone="prussian"
+        lead="Read left to right to stress-test whether the policy effect holds up."
+        detail="Each step relaxes the parallel-trends assumption by M̄. Blue brackets stay safely away from zero; crimson brackets cross zero, marking the breakdown limit M̄*."
+      />
+
       <div className="chart-svg-wrap">
         <svg
           className="chart-svg"
@@ -206,10 +213,18 @@ export function HonestDidBreakdownChart({
                 tabIndex={0}
                 role="group"
                 aria-label={`M_bar = ${pt.m_bar.toFixed(2)}: identified set [${pt.identified_set_lower.toFixed(2)}, ${pt.identified_set_upper.toFixed(2)}], 95% robust CI [${pt.ci_lower.toFixed(2)}, ${pt.ci_upper.toFixed(2)}], ${crossedZero ? 'includes zero' : 'excludes zero'}`}
+                onMouseEnter={() => setSelectedIdx(idx)}
                 onFocus={() => setSelectedIdx(idx)}
                 onClick={() => setSelectedIdx(idx)}
                 style={{ cursor: 'pointer' }}
               >
+                <rect
+                  x={padLeft + slotW * idx + 2}
+                  y={padTop}
+                  width={Math.max(8, slotW - 4)}
+                  height={plotH}
+                  fill={isSelected ? 'var(--table-row-hover)' : 'transparent'}
+                />
                 {/* Outer 95% robust confidence interval envelope */}
                 <rect
                   x={cx - outerW / 2}

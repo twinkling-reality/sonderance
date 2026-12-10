@@ -4,6 +4,7 @@ import {
   ordinalToIsoDate,
   shortenArk,
 } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 export interface FuzzyTimelineItem {
   assertionArk: string
@@ -82,6 +83,11 @@ export function FuzzyTimelineChart({
           ISO 8601-2:2019 EDTF (Core vs. Set Uncertainty)
         </span>
       </div>
+
+      <ChartReadingCue
+        lead="Solid bars show dates confirmed by primary witnesses; shaded ramps or brackets show where surviving records leave start or end dates uncertain."
+        detail="Click any row's ARK badge to inspect the verbatim record that dates that event."
+      />
 
       <div className="chart-svg-wrap">
         <svg

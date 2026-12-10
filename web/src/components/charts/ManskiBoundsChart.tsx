@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { formatNumber, shortenArk } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 export interface ManskiBracketRow {
   label: string
@@ -154,6 +155,12 @@ export function ManskiBoundsChart({
         </div>
       </div>
 
+      <ChartReadingCue
+        tone="oxblood"
+        lead="Every value inside a hatched bracket fits the incomplete police record equally well."
+        detail="Notice there is intentionally no middle trend line — drag the reporting-floor slider or hover any bracket to see how uncertainty shrinks only under stronger reporting assumptions."
+      />
+
       {displayRows.length === 0 ? (
         <div className="folio-panel-subtle">
           No partial-identification bracket rows available for current slice filter.
@@ -251,6 +258,7 @@ export function ManskiBoundsChart({
                   tabIndex={0}
                   role="group"
                   aria-label={`${row.label}: Manski identification interval from ${formatNumber(row.lower, 3)} to ${formatNumber(row.upper, 3)}`}
+                  onMouseEnter={() => setFocusedRowIdx(idx)}
                   onFocus={() => setFocusedRowIdx(idx)}
                   onClick={() => {
                     setFocusedRowIdx(idx)
@@ -262,6 +270,14 @@ export function ManskiBoundsChart({
                   }}
                   style={{ cursor: 'pointer' }}
                 >
+                  {/* Generous invisible hit lane + quiet column spotlight on hover/active */}
+                  <rect
+                    x={padLeft + slotW * idx + 2}
+                    y={padTop}
+                    width={Math.max(8, slotW - 4)}
+                    height={plotH}
+                    fill={isHighlighted ? 'var(--table-row-hover)' : 'transparent'}
+                  />
                   {/* Uniform Partial-Identification Ignorance Band */}
                   <rect
                     x={x0}

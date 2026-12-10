@@ -25,6 +25,13 @@ export default defineConfig({
             return 'react-vendor'
           }
           if (
+            id.includes('/src/components/atlas/') ||
+            id.includes('/src/data/worldAtlasGeometry') ||
+            id.includes('/src/data/inquiryGeoIndex')
+          ) {
+            return 'spatial-atlas'
+          }
+          if (
             id.includes('/src/data/usAlbersStates') ||
             id.includes('/src/components/charts/AlbersSpatialMapChart')
           ) {
