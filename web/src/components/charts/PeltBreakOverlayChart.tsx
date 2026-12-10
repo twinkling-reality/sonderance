@@ -30,8 +30,17 @@ export function PeltBreakOverlayChart({
   const [clickedBreak, setClickedBreak] = useState<AttributedBreakItem | null>(
     null,
   )
+  const validClickedBreak =
+    clickedBreak &&
+    breaks.some(
+      (b) =>
+        String(b.break_period) === String(clickedBreak.break_period) &&
+        b.classification === clickedBreak.classification,
+    )
+      ? clickedBreak
+      : null
   const selectedBreak =
-    clickedBreak ??
+    validClickedBreak ??
     breaks.find(
       (b) =>
         b.classification.includes('MEASUREMENT_COVERAGE_BREAK') ||

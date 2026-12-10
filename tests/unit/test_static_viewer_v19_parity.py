@@ -89,6 +89,7 @@ def test_static_viewer_v19_parity_full_catalog_offline_renderers(tmp_path: Path)
     assert 'data-testid="offline-theme-toggle"' in index_html
     assert 'id="r3-firewall-container"' in index_html
     assert 'id="provenance-dag-container"' in index_html
+    assert 'id="stratification-audit-container"' in index_html
     assert 'id="dual-modality-container"' in index_html
     assert 'id="albers-map-container"' in index_html
 
@@ -100,6 +101,15 @@ def test_static_viewer_v19_parity_full_catalog_offline_renderers(tmp_path: Path)
     assert len(payload["r3_cases"]) >= 1
     assert any("liang" in c["event_label"].lower() for c in payload["r3_cases"])
     assert all(c["private_living_persons_redacted"] is True for c in payload["r3_cases"])
+
+    strat = payload.get("corpus_stratification")
+    assert isinstance(strat, dict)
+    assert strat["total_cases"] >= 80
+    assert payload["edition_metadata"]["counts"]["case_profiles"] == strat["total_cases"]
+    assert 0.0 < strat["scale_stratum_shannon_evenness"] <= 1.0
+    assert 0.0 <= strat["non_lethal_case_share"] <= 1.0
+    assert isinstance(strat.get("mse_dark_figure_projection"), dict)
+    assert len(strat["mse_dark_figure_projection"]["channels"]) == 3
 
     assert len(payload["provenance_chains"]) >= 1
     assert len(payload["dual_modality_panel"]["rows"]) >= 5
@@ -160,7 +170,8 @@ const elIds = [
   "edition-tag-badge", "edition-title-heading", "edition-subtitle", "summary-metrics-grid",
   "search-input", "kind-filter", "risk-filter", "search-status-line", "knowledge-results",
   "witness-list", "witness-detail-pane", "r3-firewall-container", "provenance-dag-container",
-  "forecasts-container", "runs-container", "dual-modality-container", "albers-map-container",
+  "stratification-audit-container", "forecasts-container", "runs-container",
+  "dual-modality-container", "albers-map-container",
   "manifest-digests-table-wrap", "merkle-snapshots-list", "drop-zone", "integrity-file-input",
   "verification-results", "theme-toggle-btn", "theme-toggle-label",
   "panel-knowledge", "panel-witnesses", "panel-quantitative", "panel-integrity",
@@ -213,6 +224,7 @@ process.stdout.write(JSON.stringify({
   toggledTheme,
   r3Html: elements["r3-firewall-container"].innerHTML,
   provHtml: elements["provenance-dag-container"].innerHTML,
+  stratHtml: elements["stratification-audit-container"].innerHTML,
   dualHtml: elements["dual-modality-container"].innerHTML,
   albersHtml: elements["albers-map-container"].innerHTML,
   runsHtml: elements["runs-container"].innerHTML,
@@ -246,6 +258,12 @@ process.stdout.write(JSON.stringify({
     # (2) Provenance Lineage DAG
     prov_svgs = _extract_svg_fragments(dom["provHtml"], "provenance-lineage-dag")
     assert len(prov_svgs) == 1
+
+    # (2b) Corpus Stratification & Selection-Bias Audit
+    strat_svgs = _extract_svg_fragments(dom["stratHtml"], "corpus-stratification")
+    assert len(strat_svgs) == 1
+    assert "Shannon" in dom["stratHtml"]
+    assert "HRDAG MSE" in dom["stratHtml"]
 
     # (3) Dual-Modality Gap + 1870–2024 Census Taxonomy Breaks
     assert len(_extract_svg_fragments(dom["dualHtml"], "dual-modality-gap")) == 1

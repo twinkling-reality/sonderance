@@ -508,20 +508,31 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
     await expect(page.getByTestId('corpus-search-results')).toContainText(/Rosenwald/i)
     await page.getByTestId('toggle-custom-inquiry-btn').click()
 
-    // 9. Verify newly surfaced Stewardship & Quantitative workbench panels (URL-synced lazy views)
+    // 9. Verify newly surfaced Stewardship, Quantitative, and Observatory workbench panels (URL-synced lazy views)
     await page.getByTestId('nav-community').click()
+    await expect(page.getByTestId('r3-firewall-browser')).toBeVisible()
     await expect(page.getByTestId('auth-session-panel')).toBeVisible()
     await expect(page.getByTestId('audit-chain-panel')).toBeVisible()
     await page.getByTestId('verify-audit-chain-btn').click()
     await expect(page.getByTestId('audit-chain-verification-result')).toContainText(/Verified/i)
     await expect(page.getByTestId('steward-roster-panel')).toBeVisible()
     await expect(page.getByTestId('manifests-jobs-panel')).toBeVisible()
+    await expect(page.getByTestId('stewardship-policies-panel')).toBeVisible()
+    await expect(page.getByTestId('multimodal-quarantine-panel')).toBeVisible()
     await expect.poll(() => page.url()).toContain('view=community')
 
     await page.getByTestId('nav-dynamics').click()
+    await expect(page.getByTestId('manski-dataset-selector')).toBeVisible()
+    await expect(page.getByTestId('pelt-dataset-selector')).toBeVisible()
+    await expect(page.getByTestId('spatial-dataset-selector')).toBeVisible()
     await expect(page.getByTestId('crosswalks-panel')).toBeVisible()
     await expect(page.getByTestId('forecast-scoring-ledger')).toBeVisible()
     await expect.poll(() => page.url()).toContain('view=dynamics')
+
+    await page.getByTestId('nav-explorer').click()
+    await expect(page.getByTestId('stratification-observatory-panel')).toBeVisible()
+    await expect(page.getByTestId('stratification-mse-panel')).toBeVisible()
+    await expect.poll(() => page.url()).toContain('view=explorer')
 
     // Zero external CDNs and zero runtime/WebGL console errors
     expect(externalRequests).toEqual([])
@@ -708,6 +719,13 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
       await expect(
         page.locator('svg[data-chart-kind="mse-capture-recapture"]').first(),
       ).toBeVisible()
+
+      const offlineStratSvg = page.locator(
+        '#stratification-audit-container svg[data-chart-kind="corpus-stratification"]',
+      )
+      await expect(offlineStratSvg).toBeVisible()
+      await expect(page.locator('#stratification-audit-container')).toContainText(/Shannon|Evenness/i)
+      await expect(page.locator('#stratification-audit-container')).toContainText(/HRDAG|MSE/i)
 
       // Verify Quantitative offline tab passes WCAG 2.1 AA in Dark Mode too
       await page.getByTestId('offline-theme-toggle').click()

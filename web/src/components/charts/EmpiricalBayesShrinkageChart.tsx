@@ -19,6 +19,23 @@ function resolveCredibleUpper(u: EBUnitEstimate): number {
   return u.credible_upper ?? u.ci_upper ?? u.shrunk_rate
 }
 
+function formatEbUnitLabel(raw: string): string {
+  const compacted = raw
+    .replace(/\bCounty,\s*New York\b/gi, 'Co., NY')
+    .replace(/\bCounty,\s*([A-Z]{2})\b/g, 'Co., $1')
+    .replace(/\bCounty\b/g, 'Co.')
+    .trim()
+  if (compacted.length <= 29) return compacted
+  const fipsMatch = /\(\d{5}\)$/.exec(compacted)
+  if (fipsMatch) {
+    const suffix = ` ${fipsMatch[0]}`
+    const maxStem = Math.max(8, 29 - suffix.length - 1)
+    const stem = compacted.slice(0, compacted.length - fipsMatch[0].length).trim()
+    return `${stem.slice(0, maxStem).trimEnd()}…${suffix}`
+  }
+  return `${compacted.slice(0, 28).trimEnd()}…`
+}
+
 export function EmpiricalBayesShrinkageChart({
   title,
   units,
@@ -42,12 +59,12 @@ export function EmpiricalBayesShrinkageChart({
     return Math.max(hi * 1.1, 1)
   }, [sortedUnits, globalReferenceRate])
 
-  const width = 760
+  const width = 796
   const rowHeight = 28
   const padTop = 34
   const padBottom = 46
-  const padLeft = 185
-  const padRight = 54
+  const padLeft = 220
+  const padRight = 56
   const height = padTop + padBottom + Math.max(sortedUnits.length, 1) * rowHeight
   const plotW = width - padLeft - padRight
 
@@ -95,8 +112,10 @@ export function EmpiricalBayesShrinkageChart({
 
       <div className="chart-svg-wrap">
         <svg
+          key={`eb-${sortedUnits.length}`}
           className="chart-svg"
           viewBox={`0 0 ${width} ${height}`}
+          style={{ aspectRatio: `${width} / ${height}` }}
           role="group"
           aria-label={title}
           data-testid="eb-shrinkage-chart"
@@ -191,7 +210,8 @@ export function EmpiricalBayesShrinkageChart({
                   fontWeight={isSelected ? '600' : '400'}
                   fill="var(--ink)"
                 >
-                  {u.unit_id.slice(0, 25)}
+                  <title>{u.unit_id}</title>
+                  {formatEbUnitLabel(u.unit_id)}
                 </text>
 
                 {/* 95% Gamma Credible Interval */}

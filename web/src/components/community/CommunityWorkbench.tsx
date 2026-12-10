@@ -27,6 +27,7 @@ import {
   shortenHash,
 } from '../../utils/formatting'
 import { LegalScopeBanner } from './LegalScopeBanner'
+import { R3FirewallBrowser } from './R3FirewallBrowser'
 import { StewardGovernancePanels } from './StewardGovernancePanels'
 
 interface CommunityWorkbenchProps {
@@ -344,13 +345,7 @@ export function CommunityWorkbench({
           </span>
         </div>
 
-        {r3Cases.map((r3) => (
-          <LegalScopeBanner
-            key={r3.id}
-            r3Case={r3}
-            onInspectArk={onInspectArk}
-          />
-        ))}
+        <R3FirewallBrowser cases={r3Cases} onInspectArk={onInspectArk} />
 
         {divergentAssertions.length > 0 && (
           <div style={{ marginTop: '1rem' }}>
@@ -949,6 +944,7 @@ export function CommunityWorkbench({
       {/* 5. Steward Session / ORCID Auth, Ed25519 Audit Chain, Steward Roster & Operational Manifests/Jobs */}
       <StewardGovernancePanels
         editionReadyVersion={editionReadyVersion}
+        stewardship={stewardship}
         onInspectArk={onInspectArk}
       />
     </section>

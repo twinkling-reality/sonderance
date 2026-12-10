@@ -248,16 +248,48 @@ def _backup_sqlite_database(
     return "sqlite_online_backup", SQLITE_DUMP_FILENAME, table_row_counts
 
 
+_PG_TRANSACTION_TIMEOUT_SET_RE = re.compile(
+    r"^\s*SET\s+transaction_timeout\s*=\s*[^;]+;\s*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def _get_postgresql_server_major_version(sa_engine: Any) -> int | None:
+    """Query the target PostgreSQL server major version (e.g. 16 or 17) when available."""
+    try:
+        from sqlalchemy import text
+
+        with sa_engine.connect() as conn:
+            raw = conn.execute(text("SHOW server_version_num")).scalar()
+        if raw is None:
+            return None
+        return int(str(raw).strip()) // 10_000
+    except Exception:
+        return None
+
+
+def _select_pg_binary(tool_name: str, *, server_major_version: int | None = None) -> str | None:
+    """Resolve a PostgreSQL CLI binary (`pg_dump`, `pg_restore`, `psql`), preferring an
+    installed binary matching `server_major_version` on Debian/Ubuntu systems before PATH.
+    """
+    if server_major_version is not None:
+        candidate = Path(f"/usr/lib/postgresql/{server_major_version}/bin/{tool_name}")
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return shutil.which(tool_name)
+
+
 def _backup_postgresql_database(
     database_url: str,
     output_dir: Path,
 ) -> tuple[str, str, dict[str, int]]:
     """Backup PostgreSQL via `pg_dump --format=custom`, falling back to portable JSONL snapshot."""
     libpq_url = _strip_sqlalchemy_driver_for_libpq(database_url)
-    pg_dump_bin = shutil.which("pg_dump")
 
     sa_engine = create_engine(database_url, future=True)
     try:
+        server_major = _get_postgresql_server_major_version(sa_engine)
+        pg_dump_bin = _select_pg_binary("pg_dump", server_major_version=server_major)
         if pg_dump_bin is not None:
             dump_path = output_dir / PG_DUMP_CUSTOM_FILENAME
             proc = subprocess.run(
@@ -886,45 +918,97 @@ def restore_verified_postgresql_backup(
     if dst_cas.exists() and not dst_cas.is_dir():
         raise FileExistsError(f"Target CAS path exists and is not a directory: {dst_cas}")
 
-    pg_restore_bin = shutil.which("pg_restore")
-    if pg_restore_bin is None:
-        raise BackupIntegrityError(
-            "Cannot restore PostgreSQL custom dump: `pg_restore` executable was not found on PATH.",
-            report=report,
-        )
-
-    src_dump = bundle_dir / manifest.database_dump_filename
-    if _sha256_file(src_dump) != manifest.database_dump_sha256:
-        raise BackupIntegrityError(
-            "PostgreSQL dump digest changed before pg_restore execution.",
-            report=report,
-        )
-
-    libpq_url = _strip_sqlalchemy_driver_for_libpq(target_database_url)
-    proc = subprocess.run(
-        [
-            pg_restore_bin,
-            "--clean",
-            "--if-exists",
-            "--no-owner",
-            "--no-privileges",
-            f"--dbname={libpq_url}",
-            str(src_dump),
-        ],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode != 0:
-        raise BackupIntegrityError(
-            f"pg_restore failed with exit code {proc.returncode}: {proc.stderr.strip() or proc.stdout.strip()}",
-            report=report,
-        )
-
-    restored_cas_blobs = _extract_verified_cas_archive(bundle_dir, manifest, dst_cas, report)
-
     sa_engine = create_engine(target_database_url, future=True)
     try:
+        server_major = _get_postgresql_server_major_version(sa_engine)
+        pg_restore_bin = _select_pg_binary("pg_restore", server_major_version=server_major)
+        if pg_restore_bin is None:
+            raise BackupIntegrityError(
+                "Cannot restore PostgreSQL custom dump: `pg_restore` executable was not found on PATH.",
+                report=report,
+            )
+
+        src_dump = bundle_dir / manifest.database_dump_filename
+        if _sha256_file(src_dump) != manifest.database_dump_sha256:
+            raise BackupIntegrityError(
+                "PostgreSQL dump digest changed before pg_restore execution.",
+                report=report,
+            )
+
+        libpq_url = _strip_sqlalchemy_driver_for_libpq(target_database_url)
+        proc = subprocess.run(
+            [
+                pg_restore_bin,
+                "--clean",
+                "--if-exists",
+                "--no-owner",
+                "--no-privileges",
+                f"--dbname={libpq_url}",
+                str(src_dump),
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            err_text = proc.stderr.strip() or proc.stdout.strip()
+            is_pg17_tx_timeout_only = (
+                'unrecognized configuration parameter "transaction_timeout"' in err_text
+                and (server_major is None or server_major < 17)
+            )
+            psql_bin = (
+                _select_pg_binary("psql", server_major_version=server_major)
+                if is_pg17_tx_timeout_only
+                else None
+            )
+            if is_pg17_tx_timeout_only and psql_bin is not None:
+                sql_proc = subprocess.run(
+                    [
+                        pg_restore_bin,
+                        "--clean",
+                        "--if-exists",
+                        "--no-owner",
+                        "--no-privileges",
+                        str(src_dump),
+                    ],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                if sql_proc.returncode != 0:
+                    raise BackupIntegrityError(
+                        f"pg_restore SQL export failed with exit code {sql_proc.returncode}: "
+                        f"{sql_proc.stderr.strip() or sql_proc.stdout.strip()}",
+                        report=report,
+                    )
+                filtered_sql = _PG_TRANSACTION_TIMEOUT_SET_RE.sub("", sql_proc.stdout)
+                replay_proc = subprocess.run(
+                    [
+                        psql_bin,
+                        "--no-psqlrc",
+                        "--set=ON_ERROR_STOP=1",
+                        f"--dbname={libpq_url}",
+                    ],
+                    input=filtered_sql,
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                if replay_proc.returncode != 0:
+                    raise BackupIntegrityError(
+                        f"PostgreSQL filtered restore replay failed with exit code "
+                        f"{replay_proc.returncode}: "
+                        f"{replay_proc.stderr.strip() or replay_proc.stdout.strip()}",
+                        report=report,
+                    )
+            else:
+                raise BackupIntegrityError(
+                    f"pg_restore failed with exit code {proc.returncode}: {err_text}",
+                    report=report,
+                )
+
+        restored_cas_blobs = _extract_verified_cas_archive(bundle_dir, manifest, dst_cas, report)
+
         metadata = MetaData()
         metadata.reflect(bind=sa_engine)
         verified_table_row_counts: dict[str, int] = {}

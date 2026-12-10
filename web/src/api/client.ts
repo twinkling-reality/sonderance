@@ -21,9 +21,17 @@ import type {
   AuditChainVerifyResponse,
   AuthMeResponse,
   BundledManifestItem,
+  CaptureChannel,
+  CaseProfileDetail,
+  CaseProfilesFilterParams,
+  CaseProfilesResponse,
   ConnectionDossier,
   ContributionItem,
   CorpusSearchResponse,
+  CorpusStratificationResponse,
+  CreateSourcePayload,
+  CreateSourceResponse,
+  CreateStewardshipPolicyPayload,
   DatasetDetail,
   DatasetRowsResponse,
   DatasetSummary,
@@ -32,22 +40,33 @@ import type {
   EditionSummaryResponse,
   EntityDetail,
   EntitySummary,
+  ExecuteManifestPayload,
+  ExecuteManifestResponse,
+  ExtractCandidatesPayload,
   ForecastRegistrationResponse,
   GovernanceAuditEventItem,
   HarmonizeCrosswalkRequestPayload,
   HarmonizeCrosswalkResponse,
   HealthResponse,
+  MultimodalExtractionResponse,
   OrcidLoginResponse,
   PlaceRecord,
   PublicationSnapshotItem,
   R3CaseItem,
+  RegisterStewardPayload,
+  RegisterStewardResponse,
   ResearchTaskItem,
+  RevokeStewardPayload,
+  RevokeStewardResponse,
   ScoreForecastResponse,
+  SeedFullCatalogResponse,
   SkosConceptItem,
   SnapshotVerificationResponse,
+  SourceSummaryItem,
   SpatialCrosswalkItem,
   StewardIdentityItem,
   StewardshipHeaders,
+  StewardshipPolicyItem,
   StructuredErrorDetail,
   SubgraphResponse,
 } from './types'
@@ -664,6 +683,165 @@ export const sonderanceApi = {
   verifySnapshot(snapshotId: string): Promise<SnapshotVerificationResponse> {
     return requestJson<SnapshotVerificationResponse>(
       `/api/v1/snapshots/${encodeURIComponent(snapshotId)}/verify`,
+    )
+  },
+
+  listCaseProfiles(
+    filters: CaseProfilesFilterParams = {},
+  ): Promise<CaseProfilesResponse> {
+    const params = new URLSearchParams()
+    if (filters.scale_stratum) params.set('scale_stratum', filters.scale_stratum)
+    if (filters.harm_mechanism) params.set('harm_mechanism', filters.harm_mechanism)
+    if (filters.setting_domain) params.set('setting_domain', filters.setting_domain)
+    if (filters.actor_category) params.set('actor_category', filters.actor_category)
+    if (filters.legal_track_posture) {
+      params.set('legal_track_posture', filters.legal_track_posture)
+    }
+    if (filters.media_salience_tier) {
+      params.set('media_salience_tier', filters.media_salience_tier)
+    }
+    if (filters.missingness_regime) {
+      params.set('missingness_regime', filters.missingness_regime)
+    }
+    if (filters.capture_channel) {
+      params.set('capture_channel', filters.capture_channel)
+    }
+    if (typeof filters.min_observed_ratio === 'number') {
+      params.set('min_observed_ratio', String(filters.min_observed_ratio))
+    }
+    if (typeof filters.max_observed_ratio === 'number') {
+      params.set('max_observed_ratio', String(filters.max_observed_ratio))
+    }
+    if (typeof filters.has_r3_envelope === 'boolean') {
+      params.set('has_r3_envelope', filters.has_r3_envelope ? 'true' : 'false')
+    }
+    if (typeof filters.limit === 'number') params.set('limit', String(filters.limit))
+    if (typeof filters.offset === 'number') params.set('offset', String(filters.offset))
+    const qs = params.toString()
+    return requestJson<CaseProfilesResponse>(
+      `/api/v1/cases/profiles${qs ? `?${qs}` : ''}`,
+    )
+  },
+
+  getCaseProfile(entityId: string): Promise<CaseProfileDetail> {
+    return requestJson<CaseProfileDetail>(
+      `/api/v1/cases/profiles/${encodeURIComponent(entityId)}`,
+    )
+  },
+
+  getCaseStratification(
+    mseChannels?: CaptureChannel[],
+  ): Promise<CorpusStratificationResponse> {
+    const qs =
+      mseChannels && mseChannels.length >= 2
+        ? `?mse_channels=${encodeURIComponent(mseChannels.join(','))}`
+        : ''
+    return requestJson<CorpusStratificationResponse>(
+      `/api/v1/cases/stratification${qs}`,
+    )
+  },
+
+  executeBatchManifest(
+    req: ExecuteManifestPayload,
+  ): Promise<ExecuteManifestResponse> {
+    return requestJson<ExecuteManifestResponse>(
+      '/api/v1/ingestion/manifests/execute',
+      {
+        method: 'POST',
+        body: req,
+      },
+    )
+  },
+
+  seedFullCatalog(
+    opts: { include_curated?: boolean; mint_snapshot?: boolean } = {},
+  ): Promise<SeedFullCatalogResponse> {
+    const params = new URLSearchParams()
+    if (typeof opts.include_curated === 'boolean') {
+      params.set('include_curated', opts.include_curated ? 'true' : 'false')
+    }
+    if (typeof opts.mint_snapshot === 'boolean') {
+      params.set('mint_snapshot', opts.mint_snapshot ? 'true' : 'false')
+    }
+    const qs = params.toString()
+    return requestJson<SeedFullCatalogResponse>(
+      `/api/v1/ingestion/seed-full-catalog${qs ? `?${qs}` : ''}`,
+      { method: 'POST' },
+    )
+  },
+
+  registerStewardIdentity(
+    req: RegisterStewardPayload,
+  ): Promise<RegisterStewardResponse> {
+    return requestJson<RegisterStewardResponse>('/api/v1/community/stewards', {
+      method: 'POST',
+      body: req,
+    })
+  },
+
+  revokeStewardIdentity(
+    actorId: string,
+    req: RevokeStewardPayload,
+  ): Promise<RevokeStewardResponse> {
+    return requestJson<RevokeStewardResponse>(
+      `/api/v1/community/stewards/${encodeURIComponent(actorId)}/revoke`,
+      {
+        method: 'POST',
+        body: req,
+      },
+    )
+  },
+
+  listStewardshipPolicies(): Promise<{
+    count: number
+    items: StewardshipPolicyItem[]
+  }> {
+    return requestJson('/api/v1/community/stewardship-policies')
+  },
+
+  createStewardshipPolicy(
+    req: CreateStewardshipPolicyPayload,
+  ): Promise<{ id: string; community_slug: string; access_level: string }> {
+    return requestJson('/api/v1/community/stewardship-policies', {
+      method: 'POST',
+      body: req,
+    })
+  },
+
+  listSources(
+    limit = 50,
+    offset = 0,
+    stewardship?: StewardshipHeaders,
+  ): Promise<{
+    items: SourceSummaryItem[]
+    count: number
+    offset: number
+    limit: number
+  }> {
+    const params = new URLSearchParams({
+      limit: String(limit),
+      offset: String(offset),
+    })
+    return requestJson(`/api/v1/sources?${params.toString()}`, { stewardship })
+  },
+
+  createSource(req: CreateSourcePayload): Promise<CreateSourceResponse> {
+    return requestJson<CreateSourceResponse>('/api/v1/sources', {
+      method: 'POST',
+      body: req,
+    })
+  },
+
+  extractSourceMultimodal(
+    sourceId: string,
+    req: ExtractCandidatesPayload = {},
+  ): Promise<MultimodalExtractionResponse> {
+    return requestJson<MultimodalExtractionResponse>(
+      `/api/v1/sources/${encodeURIComponent(sourceId)}/extract-multimodal`,
+      {
+        method: 'POST',
+        body: req,
+      },
     )
   },
 }

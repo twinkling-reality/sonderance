@@ -30,6 +30,7 @@ export type SpecialtyVisualKind =
   | 'albers_spatial_lisa'
   | 'mse_capture_recapture'
   | 'eb_shrinkage'
+  | 'corpus_stratification'
 
 export interface CaseInquiryItem {
   id: string
@@ -206,6 +207,21 @@ export const CASE_INQUIRIES: ReadonlyArray<CaseInquiryItem> = [
     defaultDepth: 'contextual',
     preferRunMethod: 'SPATIAL_MORAN',
     preferDatasetSlug: 'us-50state-nibrs-coverage-and-spatial-panel',
+  },
+  {
+    id: 'inq-corpus-stratification-audit',
+    testId: 'question-corpus-stratification',
+    facets: ['Quantitative', 'Cross-Community'],
+    sentinelMode: 'sphere',
+    modality: 'statistical_causal',
+    visualKind: 'corpus_stratification',
+    question:
+      'How does Sonderance audit selection bias across 90 stratified cases, non-lethal harm balance, and multi-channel HRDAG dark figures?',
+    shortMeta: '90 Cases — Stratification & MSE',
+    queryText:
+      'Audit multi-factor corpus stratification across scale strata, lethal versus non-lethal harm mechanisms, archival missingness regimes, Shannon evenness, and 2-/3-channel HRDAG MSE capture-recapture projections.',
+    defaultDepth: 'contextual',
+    preferRunMethod: 'MSE_CAPTURE_RECAPTURE',
   },
   {
     id: 'inq-rock-springs-dispute',

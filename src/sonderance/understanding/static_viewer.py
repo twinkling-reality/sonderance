@@ -22,7 +22,25 @@ from typing import Any
 
 import pyarrow.parquet as pq
 
+from sonderance.dynamics.measurement import (
+    MSEUnidentifiableSparsityError,
+    estimate_mse_dark_figure,
+)
 from sonderance.ingestion.adapters import HISTORICAL_CENSUS_RACIAL_TAXONOMY_BREAKS
+from sonderance.kernel.case_taxonomy import (
+    CaptureChannel,
+    CaseFeatureVector,
+    FieldObservabilityStatus,
+    HarmAndMechanismCategory,
+    InstitutionalActorCategory,
+    LegalTrackPosture,
+    MediaSalienceTier,
+    MissingnessAndRedactionRegime,
+    ScaleAndScopeStratum,
+    SettingDomain,
+    extract_mse_capture_matrix,
+    summarize_case_feature_vectors,
+)
 from sonderance.kernel.ids import canonical_json_bytes, sha256_bytes
 from sonderance.understanding.albers_geometry import (
     ALBERS_VIEWBOX,
@@ -1338,6 +1356,100 @@ def compile_edition_viewer_payload(
                     "span_count": span_count_by_src.get(root_id, 0),
                 }
             )
+        # 16. Corpus Stratification & Anti-Headline-Bias Audit (offline zero-CDN summary + 3-channel MSE)
+        case_profiles_count = 0
+        corpus_stratification_out: dict[str, Any] | None = None
+        cp_table_exists = (
+            cur.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'case_classification_profiles'"
+            ).fetchone()
+            is not None
+        )
+        if cp_table_exists:
+            cp_rows = cur.execute(
+                "SELECT * FROM case_classification_profiles "
+                "WHERE is_synthetic = 0 ORDER BY ark_id ASC"
+            ).fetchall()
+            case_vectors: list[CaseFeatureVector] = []
+            for cp_r in cp_rows:
+                try:
+                    case_vectors.append(
+                        CaseFeatureVector(
+                            scale_stratum=ScaleAndScopeStratum(str(cp_r["scale_stratum"])),
+                            harm_mechanisms=tuple(
+                                HarmAndMechanismCategory(str(v))
+                                for v in _parse_json_col(cp_r["harm_mechanisms_json"], [])
+                            ),
+                            primary_setting_domain=SettingDomain(
+                                str(cp_r["primary_setting_domain"])
+                            ),
+                            actor_categories=tuple(
+                                InstitutionalActorCategory(str(v))
+                                for v in _parse_json_col(cp_r["actor_categories_json"], [])
+                            ),
+                            legal_track_posture=LegalTrackPosture(
+                                str(cp_r["legal_track_posture"])
+                            ),
+                            media_salience_tier=MediaSalienceTier(
+                                str(cp_r["media_salience_tier"])
+                            ),
+                            missingness_regime=MissingnessAndRedactionRegime(
+                                str(cp_r["missingness_regime"])
+                            ),
+                            capture_channels=tuple(
+                                CaptureChannel(str(v))
+                                for v in _parse_json_col(cp_r["capture_channels_json"], [])
+                            ),
+                            field_observability={
+                                str(k): FieldObservabilityStatus(str(v))
+                                for k, v in _parse_json_col(
+                                    cp_r["field_observability_json"], {}
+                                ).items()
+                            },
+                            affected_persons_lower=cp_r["affected_persons_lower"],
+                            affected_persons_upper=cp_r["affected_persons_upper"],
+                            scope_and_completeness_note=str(
+                                cp_r["scope_and_completeness_note"]
+                            ),
+                        )
+                    )
+                except ValueError:
+                    continue
+
+            case_profiles_count = len(case_vectors)
+            if case_vectors:
+                strat_summary = summarize_case_feature_vectors(case_vectors)
+                default_mse_channels = (
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                )
+                channel_names = [c.value for c in default_mse_channels]
+                capture_matrix = extract_mse_capture_matrix(case_vectors, default_mse_channels)
+                if not capture_matrix:
+                    mse_proj: dict[str, Any] = {
+                        "channels": channel_names,
+                        "identifiable": False,
+                        "reason": "Empty capture matrix across default 3 archival channels.",
+                    }
+                else:
+                    try:
+                        mse_res = estimate_mse_dark_figure(incident_matrix=capture_matrix)
+                        mse_proj = {
+                            "channels": channel_names,
+                            "identifiable": True,
+                            "result": mse_res.model_dump(mode="json"),
+                        }
+                    except (MSEUnidentifiableSparsityError, ValueError) as exc:
+                        mse_proj = {
+                            "channels": channel_names,
+                            "identifiable": False,
+                            "reason": str(exc),
+                        }
+                corpus_stratification_out = {
+                    **strat_summary.model_dump(mode="json"),
+                    "mse_dark_figure_projection": mse_proj,
+                }
     finally:
         conn.close()
 
@@ -1350,6 +1462,7 @@ def compile_edition_viewer_payload(
         "analytical_runs": runs_out,
         "assertions": assertions_out,
         "census_taxonomy_breaks": [dict(b) for b in HISTORICAL_CENSUS_RACIAL_TAXONOMY_BREAKS],
+        "corpus_stratification": corpus_stratification_out,
         "datasets": datasets_out,
         "dual_modality_panel": {
             "dataset_ark": dual_modality_dataset_ark,
@@ -1359,6 +1472,7 @@ def compile_edition_viewer_payload(
             "counts": {
                 "analytical_runs": len(runs_out),
                 "assertions": len(assertions_out),
+                "case_profiles": case_profiles_count,
                 "datasets": len(datasets_out),
                 "entities": len(entities_out),
                 "evidence_spans": len(spans_out),
@@ -1537,6 +1651,7 @@ def _render_index_html(*, title: str, edition_tag: str) -> str:
           trend across missing-not-at-random archival or reporting regimes.
         </p>
       </div>
+      <div id="stratification-audit-container" class="cards-stack"></div>
       <div id="dual-modality-container" class="cards-stack"></div>
       <div id="albers-map-container" class="cards-stack"></div>
       <div id="forecasts-container" class="cards-stack"></div>
@@ -2616,6 +2731,7 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
       ["Witness Spans", counts.evidence_spans || 0],
       ["Primary Sources", counts.sources || 0],
       ["Entities", counts.entities || 0],
+      ["Case Profiles", counts.case_profiles || 0],
       ["Places", counts.places || 0],
       ["Datasets", counts.datasets || 0],
       ["Analytical Runs", counts.analytical_runs || 0],
@@ -3700,7 +3816,145 @@ _APP_JS = """/* Sonderance 30-Year Offline Static Archival Reader (Vanilla ES202
     `;
   }
 
+  function formatTaxonomyLabel(raw) {
+    return String(raw || "")
+      .replace(/^S[0-3]_/, (m) => m.slice(0, 2) + " ")
+      .toLowerCase()
+      .replace(/_/g, " ")
+      .replace(/\\b\\w/g, (ch) => ch.toUpperCase());
+  }
+
+  function renderStratificationAuditSection() {
+    const wrap = document.getElementById("stratification-audit-container");
+    if (!wrap) return;
+    const strat = EDITION.corpus_stratification;
+    if (!strat || !strat.total_cases) {
+      wrap.innerHTML = "";
+      return;
+    }
+
+    const total = Number(strat.total_cases) || 0;
+    const nonLethalPct = Math.round((Number(strat.non_lethal_case_share) || 0) * 1000) / 10;
+    const lethalPct = Math.round((100 - nonLethalPct) * 10) / 10;
+    const s3Pct = Math.round((Number(strat.s3_landmark_share) || 0) * 1000) / 10;
+    const scaleJ = Number(strat.scale_stratum_shannon_evenness || 0).toFixed(3);
+    const scaleHhi = Number(strat.scale_stratum_hhi || 0).toFixed(3);
+    const salienceJ = Number(strat.media_salience_shannon_evenness || 0).toFixed(3);
+    const meanObsPct = Math.round((Number(strat.mean_observed_dimension_ratio) || 0) * 1000) / 10;
+    const meanEnt = Number(strat.mean_uncertainty_entropy_bits || 0).toFixed(2);
+
+    const scaleEntries = Object.entries(strat.scale_stratum_counts || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
+    const missEntries = Object.entries(strat.missingness_regime_counts || {})
+      .filter(([, count]) => Number(count) > 0)
+      .sort((a, b) => Number(b[1]) - Number(a[1]));
+
+    const maxScale = Math.max(1, ...scaleEntries.map(([, c]) => Number(c) || 0));
+    const maxMiss = Math.max(1, ...missEntries.map(([, c]) => Number(c) || 0));
+
+    const width = 760;
+    const leftPad = 246;
+    const barMaxW = 430;
+    const rowH = 26;
+    const scaleSectionY = 30;
+    const missSectionY = scaleSectionY + scaleEntries.length * rowH + 40;
+    const height = missSectionY + Math.max(1, missEntries.length) * rowH + 22;
+
+    const scaleRowsSvg = scaleEntries.map(([key, count], idx) => {
+      const y = scaleSectionY + idx * rowH;
+      const n = Number(count) || 0;
+      const w = Math.max(2, (n / maxScale) * barMaxW);
+      const lbl = formatTaxonomyLabel(key);
+      const shortLbl = lbl.length > 34 ? lbl.slice(0, 32) + "…" : lbl;
+      const pct = total > 0 ? Math.round((n / total) * 100) : 0;
+      return `
+        <g class="strat-bar-row">
+          <text x="${leftPad - 10}" y="${y + 14}" text-anchor="end" font-family="sans-serif" font-size="11" fill="var(--ink-primary)">${escapeHtml(shortLbl)}</text>
+          <rect x="${leftPad}" y="${y + 3}" width="${w.toFixed(1)}" height="14" rx="2" fill="var(--accent-navy)" fill-opacity="0.82"/>
+          <text x="${(leftPad + w + 8).toFixed(1)}" y="${y + 14}" font-family="monospace" font-size="10.5" fill="var(--ink-secondary)">${n} (${pct}%)</text>
+        </g>
+      `;
+    }).join("");
+
+    const missRowsSvg = missEntries.map(([key, count], idx) => {
+      const y = missSectionY + idx * rowH;
+      const n = Number(count) || 0;
+      const w = Math.max(2, (n / maxMiss) * barMaxW);
+      const lbl = formatTaxonomyLabel(key);
+      const shortLbl = lbl.length > 34 ? lbl.slice(0, 32) + "…" : lbl;
+      const pct = total > 0 ? Math.round((n / total) * 100) : 0;
+      return `
+        <g class="strat-bar-row">
+          <text x="${leftPad - 10}" y="${y + 14}" text-anchor="end" font-family="sans-serif" font-size="11" fill="var(--ink-primary)">${escapeHtml(shortLbl)}</text>
+          <rect x="${leftPad}" y="${y + 3}" width="${w.toFixed(1)}" height="14" rx="2" fill="var(--accent-amber)" fill-opacity="0.82"/>
+          <text x="${(leftPad + w + 8).toFixed(1)}" y="${y + 14}" font-family="monospace" font-size="10.5" fill="var(--ink-secondary)">${n} (${pct}%)</text>
+        </g>
+      `;
+    }).join("");
+
+    const mseProj = strat.mse_dark_figure_projection || null;
+    let mseBlockHtml = "";
+    if (mseProj) {
+      const chNames = (mseProj.channels || []).map(formatTaxonomyLabel).join(", ");
+      if (mseProj.identifiable && mseProj.result) {
+        const res = mseProj.result;
+        const obsN = res.n_observed ?? res.observed_count ?? "N/A";
+        const ciLo = res.ci_lower ?? "N/A";
+        const ciHi = res.ci_upper ?? "N/A";
+        const estN = res.n_total_estimate ?? res.estimated_total ?? "N/A";
+        const modelName = res.selected_model_name || res.selected_model || "AICc log-linear";
+        mseBlockHtml = `
+          <div class="meta-grid" style="margin-top:0.75rem;">
+            <div class="meta-item"><strong>HRDAG MSE Channels (3-List)</strong>${escapeHtml(chNames)}</div>
+            <div class="meta-item"><strong>Observed Union vs. Dark-Figure 95% Interval</strong><code>n_obs = ${escapeHtml(obsN)}</code> | <code>95% CI [${escapeHtml(ciLo)}, ${escapeHtml(ciHi)}]</code> (N̂ = ${escapeHtml(estN)})</div>
+            <div class="meta-item"><strong>Selected Log-Linear Model</strong><code>${escapeHtml(modelName)}</code></div>
+          </div>
+        `;
+      } else {
+        mseBlockHtml = `
+          <div class="meta-grid" style="margin-top:0.75rem;">
+            <div class="meta-item"><strong>HRDAG MSE Channels (3-List)</strong>${escapeHtml(chNames)}</div>
+            <div class="meta-item"><strong>Fienberg-Rinaldo Sparsity Abstention</strong>${escapeHtml(mseProj.reason || "Sparse capture matrix abstained from point estimation.")}</div>
+          </div>
+        `;
+      }
+    }
+
+    const biasBadgeClass = strat.headline_bias_warning ? "badge badge-contested" : "badge badge-corroborated";
+    const biasBadgeText = strat.headline_bias_warning
+      ? `Headline-Bias Warning (S3 ${s3Pct}%)`
+      : `Anti-Headline-Bias Guard Passed (S3 ${s3Pct}%)`;
+
+    wrap.innerHTML = `
+      <article class="card" data-testid="offline-stratification-audit-card">
+        <div class="card-header-row">
+          <div>
+            <h3>Corpus Stratification &amp; Anti-Headline-Bias Selection Audit</h3>
+            <p class="tone-grey" style="margin:0;">Multi-factor case coverage across scale strata, lethal versus non-lethal mechanisms, archival missingness regimes, and 3-channel HRDAG MSE dark-figure diagnostics.</p>
+          </div>
+          <span class="${biasBadgeClass}">${escapeHtml(biasBadgeText)}</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-item"><strong>Stratified Case Profiles</strong>${escapeHtml(total)} active public records</div>
+          <div class="meta-item"><strong>Scale Shannon Evenness (J) &amp; HHI</strong><code>J = ${escapeHtml(scaleJ)}</code> (HHI ${escapeHtml(scaleHhi)})</div>
+          <div class="meta-item"><strong>Salience Shannon Evenness (J)</strong><code>J = ${escapeHtml(salienceJ)}</code> (S3 landmark share ${escapeHtml(s3Pct)}%)</div>
+          <div class="meta-item"><strong>Non-Lethal vs. Lethal Balance</strong>${escapeHtml(nonLethalPct)}% non-lethal / ${escapeHtml(lethalPct)}% lethal</div>
+          <div class="meta-item"><strong>12-Slot Completeness &amp; Entropy</strong>${escapeHtml(meanObsPct)}% observed (${escapeHtml(meanEnt)} uncertainty bits)</div>
+        </div>
+        <div class="svg-chart-wrap">
+          <svg viewBox="0 0 ${width} ${height}" role="img" data-chart-kind="corpus-stratification" aria-label="Corpus stratification distribution across ${total} cases by scale stratum and missingness regime">
+            <text x="${leftPad}" y="18" font-family="sans-serif" font-size="11.5" font-weight="500" fill="var(--ink-secondary)">Scale &amp; Scope Stratum Distribution</text>
+            ${scaleRowsSvg}
+            <text x="${leftPad}" y="${missSectionY - 12}" font-family="sans-serif" font-size="11.5" font-weight="500" fill="var(--ink-secondary)">Archival Missingness &amp; Redaction Regimes</text>
+            ${missRowsSvg}
+          </svg>
+        </div>
+        ${mseBlockHtml}
+      </article>
+    `;
+  }
+
   function renderQuantitativeWorkspace() {
+    renderStratificationAuditSection();
     renderDualModalityAndCensusSection();
     renderAlbersSpatialMapSection();
 

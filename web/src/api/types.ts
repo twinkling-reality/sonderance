@@ -657,6 +657,315 @@ export interface AnalyticalSpecRequest {
   random_seed?: number
 }
 
+export type CaptureChannel =
+  | 'JUDICIAL_OR_COURT_RECORD'
+  | 'POLICE_OR_ADMINISTRATIVE_LEDGER'
+  | 'CONTEMPORANEOUS_PERIODICAL_PRESS'
+  | 'GOVERNMENT_COMMISSION_OR_STATUTE'
+  | 'CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE'
+  | 'RETROSPECTIVE_ORAL_HISTORY_OR_MONOGRAPH'
+
+export interface CaseProfileItem {
+  id: string
+  ark_id: string
+  event_entity_id: string
+  event_ark_id: string
+  event_label: string
+  entity_type: string
+  risk_tier: RiskTier | string
+  scale_stratum: string
+  harm_mechanisms: string[]
+  primary_setting_domain: string
+  actor_categories: string[]
+  legal_track_posture: string
+  media_salience_tier: string
+  missingness_regime: string
+  capture_channels: CaptureChannel[]
+  capture_signature: string
+  field_observability: Record<string, string>
+  observed_dimension_ratio: number
+  record_uncertainty_entropy_bits: number
+  unobserved_dimension_count: number
+  redacted_dimension_count: number
+  affected_persons_lower: number | null
+  affected_persons_upper: number | null
+  scope_and_completeness_note: string
+  canonical_sha256: string
+  is_synthetic: boolean
+  has_r3_envelope: boolean
+  bias_motive_established_in_law: boolean | null
+  created_at: string
+  updated_at: string
+}
+
+export interface CaseProfileDetail extends CaseProfileItem {
+  r3_case_envelope: R3CaseItem | null
+}
+
+export interface CaseProfilesFilterParams {
+  scale_stratum?: string
+  harm_mechanism?: string
+  setting_domain?: string
+  actor_category?: string
+  legal_track_posture?: string
+  media_salience_tier?: string
+  missingness_regime?: string
+  capture_channel?: string
+  min_observed_ratio?: number
+  max_observed_ratio?: number
+  has_r3_envelope?: boolean
+  limit?: number
+  offset?: number
+}
+
+export interface CaseProfilesResponse {
+  total_matching: number
+  count: number
+  offset: number
+  limit: number
+  items: CaseProfileItem[]
+}
+
+export interface MseDarkFigureResult {
+  n_observed: number
+  dark_figure_estimate: number
+  total_prevalence_estimate: number
+  completeness_estimate: number
+  ci_lower: number
+  ci_upper: number
+  std_error: number
+  confidence_level: number
+  selected_model: string
+  selection_criterion: string
+  interaction_terms?: Record<string, number>
+  warnings?: string[]
+}
+
+export interface MseDarkFigureProjection {
+  identifiable: boolean
+  channels: CaptureChannel[]
+  result?: MseDarkFigureResult
+  reason?: string
+}
+
+export interface CorpusStratificationResponse {
+  total_cases: number
+  scale_stratum_counts: Record<string, number>
+  harm_mechanism_counts: Record<string, number>
+  primary_setting_domain_counts: Record<string, number>
+  actor_category_counts: Record<string, number>
+  legal_track_posture_counts: Record<string, number>
+  media_salience_tier_counts: Record<string, number>
+  missingness_regime_counts: Record<string, number>
+  capture_channel_counts: Record<string, number>
+  scale_by_salience_contingency: Record<string, Record<string, number>>
+  legal_posture_by_harm_contingency: Record<string, Record<string, number>>
+  scale_stratum_shannon_evenness: number
+  scale_stratum_hhi: number
+  media_salience_shannon_evenness: number
+  media_salience_hhi: number
+  s3_landmark_share: number
+  non_lethal_case_share: number
+  mean_observed_dimension_ratio: number
+  min_observed_dimension_ratio: number
+  max_observed_dimension_ratio: number
+  mean_uncertainty_entropy_bits: number
+  headline_bias_warning: boolean
+  mse_dark_figure_projection: MseDarkFigureProjection | null
+}
+
+export interface ExecuteManifestPayload {
+  bundled_manifest?: string
+  manifest?: Record<string, unknown>
+  resume?: boolean
+  dry_run?: boolean
+}
+
+export interface ExecuteManifestResponse {
+  mode?: string
+  manifest_slug?: string
+  manifest_version?: string
+  manifest_sha256?: string
+  dry_run: boolean
+  executed_count?: number
+  total_items: number
+  ingested_count: number
+  skipped_idempotent_count: number
+  quarantined_count: number
+  quarantined_items?: Array<{
+    item_key: string
+    reason: string
+    matched_patterns: string[]
+  }>
+  counts_by_kind?: Record<string, number>
+  fts_indexed_count?: number
+}
+
+export interface SeedFullCatalogResponse {
+  manifests_executed_count: number
+  manifest_items_ingested: number
+  manifest_items_skipped: number
+  analytical_runs_created: number
+  forecasts_created: number
+  hypotheses_created: number
+  fts_indexed_count: number
+  snapshot_ark_id?: string | null
+  table_counts?: Record<string, number>
+}
+
+export interface RegisterStewardPayload {
+  actor_id: string
+  display_label: string
+  ed25519_public_key_hex: string
+  attestation_mode?:
+    | 'ORCID_VERIFIED'
+    | 'PSEUDONYMOUS_STEWARD_KEY'
+    | 'INSTITUTIONAL_ROLE'
+  orcid_id?: string | null
+  orcid_verified?: boolean
+  communities?: string[]
+  roles?: string[]
+  affiliation_institution?: string | null
+}
+
+export interface RegisterStewardResponse {
+  id: string
+  actor_id: string
+  display_label: string
+  attestation_mode: string
+  orcid_id: string | null
+  orcid_verified: boolean
+  key_fingerprint_sha256: string | null
+  registered_at: string
+}
+
+export interface RevokeStewardPayload {
+  reason: string
+  revoked_by: string
+}
+
+export interface RevokeStewardResponse {
+  actor_id: string
+  revoked: boolean
+  revoked_at: string | null
+  revocation_reason: string | null
+}
+
+export interface StewardshipPolicyItem {
+  id: string
+  community_slug: string
+  community_name: string
+  access_level:
+    | 'PUBLIC_OPEN'
+    | 'ATTRIBUTION_AND_WARNING_REQUIRED'
+    | 'COMMUNITY_STEWARD_GATED'
+    | 'EMBARGOED_OR_SACRED'
+  require_trauma_content_gate: boolean
+  forbid_generative_training: boolean
+  required_attribution_notice: string | null
+  preferred_terminology_scheme: string | null
+}
+
+export interface CreateStewardshipPolicyPayload {
+  community_slug: string
+  community_name: string
+  access_level:
+    | 'PUBLIC_OPEN'
+    | 'ATTRIBUTION_AND_WARNING_REQUIRED'
+    | 'COMMUNITY_STEWARD_GATED'
+    | 'EMBARGOED_OR_SACRED'
+  require_trauma_content_gate?: boolean
+  forbid_generative_training?: boolean
+  required_attribution_notice?: string | null
+  preferred_terminology_scheme?: string | null
+}
+
+export interface SourceSummaryItem {
+  id: string
+  ark_id: string
+  uri: string
+  title: string
+  source_type: string
+  reported_edtf: string | null
+  content_sha256: string
+  effective_access_level: string
+  attribution_notices: string[]
+}
+
+export interface CreateSourcePayload {
+  uri: string
+  title: string
+  source_type?: string
+  raw_text?: string | null
+  holding_institution?: string | null
+  reported_edtf?: string | null
+  copyright_status_uri?: string
+  tk_bc_labels?: string[]
+  stewardship_communities?: string[]
+  risk_tier?: RiskTier
+  language_code?: string
+  ocr_legibility_score?: number | null
+  metadata?: Record<string, unknown>
+  is_synthetic?: boolean
+}
+
+export interface CreateSourceResponse {
+  id: string
+  ark_id: string
+  uri: string
+  title: string
+  source_type: string
+  content_sha256: string
+  reported_edtf: string | null
+  risk_tier: string
+  is_synthetic: boolean
+}
+
+export interface ExtractCandidatesPayload {
+  subject_entity_id?: string | null
+  default_subject_label?: string | null
+  default_valid_edtf?: string | null
+  detect_relations?: boolean
+}
+
+export interface MultimodalSpanAlignmentItem {
+  iiif_xywh: string | null
+  iiif_region_crop_uri: string | null
+  line_iiif_xywhs: string[]
+  char_start: number | null
+  char_end: number | null
+  mean_word_confidence: number | null
+  matched_word_count: number
+}
+
+export interface MultimodalExtractionResponse {
+  source_id: string
+  extracted_span_count: number
+  rejected_ungrounded_count: number
+  ocr_degradation: {
+    ocr_legibility_score: number
+    glyph_confusion_anomaly_rate: number
+    broken_token_ratio: number
+    requires_diplomatic_human_transcription: boolean
+  }
+  span_alignments: MultimodalSpanAlignmentItem[]
+  candidate_assertions: Array<{
+    assertion_id: string
+    ark_id: string
+    publication_state: string
+    predicate: string
+    object_value: Record<string, unknown> | null
+  }>
+  security_scan: {
+    ocr_injection_detected: boolean
+    vlm_quarantined_events: Array<{
+      channel: string
+      matched_patterns: string[]
+      detail: string
+    }>
+  }
+}
+
 export type {
   CitationBundle,
   EvidenceDossierResponse,

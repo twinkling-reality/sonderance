@@ -27,6 +27,7 @@ import {
   type FuzzyTimelineItem,
 } from '../charts/FuzzyTimelineChart'
 import { LegalScopeBanner } from '../community/LegalScopeBanner'
+import { CaseStratificationObservatory } from './CaseStratificationObservatory'
 
 interface ChronicleExplorerProps {
   stewardship: StewardshipHeaders
@@ -332,6 +333,12 @@ export function ChronicleExplorer({
           <FuzzyTimelineChart
             title="Corpus-Wide Proleptic Gregorian 4-Bound Historical Chronicle"
             items={timelineItems.slice(0, 20)}
+            onInspectArk={onInspectArk}
+          />
+
+          {/* 1b. Case Stratification & Anti-Headline-Bias Observatory */}
+          <CaseStratificationObservatory
+            editionReadyVersion={editionReadyVersion}
             onInspectArk={onInspectArk}
           />
 

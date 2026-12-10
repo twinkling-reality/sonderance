@@ -45,6 +45,7 @@ from sonderance.kernel.models import (
     Assertion,
     AssertionEvidenceLink,
     AssertionRevision,
+    CaseClassificationProfile,
     CommunityNarrativeLayer,
     CommunityStewardshipPolicy,
     Entity,
@@ -942,6 +943,16 @@ def export_archival_edition(
         and r3.private_living_persons_redacted is True
     ]
 
+    exported_case_profiles = [
+        cp
+        for cp in session.scalars(
+            select(CaseClassificationProfile).order_by(CaseClassificationProfile.ark_id.asc())
+        ).all()
+        if not cp.is_synthetic
+        and not is_synthetic_uuid(cp.id)
+        and cp.event_entity_id in exported_entity_ids
+    ]
+
     exported_snapshots: list[PublicationSnapshot] = []
     exported_asrt_id_strs = {str(aid) for aid in exported_assertion_ids}
     for snap in session.scalars(
@@ -1070,6 +1081,8 @@ def export_archival_edition(
                 dst.add(_clone_row(CommunityNarrativeLayer, nl))
             for r3 in exported_r3_cases:
                 dst.add(_clone_row(R3ContemporaryCaseEnvelope, r3))
+            for cp in exported_case_profiles:
+                dst.add(_clone_row(CaseClassificationProfile, cp))
 
             for ds in exported_datasets:
                 dst.add(
@@ -1142,6 +1155,8 @@ def export_archival_edition(
                 valid_lineage_pairs.add(("ENTITY", e.id))
             for a in exported_assertions:
                 valid_lineage_pairs.add(("ASSERTION", a.id))
+            for cp in exported_case_profiles:
+                valid_lineage_pairs.add(("CASE_PROFILE", cp.id))
             for d in exported_datasets:
                 valid_lineage_pairs.add(("DATASET", d.id))
             for run_item in exported_runs:
@@ -1399,6 +1414,7 @@ def verify_archival_edition(
                     "source_artifacts",
                     "entities",
                     "assertions",
+                    "case_classification_profiles",
                     "statistical_datasets",
                 ):
                     syn_cnt = int(
@@ -1428,6 +1444,7 @@ def verify_archival_edition(
                     "entities",
                     "assertions",
                     "assertion_revisions",
+                    "case_classification_profiles",
                     "statistical_datasets",
                     "analytical_runs",
                     "forecast_registrations",

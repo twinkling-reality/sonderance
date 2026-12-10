@@ -1,5 +1,5 @@
 .PHONY: install lint typecheck test eval migrate run worker dev contracts contracts-check \
-        web-install web-lint web-typecheck web-test web-build e2e export backup verify clean
+        web-install web-lint web-typecheck web-test web-build e2e export backup ops-smoke verify clean
 
 install:
 	uv sync --dev
@@ -58,6 +58,9 @@ export:
 
 backup:
 	uv run sonderance-backup create --output-dir ./artifacts_out/backup-$$(date -u +%Y%m%dT%H%M%SZ)
+
+ops-smoke:
+	bash ./scripts/ops_smoke.sh
 
 verify: lint typecheck contracts-check test eval web-lint web-typecheck web-test web-build e2e
 

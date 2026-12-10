@@ -795,3 +795,127 @@ def test_backup_corrupt_cas_blob_filename_mismatch_and_postgres_fallback(
     finally:
         engine.dispose()
 
+
+def test_postgresql_restore_pg17_transaction_timeout_filtered_replay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify PG17 pg_restore -> PG16 server transaction_timeout error cleanly replays via filtered psql."""
+    import subprocess
+
+    from sonderance.ops import backup as backup_mod
+    from sonderance.ops.backup import restore_verified_postgresql_backup
+
+    src_db_path = tmp_path / "pg_compat_src.sqlite"
+    src_db_url = f"sqlite:///{src_db_path}"
+    cas_dir = tmp_path / "pg_compat_cas"
+    engine = build_engine(src_db_url)
+    Base.metadata.create_all(engine)
+    sf = build_session_factory(engine)
+    cas = ContentAddressedStore(cas_dir)
+    try:
+        with sf() as session:
+            load_foundational_public_domain_corpus(session, cas)
+            session.commit()
+
+        pg_url = "postgresql+psycopg://sonderance:secret@127.0.0.1:5432/sonderance_test"
+
+        def _fake_create_engine(_url: str, **_kwargs: Any) -> Any:
+            eng = build_engine(src_db_url)
+            dialect_any: Any = eng.dialect
+            orig_set_iso: Any = dialect_any.set_isolation_level
+
+            def _compat_set_iso(dbapi_conn: Any, level: Any) -> None:
+                if str(level).upper() == "REPEATABLE READ":
+                    orig_set_iso(dbapi_conn, "SERIALIZABLE")
+                    return
+                orig_set_iso(dbapi_conn, level)
+
+            dialect_any.set_isolation_level = _compat_set_iso
+            dialect_any._assert_and_set_isolation_level = (
+                lambda dbapi_conn, level: _compat_set_iso(dbapi_conn, level)
+            )
+            return eng
+
+        monkeypatch.setattr(backup_mod, "create_engine", _fake_create_engine)
+        monkeypatch.setattr(
+            backup_mod, "_get_postgresql_server_major_version", lambda _eng: 16
+        )
+        monkeypatch.setattr(
+            backup_mod,
+            "_select_pg_binary",
+            lambda tool, server_major_version=None: f"/usr/bin/{tool}",
+        )
+
+        # Create a valid pg_dump_custom bundle using mocked pg_dump
+        def _fake_dump(cmd: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
+            file_arg = next(arg for arg in cmd if arg.startswith("--file="))
+            Path(file_arg.removeprefix("--file=")).write_bytes(b"PGDMP-pg17-mock")
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        monkeypatch.setattr(backup_mod.subprocess, "run", _fake_dump)
+        bundle_dir = tmp_path / "pg17_bundle"
+        manifest = create_verified_backup(
+            database_url=pg_url,
+            cas_dir=cas_dir,
+            output_dir=bundle_dir,
+            edition_tag="2026.12-pg17-compat",
+        )
+        assert manifest.dump_format == "pg_dump_custom"
+
+        # Now simulate restore:
+        # 1) direct pg_restore --dbname fails with PG17 transaction_timeout on PG16
+        # 2) pg_restore to stdout succeeds emitting SET transaction_timeout = 0;
+        # 3) psql receives SQL with SET transaction_timeout stripped and succeeds
+        replayed_sql: list[str] = []
+        calls: list[list[str]] = []
+
+        def _fake_restore_run(
+            cmd: list[str], **kwargs: Any
+        ) -> subprocess.CompletedProcess[str]:
+            calls.append(cmd)
+            if cmd[0].endswith("pg_restore") and any(a.startswith("--dbname=") for a in cmd):
+                return subprocess.CompletedProcess(
+                    cmd,
+                    1,
+                    stdout="",
+                    stderr=(
+                        "pg_restore: error: could not execute query: "
+                        'ERROR:  unrecognized configuration parameter "transaction_timeout"\n'
+                        "Command was: SET transaction_timeout = 0;\n"
+                    ),
+                )
+            if cmd[0].endswith("pg_restore"):
+                return subprocess.CompletedProcess(
+                    cmd,
+                    0,
+                    stdout=(
+                        "SET statement_timeout = 0;\n"
+                        "SET transaction_timeout = 0;\n"
+                        "SELECT 1;\n"
+                    ),
+                    stderr="",
+                )
+            if cmd[0].endswith("psql"):
+                replayed_sql.append(str(kwargs.get("input", "")))
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+            raise AssertionError(f"Unexpected subprocess command: {cmd}")
+
+        monkeypatch.setattr(backup_mod.subprocess, "run", _fake_restore_run)
+
+        restored_cas = tmp_path / "pg17_restored_cas"
+        restore_report = restore_verified_postgresql_backup(
+            bundle_dir,
+            target_database_url=pg_url,
+            target_cas_dir=restored_cas,
+        )
+        assert restore_report.restored_cas_blobs == manifest.cas_blob_count
+        assert restore_report.verified_table_row_counts == manifest.table_row_counts
+        assert len(calls) == 3
+        assert len(replayed_sql) == 1
+        assert "transaction_timeout" not in replayed_sql[0]
+        assert "SET statement_timeout = 0;" in replayed_sql[0]
+        assert "SELECT 1;" in replayed_sql[0]
+    finally:
+        engine.dispose()
+
+

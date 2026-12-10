@@ -40,6 +40,12 @@ const LazyAlbersSpatialMapChart = lazy(() =>
   })),
 )
 
+const LazyCaseStratificationObservatory = lazy(() =>
+  import('../explorer/CaseStratificationObservatory').then((m) => ({
+    default: m.CaseStratificationObservatory,
+  })),
+)
+
 interface InquiryVisualStageProps {
   response: ResolvedUnderstandingResponse
   activeInquiry: CaseInquiryItem | null
@@ -285,6 +291,23 @@ export function InquiryVisualStage({
         runArk={ebRun.ark_id}
         onInspectArk={onInspectArk}
       />
+    )
+  }
+
+  if (kind === 'corpus_stratification') {
+    return (
+      <Suspense
+        fallback={
+          <div className="folio-panel-subtle" role="status">
+            Loading corpus stratification &amp; anti-headline-bias observatory…
+          </div>
+        }
+      >
+        <LazyCaseStratificationObservatory
+          onInspectArk={onInspectArk}
+          defaultExpanded={false}
+        />
+      </Suspense>
     )
   }
 
