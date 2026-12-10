@@ -570,26 +570,6 @@ export function useInquiryRunner(options: {
     selectedRunId,
   ])
 
-  const runDirectQuery = useCallback(
-    (q: string) => {
-      const trimmed = q.trim()
-      if (!trimmed) return
-      setQueryText(trimmed)
-      setActiveInquiryId('custom')
-      onInquiryStateChange?.('custom', activeDepth, 'push')
-      void executeInquiry({
-        query_text: trimmed,
-        modality_hint: modalityHint,
-        disclosure_depth: activeDepth,
-        focal_entity_id: null,
-        focal_dataset_id: null,
-        focal_analytical_run_id: null,
-        focal_forecast_id: null,
-      })
-    },
-    [activeDepth, executeInquiry, modalityHint, onInquiryStateChange],
-  )
-
   return {
     activeInquiryId,
     activeInquiry,
@@ -617,7 +597,6 @@ export function useInquiryRunner(options: {
     handleSelectDepth,
     handleSelectInquiry,
     handleCustomSubmit,
-    runDirectQuery,
     handleSimulateUpstreamRevision,
     handleRecompileFresh,
   }
