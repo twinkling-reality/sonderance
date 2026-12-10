@@ -1,0 +1,193 @@
+/* Siterra-derived bottom colourless-veil Ask overlay ("/" key) */
+
+.siterra-ask-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.siterra-ask-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--paper) 30%, transparent) 0%,
+    color-mix(in srgb, var(--paper) 96%, transparent) 38%,
+    var(--paper) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: siterraAskFade 240ms ease both;
+}
+
+@keyframes siterraAskFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.siterra-ask-panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1120px;
+  min-height: 300px;
+  padding: 28px 40px 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.siterra-ask-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.siterra-ask-label {
+  font: 400 12px / 16px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-shadow: var(--paper-halo);
+}
+
+.siterra-ask-input {
+  width: 100%;
+  height: 56px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--rule-strong) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 42px;
+  line-height: 52px;
+  letter-spacing: -0.015em;
+  color: var(--ask-text);
+  caret-color: var(--ask-caret);
+  outline: none;
+}
+
+.siterra-ask-suggested {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.siterra-ask-kicker {
+  font: 400 12px / 16px var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.siterra-ask-suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.siterra-ask-suggestion-btn {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  margin: 0 -10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: 400 14px / 21px var(--font-sans);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.siterra-ask-suggestion-btn:hover,
+.siterra-ask-suggestion-btn[data-selected] {
+  color: var(--text-primary);
+  background: var(--control-fill);
+}
+
+.siterra-ask-hits {
+  width: 100%;
+  max-width: 680px;
+}
+
+.siterra-ask-status {
+  font: 400 13px / 18px var(--font-sans);
+  color: var(--text-tertiary);
+}
+
+.siterra-ask-hit-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+}
+
+.siterra-ask-hit-btn {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--rule-subtle);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.siterra-ask-hit-btn:hover {
+  background: var(--control-fill);
+}
+
+.siterra-ask-hit-kind {
+  font: 500 11px / 16px var(--font-mono);
+  color: var(--triad-blue);
+  text-transform: uppercase;
+  min-width: 82px;
+}
+
+.siterra-ask-hit-label {
+  font: 400 13.5px / 19px var(--font-sans);
+  color: var(--ink);
+}
+
+.siterra-ask-keys {
+  position: fixed;
+  right: 36px;
+  bottom: 24px;
+  display: flex;
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .siterra-ask-panel {
+    padding: 20px 18px 68px;
+  }
+  .siterra-ask-input {
+    font-size: 26px;
+    line-height: 34px;
+  }
+}

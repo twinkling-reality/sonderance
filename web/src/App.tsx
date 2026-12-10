@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 import {
   DEFAULT_STEWARDSHIP_HEADERS,
@@ -12,7 +12,21 @@ import type {
 } from './api/types'
 import type { SonderanceTheme } from './components/canvas/SentinelCanvas'
 import { EvidenceDrawer } from './components/evidence/EvidenceDrawer'
+import { AskOverlay } from './components/siterra/AskOverlay'
+import { OpeningStage } from './components/siterra/OpeningStage'
+import { SetupStage } from './components/siterra/SetupStage'
+import {
+  SiterraBreadcrumb,
+  SiterraKeyLegend,
+  SonderanceMark,
+  ThemeIcon,
+} from './components/siterra/SiterraChrome'
+import {
+  SourcesLimitsOverlay,
+  type SourcesOverlayTab,
+} from './components/siterra/SourcesLimitsOverlay'
 import { UnderstandingReader } from './components/understanding/UnderstandingReader'
+import { CASE_INQUIRIES, type CaseInquiryItem } from './data/caseInquiries'
 import type { DisclosureDepth } from './generated/contracts'
 import {
   readUrlState,
@@ -21,6 +35,7 @@ import {
 } from './utils/urlSync'
 
 export type { MonographSection }
+export type AppPhase = 'opening' | 'setup' | 'workspace'
 
 const LazyDynamicsWorkbench = lazy(() =>
   import('./components/dynamics/DynamicsWorkbench').then((m) => ({
@@ -49,6 +64,20 @@ const SECTION_TITLES: Record<MonographSection, string> = {
     'Sonderance — Dignity, Legal-Scope Firewalls, and Collective Intelligence',
 }
 
+const SECTION_LABELS: Record<MonographSection, string> = {
+  understanding: 'Inquiry',
+  dynamics: 'Quantitative',
+  explorer: 'Chronicle',
+  community: 'Stewardship',
+}
+
+const SECTION_TONES: Record<MonographSection, 'blue' | 'red' | 'yellow' | 'green'> = {
+  understanding: 'blue',
+  dynamics: 'green',
+  explorer: 'yellow',
+  community: 'red',
+}
+
 function readInitialTheme(urlTheme?: SonderanceTheme): SonderanceTheme {
   if (urlTheme === 'dark' || urlTheme === 'light') return urlTheme
   if (typeof document !== 'undefined') {
@@ -64,16 +93,43 @@ function readInitialTheme(urlTheme?: SonderanceTheme): SonderanceTheme {
   return 'light'
 }
 
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    target.isContentEditable
+  )
+}
+
 interface AppProps {
   initialSection?: MonographSection
+  initialPhase?: AppPhase
   disableAutoBootstrap?: boolean
 }
 
 export function App({
   initialSection,
+  initialPhase,
   disableAutoBootstrap = false,
 }: AppProps) {
   const [initialUrl] = useState(() => readUrlState())
+
+  const [phase, setPhase] = useState<AppPhase>(() => {
+    if (initialPhase) return initialPhase
+    if (
+      initialSection ||
+      initialUrl.section ||
+      initialUrl.inquiryId ||
+      initialUrl.depth ||
+      initialUrl.ark
+    ) {
+      return 'workspace'
+    }
+    return 'opening'
+  })
 
   const [activeSection, setActiveSection] = useState<MonographSection>(
     () => initialUrl.section ?? initialSection ?? 'understanding',
@@ -84,18 +140,18 @@ export function App({
   const [activeDepth, setActiveDepth] = useState<DisclosureDepth | undefined>(
     () => initialUrl.depth,
   )
+  const [activeInquiryLabel, setActiveInquiryLabel] = useState<string>(
+    'Rock Springs (1885)',
+  )
+  const [pendingAskQuery, setPendingAskQuery] = useState<string | null>(null)
   const [theme, setTheme] = useState<SonderanceTheme>(() =>
     readInitialTheme(initialUrl.theme),
   )
   const [stewardship, setStewardship] = useState<StewardshipHeaders>(
     DEFAULT_STEWARDSHIP_HEADERS,
   )
-  const [showStewardshipConfig, setShowStewardshipConfig] =
-    useState<boolean>(false)
-  const [communitiesInput, setCommunitiesInput] = useState<string>('')
-  const [rolesInput, setRolesInput] = useState<string>('')
-  const [directArkInput, setDirectArkInput] = useState<string>('')
-
+  const [askOpen, setAskOpen] = useState<boolean>(false)
+  const [sourcesTab, setSourcesTab] = useState<SourcesOverlayTab | null>(null)
   const [activeEvidenceArk, setActiveEvidenceArk] = useState<string | null>(
     () => initialUrl.ark ?? null,
   )
@@ -103,11 +159,13 @@ export function App({
   const [editionSummary, setEditionSummary] =
     useState<EditionSummaryResponse | null>(null)
   const [editionReadyVersion, setEditionReadyVersion] = useState<number>(0)
-  const [bootstrapping, setBootstrapping] = useState<boolean>(false)
 
   useEffect(() => {
-    document.title = SECTION_TITLES[activeSection]
-  }, [activeSection])
+    document.title =
+      phase === 'opening'
+        ? 'Sonderance — Public Historical Intelligence & Societal Dynamics'
+        : SECTION_TITLES[activeSection]
+  }, [activeSection, phase])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -118,10 +176,13 @@ export function App({
     }
   }, [theme])
 
-  // Browser Back / Forward history synchronization without layout shift
+  // Browser Back / Forward history synchronization
   useEffect(() => {
     const onPopState = () => {
       const next = readUrlState()
+      if (next.section || next.inquiryId || next.ark) {
+        setPhase('workspace')
+      }
       setActiveSection(next.section ?? initialSection ?? 'understanding')
       setActiveInquiryId(next.inquiryId)
       setActiveDepth(next.depth)
@@ -136,6 +197,7 @@ export function App({
 
   const handleSelectSection = useCallback(
     (nextSection: MonographSection) => {
+      setPhase('workspace')
       setActiveSection(nextSection)
       syncUrlHistory(
         {
@@ -176,99 +238,24 @@ export function App({
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next: SonderanceTheme = prev === 'light' ? 'dark' : 'light'
-      syncUrlHistory(
-        {
-          section: activeSection,
-          inquiryId: activeInquiryId,
-          depth: activeDepth,
-          ark: activeEvidenceArk,
-          theme: next,
-        },
-        'replace',
-      )
+      if (phase === 'workspace') {
+        syncUrlHistory(
+          {
+            section: activeSection,
+            inquiryId: activeInquiryId,
+            depth: activeDepth,
+            ark: activeEvidenceArk,
+            theme: next,
+          },
+          'replace',
+        )
+      }
       return next
     })
-  }, [activeDepth, activeEvidenceArk, activeInquiryId, activeSection])
-
-  // Keyboard shortcut [T] toggles Daylight Porcelain (#F3F1EC) <-> Deep Obsidian (#0A0E12)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key !== 't' && e.key !== 'T') return
-      const target = e.target as HTMLElement | null
-      const tag = target?.tagName ?? ''
-      if (
-        tag === 'INPUT' ||
-        tag === 'TEXTAREA' ||
-        tag === 'SELECT' ||
-        target?.isContentEditable
-      ) {
-        return
-      }
-      e.preventDefault()
-      handleToggleTheme()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [handleToggleTheme])
-
-  const fetchBootstrapData = useCallback(async () => {
-    const [h, summary] = await Promise.all([
-      sonderanceApi.getHealth().catch(() => null),
-      ensureFoundationalEditionSeeded(),
-    ])
-    return { h, summary }
-  }, [])
-
-  const runEditionBootstrap = useCallback(async () => {
-    setBootstrapping(true)
-    try {
-      const { h, summary } = await fetchBootstrapData()
-      if (h) setHealth(h)
-      setEditionSummary(summary)
-      setEditionReadyVersion((v) => v + 1)
-    } catch {
-      // Keep interactive reader operational even in isolated unit test mocks
-    } finally {
-      setBootstrapping(false)
-    }
-  }, [fetchBootstrapData])
-
-  useEffect(() => {
-    if (disableAutoBootstrap) return
-    let cancelled = false
-    void fetchBootstrapData()
-      .then(({ h, summary }) => {
-        if (cancelled) return
-        if (h) setHealth(h)
-        setEditionSummary(summary)
-        setEditionReadyVersion((v) => v + 1)
-      })
-      .catch(() => {
-        // Non-fatal in offline/mocked environments
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [disableAutoBootstrap, fetchBootstrapData])
-
-  const handleToggleTraumaGate = () => {
-    setStewardship((prev) => ({
-      ...prev,
-      acknowledgeTraumaGate: !prev.acknowledgeTraumaGate,
-    }))
-  }
-
-  const handleSetTraumaGate = useCallback((acknowledged: boolean) => {
-    setStewardship((prev) => ({
-      ...prev,
-      acknowledgeTraumaGate: acknowledged,
-    }))
-  }, [])
+  }, [activeDepth, activeEvidenceArk, activeInquiryId, activeSection, phase])
 
   const handleInspectArk = useCallback(
     (arkId: string) => {
-      if (!arkId) return
       setActiveEvidenceArk(arkId)
       syncUrlHistory(
         {
@@ -298,292 +285,383 @@ export function App({
     )
   }, [activeDepth, activeInquiryId, activeSection, theme])
 
-  const handleApplyStewardshipCredentials = (e: React.FormEvent) => {
-    e.preventDefault()
+  const toggleTraumaGate = useCallback(() => {
     setStewardship((prev) => ({
       ...prev,
-      communities: communitiesInput
-        .split(',')
-        .map((c) => c.trim())
-        .filter(Boolean),
-      roles: rolesInput
-        .split(',')
-        .map((r) => r.trim().toUpperCase())
-        .filter(Boolean),
+      acknowledgeTraumaGate: !prev.acknowledgeTraumaGate,
     }))
+  }, [])
+
+  // Global keyboard shortcuts matching Siterra (T theme, / Ask, S Sources, W Limits, Esc)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (isTypingTarget(e.target)) return
+      const key = e.key
+
+      if (key === 't' || key === 'T') {
+        e.preventDefault()
+        handleToggleTheme()
+        return
+      }
+
+      if (phase !== 'workspace') return
+      if (activeEvidenceArk || askOpen || sourcesTab) return
+
+      if (key === '/') {
+        e.preventDefault()
+        setAskOpen(true)
+      } else if (key === 's' || key === 'S') {
+        e.preventDefault()
+        setSourcesTab('sources')
+      } else if (key === 'w' || key === 'W') {
+        e.preventDefault()
+        setSourcesTab('limits')
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeEvidenceArk, askOpen, handleToggleTheme, phase, sourcesTab])
+
+  // Bootstrap real FastAPI catalog cleanly in the background
+  const fetchBootstrapData = useCallback(async () => {
+    const [h, summary] = await Promise.all([
+      sonderanceApi.getHealth().catch(() => null),
+      ensureFoundationalEditionSeeded(),
+    ])
+    return { h, summary }
+  }, [])
+
+  useEffect(() => {
+    if (disableAutoBootstrap) return
+    let cancelled = false
+    void fetchBootstrapData()
+      .then(({ h, summary }) => {
+        if (cancelled) return
+        if (h) setHealth(h)
+        setEditionSummary(summary)
+        setEditionReadyVersion((v) => v + 1)
+      })
+      .catch(() => {
+        // Non-fatal in isolated mock tests
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [disableAutoBootstrap, fetchBootstrapData])
+
+  const handleLaunchFromSetup = useCallback(
+    (inquiry: CaseInquiryItem, customQuery?: string) => {
+      setActiveSection('understanding')
+      setActiveInquiryId(inquiry.id)
+      setActiveDepth(inquiry.defaultDepth)
+      if (customQuery) {
+        setPendingAskQuery(customQuery)
+      }
+      setPhase('workspace')
+      syncUrlHistory(
+        {
+          section: 'understanding',
+          inquiryId: inquiry.id,
+          depth: inquiry.defaultDepth,
+          ark: null,
+          theme,
+        },
+        'push',
+      )
+    },
+    [theme],
+  )
+
+  const handleOpenWorkspaceDirect = useCallback(() => {
+    setPhase('workspace')
+    syncUrlHistory(
+      {
+        section: activeSection,
+        inquiryId: activeInquiryId,
+        depth: activeDepth,
+        ark: activeEvidenceArk,
+        theme,
+      },
+      'push',
+    )
+  }, [activeDepth, activeEvidenceArk, activeInquiryId, activeSection, theme])
+
+  const handleAskSubmit = useCallback(
+    (question: string) => {
+      setActiveSection('understanding')
+      setPendingAskQuery(question)
+      setPhase('workspace')
+    },
+    [],
+  )
+
+  const askSuggestions = useMemo(
+    () =>
+      CASE_INQUIRIES.filter((c) => c.featuredInAll)
+        .slice(0, 2)
+        .map((c) => ({ id: c.id, question: c.question })),
+    [],
+  )
+
+  const sectionFallback = (
+    <div className="siterra-lazy-fallback" role="status" aria-live="polite">
+      Loading empirical workbench…
+    </div>
+  )
+
+  // STAGE 1: Siterra Full-Bleed Opening
+  if (phase === 'opening') {
+    return (
+      <OpeningStage
+        theme={theme}
+        editionSummary={editionSummary}
+        onToggleTheme={handleToggleTheme}
+        onStart={() => setPhase('setup')}
+        onJumpToWorkspace={handleOpenWorkspaceDirect}
+      />
+    )
   }
 
+  // STAGE 2: Siterra 2-Step Detroit Progressive Setup
+  if (phase === 'setup') {
+    return (
+      <SetupStage
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onBackToOpening={() => setPhase('opening')}
+        onLaunchInquiry={handleLaunchFromSetup}
+        onOpenWorkspaceDirect={handleOpenWorkspaceDirect}
+      />
+    )
+  }
+
+  // STAGE 3: Serene Siterra Investigation Workspace
   return (
-    <div className="sonderance-shell" data-theme-active={theme}>
-      <header className="masthead">
-        <div className="masthead-rail">
-          <div className="brand-lockup">
-            <span className="brand-wordmark">Sonderance</span>
-            <span className="brand-edition">
-              {editionSummary?.edition_tag ?? health?.edition_tag ?? '2026.12'}
-            </span>
+    <div className="siterra-workspace-shell" data-phase="workspace">
+      {/* Borderless Top Chrome: Left Slash Breadcrumb · Center Colored-Dot Lens Nav · Right Quiet Controls */}
+      <header className="siterra-workspace-header">
+        <div className="siterra-workspace-header-inner">
+          <div className="siterra-workspace-left">
+            <button
+              type="button"
+              className="siterra-brand-icon-btn"
+              onClick={() => setPhase('opening')}
+              aria-label="Return to Sonderance opening"
+              title="Return to opening"
+            >
+              <SonderanceMark className="siterra-opening-mark" />
+            </button>
+            <SiterraBreadcrumb
+              crumbs={[
+                {
+                  label: 'Sonderance',
+                  onSelect: () => setPhase('setup'),
+                },
+                ...(activeSection === 'understanding'
+                  ? [
+                      {
+                        label: activeInquiryLabel,
+                      },
+                    ]
+                  : [{ label: SECTION_LABELS[activeSection] }]),
+              ]}
+            />
           </div>
 
-          <nav aria-label="Primary sections" className="primary-nav">
-            <button
-              type="button"
-              id="nav-section-understanding"
-              data-testid="nav-understanding"
-              className="nav-tab"
-              aria-current={activeSection === 'understanding' ? 'page' : undefined}
-              onClick={() => handleSelectSection('understanding')}
-            >
-              Inquiry
-            </button>
-
-            <button
-              type="button"
-              id="nav-section-dynamics"
-              data-testid="nav-dynamics"
-              className="nav-tab"
-              aria-current={activeSection === 'dynamics' ? 'page' : undefined}
-              onClick={() => handleSelectSection('dynamics')}
-            >
-              Quantitative
-            </button>
-
-            <button
-              type="button"
-              id="nav-section-explorer"
-              data-testid="nav-explorer"
-              className="nav-tab"
-              aria-current={activeSection === 'explorer' ? 'page' : undefined}
-              onClick={() => handleSelectSection('explorer')}
-            >
-              Chronicle
-            </button>
-
-            <button
-              type="button"
-              id="nav-section-community"
-              data-testid="nav-community"
-              className="nav-tab"
-              aria-current={activeSection === 'community' ? 'page' : undefined}
-              onClick={() => handleSelectSection('community')}
-            >
-              Stewardship
-            </button>
+          <nav
+            className="siterra-lens-nav"
+            aria-label="Primary Sonderance workbenches"
+          >
+            {(
+              [
+                'understanding',
+                'dynamics',
+                'explorer',
+                'community',
+              ] as MonographSection[]
+            ).map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                className="siterra-lens-link"
+                data-testid={`nav-${sec}`}
+                data-tone={SECTION_TONES[sec]}
+                data-active={activeSection === sec ? '' : undefined}
+                aria-current={activeSection === sec ? 'page' : undefined}
+                onClick={() => handleSelectSection(sec)}
+              >
+                <span className="siterra-lens-dot" aria-hidden="true" />
+                <span>{SECTION_LABELS[sec]}</span>
+              </button>
+            ))}
           </nav>
 
-          <div className="masthead-controls">
+          <div className="siterra-workspace-right">
             <button
               type="button"
-              id="trauma-gate-toggle-btn"
+              className={`siterra-gate-link ${
+                stewardship.acknowledgeTraumaGate ? 'is-opted-in' : ''
+              }`}
               data-testid="trauma-gate-toggle"
-              className="trauma-toggle-btn"
               aria-pressed={stewardship.acknowledgeTraumaGate}
-              onClick={handleToggleTraumaGate}
-              title="Control rolling agency over R2/R3 distressing archival testimony and primary witnesses"
+              onClick={toggleTraumaGate}
+              title="Toggle opt-in R2/R3 primary trauma & cultural witness gate"
             >
-              R2/R3 Gate:{' '}
-              {stewardship.acknowledgeTraumaGate ? 'Opted In' : 'Protected'}
-            </button>
-
-            <button
-              type="button"
-              id="toggle-stewardship-drawer-btn"
-              className="btn btn-compact"
-              aria-expanded={showStewardshipConfig}
-              onClick={() => setShowStewardshipConfig((v) => !v)}
-            >
-              ARK Lookup
-            </button>
-
-            <button
-              type="button"
-              id="theme-toggle-btn"
-              data-testid="theme-toggle"
-              className="theme-toggle-btn"
-              aria-pressed={theme === 'dark'}
-              aria-label={`Switch color theme (currently ${theme === 'light' ? 'Daylight Porcelain' : 'Deep Obsidian'}, shortcut T)`}
-              onClick={handleToggleTheme}
-            >
-              [T] {theme === 'light' ? 'Porcelain' : 'Obsidian'}
-            </button>
-
-            {bootstrapping && (
               <span
-                className="mono"
-                style={{ fontSize: '0.72rem', color: 'var(--grey)' }}
-              >
-                Syncing…
+                className={`siterra-status-dot ${
+                  stewardship.acknowledgeTraumaGate ? 'is-stale' : 'is-fresh'
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                {stewardship.acknowledgeTraumaGate
+                  ? 'R2/R3: Opted In'
+                  : 'R2/R3: Protected'}
               </span>
-            )}
+            </button>
+
+            <button
+              type="button"
+              className="siterra-theme-icon-btn"
+              data-testid="theme-toggle"
+              aria-pressed={theme === 'dark'}
+              onClick={handleToggleTheme}
+              aria-label={
+                theme === 'light'
+                  ? 'Switch to Obsidian dark theme'
+                  : 'Switch to Daylight Paper light theme'
+              }
+              title="Toggle Daylight Paper / Obsidian [T]"
+            >
+              <ThemeIcon theme={theme} />
+            </button>
           </div>
         </div>
-
-        {/* Expandable Stewardship Context & Direct ARK Resolver Strip */}
-        {showStewardshipConfig && (
-          <div className="stewardship-strip">
-            <div className="stewardship-strip-inner">
-              <form
-                onSubmit={handleApplyStewardshipCredentials}
-                style={{ display: 'contents' }}
-              >
-                <label className="field-label" htmlFor="steward-communities-input">
-                  <span>Stewardship Communities (`X-Steward-Communities`)</span>
-                  <input
-                    id="steward-communities-input"
-                    type="text"
-                    value={communitiesInput}
-                    onChange={(e) => setCommunitiesInput(e.target.value)}
-                    placeholder="e.g. chinese-american-delta-history"
-                  />
-                </label>
-
-                <label className="field-label" htmlFor="steward-roles-input">
-                  <span>Caller Roles (`X-Steward-Roles`)</span>
-                  <input
-                    id="steward-roles-input"
-                    type="text"
-                    value={rolesInput}
-                    onChange={(e) => setRolesInput(e.target.value)}
-                    placeholder="e.g. SCHOLAR_REVIEWER"
-                  />
-                </label>
-
-                <div>
-                  <button
-                    type="submit"
-                    id="apply-stewardship-context-btn"
-                    className="btn btn-primary btn-compact"
-                  >
-                    Apply Headers
-                  </button>
-                </div>
-              </form>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  if (directArkInput.trim()) {
-                    handleInspectArk(directArkInput.trim())
-                  }
-                }}
-                style={{ display: 'flex', gap: '0.4rem', alignItems: 'end' }}
-              >
-                <label
-                  className="field-label"
-                  htmlFor="direct-ark-lookup-input"
-                  style={{ flex: 1 }}
-                >
-                  <span>Resolve Persistent ARK in Evidence Folio</span>
-                  <input
-                    id="direct-ark-lookup-input"
-                    type="text"
-                    value={directArkInput}
-                    onChange={(e) => setDirectArkInput(e.target.value)}
-                    placeholder="ark:/99999/s4..."
-                  />
-                </label>
-                <button
-                  type="submit"
-                  id="resolve-ark-folio-btn"
-                  className="btn btn-oxblood btn-compact"
-                >
-                  Open Folio
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
       </header>
 
-      <div
-        className={`reading-room ${activeEvidenceArk ? 'drawer-open' : ''}`}
-      >
-        <main id="main-monograph-content" className="monograph-main">
-          {activeSection === 'understanding' && (
-            <UnderstandingReader
+      {/* Main Serene Reading & Visual Stage */}
+      <main id="main-monograph-content" className="siterra-workspace-main">
+        {activeSection === 'understanding' && (
+          <UnderstandingReader
+            stewardship={stewardship}
+            editionReadyVersion={editionReadyVersion}
+            theme={theme}
+            onInspectArk={handleInspectArk}
+            initialInquiryId={activeInquiryId}
+            initialDepth={activeDepth}
+            externalQuery={pendingAskQuery}
+            onExternalQueryConsumed={() => setPendingAskQuery(null)}
+            onActiveInquiryLabelChange={setActiveInquiryLabel}
+            onInquiryStateChange={handleInquiryStateChange}
+          />
+        )}
+
+        {activeSection === 'dynamics' && (
+          <Suspense fallback={sectionFallback}>
+            <LazyDynamicsWorkbench
+              onInspectArk={handleInspectArk}
+              onBootstrapEdition={async () => {
+                const { h, summary } = await fetchBootstrapData()
+                if (h) setHealth(h)
+                setEditionSummary(summary)
+                setEditionReadyVersion((v) => v + 1)
+              }}
+            />
+          </Suspense>
+        )}
+
+        {activeSection === 'explorer' && (
+          <Suspense fallback={sectionFallback}>
+            <LazyChronicleExplorer
               stewardship={stewardship}
               editionReadyVersion={editionReadyVersion}
-              theme={theme}
               onInspectArk={handleInspectArk}
-              initialInquiryId={activeInquiryId}
-              initialDepth={activeDepth}
-              onInquiryStateChange={handleInquiryStateChange}
             />
-          )}
+          </Suspense>
+        )}
 
-          {activeSection === 'dynamics' && (
-            <Suspense
-              fallback={
-                <div className="folio-panel" role="status">
-                  Loading Quantitative Grammar workbench…
-                </div>
-              }
-            >
-              <LazyDynamicsWorkbench
-                onInspectArk={handleInspectArk}
-                onBootstrapEdition={runEditionBootstrap}
-              />
-            </Suspense>
-          )}
+        {activeSection === 'community' && (
+          <Suspense fallback={sectionFallback}>
+            <LazyCommunityWorkbench
+              stewardship={stewardship}
+              editionReadyVersion={editionReadyVersion}
+              onInspectArk={handleInspectArk}
+            />
+          </Suspense>
+        )}
+      </main>
 
-          {activeSection === 'explorer' && (
-            <Suspense
-              fallback={
-                <div className="folio-panel" role="status">
-                  Loading Quad-Temporal Chronicle &amp; Provenance Explorer…
-                </div>
-              }
-            >
-              <LazyChronicleExplorer
-                stewardship={stewardship}
-                editionReadyVersion={editionReadyVersion}
-                onInspectArk={handleInspectArk}
-              />
-            </Suspense>
-          )}
-
-          {activeSection === 'community' && (
-            <Suspense
-              fallback={
-                <div className="folio-panel" role="status">
-                  Loading Stewardship &amp; Quorum Governance workbench…
-                </div>
-              }
-            >
-              <LazyCommunityWorkbench
-                stewardship={stewardship}
-                editionReadyVersion={editionReadyVersion}
-                onInspectArk={handleInspectArk}
-              />
-            </Suspense>
-          )}
-        </main>
-
-        <EvidenceDrawer
-          activeArk={activeEvidenceArk}
-          stewardship={stewardship}
-          onClose={handleCloseEvidenceDrawer}
-          onSelectArk={handleInspectArk}
-          onAcknowledgeTraumaGate={handleSetTraumaGate}
+      {/* Siterra Bottom-Right Bare Keycap Legend (hidden while overlays/drawer open) */}
+      {!askOpen && !sourcesTab && !activeEvidenceArk && (
+        <SiterraKeyLegend
+          entries={[
+            {
+              chip: '/',
+              shortcut: '/',
+              label: 'Ask',
+              onPress: () => setAskOpen(true),
+            },
+            {
+              chip: 'S',
+              shortcut: 'S',
+              label: 'Sources',
+              onPress: () => setSourcesTab('sources'),
+            },
+            {
+              chip: 'W',
+              shortcut: 'W',
+              label: 'Limits',
+              onPress: () => setSourcesTab('limits'),
+            },
+            {
+              chip: 'T',
+              shortcut: 'T',
+              label: theme === 'dark' ? 'Paper' : 'Obsidian',
+              onPress: handleToggleTheme,
+            },
+            {
+              chip: 'Esc',
+              shortcut: 'Escape',
+              label: 'Cases',
+              onPress: () => setPhase('setup'),
+            },
+          ]}
         />
-      </div>
+      )}
 
-      <footer className="monograph-colophon">
-        <div className="colophon-inner">
-          <div>
-            Project Sonderance — 30-Year Public Historical &amp; Quantitative
-            Research Infrastructure (Zero-LLM Read Path:{' '}
-            <code>
-              {health?.llm_provider ?? editionSummary?.llm_provider ?? 'none'}
-            </code>
-            )
-          </div>
-          <div className="mono" style={{ fontSize: '0.73rem' }}>
-            {editionSummary
-              ? `${editionSummary.counts.sources} sources, ${editionSummary.counts.entities} entities, ${editionSummary.counts.published_assertions} assertions, ${editionSummary.counts.statistical_datasets} Parquet panels`
-              : 'SQLite, Zstd Parquet, ISO 8601-2 EDTF, W3C Annotation, IIIF 3.0, RFC 6962 Merkle'}
-          </div>
-        </div>
-      </footer>
+      {/* Siterra Bottom Colourless-Veil "/" Ask Overlay */}
+      <AskOverlay
+        open={askOpen}
+        onClose={() => setAskOpen(false)}
+        onSubmitQuestion={handleAskSubmit}
+        onSelectArk={handleInspectArk}
+        suggestions={askSuggestions}
+      />
+
+      {/* Siterra Full-Screen Frosted Sources (S) & Limits (W) Overlay */}
+      <SourcesLimitsOverlay
+        tab={sourcesTab}
+        onTab={setSourcesTab}
+        onClose={() => setSourcesTab(null)}
+        health={health}
+        editionSummary={editionSummary}
+        stewardship={stewardship}
+        onToggleTraumaGate={toggleTraumaGate}
+        onUpdateStewardship={setStewardship}
+        onOpenArk={handleInspectArk}
+      />
+
+      {/* Split-Screen Primary-Source Evidence Folio Drawer */}
+      <EvidenceDrawer
+        activeArk={activeEvidenceArk}
+        stewardship={stewardship}
+        onAcknowledgeTraumaGate={(ack) =>
+          setStewardship((prev) => ({ ...prev, acknowledgeTraumaGate: ack }))
+        }
+        onClose={handleCloseEvidenceDrawer}
+        onSelectArk={handleInspectArk}
+      />
     </div>
   )
 }

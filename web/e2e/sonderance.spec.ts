@@ -11,10 +11,82 @@ const __dirname = path.dirname(__filename)
 const repoRoot = path.resolve(__dirname, '../..')
 
 test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification', () => {
+  test('0. Siterra 3-stage journey: Opening, 2-step Detroit Setup, / Ask overlay, S/W Sources & Limits overlay, and Obsidian WCAG 2.1 AA', async ({
+    page,
+  }) => {
+    const assertZeroWcag = async (label: string) => {
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze()
+      const violations = results.violations.filter((v) =>
+        ['critical', 'serious', 'moderate'].includes(v.impact ?? ''),
+      )
+      expect(
+        violations,
+        `WCAG 2.1 AA violations in ${label}: ${JSON.stringify(violations, null, 2)}`,
+      ).toEqual([])
+    }
+
+    await page.goto('/')
+
+    // Stage 1: Full-bleed Siterra Opening (Daylight Paper #F2EFEA)
+    await expect(page.getByTestId('opening-start-btn')).toBeVisible()
+    await expect(page.getByTestId('sentinel-canvas')).toBeVisible()
+    await assertZeroWcag('Stage 1 Opening (Light)')
+
+    // Toggle Obsidian Dark Mode on Stage 1 and audit WCAG 2.1 AA
+    await page.getByTestId('theme-toggle').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await assertZeroWcag('Stage 1 Opening (Obsidian)')
+    await page.getByTestId('theme-toggle').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+    // Advance via Enter into Stage 2: 2-Step Detroit Setup
+    await page.getByTestId('opening-start-btn').click()
+    await expect(
+      page.getByText(/Which historical archive or empirical panel/i),
+    ).toBeVisible()
+    await assertZeroWcag('Stage 2 Setup Step 1/2 (Light)')
+
+    await page.getByTestId('setup-primary-action-btn').click()
+    await expect(
+      page.getByText(/Focus on a specific inquiry, or ask your own question/i),
+    ).toBeVisible()
+    await assertZeroWcag('Stage 2 Setup Step 2/2 (Light)')
+
+    // Launch into Stage 3 Workspace
+    await page.getByTestId('setup-primary-action-btn').click()
+    await expect(page.getByTestId('staleness-banner')).toBeVisible({
+      timeout: 15000,
+    })
+    await expect(page.locator('.narrative-segment').first()).toBeVisible()
+
+    // Verify "/" bottom Ask overlay with live corpus search
+    await page.keyboard.press('/')
+    const askOverlay = page.getByTestId('siterra-ask-overlay')
+    await expect(askOverlay).toBeVisible()
+    await assertZeroWcag('Stage 3 Ask Overlay (Light)')
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('siterra-ask-overlay')).toHaveCount(0)
+
+    // Verify "S" Sources & Custody and "W" Limits & Trauma Gate full-screen frosted overlay
+    await page.keyboard.press('s')
+    const sourcesOverlay = page.getByTestId('sources-limits-overlay')
+    await expect(sourcesOverlay).toBeVisible()
+    await expect(sourcesOverlay).toContainText('Direct ARK provenance lookup')
+    await assertZeroWcag('Stage 3 Sources Overlay (Light)')
+
+    await page.keyboard.press('w')
+    await expect(sourcesOverlay).toContainText('R2/R3 Archival Trauma Content Gate')
+    await assertZeroWcag('Stage 3 Limits Overlay (Light)')
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('sources-limits-overlay')).toHaveCount(0)
+  })
+
   test('1. one-click primary-source traceability, L0-L3 monotonic disclosure, forecast abstention, and live lineage staleness', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
 
     await expect(page.getByTestId('staleness-banner')).toBeVisible()
     await expect(page.locator('.narrative-segment').first()).toBeVisible()
@@ -141,7 +213,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
   test('2. strict Manski partial-identification grammar, gamma slider, quantile dotplot, EB shrinkage, and PELT 2021 NIBRS break', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
     await page.getByTestId('nav-dynamics').click()
 
     const manskiSvg = page.getByTestId('manski-bounds-chart').first()
@@ -202,7 +274,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
   test('3. R2 trauma content gate, quadripartite legal-scope banners, subgraph & connection divergences, and collective intelligence quorum/Merkle proof', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
 
     // Confirm trauma gate starts unacknowledged (false)
     const traumaToggle = page.getByTestId('trauma-gate-toggle')
@@ -291,7 +363,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
   })
 
   test('4. WCAG 2.1 AA axe-core accessibility audit and keyboard navigation', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
     await expect(page.getByTestId('staleness-banner')).toBeVisible()
 
     const assertZeroWcagViolations = async (viewLabel: string) => {
@@ -391,7 +463,7 @@ test.describe('Sonderance Full-Stack & Offline Archival Edition E2E Verification
       }
     })
 
-    await page.goto('/')
+    await page.goto('/?view=inquiry')
     await expect(page.getByTestId('staleness-banner')).toBeVisible()
 
     // 1. Verify SentinelCanvas zero DOM remount on question hover (human <-> sphere)

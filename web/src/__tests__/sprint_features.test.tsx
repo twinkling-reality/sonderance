@@ -194,7 +194,7 @@ describe('Sonderance Sprint Features — Deep-Linking, Dataset-First Artifacts, 
     )
     vi.stubGlobal('fetch', fetchMock)
 
-    render(<App disableAutoBootstrap={true} />)
+    render(<App disableAutoBootstrap={true} initialPhase="workspace" />)
 
     // Verify landing Inquiry stage has ZERO visible search inputs (v19 calm invariant)
     expect(screen.queryByTestId('collapsible-corpus-search-panel')).not.toBeInTheDocument()
@@ -539,6 +539,81 @@ describe('Sonderance Sprint Features — Deep-Linking, Dataset-First Artifacts, 
         /SCORED_CALIBRATED_FORECAST/i,
       )
       expect(onForecastScored).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('walks through the 3-stage Siterra journey: Opening -> 2-Step Detroit Setup -> Workspace -> / Ask & S/W Sources/Limits overlays', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.startsWith('/api/v1/search')) {
+        return new Response(
+          JSON.stringify({
+            total_hits: 1,
+            filtered_by_stewardship_count: 0,
+            hits: [
+              {
+                doc_kind: 'entity',
+                object_id: 'ent-rock-springs',
+                ark_id: 'ark:/99999/s4ent_rock_springs',
+                title_or_predicate: 'Rock Springs Massacre (1885)',
+                snippet: 'Wyoming Territory primary record',
+                combined_score: 0.99,
+                valid_edtf: '1885-09-02',
+                evidentiary_status: 'corroborated',
+              },
+            ],
+          }),
+          { status: 200 },
+        )
+      }
+      return new Response(JSON.stringify({ count: 0, items: [] }), {
+        status: 200,
+      })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App disableAutoBootstrap={true} />)
+
+    // Stage 1: OpeningStage with 4-beat carousel & Press Enter to start
+    expect(screen.getByTestId('opening-start-btn')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('opening-start-btn'))
+
+    // Stage 2: Detroit 2-Step Setup (1/2 -> 2/2 -> Launch)
+    expect(
+      screen.getByText(/Which historical archive or empirical panel/i),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('setup-primary-action-btn'))
+    expect(
+      screen.getByText(/Focus on a specific inquiry, or ask your own question/i),
+    ).toBeInTheDocument()
+
+    // Jump straight into Stage 3 Workspace via Space / Open Full Workspace button
+    fireEvent.click(screen.getByRole('button', { name: /OPEN FULL WORKSPACE/i }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('nav-understanding')).toBeInTheDocument()
+    })
+
+    // "/" opens Siterra AskOverlay with live corpus search
+    fireEvent.keyDown(window, { key: '/' })
+    const askOverlay = await screen.findByTestId('siterra-ask-overlay')
+    expect(askOverlay).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => {
+      expect(screen.queryByTestId('siterra-ask-overlay')).not.toBeInTheDocument()
+    })
+
+    // "S" opens Siterra Sources & Custody overlay, "W" switches to Limits & Trauma Gate
+    fireEvent.keyDown(window, { key: 's' })
+    const sourcesOverlay = await screen.findByTestId('sources-limits-overlay')
+    expect(sourcesOverlay).toHaveTextContent(/Direct ARK provenance lookup/i)
+    fireEvent.keyDown(window, { key: 'w' })
+    expect(sourcesOverlay).toHaveTextContent(/R2\/R3 Archival Trauma Content Gate/i)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId('sources-limits-overlay'),
+      ).not.toBeInTheDocument()
     })
   })
 })
