@@ -2907,7 +2907,7 @@
             "required": false,
             "schema": {
               "default": 50,
-              "maximum": 200,
+              "maximum": 500,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
@@ -3346,6 +3346,57 @@
           }
         },
         "summary": "Get Assertion Pinned Version"
+      }
+    },
+    "/api/v1/auth/dev-session": {
+      "post": {
+        "description": "Graceful dev/test steward session sign-in when ORCID OAuth credentials are unset.\n\nFail-closed (HTTP 403) in staging/production, enforced auth mode, or when ORCID is configured.",
+        "operationId": "auth_dev_steward_session_api_v1_auth_dev_session_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "actor_id",
+            "required": false,
+            "schema": {
+              "default": "local_steward",
+              "maxLength": 128,
+              "minLength": 2,
+              "title": "Actor Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "default": "STEWARD",
+              "title": "Role",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Auth Dev Steward Session"
       }
     },
     "/api/v1/auth/logout": {
@@ -4757,6 +4808,60 @@
         "summary": "Get Dataset"
       }
     },
+    "/api/v1/dynamics/datasets/{dataset_id}/rows": {
+      "get": {
+        "operationId": "get_dataset_rows_api_v1_dynamics_datasets__dataset_id__rows_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Dataset Rows Api V1 Dynamics Datasets  Dataset Id  Rows Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Dataset Rows"
+      }
+    },
     "/api/v1/dynamics/forecasts": {
       "get": {
         "operationId": "list_forecasts_api_v1_dynamics_forecasts_get",
@@ -5173,7 +5278,7 @@
             "required": false,
             "schema": {
               "default": 50,
-              "maximum": 200,
+              "maximum": 500,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
@@ -5698,7 +5803,118 @@
         "summary": "Execute Batch Manifest Endpoint"
       }
     },
+    "/api/v1/ingestion/seed-full-catalog": {
+      "post": {
+        "description": "Idempotently execute curated corpus + all 11 offline manifests + catalog analyses/hypotheses + Merkle snapshot.",
+        "operationId": "seed_full_catalog_endpoint_api_v1_ingestion_seed_full_catalog_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_curated",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Curated",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mint_snapshot",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Mint Snapshot",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Seed Full Catalog Endpoint Api V1 Ingestion Seed Full Catalog Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Seed Full Catalog Endpoint"
+      }
+    },
     "/api/v1/jobs": {
+      "get": {
+        "operationId": "list_jobs_endpoint_api_v1_jobs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Jobs Endpoint Api V1 Jobs Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Jobs Endpoint"
+      },
       "post": {
         "operationId": "enqueue_job_endpoint_api_v1_jobs_post",
         "requestBody": {

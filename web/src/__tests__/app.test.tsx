@@ -1,13 +1,20 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import { AlbersSpatialMapChart } from '../components/charts/AlbersSpatialMapChart'
+import { DualModalityReportingChart } from '../components/charts/DualModalityReportingChart'
 import { EmpiricalBayesShrinkageChart } from '../components/charts/EmpiricalBayesShrinkageChart'
+import { HonestDidBreakdownChart } from '../components/charts/HonestDidBreakdownChart'
 import { ManskiBoundsChart } from '../components/charts/ManskiBoundsChart'
+import { MseCaptureRecaptureChart } from '../components/charts/MseCaptureRecaptureChart'
 import { PeltBreakOverlayChart } from '../components/charts/PeltBreakOverlayChart'
+import { ProvenanceLineageDagChart } from '../components/charts/ProvenanceLineageDagChart'
 import { QuantileDotplotChart } from '../components/charts/QuantileDotplotChart'
 import { LegalScopeBanner } from '../components/community/LegalScopeBanner'
 import { EpistemicAbstentionCard } from '../components/understanding/EpistemicAbstentionCard'
+import { QuadripartiteR3FirewallCard } from '../components/understanding/QuadripartiteR3FirewallCard'
 import { StalenessBanner } from '../components/understanding/StalenessBanner'
+import { computeEpisodeBracketsFromRows } from '../utils/mseBrackets'
 import type {
   AbstentionDiagnosticBlock,
   EvidenceDossierResponse,
@@ -533,7 +540,7 @@ describe('Sonderance Editorial Web Platform — Epistemic & Ethical Visual Invar
 
     vi.stubGlobal('fetch', fetchMock)
 
-    render(<App disableAutoBootstrap={true} />)
+    render(<App initialSection="understanding" disableAutoBootstrap={true} />)
 
     // Verify single <h1> per view and default unacknowledged trauma gate toggle
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
@@ -913,7 +920,7 @@ describe('Sonderance Editorial Web Platform — Epistemic & Ethical Visual Invar
     render(<App initialSection="community" disableAutoBootstrap={true} />)
 
     // Verify all 19 ContributionType options CT-01..CT-19 exist
-    const ctSelect = screen.getByLabelText(
+    const ctSelect = await screen.findByLabelText(
       /Contribution Workflow Type \(CT-01 \.\. CT-19\)/i,
     )
     expect(within(ctSelect).getAllByRole('option')).toHaveLength(19)
@@ -949,5 +956,395 @@ describe('Sonderance Editorial Web Platform — Epistemic & Ethical Visual Invar
         'RFC 6962 Salted Merkle Proof Verified (100% Match)',
       )
     })
+  })
+
+  it('renders QuadripartiteR3FirewallCard for the 2026 Killing of Jie Cai "Jacky" Liang with P06 redaction, NY 3-way statutory split, cross-community solidarity, and DA § 485.05 divergence', () => {
+    const onInspectArk = vi.fn()
+    render(
+      <QuadripartiteR3FirewallCard
+        r3Case={{
+          id: 'r3-jacky-liang-2026',
+          event_entity_id: 'ent-jacky-liang-2026',
+          event_ark_id: 'ark:/99999/s4ent_jacky_liang_2026',
+          event_label:
+            "2026 Killing of Jie Cai 'Jacky' Liang (Brooklyn Fort Hamilton Parkway D-Train Subway Platform)",
+          documented_event_summary:
+            'On November 25, 2026, 42-year-old Chinese immigrant restaurant chef Jie Cai "Jacky" Liang was assaulted on the Fort Hamilton Parkway D-train platform after an 11-hour shift, suffered a 9-day coma at Maimonides Medical Center, died December 4, 2026 with organ donation, and was ruled a homicide by NYC OCME on December 5, 2026.',
+          official_charges: [
+            {
+              docket_category:
+                'Kings County Supreme Court Youth Part (17-year-old youth, P06 redacted)',
+              filing_stage: 'CHARGED_PENDING_TRIAL',
+              statutory_framework: 'NY Penal Law § 10.00 / Raise the Age',
+              charged_offenses: [
+                'Murder in the Second Degree',
+                'Manslaughter in the First Degree',
+              ],
+              is_minor_respondent: true,
+              note: 'Kings County Grand Jury indictment; presumption of innocence preserved.',
+            },
+            {
+              docket_category:
+                'New York Family Court (12-year-old youth at date of offense, P06 redacted)',
+              filing_stage: 'CHARGED_PENDING_TRIAL',
+              statutory_framework: 'NY Family Court Act / Penal Law § 10.00',
+              is_minor_respondent: true,
+              note: 'Ineligible for adult or juvenile-offender criminal court under NY Penal Law § 10.00.',
+            },
+            {
+              docket_category:
+                'New York Family Court (15-year-old youth, P06 redacted)',
+              filing_stage: 'CHARGED_PENDING_TRIAL',
+              statutory_framework: 'NY Family Court Misdemeanor Docket',
+              is_minor_respondent: true,
+              note: 'Misdemeanor counts after police determined non-participation in the platform beating.',
+            },
+          ],
+          alleged_motives: [
+            {
+              alleged_motive:
+                'AAJC, Stop AAPI Hate, OCA, and CAPAC called for full investigation and hospital language-access reforms.',
+              asserted_by: 'AAJC, Stop AAPI Hate, OCA, and CAPAC',
+            },
+            {
+              alleged_motive:
+                'Cross-community solidarity statements rejected anti-Black instrumentalization.',
+              asserted_by:
+                'Liang family via Jiming Wu, AAJC, Congressional Tri-Caucus, and The King Center',
+            },
+          ],
+          adjudicated_findings: [
+            {
+              proceeding: 'Kings County District Attorney Charging Determination',
+              outcome: 'ENHANCEMENT_NOT_CHARGED_INSUFFICIENT_STATUTORY_EVIDENCE',
+              divergence_note:
+                'Brooklyn DA Eric Gonzalez stated Liang acted solely in self-defense while prosecutors lacked statutory evidence establishing bias motivation under NY Penal Law § 485.05; absence of a hate-crime enhancement does not erase lived harm or language-access barriers.',
+            },
+          ],
+          bias_motive_established_in_law: false,
+          private_living_persons_redacted: true,
+          disposition_last_verified_at: '2026-12-09T00:00:00Z',
+        }}
+        witnessArks={['ark:/99999/s4asrt_jacky_liang_ocme']}
+        onInspectArk={onInspectArk}
+      />,
+    )
+
+    const card = screen.getByTestId('quadripartite-r3-firewall')
+    expect(card).toBeInTheDocument()
+    expect(screen.getByTestId('p06-redaction-badge')).toHaveTextContent(
+      'P06 Minors & Living Persons Redacted: True',
+    )
+    expect(screen.getByTestId('r3-slot-documented-event')).toHaveTextContent(
+      /Maimonides Medical Center/,
+    )
+    expect(screen.getByTestId('r3-slot-official-charges')).toHaveTextContent(
+      /NY Penal Law § 10\.00/,
+    )
+    expect(screen.getByTestId('r3-slot-official-charges')).toHaveTextContent(
+      /CHARGED_PENDING_TRIAL/,
+    )
+    expect(screen.getByTestId('r3-slot-alleged-motives')).toHaveTextContent(
+      /The King Center/,
+    )
+    expect(screen.getByTestId('r3-slot-adjudicated-findings')).toHaveTextContent(
+      /NY Penal Law § 485\.05/,
+    )
+
+    fireEvent.click(within(card).getAllByTestId('citation-badge')[0])
+    expect(onInspectArk).toHaveBeenCalledWith(
+      'ark:/99999/s4ent_jacky_liang_2026',
+    )
+  })
+
+  it('renders AlbersSpatialMapChart with all 50 states + D.C., 3 Indigenous treaty polygons, LISA clusters, and CT-2022 FIPS guard', () => {
+    const onInspectArk = vi.fn()
+    render(
+      <AlbersSpatialMapChart
+        title="50-State + D.C. Historical Gazetteer & Spatial Diagnostics"
+        defaultMode="gazetteer"
+        gazetteerPlaces={[
+          {
+            placeName: 'Sweetwater County, Wyoming Territory',
+            spatialPrecision: 'COUNTY_OR_ADMIN_DISTRICT_POLYGON',
+            uncertaintyRadiusMeters: 45000,
+            latitude: 41.65,
+            longitude: -108.87,
+            validEdtf: '1885-09-02',
+            assertionArk: 'ark:/99999/s4asrt_rock_springs',
+          },
+        ]}
+        moranSummary={{
+          morans_i: 0.412,
+          expected_i: -0.02,
+          z_score: 4.18,
+          p_value_permutation: 0.005,
+          fdr_alpha: 0.05,
+          cluster_counts: { HIGH_HIGH: 4, LOW_LOW: 3 },
+          lisa_units: [
+            {
+              unit_id: 'NY',
+              value: 6.2,
+              z_deviation: 1.8,
+              spatial_lag: 1.4,
+              local_i: 2.52,
+              p_value_fdr_bh: 0.01,
+              cluster: 'HIGH_HIGH',
+            },
+            {
+              unit_id: 'CT',
+              value: 3.1,
+              z_deviation: 0.4,
+              spatial_lag: 0.9,
+              local_i: 0.36,
+              p_value_fdr_bh: 0.22,
+              cluster: 'NOT_SIGNIFICANT',
+            },
+          ],
+        }}
+        stateCoverageRows={[
+          {
+            state_abbr: 'CA',
+            state_name: 'California',
+            nibrs_2021_coverage_share: 0.14,
+            nibrs_2024_coverage_share: 0.96,
+            reported_rate_per_100k: 5.1,
+          },
+          {
+            state_abbr: 'CT',
+            state_name: 'Connecticut',
+            nibrs_2021_coverage_share: 0.99,
+            nibrs_2024_coverage_share: 1.0,
+            reported_rate_per_100k: 3.1,
+            ct_2022_fips_guard: true,
+          },
+        ]}
+        onInspectArk={onInspectArk}
+      />,
+    )
+
+    const statesLayer = screen.getByTestId('albers-states-layer')
+    expect(statesLayer.querySelectorAll('[data-state-abbr]')).toHaveLength(51)
+    const treatyLayer = screen.getByTestId('treaty-polygons-layer')
+    expect(treatyLayer.querySelectorAll('path')).toHaveLength(3)
+
+    // Switch to Moran's I / LISA mode and verify global Moran's I + CT-2022 FIPS guard
+    fireEvent.click(screen.getByRole('button', { name: /Moran’s I \/ LISA/i }))
+    expect(screen.getByTestId('albers-spatial-map')).toHaveTextContent(
+      /0\.412/,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /2021 NIBRS Coverage/i }))
+    expect(screen.getByTestId('albers-spatial-map')).toHaveTextContent(
+      /CT-2022/i,
+    )
+  })
+
+  it('HonestDidBreakdownChart strictly enforces forbid_central_point_line with zero central lines/paths/circles', () => {
+    render(
+      <HonestDidBreakdownChart
+        honestDid={{
+          restriction: 'relative_magnitudes',
+          target_estimate: 1.42,
+          max_pretrend_violation: 0.12,
+          breakdown_m_star: 2.05,
+          forbid_central_point_line: true,
+          grid: [
+            {
+              m_bar: 0.0,
+              identified_set_lower: 1.42,
+              identified_set_upper: 1.42,
+              ci_lower: 1.05,
+              ci_upper: 1.79,
+              includes_zero: false,
+            },
+            {
+              m_bar: 1.0,
+              identified_set_lower: 0.95,
+              identified_set_upper: 1.89,
+              ci_lower: 0.58,
+              ci_upper: 2.26,
+              includes_zero: false,
+            },
+            {
+              m_bar: 2.0,
+              identified_set_lower: 0.02,
+              identified_set_upper: 2.82,
+              ci_lower: -0.35,
+              ci_upper: 3.19,
+              includes_zero: true,
+            },
+          ],
+        }}
+      />,
+    )
+
+    const svg = screen.getByTestId('honest-did-chart')
+    expect(svg).toHaveAttribute('data-forbid-central-line', 'true')
+    expect(svg.querySelectorAll('path')).toHaveLength(0)
+    expect(svg.querySelectorAll('polyline')).toHaveLength(0)
+    expect(svg.querySelectorAll('line')).toHaveLength(0)
+    expect(svg.querySelectorAll('circle')).toHaveLength(0)
+    expect(svg.querySelectorAll('linearGradient')).toHaveLength(0)
+    expect(screen.getByText(/Breakdown M̄\* = 2\.05/i)).toBeInTheDocument()
+  })
+
+  it('renders DualModalityReportingChart (~30x gap + Census taxonomy breaks), ProvenanceLineageDagChart, and MseCaptureRecaptureChart', () => {
+    const onInspectArk = vi.fn()
+    const mseEpisodes = computeEpisodeBracketsFromRows(
+      [
+        {
+          episode_slug: 'rock_springs_1885',
+          episode_label: '1885 Rock Springs Massacre',
+          year: 1885,
+          list_press: 1,
+          list_commission: 1,
+          list_municipal_registry: 0,
+        },
+        {
+          episode_slug: 'rock_springs_1885',
+          episode_label: '1885 Rock Springs Massacre',
+          year: 1885,
+          list_press: 0,
+          list_commission: 1,
+          list_municipal_registry: 1,
+        },
+      ],
+      {
+        n_observed: 120,
+        dark_figure_estimate: 64,
+        total_prevalence_estimate: 184,
+        ci_lower: 152,
+        ci_upper: 229,
+        completeness_estimate: 0.652,
+        selected_model: 'M_pairwise_12',
+      },
+    )
+
+    render(
+      <div>
+        <DualModalityReportingChart
+          rows={[
+            {
+              year: 2020,
+              fbi_initial_release_incidents: 8263,
+              ncvs_estimated_hate_victimizations: 246000,
+              fbi_initial_coverage_share: 0.934,
+              ncvs_police_nonreporting_share: 0.54,
+            },
+            {
+              year: 2021,
+              fbi_initial_release_incidents: 7262,
+              fbi_supplemental_backfill_incidents: 10840,
+              ncvs_estimated_hate_victimizations: 245000,
+              fbi_initial_coverage_share: 0.648,
+              ncvs_police_nonreporting_share: 0.56,
+            },
+          ]}
+          taxonomyBreaks={[
+            {
+              year: 1870,
+              code: 'CENSUS_1870_CHINESE_ENUMERATED',
+              description: 'First federal census enumerating Chinese separately.',
+            },
+            {
+              year: 2000,
+              code: 'OMB_1997_MULTIRACE_CHECK_ALL',
+              description: 'Introduction of multi-race selection and separate Asian/NHPI categories.',
+            },
+          ]}
+          datasetArk="ark:/99999/s4ds_dual_modality"
+          onInspectArk={onInspectArk}
+        />
+
+        <ProvenanceLineageDagChart
+          title="Wire-Reprint Deduplication & Legal Lineage DAG"
+          maxVerifiedHops={2}
+          edges={[
+            {
+              edge_ark: 'ark:/99999/s4rel_liang_chin',
+              from_entity_label: '1982 Killing of Vincent Chin',
+              to_entity_label: '2026 Killing of Jie Cai "Jacky" Liang',
+              relation_type: 'INSTITUTIONAL_OR_LEGAL_LINEAGE',
+              relationship_semantics: 'SHARED_INSTITUTIONAL_CONTEXT',
+              hop_depth: 1,
+              supporting_span_count: 4,
+              independent_chain_count: 1,
+              valid_edtf: '1982/2026',
+            },
+          ]}
+          onInspectArk={onInspectArk}
+        />
+
+        <MseCaptureRecaptureChart
+          episodes={mseEpisodes}
+          selectedModel="M_pairwise_12"
+          runArk="ark:/99999/s4run_mse_01"
+          onInspectArk={onInspectArk}
+        />
+      </div>,
+    )
+
+    expect(
+      screen.getByTestId('dual-modality-reporting-chart'),
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('census-taxonomy-breaks-strip')).toHaveTextContent(
+      '2000',
+    )
+    expect(screen.getByTestId('provenance-lineage-dag')).toBeInTheDocument()
+    expect(screen.getByTestId('provenance-lineage-dag')).toHaveTextContent(
+      /3/i,
+    )
+    expect(screen.getByTestId('mse-capture-recapture-chart')).toHaveTextContent(
+      /Pooled K=3 Log-Linear MSE/i,
+    )
+  })
+
+  it('toggles Light/Dark theme via [T] button and keyboard shortcut and keeps SentinelCanvas mounted with zero DOM remounts on question hover', async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(JSON.stringify({ count: 0, items: [] }), {
+        status: 200,
+      })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App initialSection="understanding" disableAutoBootstrap={true} />)
+
+    // Allow initial mount catalog fetch Promise.all to settle cleanly inside Testing Library act()
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(7)
+    })
+
+    // Verify default Light theme (#F3F1EC Daylight Porcelain) and [T] keyboard shortcut toggle
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
+    const themeBtn = screen.getByTestId('theme-toggle')
+    expect(themeBtn).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.keyDown(window, { key: 'T' })
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+    expect(themeBtn).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(themeBtn)
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
+
+    // Verify 8-facet progressive selector renders all 8 facets
+    const facetRail = screen.getByTestId('inquiry-facet-rail')
+    expect(within(facetRail).getAllByRole('button')).toHaveLength(8)
+
+    // Verify ZERO DOM remount of SentinelCanvas when hovering across human-witness & quantitative questions
+    const canvasBefore = screen.getByTestId('sentinel-canvas')
+    expect(canvasBefore).toHaveAttribute('data-sentinel-mode', 'human')
+
+    const quantQuestion = screen.getByTestId('question-honest-did')
+    fireEvent.mouseEnter(quantQuestion)
+    const canvasDuringQuantHover = screen.getByTestId('sentinel-canvas')
+    expect(canvasDuringQuantHover).toBe(canvasBefore)
+    expect(canvasDuringQuantHover).toHaveAttribute('data-sentinel-mode', 'sphere')
+
+    const liangQuestion = screen.getByTestId('question-jacky-liang-2026')
+    fireEvent.mouseEnter(liangQuestion)
+    const canvasDuringHumanHover = screen.getByTestId('sentinel-canvas')
+    expect(canvasDuringHumanHover).toBe(canvasBefore)
+    expect(canvasDuringHumanHover).toHaveAttribute('data-sentinel-mode', 'human')
   })
 })

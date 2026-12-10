@@ -240,6 +240,7 @@ export interface ResolvedDataSlice {
 }
 
 export interface ResolvedNarrativeSegment {
+  artifact_arks?: string[];
   assertion_arks?: string[];
   epistemic_status: EpistemicBadge;
   evidence_span_arks?: string[];

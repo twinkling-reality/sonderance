@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import secrets
 from collections.abc import Generator
 from dataclasses import dataclass, field
 
+import httpx
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
@@ -55,6 +57,8 @@ class AppStateContainer:
     cas: ContentAddressedStore
     metrics: MetricsRegistry = field(default_factory=MetricsRegistry)
     rate_limiter: InMemoryRateLimiter = field(default_factory=InMemoryRateLimiter)
+    orcid_http_client: httpx.Client | None = None
+    dev_ephemeral_session_secret: str = field(default_factory=lambda: secrets.token_hex(32))
 
 
 @dataclass(frozen=True, slots=True)

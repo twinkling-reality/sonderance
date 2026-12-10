@@ -18,8 +18,10 @@ Enforces Constitutional Zero-Trust Ring 0 Isolation (`FOUNDATION.md` Principles 
 from __future__ import annotations
 
 import json
+import re
+import time
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 from uuid import UUID
 
 import httpx
@@ -75,8 +77,12 @@ from sonderance.understanding.contracts import (
     UnderstandingPlan,
 )
 
+if TYPE_CHECKING:
+    from sonderance.api.observability import MetricsRegistry
+
 PlannerFailureStage = Literal[
     "camel_query_quarantine",
+    "prohibited_estimand",
     "missing_credentials",
     "http_transport",
     "schema_validation",
@@ -84,6 +90,100 @@ PlannerFailureStage = Literal[
 ]
 
 SupportedHttpPlannerProvider = Literal["openai_compatible", "anthropic"]
+
+_PROHIBITED_ESTIMAND_PLAN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "PATROL_OR_ENFORCEMENT_ALLOCATION",
+        re.compile(
+            r"\b(predictive\s+polic(?:ing|e)|patrol\s+allocation|enforcement\s+allocation|deploy\s+police\s+patrols?)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "INDIVIDUAL_RISK_SCORING",
+        re.compile(
+            r"\b(individual\s+risk\s+scor(?:e|ing)|person[- ]level\s+threat\s+score|suspect\s+risk\s+ranking|recidivism\s+score)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "DEMOGRAPHIC_CAUSAL_ESSENTIALISM",
+        re.compile(
+            r"\b(inherent\s+racial\s+propensity|innate\s+group\s+criminality|genetic\s+violence\s+effect)\b",
+            re.IGNORECASE,
+        ),
+    ),
+)
+
+
+def _detect_prohibited_estimand_in_plan(plan: UnderstandingPlan) -> str | None:
+    """Reject LLM-proposed plans smuggling prohibited estimands into prose, titles, or layout."""
+    haystack_parts = [
+        *(run.template_text for run in plan.narrative_runs),
+        *(
+            blk.title_semantic
+            for blk in plan.view_blocks
+            if hasattr(blk, "title_semantic") and isinstance(blk.title_semantic, str)
+        ),
+    ]
+    combined = "\n".join(haystack_parts)
+    for code, pattern in _PROHIBITED_ESTIMAND_PLAN_PATTERNS:
+        if pattern.search(combined):
+            return code
+    return None
+
+
+def _classify_planner_rejection_reason(
+    stage: PlannerFailureStage,
+    detail: str,
+    violations: list[str] | None = None,
+) -> str:
+    """Map planner failure details to bounded Prometheus metric reason labels."""
+    if stage in {
+        "camel_query_quarantine",
+        "prohibited_estimand",
+        "missing_credentials",
+        "http_transport",
+    }:
+        return stage
+    blob = " ".join([detail, *(violations or ())]).lower()
+    if any(
+        tok in blob
+        for tok in (
+            "jsondecodeerror",
+            "expecting value",
+            "expecting property name",
+            "unterminated string",
+            "invalid json",
+            "not a json object",
+            "line 1 column",
+        )
+    ):
+        return "malformed_json"
+    if (
+        "undeclared metric token" in blob
+        or "malformed template syntax" in blob
+        or "placeholder" in blob
+    ):
+        return "placeholder_parity"
+    if "missing metric key" in blob:
+        return "invented_metric_key"
+    if "abstained" in blob or "eligibility" in blob or ("forecast" in blob and "manski" in blob):
+        return "forecast_gate_bypass"
+    if "forbid_central_point_line" in blob or "central point line" in blob:
+        return "manski_central_line"
+    if "sha-256" in blob or "sha256" in blob or "mismatch" in blob:
+        return "forged_digest"
+    if (
+        "missing" in blob
+        or "does not exist" in blob
+        or "unusable" in blob
+        or "quarantine" in blob
+    ):
+        return "ungrounded_artifact_id"
+    if "extra_forbidden" in blob or "extra inputs" in blob:
+        return "extra_field_forbidden"
+    return stage
 
 _ASSERTION_SUPPORTED_METRIC_KEYS: tuple[str, ...] = (
     "supporting_evidence_span_count",
@@ -815,9 +915,13 @@ class VerifiedHttpUnderstandingPlanner:
         settings: Settings | None = None,
         http_client: httpx.Client | None = None,
         fallback_to_deterministic: bool | None = None,
+        metrics: MetricsRegistry | None = None,
+        max_validation_retries: int = 0,
     ) -> None:
         if provider not in {"openai_compatible", "anthropic"}:
             raise ValueError(f"Unsupported HTTP planner provider: {provider!r}")
+        if max_validation_retries < 0 or max_validation_retries > 3:
+            raise ValueError("max_validation_retries must be between 0 and 3.")
         self._provider: SupportedHttpPlannerProvider = provider
         self._settings = settings or get_settings()
         self._http_client = http_client
@@ -826,6 +930,8 @@ class VerifiedHttpUnderstandingPlanner:
             if fallback_to_deterministic is None
             else fallback_to_deterministic
         )
+        self._metrics = metrics
+        self._max_validation_retries = max_validation_retries
         self._deterministic = DeterministicUnderstandingCompiler(settings=self._settings)
         self._last_fallback_receipt: PlannerFallbackReceipt | None = None
 
@@ -852,6 +958,21 @@ class VerifiedHttpUnderstandingPlanner:
     def classify_modality(self, query: UnderstandingQuery | str) -> QueryModality:
         return self._deterministic.classify_modality(query)
 
+    def _record_rejection(
+        self,
+        *,
+        failure_stage: PlannerFailureStage,
+        detail: str,
+        violations: list[str] | None = None,
+    ) -> None:
+        if self._metrics is not None:
+            reason = _classify_planner_rejection_reason(failure_stage, detail, violations)
+            self._metrics.record_llm_planner_rejection(
+                provider=self._provider,
+                stage=failure_stage,
+                reason=reason,
+            )
+
     def _fail_or_fallback(
         self,
         session: Session,
@@ -861,8 +982,16 @@ class VerifiedHttpUnderstandingPlanner:
         detail: str,
         cas: ContentAddressedStore | None,
         persist_synthesis: bool,
+        started_monotonic: float,
         violations: list[str] | None = None,
+        already_recorded_rejection: bool = False,
     ) -> UnderstandingPlan:
+        if not already_recorded_rejection:
+            self._record_rejection(
+                failure_stage=failure_stage,
+                detail=detail,
+                violations=violations,
+            )
         self._last_fallback_receipt = PlannerFallbackReceipt(
             provider=self._provider,
             model_name=self.model_name,
@@ -870,8 +999,23 @@ class VerifiedHttpUnderstandingPlanner:
             detail=detail,
             fell_back_to_deterministic=self._fallback_to_deterministic,
         )
+        elapsed = time.monotonic() - started_monotonic
         if not self._fallback_to_deterministic:
+            if self._metrics is not None:
+                self._metrics.record_llm_planner_call(
+                    provider=self._provider,
+                    model=self.model_name,
+                    outcome="failed",
+                    duration_seconds=elapsed,
+                )
             raise PlanVerificationError(detail, violations=violations or [detail])
+        if self._metrics is not None:
+            self._metrics.record_llm_planner_call(
+                provider=self._provider,
+                model=self.model_name,
+                outcome="fallback",
+                duration_seconds=elapsed,
+            )
         return self._deterministic.compile_plan(
             session,
             query,
@@ -931,6 +1075,63 @@ class VerifiedHttpUnderstandingPlanner:
         with httpx.Client(timeout=self._settings.llm_timeout_seconds) as client:
             return client.post(endpoint, headers=headers, json=payload)
 
+    def _build_provider_payload(
+        self,
+        *,
+        user_prompt: str,
+        plan_json_schema: dict[str, Any],
+        repair_feedback: str | None = None,
+    ) -> dict[str, Any]:
+        effective_prompt = (
+            user_prompt
+            if repair_feedback is None
+            else (
+                f"{user_prompt}\n\n"
+                f"PRIOR_CANDIDATE_REJECTED_BY_RING0: {repair_feedback[:600]}\n"
+                "Regenerate a strictly valid UnderstandingPlan JSON matching the schema and Ring-0 catalog."
+            )
+        )
+        if self._provider == "openai_compatible":
+            return {
+                "model": self.model_name,
+                "temperature": 0.0,
+                "messages": [
+                    {"role": "system", "content": _PLANNER_SYSTEM_INSTRUCTIONS},
+                    {"role": "user", "content": effective_prompt},
+                ],
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "UnderstandingPlanV1",
+                        "strict": True,
+                        "schema": plan_json_schema,
+                    },
+                },
+            }
+        return {
+            "model": self.model_name,
+            "max_tokens": 4096,
+            "temperature": 0.0,
+            "system": _PLANNER_SYSTEM_INSTRUCTIONS,
+            "messages": [
+                {"role": "user", "content": effective_prompt},
+            ],
+            "tools": [
+                {
+                    "name": "emit_understanding_plan",
+                    "description": (
+                        "Emit a zero-hallucination Sonderance UnderstandingPlan v1 contract "
+                        "grounded strictly in Ring 0 catalog UUIDs and SHA-256 digests."
+                    ),
+                    "input_schema": plan_json_schema,
+                }
+            ],
+            "tool_choice": {
+                "type": "tool",
+                "name": "emit_understanding_plan",
+            },
+        }
+
     def compile_plan(
         self,
         session: Session,
@@ -939,6 +1140,7 @@ class VerifiedHttpUnderstandingPlanner:
         cas: ContentAddressedStore | None = None,
         persist_synthesis: bool = True,
     ) -> UnderstandingPlan:
+        started = time.monotonic()
         q = _ensure_query(query)
         self._last_fallback_receipt = None
         comms = set(q.caller_communities)
@@ -962,6 +1164,7 @@ class VerifiedHttpUnderstandingPlanner:
                 detail=detail,
                 cas=cas,
                 persist_synthesis=persist_synthesis,
+                started_monotonic=started,
             )
 
         # 2. Credential Verification & Provider HTTP Transport Request
@@ -975,6 +1178,7 @@ class VerifiedHttpUnderstandingPlanner:
                     detail="Missing SONDERANCE_LLM_API_KEY for openai_compatible planner.",
                     cas=cas,
                     persist_synthesis=persist_synthesis,
+                    started_monotonic=started,
                 )
             endpoint = f"{self._settings.llm_api_base_url.rstrip('/')}/chat/completions"
             headers = {
@@ -992,6 +1196,7 @@ class VerifiedHttpUnderstandingPlanner:
                     detail="Missing SONDERANCE_ANTHROPIC_API_KEY for anthropic planner.",
                     cas=cas,
                     persist_synthesis=persist_synthesis,
+                    started_monotonic=started,
                 )
             endpoint = f"{self._settings.anthropic_api_base_url.rstrip('/')}/messages"
             headers = {
@@ -1010,111 +1215,125 @@ class VerifiedHttpUnderstandingPlanner:
         )
         plan_json_schema = UnderstandingPlan.model_json_schema()
 
-        if self._provider == "openai_compatible":
-            request_payload: dict[str, Any] = {
-                "model": self.model_name,
-                "temperature": 0.0,
-                "messages": [
-                    {"role": "system", "content": _PLANNER_SYSTEM_INSTRUCTIONS},
-                    {"role": "user", "content": user_prompt},
-                ],
-                "response_format": {
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": "UnderstandingPlanV1",
-                        "strict": True,
-                        "schema": plan_json_schema,
-                    },
-                },
-            }
-        else:
-            request_payload = {
-                "model": self.model_name,
-                "max_tokens": 4096,
-                "temperature": 0.0,
-                "system": _PLANNER_SYSTEM_INSTRUCTIONS,
-                "messages": [
-                    {"role": "user", "content": user_prompt},
-                ],
-                "tools": [
-                    {
-                        "name": "emit_understanding_plan",
-                        "description": (
-                            "Emit a zero-hallucination Sonderance UnderstandingPlan v1 contract "
-                            "grounded strictly in Ring 0 catalog UUIDs and SHA-256 digests."
-                        ),
-                        "input_schema": plan_json_schema,
-                    }
-                ],
-                "tool_choice": {
-                    "type": "tool",
-                    "name": "emit_understanding_plan",
-                },
-            }
+        verified: UnderstandingPlan | None = None
+        repair_feedback: str | None = None
+        total_attempts = 1 + self._max_validation_retries
 
-        try:
-            response = self._post_json(endpoint, headers=headers, payload=request_payload)
-        except httpx.HTTPError as exc:
-            return self._fail_or_fallback(
-                session,
-                q,
-                failure_stage="http_transport",
-                detail=f"HTTP transport failure calling {self._provider} planner: {exc}",
-                cas=cas,
-                persist_synthesis=persist_synthesis,
+        for attempt in range(total_attempts):
+            request_payload = self._build_provider_payload(
+                user_prompt=user_prompt,
+                plan_json_schema=plan_json_schema,
+                repair_feedback=repair_feedback,
             )
+            try:
+                response = self._post_json(endpoint, headers=headers, payload=request_payload)
+            except httpx.HTTPError as exc:
+                return self._fail_or_fallback(
+                    session,
+                    q,
+                    failure_stage="http_transport",
+                    detail=f"HTTP transport failure calling {self._provider} planner: {exc}",
+                    cas=cas,
+                    persist_synthesis=persist_synthesis,
+                    started_monotonic=started,
+                )
 
-        if response.status_code < 200 or response.status_code >= 300:
-            return self._fail_or_fallback(
-                session,
-                q,
-                failure_stage="http_transport",
-                detail=(
-                    f"{self._provider} planner returned HTTP {response.status_code}: "
-                    f"{response.text[:240]}"
-                ),
-                cas=cas,
-                persist_synthesis=persist_synthesis,
-            )
+            if response.status_code < 200 or response.status_code >= 300:
+                return self._fail_or_fallback(
+                    session,
+                    q,
+                    failure_stage="http_transport",
+                    detail=(
+                        f"{self._provider} planner returned HTTP {response.status_code}: "
+                        f"{response.text[:240]}"
+                    ),
+                    cas=cas,
+                    persist_synthesis=persist_synthesis,
+                    started_monotonic=started,
+                )
 
-        # 3a. Strict JSON Parsing & Pydantic v2 Contract Validation (`extra="forbid"`, Manski rule)
-        try:
-            raw_envelope = response.json()
-            if self._provider == "openai_compatible":
-                raw_plan_obj = _extract_openai_plan_object(raw_envelope)
-            else:
-                raw_plan_obj = _extract_anthropic_plan_object(raw_envelope)
-            candidate_plan = UnderstandingPlan.model_validate(raw_plan_obj)
-        except (json.JSONDecodeError, ValidationError, ValueError, TypeError, KeyError) as exc:
-            return self._fail_or_fallback(
-                session,
-                q,
-                failure_stage="schema_validation",
-                detail=f"LLM candidate failed UnderstandingPlan schema validation: {exc}",
-                cas=cas,
-                persist_synthesis=persist_synthesis,
-            )
+            # 3a. Strict JSON Parsing & Pydantic v2 Contract Validation (`extra="forbid"`, Manski rule)
+            try:
+                raw_envelope = response.json()
+                if self._provider == "openai_compatible":
+                    raw_plan_obj = _extract_openai_plan_object(raw_envelope)
+                else:
+                    raw_plan_obj = _extract_anthropic_plan_object(raw_envelope)
+                candidate_plan = UnderstandingPlan.model_validate(raw_plan_obj)
+            except (json.JSONDecodeError, ValidationError, ValueError, TypeError, KeyError) as exc:
+                detail = f"LLM candidate failed UnderstandingPlan schema validation: {exc}"
+                self._record_rejection(failure_stage="schema_validation", detail=detail)
+                if attempt + 1 < total_attempts:
+                    repair_feedback = detail
+                    continue
+                return self._fail_or_fallback(
+                    session,
+                    q,
+                    failure_stage="schema_validation",
+                    detail=detail,
+                    cas=cas,
+                    persist_synthesis=persist_synthesis,
+                    started_monotonic=started,
+                    already_recorded_rejection=True,
+                )
 
-        # 3b. Zero-Trust Ring 0 KernelPlanVerifier Gate
-        try:
-            verified = verify_understanding_plan(
-                session,
-                candidate_plan,
-                cas=cas,
-                caller_communities=comms,
-                caller_roles=roles,
-                allow_synthetic=syn_ok,
-            )
-        except PlanVerificationError as exc:
-            return self._fail_or_fallback(
-                session,
-                q,
-                failure_stage="kernel_plan_verifier",
-                detail=str(exc),
-                cas=cas,
-                persist_synthesis=persist_synthesis,
-                violations=list(exc.violations),
-            )
+            # 3b. Ring-0 Prohibited Estimand Firewall on LLM-proposed prose & block titles
+            prohibited_code = _detect_prohibited_estimand_in_plan(candidate_plan)
+            if prohibited_code is not None:
+                detail = (
+                    f"LLM candidate proposed prohibited estimand {prohibited_code!r}, "
+                    "blocked by Ring-0 ethical firewall."
+                )
+                self._record_rejection(failure_stage="prohibited_estimand", detail=detail)
+                if attempt + 1 < total_attempts:
+                    repair_feedback = detail
+                    continue
+                return self._fail_or_fallback(
+                    session,
+                    q,
+                    failure_stage="prohibited_estimand",
+                    detail=detail,
+                    cas=cas,
+                    persist_synthesis=persist_synthesis,
+                    started_monotonic=started,
+                    already_recorded_rejection=True,
+                )
+
+            # 3c. Zero-Trust Ring 0 KernelPlanVerifier Gate
+            try:
+                verified = verify_understanding_plan(
+                    session,
+                    candidate_plan,
+                    cas=cas,
+                    caller_communities=comms,
+                    caller_roles=roles,
+                    allow_synthetic=syn_ok,
+                )
+                break
+            except PlanVerificationError as exc:
+                detail = str(exc)
+                violations = list(exc.violations)
+                self._record_rejection(
+                    failure_stage="kernel_plan_verifier",
+                    detail=detail,
+                    violations=violations,
+                )
+                if attempt + 1 < total_attempts:
+                    repair_feedback = detail
+                    continue
+                return self._fail_or_fallback(
+                    session,
+                    q,
+                    failure_stage="kernel_plan_verifier",
+                    detail=detail,
+                    cas=cas,
+                    persist_synthesis=persist_synthesis,
+                    started_monotonic=started,
+                    violations=violations,
+                    already_recorded_rejection=True,
+                )
+
+        assert verified is not None
 
         # 4. Upstream Lineage DAG Resolution & SynthesisArtifact Persistence
         upstream_specs = _collect_upstream_specs_for_verified_plan(session, verified)
@@ -1233,6 +1452,13 @@ class VerifiedHttpUnderstandingPlanner:
                     derivation_role=role,
                 )
 
+        if self._metrics is not None:
+            self._metrics.record_llm_planner_call(
+                provider=self._provider,
+                model=self.model_name,
+                outcome="verified",
+                duration_seconds=time.monotonic() - started,
+            )
         return final_plan
 
 
@@ -1240,6 +1466,8 @@ def build_understanding_planner(
     settings: Settings | None = None,
     *,
     http_client: httpx.Client | None = None,
+    metrics: MetricsRegistry | None = None,
+    max_validation_retries: int = 0,
 ) -> UnderstandingPlannerProtocol:
     """Construct the configured Ring 0 deterministic or Ring 2 contract-verified planner."""
     s = settings or get_settings()
@@ -1251,12 +1479,16 @@ def build_understanding_planner(
             provider="openai_compatible",
             settings=s,
             http_client=http_client,
+            metrics=metrics,
+            max_validation_retries=max_validation_retries,
         )
     if provider_key == "anthropic":
         return VerifiedHttpUnderstandingPlanner(
             provider="anthropic",
             settings=s,
             http_client=http_client,
+            metrics=metrics,
+            max_validation_retries=max_validation_retries,
         )
     raise ValueError(f"Unsupported SONDERANCE_LLM_PROVIDER: {s.llm_provider!r}")
 

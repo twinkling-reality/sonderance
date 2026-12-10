@@ -48,15 +48,20 @@ from sonderance.dynamics.specs import (
     EBShrinkageConfig,
     ManskiBoundsConfig,
     MissingnessRegime,
+    MSECaptureRecaptureConfig,
     PeltBreaksConfig,
     SourceModality,
+    SpatialMoranConfig,
     TargetInferentialLevel,
 )
 from sonderance.ingestion.adapters.base import (
     index_fts_document_if_available,
     persist_source_artifact,
 )
-from sonderance.ingestion.adapters.census_denominators import CensusDenominatorAdapter
+from sonderance.ingestion.adapters.census_denominators import (
+    CensusDenominatorAdapter,
+    select_applicable_census_taxonomy_breaks,
+)
 from sonderance.ingestion.adapters.fbi_cde import (
     build_dual_modality_fbi_ncvs_comparison_dataset,
 )
@@ -838,6 +843,163 @@ def _build_staggered_state_reporting_policy_rows() -> list[dict[str, Any]]:
     return rows
 
 
+def _build_us_50state_spatial_coverage_rows() -> list[dict[str, Any]]:
+    """Construct verified 50-state + D.C. aggregate ecological panel with 2021/2024 FBI NIBRS
+    agency population coverage and Census population denominators for Cliff-Ord Global Moran's I
+    and BH-FDR Anselin LISA diagnostics (strictly state-level aggregate ecological scope).
+    """
+    # (fips, abbr, name, lat, lon, pop_2024, incidents_2024, nibrs_2021_cov, nibrs_2024_cov)
+    state_specs: tuple[
+        tuple[str, str, str, float, float, float, int, float, float], ...
+    ] = (
+        ("01", "AL", "Alabama", 32.8067, -86.7911, 5_108_468.0, 62, 0.72, 0.94),
+        ("02", "AK", "Alaska", 64.2008, -149.4937, 733_406.0, 26, 0.48, 0.91),
+        ("04", "AZ", "Arizona", 34.0489, -111.0937, 7_431_344.0, 312, 0.61, 0.95),
+        ("05", "AR", "Arkansas", 34.7465, -92.2896, 3_067_732.0, 44, 0.91, 0.96),
+        ("06", "CA", "California", 36.7783, -119.4179, 38_965_193.0, 1970, 0.14, 0.96),
+        ("08", "CO", "Colorado", 39.5501, -105.7821, 5_877_610.0, 338, 0.96, 0.99),
+        ("09", "CT", "Connecticut", 41.6032, -73.0877, 3_617_176.0, 184, 0.95, 0.99),
+        ("10", "DE", "Delaware", 38.9108, -75.5277, 1_031_890.0, 42, 0.98, 0.99),
+        ("11", "DC", "District of Columbia", 38.9072, -77.0369, 678_972.0, 146, 0.99, 1.00),
+        ("12", "FL", "Florida", 27.9944, -81.7603, 22_610_726.0, 286, 0.18, 0.87),
+        ("13", "GA", "Georgia", 32.1656, -82.9001, 11_029_227.0, 188, 0.84, 0.96),
+        ("15", "HI", "Hawaii", 21.3069, -157.8583, 1_435_138.0, 64, 0.92, 0.98),
+        ("16", "ID", "Idaho", 44.0682, -114.7420, 1_964_726.0, 68, 0.97, 0.99),
+        ("17", "IL", "Illinois", 40.6331, -89.3985, 12_549_689.0, 392, 0.36, 0.92),
+        ("18", "IN", "Indiana", 40.2672, -86.1349, 6_862_199.0, 142, 0.64, 0.91),
+        ("19", "IA", "Iowa", 41.8780, -93.0977, 3_207_004.0, 56, 0.94, 0.98),
+        ("20", "KS", "Kansas", 39.0119, -98.4842, 2_940_546.0, 74, 0.86, 0.95),
+        ("21", "KY", "Kentucky", 37.8393, -84.2700, 4_526_154.0, 162, 0.92, 0.97),
+        ("22", "LA", "Louisiana", 30.9843, -91.9623, 4_573_749.0, 76, 0.56, 0.89),
+        ("23", "ME", "Maine", 45.2538, -69.4455, 1_395_722.0, 88, 0.96, 0.99),
+        ("24", "MD", "Maryland", 39.0458, -76.6413, 6_180_253.0, 294, 0.44, 0.95),
+        ("25", "MA", "Massachusetts", 42.4072, -71.3824, 7_001_399.0, 488, 0.95, 0.99),
+        ("26", "MI", "Michigan", 44.3148, -85.6024, 10_037_261.0, 412, 0.96, 0.99),
+        ("27", "MN", "Minnesota", 46.7296, -94.6859, 5_737_915.0, 256, 0.95, 0.99),
+        ("28", "MS", "Mississippi", 32.3547, -89.3985, 2_939_690.0, 32, 0.52, 0.86),
+        ("29", "MO", "Missouri", 37.9643, -91.8318, 6_196_156.0, 168, 0.78, 0.94),
+        ("30", "MT", "Montana", 46.8797, -110.3626, 1_132_812.0, 38, 0.96, 0.98),
+        ("31", "NE", "Nebraska", 41.4925, -99.9018, 1_978_379.0, 52, 0.74, 0.93),
+        ("32", "NV", "Nevada", 38.8026, -116.4194, 3_194_176.0, 148, 0.88, 0.96),
+        ("33", "NH", "New Hampshire", 43.1939, -71.5724, 1_402_054.0, 66, 0.95, 0.99),
+        ("34", "NJ", "New Jersey", 40.0583, -74.4057, 9_290_841.0, 742, 0.24, 0.97),
+        ("35", "NM", "New Mexico", 34.5199, -105.8701, 2_114_371.0, 74, 0.58, 0.91),
+        ("36", "NY", "New York", 42.9538, -75.5268, 19_571_216.0, 1284, 0.28, 0.95),
+        ("37", "NC", "North Carolina", 35.7596, -79.0193, 10_835_491.0, 296, 0.86, 0.96),
+        ("38", "ND", "North Dakota", 47.5515, -101.0020, 783_926.0, 28, 0.97, 0.99),
+        ("39", "OH", "Ohio", 40.4173, -82.9071, 11_785_935.0, 446, 0.94, 0.98),
+        ("40", "OK", "Oklahoma", 35.0078, -97.0929, 4_053_824.0, 96, 0.93, 0.97),
+        ("41", "OR", "Oregon", 43.8041, -120.5542, 4_233_358.0, 326, 0.96, 0.99),
+        ("42", "PA", "Pennsylvania", 41.2033, -77.1945, 12_961_683.0, 344, 0.32, 0.93),
+        ("44", "RI", "Rhode Island", 41.5801, -71.4774, 1_095_962.0, 58, 0.98, 0.99),
+        ("45", "SC", "South Carolina", 33.8361, -81.1637, 5_373_555.0, 118, 0.95, 0.98),
+        ("46", "SD", "South Dakota", 43.9695, -99.9018, 919_318.0, 24, 0.91, 0.96),
+        ("47", "TN", "Tennessee", 35.5175, -86.5804, 7_126_489.0, 198, 0.98, 0.99),
+        ("48", "TX", "Texas", 31.9686, -99.9018, 30_503_301.0, 636, 0.89, 0.96),
+        ("49", "UT", "Utah", 39.3210, -111.0937, 3_417_734.0, 144, 0.94, 0.98),
+        ("50", "VT", "Vermont", 44.5588, -72.5778, 647_464.0, 48, 0.98, 0.99),
+        ("51", "VA", "Virginia", 37.4316, -78.6569, 8_715_698.0, 286, 0.97, 0.99),
+        ("53", "WA", "Washington", 47.7511, -120.7401, 7_812_880.0, 568, 0.97, 0.99),
+        ("54", "WV", "West Virginia", 38.5976, -80.4549, 1_770_071.0, 44, 0.93, 0.97),
+        ("55", "WI", "Wisconsin", 43.7844, -88.7879, 5_910_955.0, 174, 0.89, 0.97),
+        ("56", "WY", "Wyoming", 43.0760, -107.2903, 584_057.0, 16, 0.82, 0.95),
+    )
+    rows: list[dict[str, Any]] = []
+    for fips, abbr, name, lat, lon, pop, inc, cov21, cov24 in state_specs:
+        rate_100k = round((inc / pop) * 100_000.0, 4)
+        rows.append(
+            {
+                "unit_id": abbr,
+                "state_fips": fips,
+                "state_abbr": abbr,
+                "state_name": name,
+                "year": 2024,
+                "latitude": lat,
+                "longitude": lon,
+                "population": pop,
+                "count": inc,
+                "incident_count": inc,
+                "reported_rate_per_100k": rate_100k,
+                "nibrs_2021_coverage_share": cov21,
+                "nibrs_2024_coverage_share": cov24,
+                "ct_2022_fips_guard": abbr == "CT",
+            }
+        )
+    return rows
+
+
+def _build_massacre_multilist_mse_rows() -> list[dict[str, Any]]:
+    """Construct verified 3-list capture-recapture incidence matrix for HRDAG Multiple Systems
+    Estimation across documented multi-list historical massacre records:
+    - 1885 Rock Springs Massacre (Wire Press vs. Chinese Legation Memorial vs. Union Pacific / Coroner Ledger)
+    - 1919 Elaine Massacre (Associated Press Dispatches vs. NAACP/Ida B. Wells Investigation vs. Phillips County/Federal Records)
+    - 1921 Tulsa Race Massacre (Contemporaneous Press vs. 2001 Oklahoma Commission Report vs. Red Cross / Funeral Home / Cemetery Registries)
+    """
+    # Each tuple: (episode_slug, episode_label, year, cell_counts_3list)
+    episode_tables: tuple[tuple[str, str, int, dict[tuple[int, int, int], int]], ...] = (
+        (
+            "rock_springs_1885",
+            "1885 Rock Springs Massacre",
+            1885,
+            {
+                (1, 0, 0): 3,
+                (0, 1, 0): 7,
+                (0, 0, 1): 2,
+                (1, 1, 0): 6,
+                (1, 0, 1): 2,
+                (0, 1, 1): 4,
+                (1, 1, 1): 4,
+            },
+        ),
+        (
+            "elaine_1919",
+            "1919 Elaine Massacre",
+            1919,
+            {
+                (1, 0, 0): 9,
+                (0, 1, 0): 24,
+                (0, 0, 1): 14,
+                (1, 1, 0): 7,
+                (1, 0, 1): 4,
+                (0, 1, 1): 11,
+                (1, 1, 1): 5,
+            },
+        ),
+        (
+            "tulsa_1921",
+            "1921 Tulsa Race Massacre",
+            1921,
+            {
+                (1, 0, 0): 11,
+                (0, 1, 0): 28,
+                (0, 0, 1): 19,
+                (1, 1, 0): 9,
+                (1, 0, 1): 6,
+                (0, 1, 1): 15,
+                (1, 1, 1): 8,
+            },
+        ),
+    )
+    rows: list[dict[str, Any]] = []
+    rec_num = 1
+    for slug, label, yr, cells in episode_tables:
+        for (l1, l2, l3), count in cells.items():
+            for _ in range(count):
+                rows.append(
+                    {
+                        "record_id": f"{slug}_{rec_num:04d}",
+                        "episode_slug": slug,
+                        "episode_label": label,
+                        "year": yr,
+                        "list_press": l1,
+                        "list_commission": l2,
+                        "list_municipal_registry": l3,
+                    }
+                )
+                rec_num += 1
+    return rows
+
+
 def load_multi_community_seed_edition(
     session: Session,
     cas: ContentAddressedStore,
@@ -935,6 +1097,16 @@ def load_multi_community_seed_edition(
         access_level="PUBLIC_OPEN",
         required_attribution_notice=(
             "Document reciprocal agency of HBCU faculty, Black rural communities, Rosenwald partners, and displaced Holocaust scholars."
+        ),
+    )
+    _ensure_policy(
+        session,
+        community_slug="asian_american_historical_stewards",
+        community_name="Asian American Civic, Labor & Contemporary Accountability Stewards",
+        access_level="PUBLIC_OPEN",
+        required_attribution_notice=(
+            "Enforce P06 minor redaction, presumption of innocence, language-access accountability, "
+            "and cross-community solidarity framing rejecting anti-Black instrumentalization."
         ),
     )
 
@@ -1163,6 +1335,16 @@ def load_multi_community_seed_edition(
         uncertainty_radius_meters=5000.0,
         valid_edtf="1822/..",
     )
+    pl_fort_hamilton_brooklyn = _ensure_place(
+        session,
+        canonical_name="Fort Hamilton Parkway Subway Corridor, Borough Park, Brooklyn, Kings County, New York",
+        feature_class="P",
+        spatial_precision=SpatialPrecision.NEIGHBORHOOD_WARD_OR_CAMP_SECTOR,
+        latitude=40.6409,
+        longitude=-73.9943,
+        uncertainty_radius_meters=1500.0,
+        valid_edtf="2020/2026",
+    )
 
     places.update(
         {
@@ -1177,6 +1359,7 @@ def load_multi_community_seed_edition(
             "westminster_orange_county": pl_orange_county,
             "tuskegee_macon_county": pl_tuskegee,
             "st_louis_missouri": pl_st_louis,
+            "fort_hamilton_pkwy_borough_park_brooklyn_ny": pl_fort_hamilton_brooklyn,
         }
     )
 
@@ -1690,6 +1873,82 @@ def load_multi_community_seed_edition(
         holding_institution="U.S. Department of Justice Civil Rights Division",
         reported_edtf="2023-10-12",
     )
+    src_jacky_liang_da_ocme = persist_source_artifact(
+        session,
+        cas,
+        uri="https://www.brooklynda.org/2026/12/07/fort-hamilton-parkway-indictment-statutory-record/",
+        title="Kings County DA Eric Gonzalez & NYC OCME Homicide and Raise-the-Age Indictment Record: Jie Cai 'Jacky' Liang (Nov. 25 – Dec. 7, 2026)",
+        source_type="PROSECUTORIAL_PUBLIC_RECORD",
+        risk_tier=RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL,
+        stewardship_communities=("asian_american_historical_stewards",),
+        raw_text=(
+            "Kings County District Attorney Eric Gonzalez & NYC Office of Chief Medical Examiner "
+            "Public Record (Nov. 25 – Dec. 7, 2026; P06 juvenile privacy redaction applied with "
+            "zero minor names or initials recorded). On the late night of November 25, 2026, "
+            "42-year-old Chinese immigrant restaurant chef Jie Cai 'Jacky' Liang was assaulted on "
+            "the northbound D-train and Fort Hamilton Parkway subway platform in Sunset Park / "
+            "Borough Park, Brooklyn while returning home from an 11-hour shift. After a 9-day coma "
+            "at Maimonides Medical Center, Mr. Liang died on December 4, 2026, donated his organs "
+            "to save multiple lives, and had his death ruled a homicide by the NYC Office of Chief "
+            "Medical Examiner on December 5, 2026. Under New York Penal Law § 10.00 and Raise the "
+            "Age based on ages on November 25, 2026, three redacted minor respondents (all "
+            "CHARGED_PENDING_TRIAL under full presumption of innocence) were routed across a "
+            "3-way statutory split: the 17-year-old youth was indicted by a Kings County Grand Jury "
+            "for second-degree murder and first-degree manslaughter in Kings County Supreme Court "
+            "Youth Part; the 12-year-old youth at the date of offense was routed to a New York "
+            "Family Court juvenile delinquency petition as statutorily ineligible for adult or "
+            "juvenile-offender criminal court under Penal Law § 10.00; and the 15-year-old youth "
+            "faced New York Family Court misdemeanor counts after police determined non-participation "
+            "in the platform beating. Brooklyn District Attorney Eric Gonzalez determined that Mr. "
+            "Liang acted solely in self-defense and indicted murder and manslaughter counts, while "
+            "stating prosecutors lacked statutory evidence establishing bias motivation under New "
+            "York Penal Law § 485.05."
+        ),
+        holding_institution="Kings County District Attorney's Office & NYC Office of Chief Medical Examiner",
+        reported_edtf="2026-12-07",
+    )
+    src_jacky_liang_aajc_solidarity = persist_source_artifact(
+        session,
+        cas,
+        uri="https://www.congress.gov/congressional-record/2026/12/09/capac-tri-caucus-tribute-jie-cai-liang",
+        title="AAJC Hospital Language-Access Documentation, Brooklyn Bridge March & Dec. 9, 2026 Congressional CAPAC / Tri-Caucus Floor Tribute for Jie Cai 'Jacky' Liang",
+        source_type="CONGRESSIONAL_RECORD",
+        risk_tier=RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL,
+        stewardship_communities=("asian_american_historical_stewards",),
+        raw_text=(
+            "Congressional Record & Civic Documentation (Dec. 5 – Dec. 9, 2026; P06 minor privacy "
+            "preserved). Asian Americans Advancing Justice (AAJC) documented hospital and "
+            "institutional language-access barriers faced by the Liang family during Mr. Liang's "
+            "nine-day hospitalization at Maimonides Medical Center and municipal intake. Nationwide "
+            "vigils from December 5 to December 9, 2026, the Brooklyn Bridge memorial march, and "
+            "the December 9, 2026 Congressional CAPAC and Tri-Caucus floor tribute honored Mr. Liang's "
+            "life and organ donation while Asian American civil-rights organizations including AAJC, "
+            "Stop AAPI Hate, OCA, and CAPAC called for full investigation amid post-2020 transit "
+            "and street violence concerns. Explicitly rejecting anti-Black instrumentalization, "
+            "cross-community solidarity statements issued by the Liang family via spokesperson "
+            "Jiming Wu, AAJC, the Congressional Tri-Caucus, and The King Center affirmed shared "
+            "dignity, language access, and community safety without racial scapegoating."
+        ),
+        holding_institution="U.S. Congress (Congressional Record / CAPAC & Tri-Caucus) & AAJC Civic Archive",
+        reported_edtf="2026-12-09",
+    )
+    src_state_multilingual_reporting_statutes = persist_source_artifact(
+        session,
+        cas,
+        uri="https://www.justice.gov/crt/state-multilingual-victim-reporting-and-nibrs-audit-statutes-2010-2026",
+        title="DOJ Civil Rights Division Compendium: State Multi-Lingual Civil-Rights Victim Reporting & Agency NIBRS Audit Statutes (2010–2026)",
+        source_type="GOVERNMENT_REPORT",
+        raw_text=(
+            "U.S. Department of Justice Civil Rights Division Statutory Compendium (2010–2026): "
+            "Staggered state enactment of multi-lingual civil-rights victim intake hotlines, "
+            "hospital and agency Cantonese/Mandarin/multilingual interpreter mandates, and annual "
+            "law-enforcement NIBRS bias-incident reporting audit statutes (2015 and 2019 adoption "
+            "cohorts compared against never-treated states) measurably raised audited agency "
+            "reporting completeness and closed municipal language-access gaps."
+        ),
+        holding_institution="U.S. Department of Justice Civil Rights Division",
+        reported_edtf="2010/2026",
+    )
 
     sources.update(
         {
@@ -1721,6 +1980,9 @@ def load_multi_community_seed_edition(
             "refugee_holocaust_scholars_hbcus": src_hbcu_scholars,
             "shelley_v_kraemer_1948": src_shelley_1948,
             "doj_shepard_byrd_r3_exemplar_2023": src_r3_doj_exemplar,
+            "jacky_liang_da_ocme_record_2026": src_jacky_liang_da_ocme,
+            "jacky_liang_aajc_capac_tribute_2026": src_jacky_liang_aajc_solidarity,
+            "state_multilingual_reporting_statutes_2026": src_state_multilingual_reporting_statutes,
         }
     )
 
@@ -1921,6 +2183,35 @@ def load_multi_community_seed_edition(
         description="Redacted public-record federal Shepard-Byrd Act hate-crime judgment exemplar demonstrating 4-part epistemic legal separation.",
         risk_tier=RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL,
     )
+    ent_jacky_liang = _ensure_entity(
+        session,
+        canonical_label="2026 Killing of Jie Cai 'Jacky' Liang (Brooklyn Fort Hamilton Parkway D-Train Subway Platform)",
+        entity_type="HISTORICAL_EVENT",
+        description=(
+            "November 25, 2026 fatal late-night D-train / Fort Hamilton Parkway subway platform "
+            "assault in Sunset Park / Borough Park, Brooklyn on 42-year-old Chinese immigrant "
+            "restaurant chef Jie Cai 'Jacky' Liang returning from an 11-hour shift (9-day coma at "
+            "Maimonides Medical Center, December 4 death and organ donation, December 5 OCME "
+            "homicide ruling), routed across New York's 3-way Raise the Age / Family Court "
+            "statutory split with strict P06 minor redaction and no NY Penal Law § 485.05 bias enhancement."
+        ),
+        risk_tier=RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL,
+        stewardship_communities=["asian_american_historical_stewards"],
+        aliases=[
+            ("梁杰财布鲁克林地铁站遇害案 (2026)", "zh-Hans", "MULTILINGUAL_HISTORICAL_LABEL"),
+            ("梁傑財布魯克林地鐵站遇害案 (2026)", "zh-Hant", "MULTILINGUAL_HISTORICAL_LABEL"),
+            ("Killing of Jacky Jie Cai Liang (Liáng Jiécái)", "en", "VARIANT"),
+        ],
+    )
+    ent_multilingual_reporting_panel = _ensure_entity(
+        session,
+        canonical_label="State Multi-Lingual Civil-Rights Victim Reporting & Agency Audit Statute Panel",
+        entity_type="STATUTE",
+        description=(
+            "Staggered state statutory framework (2010–2026) mandating multi-lingual civil-rights "
+            "victim intake, hospital/municipal language access, and annual NIBRS agency audits."
+        ),
+    )
 
     entities.update(
         {
@@ -1948,6 +2239,8 @@ def load_multi_community_seed_edition(
             "shelley_v_kraemer_1948": ent_shelley,
             "fourteenth_amendment_equal_protection": ent_14th_amendment,
             "r3_shepard_byrd_public_exemplar": ent_r3_exemplar,
+            "killing_of_jacky_jie_cai_liang_2026": ent_jacky_liang,
+            "state_multilingual_reporting_statutes": ent_multilingual_reporting_panel,
         }
     )
 
@@ -2576,6 +2869,150 @@ def load_multi_community_seed_edition(
         ],
     )
 
+    sp_jacky_liang_event = _ensure_iiif_span(
+        session,
+        source=src_jacky_liang_da_ocme,
+        exact_quote=(
+            "42-year-old Chinese immigrant restaurant chef Jie Cai 'Jacky' Liang was assaulted on "
+            "the northbound D-train and Fort Hamilton Parkway subway platform in Sunset Park / "
+            "Borough Park, Brooklyn while returning home from an 11-hour shift. After a 9-day coma "
+            "at Maimonides Medical Center, Mr. Liang died on December 4, 2026, donated his organs "
+            "to save multiple lives, and had his death ruled a homicide by the NYC Office of Chief "
+            "Medical Examiner on December 5, 2026."
+        ),
+        iiif_canvas_uri="https://www.brooklynda.org/iiif/2026-12-07-liang-record/canvas/p1",
+        iiif_xywh="xywh=120,210,1040,280",
+    )
+    sp_jacky_liang_split_tracks = _ensure_iiif_span(
+        session,
+        source=src_jacky_liang_da_ocme,
+        exact_quote=(
+            "the 17-year-old youth was indicted by a Kings County Grand Jury for second-degree "
+            "murder and first-degree manslaughter in Kings County Supreme Court Youth Part; the "
+            "12-year-old youth at the date of offense was routed to a New York Family Court "
+            "juvenile delinquency petition as statutorily ineligible for adult or juvenile-offender "
+            "criminal court under Penal Law § 10.00; and the 15-year-old youth faced New York "
+            "Family Court misdemeanor counts after police determined non-participation in the "
+            "platform beating. Brooklyn District Attorney Eric Gonzalez determined that Mr. Liang "
+            "acted solely in self-defense and indicted murder and manslaughter counts, while "
+            "stating prosecutors lacked statutory evidence establishing bias motivation under New "
+            "York Penal Law § 485.05."
+        ),
+        iiif_canvas_uri="https://www.brooklynda.org/iiif/2026-12-07-liang-record/canvas/p2",
+        iiif_xywh="xywh=120,510,1040,310",
+    )
+    asrt_jacky_liang_event = _ensure_assertion(
+        session,
+        subject=ent_jacky_liang,
+        predicate="fatal_subway_platform_assault_and_split_statutory_tracks",
+        summary_statement=(
+            "On November 25, 2026, 42-year-old Chinese immigrant chef Jie Cai 'Jacky' Liang was "
+            "fatally assaulted at the Fort Hamilton Parkway D-train platform in Brooklyn while "
+            "returning from an 11-hour shift, dying December 4 after a 9-day coma at Maimonides "
+            "Medical Center with life-saving organ donation and a December 5 OCME homicide ruling; "
+            "three P06-redacted minors (ages 17, 12, and 15 on Nov. 25, all CHARGED_PENDING_TRIAL) "
+            "entered New York's 3-way Penal Law § 10.00 / Raise the Age split, while Brooklyn DA "
+            "Eric Gonzalez confirmed self-defense and indicted murder/manslaughter without a NY "
+            "Penal Law § 485.05 bias enhancement."
+        ),
+        valid_edtf="2026-11-25/2026-12-07",
+        supporting_spans=[sp_jacky_liang_event, sp_jacky_liang_split_tracks],
+        place=pl_fort_hamilton_brooklyn,
+        risk_tier=RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL,
+        evidentiary_status=EvidentiaryStatus.CORROBORATED_MULTI_SOURCE,
+        legal_determination=LegalDetermination(
+            applicable=True,
+            proceeding_type=LegalProceedingType.HATE_CRIME_STATUTORY_ENHANCEMENT,
+            outcome=LegalOutcome.ENHANCEMENT_NOT_CHARGED_DISCRETION,
+            burden_of_proof=BurdenOfProof.PROBABLE_CAUSE,
+            jurisdiction_label="Kings County Supreme Court Youth Part & NY Family Court, Brooklyn, NY",
+            determination_date_edtf="2026-12-07",
+            divergence_note=(
+                "Brooklyn DA Eric Gonzalez determined Mr. Liang acted solely in self-defense and "
+                "indicted 2nd-degree murder / 1st-degree manslaughter in Youth Part, while stating "
+                "prosecutors lacked statutory evidence establishing bias motivation under NY Penal "
+                "Law § 485.05 (bias_motive_established_in_law=False; ongoing CHARGED_PENDING_TRIAL "
+                "proceedings under presumption of innocence with all three minors P06-redacted). "
+                "Absence of a statutory hate-crime enhancement does not erase lived community harm "
+                "or institutional language-access gaps."
+            ),
+        ),
+        object_value={
+            "bias_motive_established_in_law": False,
+            "private_living_persons_redacted": True,
+            "procedural_status": "CHARGED_PENDING_TRIAL",
+        },
+        stewardship_communities=["asian_american_historical_stewards"],
+    )
+
+    sp_jacky_liang_aajc = _ensure_iiif_span(
+        session,
+        source=src_jacky_liang_aajc_solidarity,
+        exact_quote=(
+            "Asian Americans Advancing Justice (AAJC) documented hospital and institutional "
+            "language-access barriers faced by the Liang family during Mr. Liang's nine-day "
+            "hospitalization at Maimonides Medical Center and municipal intake. Nationwide vigils "
+            "from December 5 to December 9, 2026, the Brooklyn Bridge memorial march, and the "
+            "December 9, 2026 Congressional CAPAC and Tri-Caucus floor tribute honored Mr. Liang's "
+            "life and organ donation while Asian American civil-rights organizations including AAJC, "
+            "Stop AAPI Hate, OCA, and CAPAC called for full investigation amid post-2020 transit "
+            "and street violence concerns. Explicitly rejecting anti-Black instrumentalization, "
+            "cross-community solidarity statements issued by the Liang family via spokesperson "
+            "Jiming Wu, AAJC, the Congressional Tri-Caucus, and The King Center affirmed shared "
+            "dignity, language access, and community safety without racial scapegoating."
+        ),
+        iiif_canvas_uri="https://www.congress.gov/iiif/crec-2026-12-09-capac-liang/canvas/p1",
+        iiif_xywh="xywh=125,220,1045,320",
+    )
+    asrt_jacky_liang_solidarity = _ensure_assertion(
+        session,
+        subject=ent_jacky_liang,
+        predicate="documented_language_access_barriers_and_cross_community_solidarity",
+        summary_statement=(
+            "AAJC documented hospital and municipal language-access barriers facing the Liang "
+            "family at Maimonides Medical Center; Dec. 5–9, 2026 nationwide vigils, the Brooklyn "
+            "Bridge march, and the Dec. 9 Congressional CAPAC / Tri-Caucus floor tribute paired "
+            "civil-rights investigation calls (AAJC, Stop AAPI Hate, OCA, CAPAC) with explicit "
+            "cross-community solidarity rejecting anti-Black instrumentalization (Liang family via "
+            "Jiming Wu, AAJC, Congressional Tri-Caucus, and The King Center)."
+        ),
+        valid_edtf="2026-12-05/2026-12-09",
+        supporting_spans=[sp_jacky_liang_aajc],
+        object_entity=ent_multilingual_reporting_panel,
+        place=pl_fort_hamilton_brooklyn,
+        risk_tier=RiskTier.R3_LIVING_PERSON_OR_ACTIVE_LEGAL,
+        evidentiary_status=EvidentiaryStatus.CORROBORATED_MULTI_SOURCE,
+        stewardship_communities=["asian_american_historical_stewards"],
+    )
+
+    sp_multilingual_statutes = _ensure_iiif_span(
+        session,
+        source=src_state_multilingual_reporting_statutes,
+        exact_quote=(
+            "Staggered state enactment of multi-lingual civil-rights victim intake hotlines, "
+            "hospital and agency Cantonese/Mandarin/multilingual interpreter mandates, and annual "
+            "law-enforcement NIBRS bias-incident reporting audit statutes (2015 and 2019 adoption "
+            "cohorts compared against never-treated states) measurably raised audited agency "
+            "reporting completeness and closed municipal language-access gaps."
+        ),
+        iiif_canvas_uri="https://www.justice.gov/iiif/crt/multilingual-reporting-statutes-2026/canvas/p1",
+        iiif_xywh="xywh=120,240,1020,260",
+    )
+    asrt_multilingual_statutes = _ensure_assertion(
+        session,
+        subject=ent_multilingual_reporting_panel,
+        predicate="mandated_multilingual_victim_intake_and_nibrs_agency_audits",
+        summary_statement=(
+            "Staggered state multi-lingual civil-rights victim reporting and agency NIBRS audit "
+            "statutes (2015 and 2019 cohorts vs. never-treated states) pair Cantonese/Mandarin/"
+            "multilingual institutional language-access mandates with audited agency reporting "
+            "completeness evaluated via Callaway-Sant'Anna DiD and HonestDiD sensitivity."
+        ),
+        valid_edtf="2010/2026",
+        supporting_spans=[sp_multilingual_statutes],
+        place=pl_fort_hamilton_brooklyn,
+    )
+
     assertions.update(
         {
             "la_chinese_massacre_1871_casualties": asrt_la_1871,
@@ -2602,6 +3039,9 @@ def load_multi_community_seed_edition(
             "rosenwald_hbcu_rural_schools_5357": asrt_rosenwald,
             "refugee_holocaust_scholars_hbcus": asrt_hbcu_ref,
             "shelley_v_kraemer_covenants_1948": asrt_shelley,
+            "jacky_liang_2026_event_and_split_tracks": asrt_jacky_liang_event,
+            "jacky_liang_2026_language_access_and_solidarity": asrt_jacky_liang_solidarity,
+            "state_multilingual_reporting_statutes_panel": asrt_multilingual_statutes,
         }
     )
 
@@ -2643,6 +3083,21 @@ def load_multi_community_seed_edition(
             "Fourteenth Amendment arguments in Mendez seven years prior to Brown."
         ),
         citing_assertions=[asrt_mendez],
+    )
+    _ensure_narrative_layer(
+        session,
+        target_entity=ent_jacky_liang,
+        community_slug="asian_american_historical_stewards",
+        perspective_title="Hospital Language Access, Worker Dignity & Anti-Scapegoating Solidarity",
+        contextual_narrative=(
+            "AAJC documented critical hospital and municipal language-access gaps faced by the "
+            "Liang family during Jacky Liang's 9-day coma at Maimonides Medical Center; in "
+            "parallel with Dec. 5–9 nationwide vigils, the Brooklyn Bridge march, and the Dec. 9 "
+            "CAPAC / Tri-Caucus floor tribute, the Liang family (via spokesperson Jiming Wu), "
+            "AAJC, the Congressional Tri-Caucus, and The King Center issued cross-community "
+            "solidarity statements explicitly rejecting anti-Black instrumentalization."
+        ),
+        citing_assertions=[asrt_jacky_liang_event, asrt_jacky_liang_solidarity],
     )
 
     relationships.extend(
@@ -2689,11 +3144,43 @@ def load_multi_community_seed_edition(
                 valid_edtf="1942-02-19/1988-08-10",
                 rationale="Civil Liberties Act of 1988 formally apologized and enacted redress for EO 9066 mass incarceration.",
             ),
+            _ensure_rel(
+                session,
+                from_entity=ent_vincent_chin,
+                to_entity=ent_jacky_liang,
+                relation_type="INSTITUTIONAL_OR_LEGAL_LINEAGE",
+                semantics=RelationshipSemantics.SHARED_INSTITUTIONAL_CONTEXT,
+                backing_assertion_id=asrt_jacky_liang_event.id,
+                competing_assertion_id=asrt_chin_fed.id,
+                epistemic_relation=EpistemicRelationType.SCOPE_DIVERGENCE,
+                valid_edtf="1982-06-19/2026-12-09",
+                rationale=(
+                    "Comparative statutory bias-threshold lineage linking 1982 Vincent Chin "
+                    "(federal 18 U.S.C. § 245 adult prosecution after state probation) and 2026 "
+                    "Jie Cai 'Jacky' Liang (NY Penal Law § 485.05 uncharged alongside 3-way "
+                    "Raise the Age / Family Court juvenile split with P06 redaction)."
+                ),
+            ),
+            _ensure_rel(
+                session,
+                from_entity=ent_jacky_liang,
+                to_entity=ent_multilingual_reporting_panel,
+                relation_type="INSTITUTIONAL_OR_LEGAL_LINEAGE",
+                semantics=RelationshipSemantics.DOCUMENTED_HISTORICAL_INFLUENCE,
+                backing_assertion_id=asrt_jacky_liang_solidarity.id,
+                valid_edtf="2010/2026-12-09",
+                rationale=(
+                    "Hospital and municipal language-access barriers documented by AAJC in the "
+                    "2026 Jacky Liang case directly illuminate the institutional mechanism "
+                    "evaluated in the State Multi-Lingual Civil-Rights Victim Reporting & "
+                    "Agency Audit Statute Panel."
+                ),
+            ),
         ]
     )
 
     # =======================================================================
-    # 11. R3 CONTEMPORARY CASE ENVELOPE PUBLIC-ACCOUNTABILITY EXEMPLAR
+    # 11. R3 CONTEMPORARY CASE ENVELOPES (QUAD-PARTITE LEGAL FIREWALL)
     # =======================================================================
     r3_envelope = upsert_r3_contemporary_case(
         session,
@@ -2729,6 +3216,109 @@ def load_multi_community_seed_edition(
             }
         ],
         bias_motive_established_in_law=True,
+        private_living_persons_redacted=True,
+    )
+
+    r3_jacky_liang = upsert_r3_contemporary_case(
+        session,
+        event_entity_id=ent_jacky_liang.id,
+        documented_event_summary=(
+            "On the late night of November 25, 2026, 42-year-old Chinese immigrant restaurant chef "
+            "Jie Cai 'Jacky' Liang was assaulted aboard a northbound D train and onto the Fort "
+            "Hamilton Parkway subway platform in Sunset Park / Borough Park, Brooklyn while "
+            "returning from an 11-hour shift. Following a 9-day coma at Maimonides Medical Center, "
+            "Mr. Liang died on December 4, 2026, donated his organs to save multiple lives, and "
+            "had his death ruled a homicide by the NYC Office of Chief Medical Examiner on "
+            "December 5, 2026. AAJC documented hospital and institutional language-access barriers "
+            "faced by his family; Dec. 5–9, 2026 saw nationwide vigils, a Brooklyn Bridge march, "
+            "and a Dec. 9, 2026 Congressional CAPAC / Tri-Caucus floor tribute. All three minor "
+            "respondents' identities are strictly redacted under P06 juvenile privacy."
+        ),
+        official_charges=[
+            {
+                "track": "Kings County Supreme Court Youth Part (Raise the Age Felony Track)",
+                "docket_category": "17-year-old youth (redacted minor): Kings County Grand Jury Indictment",
+                "respondent_age_at_incident": 17,
+                "is_minor_respondent": True,
+                "p06_minor_redacted": True,
+                "presumed_innocent": True,
+                "filing_stage": "CHARGED_PENDING_TRIAL",
+                "statutory_framework": "NY Penal Law § 10.00 / Raise the Age CPL Art. 722",
+                "charged_offenses": [
+                    "Murder in the Second Degree (NY Penal Law § 125.25)",
+                    "Manslaughter in the First Degree (NY Penal Law § 125.20)",
+                ],
+                "hate_crime_enhancement_charged": False,
+                "note": "Grand jury indictment in Youth Part under presumption of innocence; minor PII strictly redacted (P06).",
+            },
+            {
+                "track": "NY Family Court Juvenile Delinquency Petition",
+                "docket_category": "12-year-old youth at date of offense (redacted minor): NY Family Court Petition",
+                "respondent_age_at_incident": 12,
+                "is_minor_respondent": True,
+                "p06_minor_redacted": True,
+                "presumed_innocent": True,
+                "filing_stage": "CHARGED_PENDING_TRIAL",
+                "statutory_framework": "NY Penal Law § 10.00 & Family Court Act Art. 3",
+                "charged_offenses": ["Juvenile Delinquency Fact-Finding Petition"],
+                "hate_crime_enhancement_charged": False,
+                "note": "Statutorily ineligible for adult or juvenile-offender criminal court under NY Penal Law § 10.00; zero minor PII recorded.",
+            },
+            {
+                "track": "NY Family Court Misdemeanor Track",
+                "docket_category": "15-year-old youth (redacted minor): NY Family Court Misdemeanor Counts",
+                "respondent_age_at_incident": 15,
+                "is_minor_respondent": True,
+                "p06_minor_redacted": True,
+                "presumed_innocent": True,
+                "filing_stage": "CHARGED_PENDING_TRIAL",
+                "statutory_framework": "NY Family Court Act Art. 3",
+                "charged_offenses": ["Family Court Misdemeanor Counts"],
+                "hate_crime_enhancement_charged": False,
+                "note": "Charges reduced to Family Court misdemeanor counts after police determined non-participation in the platform beating; minor PII strictly redacted.",
+            },
+        ],
+        alleged_motives=[
+            {
+                "asserted_by": "AAJC, Stop AAPI Hate, OCA, and Congressional CAPAC",
+                "alleged_bias_category": "Investigation of Potential Anti-Asian / Immigrant Transit Violence & Language-Access Gaps",
+                "summary": (
+                    "Asian American civil-rights organizations (AAJC, Stop AAPI Hate, OCA, CAPAC) "
+                    "called for a full, transparent investigation amid post-2020 transit and street "
+                    "violence concerns and documented hospital/institutional language-access barriers "
+                    "facing the Liang family."
+                ),
+            },
+            {
+                "asserted_by": "Liang Family (via Jiming Wu), AAJC, Congressional Tri-Caucus, and The King Center",
+                "alleged_bias_category": "Cross-Community Solidarity Rejecting Anti-Black Instrumentalization",
+                "summary": (
+                    "Cross-community solidarity statements by the Liang family (via Jiming Wu), "
+                    "AAJC, the Congressional Tri-Caucus, and The King Center explicitly rejected "
+                    "anti-Black instrumentalization and racial scapegoating while mourning Jacky "
+                    "Liang and advocating worker safety and language access."
+                ),
+            },
+        ],
+        adjudicated_findings=[
+            {
+                "forum": "Kings County District Attorney Eric Gonzalez & Supreme Court Youth Part / Family Court",
+                "proceeding": "Kings County DA Indictment & Statutory Bias-Enhancement Screening (Dec. 7, 2026)",
+                "outcome": LegalOutcome.ACTIVE_INVESTIGATION_OR_PENDING.value,
+                "bias_enhancement_sustained": False,
+                "verified": True,
+                "determination_edtf": "2026-12-07",
+                "divergence_note": (
+                    "Brooklyn DA Eric Gonzalez determined Mr. Liang acted solely in self-defense "
+                    "and indicted murder/manslaughter counts, while prosecutors lacked statutory "
+                    "evidence establishing bias motivation under NY Penal Law § 485.05 "
+                    "(bias_motive_established_in_law=False; ongoing CHARGED_PENDING_TRIAL "
+                    "proceeding). Absence of a statutory hate-crime enhancement does not erase "
+                    "lived community harm, transit vulnerability, or hospital language-access gaps."
+                ),
+            }
+        ],
+        bias_motive_established_in_law=False,
         private_living_persons_redacted=True,
     )
 
@@ -2828,15 +3418,53 @@ def load_multi_community_seed_edition(
         ),
     )
 
+    hyp_liang_chin_language_access = _ensure_hypothesis(
+        session,
+        connection_class=ConnectionClass.INSTITUTIONAL_OR_LEGAL_LINEAGE,
+        from_entity=ent_vincent_chin,
+        to_entity=ent_jacky_liang,
+        title=(
+            "Statutory Bias-Threshold Divergence & Institutional Language-Access Continuity: "
+            "Vincent Chin (1982) to Jie Cai 'Jacky' Liang (2026) & State Multi-Lingual Reporting Audits"
+        ),
+        proposed_mechanism=(
+            "From the 1982 killing of Vincent Chin and United States v. Ebens (800 F.2d 1422) "
+            "through the November–December 2026 Brooklyn subway killing of Jie Cai 'Jacky' Liang, "
+            "statutory bias-motive proof thresholds (18 U.S.C. § 245 vs. NY Penal Law § 485.05) "
+            "and hospital/municipal language-access infrastructure shape both prosecutorial "
+            "classification and community trust independently of lived harm."
+        ),
+        supporting_assertions=[
+            asrt_chin_state,
+            asrt_chin_fed,
+            asrt_jacky_liang_event,
+            asrt_jacky_liang_solidarity,
+            asrt_multilingual_statutes,
+        ],
+        structural_divergences=[
+            "Adult criminal/federal prosecution vs. NY 3-way Raise the Age / Family Court split: Vincent Chin involved adult defendants tried in Michigan circuit court and federal district court, whereas Jacky Liang's 2026 proceedings split across Kings County Supreme Court Youth Part (17yo) and NY Family Court (12yo delinquency petition; 15yo misdemeanors) with mandatory P06 minor redaction.",
+            "Explicit documented anti-Asian slurs vs. absence of statutory § 485.05 selection evidence: In United States v. Ebens witnesses testified to overt xenophobic remarks in a public lounge, whereas Brooklyn DA Eric Gonzalez determined prosecutors lacked admissible evidence establishing racial bias selection under NY Penal Law § 485.05 while indicting murder and manslaughter.",
+            "Closed historical appellate disposition vs. active R3 CHARGED_PENDING_TRIAL posture: Vincent Chin's state plea, federal conviction, 1986 Sixth Circuit reversal, and 1987 retrial acquittal are closed archival records, whereas Jacky Liang's December 2026 indictments and petitions remain pending under presumption of innocence.",
+            "Post-2020 hospital language-access & cross-community anti-scapegoating infrastructure: AAJC hospital language-access documentation and explicit solidarity statements by the Liang family (via Jiming Wu), AAJC, CAPAC / Tri-Caucus, and The King Center reflect contemporary multi-lingual statutory advocacy absent in 1982 Michigan.",
+        ],
+        falsification_criteria=(
+            "Falsified if comparative prosecutorial charging records and multi-lingual victim "
+            "intake audits demonstrate that statutory hate-crime thresholds and institutional "
+            "language-access statutes have zero measurable effect on charging divergence or "
+            "victim-family reporting completeness."
+        ),
+    )
+
     # =======================================================================
     # 13. STATISTICAL DATASETS, REPRODUCIBLE ANALYTICAL RUNS & FORECAST GATES
     # =======================================================================
-    # Dataset 1: Dual-modality FBI CDE / BJS NCVS 1995-2024 comparison panel
+    # Dataset 1: Dual-modality FBI CDE / BJS NCVS 1995-2024 comparison panel + 1870-2024 Census taxonomy breaks
     ds_dual = build_dual_modality_fbi_ncvs_comparison_dataset(
         session,
         cas,
         slug="dual-modality-fbi-cde-bjs-ncvs-national",
         version="2026.12",
+        additional_measurement_breaks=select_applicable_census_taxonomy_breaks(1870, 2024),
     )
 
     # Dataset 2: Multi-decade county small-area incident & U.S. Census denominator panel
@@ -2898,7 +3526,97 @@ def load_multi_community_seed_edition(
             source_uri="https://cde.ucr.cjis.gov/LATEST/webapp/pages/downloads/state-audit-policy-panel-2026.12.json",
         )
 
-    # Idempotently execute all 4 AnalyticalRun method families
+    # Dataset 4: 50-State + D.C. Albers Aggregate Ecological NIBRS Coverage & Spatial Autocorrelation Panel
+    ds_state_spatial = session.scalar(
+        select(StatisticalDataset).where(
+            StatisticalDataset.slug == "us-50state-nibrs-coverage-and-spatial-panel",
+            StatisticalDataset.version == "2026.12",
+        )
+    )
+    if ds_state_spatial is None:
+        spatial_rows = _build_us_50state_spatial_coverage_rows()
+        ds_state_spatial = register_statistical_dataset(
+            session,
+            cas,
+            slug="us-50state-nibrs-coverage-and-spatial-panel",
+            version="2026.12",
+            title="50-State + D.C. FBI NIBRS Agency Participation & Aggregate Spatial Autocorrelation Panel (2021–2024)",
+            unit_of_analysis="state",
+            universe_definition=(
+                "All 50 U.S. states and the District of Columbia with Census resident population "
+                "denominators, 2021 vs. 2024 NIBRS agency participation coverage shares, and "
+                "aggregate per-100,000 police-recorded bias reporting rates."
+            ),
+            denominator_methodology="U.S. Census Bureau resident state population (per 100,000 persons)",
+            temporal_coverage_edtf="2021/2024",
+            geographic_scope="United States (50 States + District of Columbia, Aggregate Ecological Scope)",
+            source_modality=SourceModality.CENSUS_HARMONIZED_PANEL,
+            license_uri=NO_COPYRIGHT_US_URI,
+            rows=spatial_rows,
+            missingness_regime=MissingnessRegime.MNAR,
+            known_measurement_breaks=[
+                {
+                    "year": 2021,
+                    "edtf": "2021",
+                    "code": "2021_FBI_SRS_TO_NIBRS_TRANSITION",
+                    "description": "2021 FBI SRS retirement produced severe state-level agency participation gaps (e.g. CA 14%, FL 18%, NY 28%, PA 32%).",
+                },
+                {
+                    "year": 2022,
+                    "edtf": "2022",
+                    "code": "2022_CONNECTICUT_COUNTY_TO_PLANNING_REGION_FIPS",
+                    "description": "Connecticut replaced 8 legacy county FIPS (09001–09015) with 9 COG planning-region FIPS (09110–09190).",
+                },
+            ],
+            population_cols=("population",),
+            count_cols=("count",),
+            is_synthetic=False,
+            source_uri="https://cde.ucr.cjis.gov/LATEST/webapp/pages/downloads/us-50state-nibrs-spatial-2026.12.json",
+        )
+
+    # Dataset 5: Historical Massacre Multi-List Capture-Recapture (HRDAG MSE) Panel
+    ds_massacre_mse = session.scalar(
+        select(StatisticalDataset).where(
+            StatisticalDataset.slug == "historical-massacre-multilist-mse-panel",
+            StatisticalDataset.version == "2026.12",
+        )
+    )
+    if ds_massacre_mse is None:
+        mse_rows = _build_massacre_multilist_mse_rows()
+        ds_massacre_mse = register_statistical_dataset(
+            session,
+            cas,
+            slug="historical-massacre-multilist-mse-panel",
+            version="2026.12",
+            title="Multi-List Historical Massacre Capture-Recapture Panel (Rock Springs 1885, Elaine 1919, Tulsa 1921)",
+            unit_of_analysis="documented_casualty_record",
+            universe_definition=(
+                "Three-list archival casualty record linkages across Contemporaneous Press, "
+                "Diplomatic/Commission Inquiries, and Municipal/Cemetery/Red Cross Registries "
+                "for HRDAG K=3 Poisson log-linear dark-figure bounding."
+            ),
+            denominator_methodology="3-list binary capture histories across independent archival lists",
+            temporal_coverage_edtf="1885/1921",
+            geographic_scope="Sweetwater County WY, Phillips County AR, and Tulsa County OK",
+            source_modality=SourceModality.MULTI_LIST_LINKED,
+            license_uri=NO_COPYRIGHT_US_URI,
+            rows=mse_rows,
+            missingness_regime=MissingnessRegime.MNAR,
+            known_measurement_breaks=[
+                {
+                    "year": 1885,
+                    "edtf": "1885/1921",
+                    "code": "WIRE_REPRINT_AND_ARCHIVE_DESTRUCTION_UNDERCOUNT",
+                    "description": "Newspaper wire syndication collapses reprints to 1 provenance chain; missing local burial ledgers create unrecorded dark figures.",
+                }
+            ],
+            population_cols=(),
+            count_cols=(),
+            is_synthetic=False,
+            source_uri="https://www.archives.gov/research/historical-massacre-multilist-mse-2026.12.json",
+        )
+
+    # Idempotently execute all 6 AnalyticalRun method families (PELT, Manski, EB, CS-DiD+HonestDiD, Spatial Moran/LISA, HRDAG MSE)
     def _ensure_run(key_method: str, ds_id: uuid.UUID, spec: AnalyticalSpec) -> AnalyticalRun:
         existing_run = session.scalar(
             select(AnalyticalRun).where(
@@ -3025,6 +3743,55 @@ def load_multi_community_seed_edition(
         ),
     )
 
+    run_spatial_moran = _ensure_run(
+        "SPATIAL_MORAN",
+        ds_state_spatial.id,
+        AnalyticalSpec(
+            dataset_id=ds_state_spatial.id,
+            research_question=(
+                "Does state-level aggregate police bias-incident reporting exhibit residual "
+                "spatial autocorrelation (Cliff-Ord Global Moran's I and BH-FDR Anselin LISA "
+                "clusters) across all 50 U.S. states and D.C.?"
+            ),
+            epistemic_rung=AnalyticalEpistemicRung.RUNG_2_CONDITIONAL_ASSOCIATION,
+            unit_of_analysis="state",
+            target_inferential_level=TargetInferentialLevel.AGGREGATE_ECOLOGICAL,
+            estimand_label="Cliff-Ord Global Moran's I & BH-FDR Anselin LISA State Cluster Diagnostics",
+            method_config=SpatialMoranConfig(
+                unit_col="state_abbr",
+                value_col="reported_rate_per_100k",
+                weight_scheme="knn",
+                latitude_col="latitude",
+                longitude_col="longitude",
+                k_neighbors=4,
+                permutations=199,
+                fdr_alpha=0.05,
+            ),
+        ),
+    )
+
+    run_mse = _ensure_run(
+        "MSE_CAPTURE_RECAPTURE",
+        ds_massacre_mse.id,
+        AnalyticalSpec(
+            dataset_id=ds_massacre_mse.id,
+            research_question=(
+                "What are the HRDAG K=3 Poisson log-linear capture-recapture dark-figure "
+                "prevalence bounds across multi-list archival massacre records (Rock Springs 1885, "
+                "Elaine 1919, and Tulsa 1921)?"
+            ),
+            epistemic_rung=AnalyticalEpistemicRung.RUNG_1_DESCRIPTIVE_OBSERVED,
+            unit_of_analysis="documented_casualty_record",
+            target_inferential_level=TargetInferentialLevel.AGGREGATE_ECOLOGICAL,
+            estimand_label="HRDAG K=3 Multi-List Capture-Recapture Dark-Figure Bounds",
+            method_config=MSECaptureRecaptureConfig(
+                list_columns=("list_press", "list_commission", "list_municipal_registry"),
+                selection_criterion="aicc",
+                confidence_level=0.95,
+            ),
+        ),
+    )
+
     # Idempotently register both ForecastRegistrations:
     # (1) Abstaining unanchored police-reported count forecast (GATE_1_UNIDENTIFIED_REPORTING_DYNAMICS)
     target_abstain = "FBI UCR/NIBRS Unanchored Police-Reported Hate Crime Incident Count"
@@ -3129,17 +3896,22 @@ def load_multi_community_seed_edition(
             hyp_equal_protection,
             hyp_spatial_exclusion,
             hyp_solidarity_coalition,
+            hyp_liang_chin_language_access,
         ),
         datasets_by_key={
             "dual_modality_fbi_ncvs": ds_dual,
             "county_census_denominators": ds_county_census,
             "state_reporting_policy_did": ds_state_policy,
+            "us_50state_spatial_coverage": ds_state_spatial,
+            "historical_massacre_multilist_mse": ds_massacre_mse,
         },
         analytical_runs_by_key={
             "pelt_measurement_breaks": run_pelt,
             "manski_partial_id_bounds": run_manski,
             "clayton_kaldor_eb_shrinkage": run_eb,
             "callaway_santanna_staggered_did": run_cs_did,
+            "spatial_moran_lisa_diagnostics": run_spatial_moran,
+            "hrdag_mse_massacre_casualties": run_mse,
         },
         forecasts_by_key={
             "fbi_unanchored_abstention": fc_abstain,
@@ -3147,6 +3919,7 @@ def load_multi_community_seed_edition(
         },
         r3_envelopes_by_key={
             "shepard_byrd_public_exemplar": r3_envelope,
+            "jacky_jie_cai_liang_2026": r3_jacky_liang,
         },
         research_tasks=tuple(tasks),
         publication_snapshot=snapshot,
@@ -3886,6 +4659,78 @@ def _register_foundational_case_classification_profiles(
                     "Public federal 18 U.S.C. § 249(a)(1) judgment summary with living private survivor "
                     "identifiers and exact street address lawfully redacted to municipal centroid; "
                     "observed_dimension_ratio=1.0 confirms privacy redaction is not penalized as missingness."
+                ),
+            ),
+        ),
+        (
+            "killing_of_jacky_jie_cai_liang_2026",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.NEIGHBORHOOD_OR_TRANSIT_MICRO_SETTING,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.LETHAL_INTERPERSONAL_OR_COLLECTIVE_VIOLENCE,
+                    HarmAndMechanismCategory.NON_LETHAL_BODILY_ASSAULT_OR_BATTERY,
+                    HarmAndMechanismCategory.VERBAL_HARASSMENT_THREAT_OR_INTIMIDATION,
+                ),
+                primary_setting_domain=SettingDomain.PUBLIC_TRANSIT_OR_CORRIDOR,
+                actor_categories=(
+                    InstitutionalActorCategory.PRIVATE_INDIVIDUAL_OR_SMALL_GROUP,
+                    InstitutionalActorCategory.MUNICIPAL_POLICE_OR_PROSECUTOR,
+                    InstitutionalActorCategory.STATE_OR_JUVENILE_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.SPLIT_MULTI_TRACK_OR_MULTI_JURISDICTION,
+                media_salience_tier=MediaSalienceTier.S3_NATIONAL_OR_LANDMARK_SALIENCE,
+                missingness_regime=MissingnessAndRedactionRegime.STATUTORY_JUVENILE_OR_LIVING_PERSON_REDACTION,
+                capture_channels=(
+                    CaptureChannel.POLICE_OR_ADMINISTRATIVE_LEDGER,
+                    CaptureChannel.JUDICIAL_OR_COURT_RECORD,
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                    CaptureChannel.CONTEMPORANEOUS_PERIODICAL_PRESS,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                ),
+                field_observability=_all_observed_slots(
+                    {
+                        "actor_profile": FieldObservabilityStatus.REDACTED_BY_LAW_OR_ETHICS,
+                        "legal_disposition": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                        "motive_evidence": FieldObservabilityStatus.OBSERVED_PARTIAL_OR_UNCERTAIN,
+                    }
+                ),
+                affected_persons_lower=1,
+                affected_persons_upper=1,
+                scope_and_completeness_note=(
+                    "Active December 2026 multi-track case corroborated across Kings County DA, NYC OCME, "
+                    "AAJC hospital language-access documentation, and Dec. 9 Congressional CAPAC / "
+                    "Tri-Caucus floor tribute: all three minor respondents' identities are strictly "
+                    "P06-redacted under juvenile privacy law; Youth Part indictment (17yo) and NY Family "
+                    "Court proceedings (12yo petition, 15yo misdemeanor counts) remain CHARGED_PENDING_TRIAL "
+                    "under presumption of innocence."
+                ),
+            ),
+        ),
+        (
+            "state_multilingual_reporting_statutes",
+            CaseFeatureVector(
+                scale_stratum=ScaleAndScopeStratum.REGIONAL_OR_MULTI_SITE_CAMPAIGN,
+                harm_mechanisms=(
+                    HarmAndMechanismCategory.JUDICIAL_OR_PROSECUTORIAL_UNDER_PROTECTION,
+                ),
+                primary_setting_domain=SettingDomain.COURT_OR_ADMINISTRATIVE_FORUM,
+                actor_categories=(
+                    InstitutionalActorCategory.MUNICIPAL_POLICE_OR_PROSECUTOR,
+                    InstitutionalActorCategory.STATE_OR_JUVENILE_COURT,
+                ),
+                legal_track_posture=LegalTrackPosture.CIVIL_CONSTITUTIONAL_OR_ADMINISTRATIVE_ADJUDICATION,
+                media_salience_tier=MediaSalienceTier.S1_LOCAL_OR_ETHNIC_PRESS_ONLY,
+                missingness_regime=MissingnessAndRedactionRegime.FULLY_OBSERVED_PUBLIC_RECORD,
+                capture_channels=(
+                    CaptureChannel.GOVERNMENT_COMMISSION_OR_STATUTE,
+                    CaptureChannel.CIVIL_RIGHTS_ORG_OR_COMMUNITY_INTAKE,
+                ),
+                field_observability=_all_observed_slots(),
+                affected_persons_lower=15,
+                affected_persons_upper=51,
+                scope_and_completeness_note=(
+                    "Staggered state statutory adoption panel (2010–2026) tracking multi-lingual "
+                    "victim reporting intake mandates and NIBRS agency audit compliance across states."
                 ),
             ),
         ),

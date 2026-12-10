@@ -18,7 +18,10 @@ COPY pyproject.toml uv.lock README.md LICENSE alembic.ini ./
 COPY migrations ./migrations
 COPY src ./src
 
-RUN uv sync --frozen --no-dev && \
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends postgresql-client && \
+    rm -rf /var/lib/apt/lists/* && \
+    uv sync --frozen --no-dev && \
     mkdir -p /var/lib/sonderance/cas && \
     useradd --create-home --shell /bin/bash sonderance && \
     chown -R sonderance:sonderance /app /var/lib/sonderance

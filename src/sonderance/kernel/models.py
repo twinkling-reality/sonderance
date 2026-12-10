@@ -66,6 +66,7 @@ class SourceArtifact(Base):
             name="ck_source_synthetic_uri_prefix",
         ),
         Index("ix_source_artifacts_root_chain", "provenance_chain_root_id"),
+        Index("ix_source_artifacts_tombstoned_at", "tombstoned_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
@@ -157,6 +158,7 @@ class Entity(Base):
     """Historical entity referent (person, attested unnamed person, institution, statute, event)."""
 
     __tablename__ = "entities"
+    __table_args__ = (Index("ix_entities_tombstoned_at", "tombstoned_at"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
     ark_id: Mapped[str] = mapped_column(String(180), unique=True, nullable=False)
@@ -309,6 +311,15 @@ class Assertion(Base):
     """Stable root identity of a historical proposition across revisions."""
 
     __tablename__ = "assertions"
+    __table_args__ = (
+        Index(
+            "ix_assertions_pub_state_tombstone_subject",
+            "publication_state",
+            "tombstoned_at",
+            "subject_entity_id",
+        ),
+        Index("ix_assertions_current_revision_id", "current_revision_id"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
     ark_id: Mapped[str] = mapped_column(String(180), unique=True, nullable=False)
@@ -458,6 +469,10 @@ class ConnectionHypothesisRecord(Base):
     """Falsifiable Connection Discovery dossier requiring >=3 divergences & negative controls."""
 
     __tablename__ = "connection_hypotheses"
+    __table_args__ = (
+        Index("ix_connection_hypotheses_from_to", "from_entity_id", "to_entity_id"),
+        Index("ix_connection_hypotheses_status", "status"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
     ark_id: Mapped[str] = mapped_column(String(180), unique=True, nullable=False)
@@ -734,6 +749,10 @@ class ResearchTask(Base):
     """AI-prioritized open archival or analytical research gap (scored by EPIG & bridge value)."""
 
     __tablename__ = "research_tasks"
+    __table_args__ = (
+        Index("ix_research_tasks_target_entity", "target_entity_id"),
+        Index("ix_research_tasks_target_assertion", "target_assertion_id"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
     ark_id: Mapped[str] = mapped_column(String(180), unique=True, nullable=False)
@@ -896,6 +915,10 @@ class DurableJob(Base):
     """Transactional DB-backed asynchronous job supporting deduplication, leases & cancellation."""
 
     __tablename__ = "durable_jobs"
+    __table_args__ = (
+        Index("ix_durable_jobs_status_created", "status", "created_at"),
+        Index("ix_durable_jobs_type_status", "job_type", "status"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid7)
     job_type: Mapped[str] = mapped_column(String(64), nullable=False, index=True)

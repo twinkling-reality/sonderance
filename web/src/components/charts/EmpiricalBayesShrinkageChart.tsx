@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { EBUnitEstimate } from '../../api/types'
 import { formatNumber, shortenArk } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 interface EmpiricalBayesShrinkageChartProps {
   title: string
@@ -17,6 +18,23 @@ function resolveCredibleLower(u: EBUnitEstimate): number {
 
 function resolveCredibleUpper(u: EBUnitEstimate): number {
   return u.credible_upper ?? u.ci_upper ?? u.shrunk_rate
+}
+
+function formatEbUnitLabel(raw: string): string {
+  const compacted = raw
+    .replace(/\bCounty,\s*New York\b/gi, 'Co., NY')
+    .replace(/\bCounty,\s*([A-Z]{2})\b/g, 'Co., $1')
+    .replace(/\bCounty\b/g, 'Co.')
+    .trim()
+  if (compacted.length <= 29) return compacted
+  const fipsMatch = /\(\d{5}\)$/.exec(compacted)
+  if (fipsMatch) {
+    const suffix = ` ${fipsMatch[0]}`
+    const maxStem = Math.max(8, 29 - suffix.length - 1)
+    const stem = compacted.slice(0, compacted.length - fipsMatch[0].length).trim()
+    return `${stem.slice(0, maxStem).trimEnd()}…${suffix}`
+  }
+  return `${compacted.slice(0, 28).trimEnd()}…`
 }
 
 export function EmpiricalBayesShrinkageChart({
@@ -42,12 +60,12 @@ export function EmpiricalBayesShrinkageChart({
     return Math.max(hi * 1.1, 1)
   }, [sortedUnits, globalReferenceRate])
 
-  const width = 760
+  const width = 796
   const rowHeight = 28
   const padTop = 34
   const padBottom = 46
-  const padLeft = 185
-  const padRight = 54
+  const padLeft = 220
+  const padRight = 56
   const height = padTop + padBottom + Math.max(sortedUnits.length, 1) * rowHeight
   const plotW = width - padLeft - padRight
 
@@ -64,10 +82,11 @@ export function EmpiricalBayesShrinkageChart({
     <figure className="chart-figure" aria-label={title}>
       <div className="chart-caption-header">
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Clayton-Kaldor Poisson-Gamma Empirical Bayes Variance Stabilization
-          </span>
-          <h3 style={{ margin: 0 }}>{title}</h3>
+          <h3 style={{ margin: 0, fontWeight: 400 }}>{title}</h3>
+          <div className="chart-subtitle">
+            Clayton-Kaldor Poisson-Gamma Empirical Bayes variance stabilization for small-denominator
+            counties
+          </div>
         </div>
         <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
           <span className="epistemic-tag status-prussian">
@@ -86,6 +105,12 @@ export function EmpiricalBayesShrinkageChart({
         </div>
       </div>
 
+      <ChartReadingCue
+        tone="prussian"
+        lead="Small counties swing wildly on raw rates; Empirical Bayes pulls tiny-denominator spikes back toward the prior."
+        detail="Compare hollow squares (raw rates) against solid blue circles (stabilized posterior rates) — notice how weight w_i approaches 0 in the smallest counties."
+      />
+
       {Boolean(denomMismatchAlert) && (
         <div className="legal-divergence-callout" style={{ marginBottom: '0.75rem' }}>
           <strong>Denominator-Mismatch Guard Alert:</strong> {String(denomMismatchAlert)}
@@ -94,8 +119,10 @@ export function EmpiricalBayesShrinkageChart({
 
       <div className="chart-svg-wrap">
         <svg
+          key={`eb-${sortedUnits.length}`}
           className="chart-svg"
           viewBox={`0 0 ${width} ${height}`}
+          style={{ aspectRatio: `${width} / ${height}` }}
           role="group"
           aria-label={title}
           data-testid="eb-shrinkage-chart"
@@ -116,7 +143,7 @@ export function EmpiricalBayesShrinkageChart({
                   y1={padTop}
                   x2={px}
                   y2={height - padBottom}
-                  stroke="hsl(35, 16%, 84%)"
+                  stroke="var(--rule)"
                   strokeWidth="1"
                 />
                 <text
@@ -124,7 +151,7 @@ export function EmpiricalBayesShrinkageChart({
                   y={height - padBottom + 20}
                   textAnchor="middle"
                   fontSize="11"
-                  fill="hsl(215, 19%, 28%)"
+                  fill="var(--grey)"
                 >
                   {formatNumber(tk, 1)}
                 </text>
@@ -139,7 +166,7 @@ export function EmpiricalBayesShrinkageChart({
                 y1={padTop - 8}
                 x2={xToPx(globalReferenceRate)}
                 y2={height - padBottom}
-                stroke="hsl(8, 62%, 30%)"
+                stroke="var(--signal-oxblood)"
                 strokeWidth="1.6"
                 strokeDasharray="5 3"
               />
@@ -147,8 +174,8 @@ export function EmpiricalBayesShrinkageChart({
                 x={xToPx(globalReferenceRate) + 5}
                 y={padTop - 10}
                 fontSize="10.5"
-                fontWeight="600"
-                fill="hsl(8, 62%, 30%)"
+                fontWeight="500"
+                fill="var(--signal-oxblood)"
               >
                 Prior μ = {globalReferenceRate.toFixed(2)}
               </text>
@@ -165,32 +192,32 @@ export function EmpiricalBayesShrinkageChart({
 
             return (
               <g
-                key={u.unit_id}
+                key={`${u.unit_id}-${idx}`}
                 tabIndex={0}
                 role="group"
                 aria-label={`${u.unit_id} (population ${u.population.toLocaleString('en-US')}): crude rate ${u.crude_rate.toFixed(2)}, posterior shrunk rate ${u.shrunk_rate.toFixed(2)}, shrinkage weight ${u.shrinkage_weight.toFixed(2)}`}
+                onMouseEnter={() => setSelectedUnitIdx(idx)}
                 onFocus={() => setSelectedUnitIdx(idx)}
                 onClick={() => setSelectedUnitIdx(idx)}
                 style={{ cursor: 'pointer' }}
               >
-                {isSelected && (
-                  <rect
-                    x={4}
-                    y={cy - rowHeight / 2 + 2}
-                    width={width - 8}
-                    height={rowHeight - 4}
-                    fill="rgba(240, 235, 225, 0.7)"
-                  />
-                )}
+                <rect
+                  x={4}
+                  y={cy - rowHeight / 2 + 2}
+                  width={width - 8}
+                  height={rowHeight - 4}
+                  fill={isSelected ? 'var(--wash-neutral)' : 'transparent'}
+                />
                 <text
                   x={padLeft - 10}
                   y={cy + 4}
                   textAnchor="end"
                   fontSize="11"
-                  fontWeight={isSelected ? '700' : '500'}
-                  fill="hsl(215, 28%, 15%)"
+                  fontWeight={isSelected ? '600' : '400'}
+                  fill="var(--ink)"
                 >
-                  {u.unit_id.slice(0, 25)}
+                  <title>{u.unit_id}</title>
+                  {formatEbUnitLabel(u.unit_id)}
                 </text>
 
                 {/* 95% Gamma Credible Interval */}
@@ -199,11 +226,11 @@ export function EmpiricalBayesShrinkageChart({
                   y1={cy}
                   x2={xHi}
                   y2={cy}
-                  stroke="hsl(206, 58%, 24%)"
+                  stroke="var(--signal-prussian)"
                   strokeWidth="2"
                 />
-                <line x1={xLo} y1={cy - 4} x2={xLo} y2={cy + 4} stroke="hsl(206, 58%, 24%)" strokeWidth="1.5" />
-                <line x1={xHi} y1={cy - 4} x2={xHi} y2={cy + 4} stroke="hsl(206, 58%, 24%)" strokeWidth="1.5" />
+                <line x1={xLo} y1={cy - 4} x2={xLo} y2={cy + 4} stroke="var(--signal-prussian)" strokeWidth="1.5" />
+                <line x1={xHi} y1={cy - 4} x2={xHi} y2={cy + 4} stroke="var(--signal-prussian)" strokeWidth="1.5" />
 
                 {/* Shrinkage Displacement Vector from Crude -> Posterior Shrunk */}
                 <line
@@ -211,7 +238,7 @@ export function EmpiricalBayesShrinkageChart({
                   y1={cy}
                   x2={xShrunk}
                   y2={cy}
-                  stroke="hsl(8, 52%, 44%)"
+                  stroke="var(--signal-oxblood)"
                   strokeWidth="1.2"
                   strokeDasharray="2 2"
                 />
@@ -222,8 +249,8 @@ export function EmpiricalBayesShrinkageChart({
                   y={cy - 3.8}
                   width={7.6}
                   height={7.6}
-                  fill="hsl(40, 45%, 98%)"
-                  stroke="hsl(8, 62%, 30%)"
+                  fill="var(--bg-elevated)"
+                  stroke="var(--signal-oxblood)"
                   strokeWidth="1.5"
                 />
 
@@ -232,7 +259,7 @@ export function EmpiricalBayesShrinkageChart({
                   cx={xShrunk}
                   cy={cy}
                   r={4.5}
-                  fill="hsl(206, 58%, 24%)"
+                  fill="var(--signal-prussian)"
                 />
 
                 {/* Shrinkage weight w_i */}
@@ -241,8 +268,8 @@ export function EmpiricalBayesShrinkageChart({
                   y={cy + 4}
                   textAnchor="end"
                   fontSize="10"
-                  fontFamily="IBM Plex Mono, monospace"
-                  fill="hsl(215, 16%, 34%)"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--grey)"
                 >
                   w={u.shrinkage_weight.toFixed(2)}
                 </text>
@@ -268,7 +295,7 @@ export function EmpiricalBayesShrinkageChart({
           diagnostics?.shrunk_rate_variance !== undefined
             ? `Var(crude)=${formatNumber(diagnostics.crude_rate_variance, 2)} → Var(shrunk)=${formatNumber(diagnostics.shrunk_rate_variance, 2)}`
             : ''}
-          {moransI !== undefined ? ` · Spatial Moran's I=${formatNumber(moransI, 3)}` : ''}
+          {moransI !== undefined ? ` | Spatial Moran's I=${formatNumber(moransI, 3)}` : ''}
         </div>
       </div>
 

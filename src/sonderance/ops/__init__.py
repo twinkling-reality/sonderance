@@ -14,6 +14,7 @@ from sonderance.ops.backup import (
     BackupVerificationReport,
     create_verified_backup,
     restore_verified_backup,
+    restore_verified_postgresql_backup,
     verify_backup_bundle,
 )
 
@@ -29,5 +30,6 @@ __all__ = [
     "BackupVerificationReport",
     "create_verified_backup",
     "restore_verified_backup",
+    "restore_verified_postgresql_backup",
     "verify_backup_bundle",
 ]
