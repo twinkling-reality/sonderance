@@ -15,29 +15,32 @@ export type GuideFeeling =
 export type GuideFormMode = 'human' | 'sphere'
 
 export interface GuidePalette {
-  /** Top crown / upper luminous mineral pigment [r, g, b] in 0..1 */
+  /** Upper crown luminous pigment [r, g, b] in 0..1 */
   colA: [number, number, number]
-  /** Core face / mid luminous pigment [r, g, b] in 0..1 */
+  /** Mid-face radiant core pigment [r, g, b] in 0..1 */
   colB: [number, number, number]
-  /** Lower neck / shoulder wash pigment [r, g, b] in 0..1 */
+  /** Slender neck base pigment [r, g, b] in 0..1 */
   colC: [number, number, number]
-  /** Subtle eye warmth/brightness tint */
+  /** Subtle eye luminosity */
   eyeAlpha: number
-  /** Eye vertical openness (0.65 = reverent/soft, 1.0 = calm, 1.15 = attentive) */
+  /** Eye vertical openness (0.72 = quiet/solemn, 1.0 = calm, 1.14 = attentive) */
   eyeOpen: number
-  /** Eye inner tilt in radians (0 = level, slight negative = thoughtful/solemn) */
+  /** Eye inner tilt in radians (positive = bright/curious, negative = solemn/thoughtful) */
   eyeTilt: number
-  /** Surface undulation / ripple intensity (kept very low on solemn R2/R3 states) */
+  /** Bottom-lid smile curve (0 = neutral oval, >0 = warm crescent) */
+  eyeSmile: number
+  /** Fluid internal gradient velocity */
   flowSpeed: number
-  /** Subtle edge stipple fringe amplitude (0 on solemn, gentle on curious/thinking) */
+  /** Delicate outer micro-rim fuzz length (very subtle on solemn, airy on listening/calm) */
   fringeAmp: number
-  /** Human-readable dignified state word */
+  /** Short human state caption (optional, quiet — never a cheesy pill) */
   label: string
 }
 
 /**
- * Archival Mineral Luminescence palettes tuned carefully for Daylight Paper (#F2EFEA)
- * and Deep Obsidian (#0B1012). Expressive, living, and memorable — never neon or flippant.
+ * Sculpted translucent mineral-light palettes inspired directly by @joshkim456's
+ * luminous volumetric character studies — crisp, vibrant, silky, never muddy or murky,
+ * tuned carefully for both Archival Paper (#F5F4F0) and Deep Obsidian (#0B0E11).
  */
 export const GUIDE_PALETTES: Record<
   'light' | 'dark',
@@ -45,138 +48,150 @@ export const GUIDE_PALETTES: Record<
 > = {
   light: {
     calm: {
-      colA: [0.47, 0.62, 0.51], // Mineral sage
-      colB: [0.76, 0.63, 0.44], // Warm archival ochre
-      colC: [0.36, 0.55, 0.63], // Seafoam slate
-      eyeAlpha: 0.96,
+      colA: [0.32, 0.72, 0.96], // Luminous sky cerulean
+      colB: [0.56, 0.87, 0.72], // Silky seafoam mint
+      colC: [0.95, 0.79, 0.44], // Sunlit honey neck
+      eyeAlpha: 1.0,
       eyeOpen: 1.0,
-      eyeTilt: 0.0,
-      flowSpeed: 0.45,
-      fringeAmp: 0.012,
-      label: 'Calm · Guiding',
+      eyeTilt: 0.02,
+      eyeSmile: 0.14,
+      flowSpeed: 0.52,
+      fringeAmp: 0.028,
+      label: 'Here to guide you',
     },
     listening: {
-      colA: [0.24, 0.48, 0.67], // Prussian slate
-      colB: [0.41, 0.66, 0.67], // Mineral teal
-      colC: [0.64, 0.72, 0.61], // Soft celadon
-      eyeAlpha: 0.98,
+      colA: [0.27, 0.64, 0.98], // Bright clear azure
+      colB: [0.36, 0.84, 0.88], // Luminous aqua
+      colC: [0.54, 0.84, 0.62], // Fresh botanical green
+      eyeAlpha: 1.0,
       eyeOpen: 1.12,
-      eyeTilt: 0.04,
-      flowSpeed: 0.62,
-      fringeAmp: 0.018,
-      label: 'Listening · Exploring',
+      eyeTilt: 0.06,
+      eyeSmile: 0.18,
+      flowSpeed: 0.68,
+      fringeAmp: 0.036,
+      label: 'Listening',
     },
     thinking: {
-      colA: [0.21, 0.44, 0.64], // Deep prussian
-      colB: [0.45, 0.44, 0.66], // Soft mineral indigo
-      colC: [0.74, 0.56, 0.34], // Warm amber gold
-      eyeAlpha: 0.98,
+      colA: [0.34, 0.56, 0.96], // Clear cobalt
+      colB: [0.64, 0.52, 0.95], // Translucent iris-lavender
+      colC: [0.38, 0.82, 0.88], // Cool luminous cyan
+      eyeAlpha: 1.0,
       eyeOpen: 0.96,
-      eyeTilt: 0.02,
-      flowSpeed: 0.85,
-      fringeAmp: 0.032,
-      label: 'Computing · Bounds',
+      eyeTilt: 0.03,
+      eyeSmile: 0.0,
+      flowSpeed: 0.86,
+      fringeAmp: 0.024,
+      label: 'Checking bounds',
     },
     solemn: {
-      colA: [0.31, 0.35, 0.44], // Quiet dusk slate
-      colB: [0.56, 0.41, 0.35], // Muted archival umber/bronze
-      colC: [0.39, 0.42, 0.46], // Stone grey
-      eyeAlpha: 0.92,
+      colA: [0.35, 0.43, 0.66], // Dignified twilight indigo
+      colB: [0.56, 0.62, 0.78], // Quiet silver-blue
+      colC: [0.52, 0.48, 0.68], // Soft dusk slate
+      eyeAlpha: 0.96,
       eyeOpen: 0.78,
-      eyeTilt: -0.05,
-      flowSpeed: 0.22,
-      fringeAmp: 0.004,
-      label: 'Witnessing · Protected',
+      eyeTilt: -0.09,
+      eyeSmile: 0.0,
+      flowSpeed: 0.24,
+      fringeAmp: 0.012,
+      label: 'Sensitive record',
     },
     cautious: {
-      colA: [0.68, 0.47, 0.24], // Mineral ochre-amber
-      colB: [0.54, 0.52, 0.48], // Warm alabaster slate
-      colC: [0.32, 0.46, 0.56], // Cool steel blue
-      eyeAlpha: 0.96,
+      colA: [0.96, 0.62, 0.40], // Warm sunlit apricot
+      colB: [0.96, 0.82, 0.44], // Luminous amber gold
+      colC: [0.88, 0.46, 0.50], // Soft rose-terracotta
+      eyeAlpha: 1.0,
       eyeOpen: 0.92,
-      eyeTilt: -0.02,
-      flowSpeed: 0.38,
-      fringeAmp: 0.014,
-      label: 'Cautious · Bounded',
+      eyeTilt: -0.05,
+      eyeSmile: 0.0,
+      flowSpeed: 0.44,
+      fringeAmp: 0.026,
+      label: 'Mind the gaps',
     },
     verified: {
-      colA: [0.22, 0.52, 0.39], // Archival verdigris sage
-      colB: [0.68, 0.62, 0.44], // Parchment brass
-      colC: [0.26, 0.49, 0.62], // Prussian calm
-      eyeAlpha: 0.98,
-      eyeOpen: 1.02,
-      eyeTilt: 0.03,
-      flowSpeed: 0.4,
-      fringeAmp: 0.01,
-      label: 'Corroborated · Verified',
+      colA: [0.22, 0.76, 0.62], // Crisp emerald jade
+      colB: [0.58, 0.90, 0.68], // Luminous mint
+      colC: [0.32, 0.72, 0.94], // Clear sky
+      eyeAlpha: 1.0,
+      eyeOpen: 1.04,
+      eyeTilt: 0.04,
+      eyeSmile: 0.22,
+      flowSpeed: 0.46,
+      fringeAmp: 0.024,
+      label: 'Source verified',
     },
   },
   dark: {
     calm: {
-      colA: [0.42, 0.72, 0.58], // Luminous sage
-      colB: [0.8, 0.65, 0.43], // Warm amber mineral
-      colC: [0.34, 0.61, 0.76], // Atmospheric cerulean
-      eyeAlpha: 0.98,
+      colA: [0.38, 0.78, 1.0], // Radiant sky cerulean
+      colB: [0.52, 0.92, 0.76], // Luminous seafoam
+      colC: [0.98, 0.80, 0.46], // Warm sunlit amber
+      eyeAlpha: 1.0,
       eyeOpen: 1.0,
-      eyeTilt: 0.0,
-      flowSpeed: 0.45,
-      fringeAmp: 0.014,
-      label: 'Calm · Guiding',
+      eyeTilt: 0.02,
+      eyeSmile: 0.14,
+      flowSpeed: 0.52,
+      fringeAmp: 0.032,
+      label: 'Here to guide you',
     },
     listening: {
-      colA: [0.38, 0.69, 0.88], // Sky prussian
-      colB: [0.42, 0.76, 0.71], // Luminous mineral teal
-      colC: [0.58, 0.64, 0.8], // Soft twilight periwinkle
-      eyeAlpha: 0.98,
+      colA: [0.34, 0.72, 1.0], // Luminous azure
+      colB: [0.42, 0.90, 0.94], // Crisp ice-aqua
+      colC: [0.58, 0.88, 0.68], // Fresh mint
+      eyeAlpha: 1.0,
       eyeOpen: 1.12,
-      eyeTilt: 0.04,
-      flowSpeed: 0.62,
-      fringeAmp: 0.02,
-      label: 'Listening · Exploring',
+      eyeTilt: 0.06,
+      eyeSmile: 0.18,
+      flowSpeed: 0.68,
+      fringeAmp: 0.038,
+      label: 'Listening',
     },
     thinking: {
-      colA: [0.4, 0.67, 0.89], // Prussian light
-      colB: [0.62, 0.54, 0.86], // Soft mineral violet
-      colC: [0.86, 0.66, 0.4], // Warm gold-ochre
+      colA: [0.42, 0.66, 1.0], // Bright sapphire
+      colB: [0.72, 0.58, 0.98], // Luminous lavender
+      colC: [0.44, 0.88, 0.94], // Ice cyan
       eyeAlpha: 1.0,
       eyeOpen: 0.96,
-      eyeTilt: 0.02,
-      flowSpeed: 0.88,
-      fringeAmp: 0.034,
-      label: 'Computing · Bounds',
+      eyeTilt: 0.03,
+      eyeSmile: 0.0,
+      flowSpeed: 0.86,
+      fringeAmp: 0.026,
+      label: 'Checking bounds',
     },
     solemn: {
-      colA: [0.38, 0.44, 0.56], // Reverent indigo slate
-      colB: [0.66, 0.48, 0.4], // Quiet warm bronze
-      colC: [0.32, 0.38, 0.44], // Deep charcoal mist
-      eyeAlpha: 0.94,
+      colA: [0.46, 0.56, 0.82], // Calm luminous indigo
+      colB: [0.68, 0.74, 0.90], // Silver mist
+      colC: [0.58, 0.54, 0.78], // Soft twilight
+      eyeAlpha: 0.98,
       eyeOpen: 0.78,
-      eyeTilt: -0.05,
-      flowSpeed: 0.22,
-      fringeAmp: 0.004,
-      label: 'Witnessing · Protected',
+      eyeTilt: -0.09,
+      eyeSmile: 0.0,
+      flowSpeed: 0.24,
+      fringeAmp: 0.014,
+      label: 'Sensitive record',
     },
     cautious: {
-      colA: [0.85, 0.64, 0.34], // Warm ochre light
-      colB: [0.56, 0.58, 0.62], // Cool stone mist
-      colC: [0.38, 0.58, 0.72], // Calm steel
-      eyeAlpha: 0.97,
+      colA: [1.0, 0.68, 0.44], // Glowing peach-amber
+      colB: [1.0, 0.86, 0.52], // Warm gold
+      colC: [0.94, 0.52, 0.56], // Soft coral
+      eyeAlpha: 1.0,
       eyeOpen: 0.92,
-      eyeTilt: -0.02,
-      flowSpeed: 0.38,
-      fringeAmp: 0.015,
-      label: 'Cautious · Bounded',
+      eyeTilt: -0.05,
+      eyeSmile: 0.0,
+      flowSpeed: 0.44,
+      fringeAmp: 0.028,
+      label: 'Mind the gaps',
     },
     verified: {
-      colA: [0.38, 0.76, 0.58], // Mineral emerald sage
-      colB: [0.82, 0.72, 0.48], // Soft warm gold
-      colC: [0.42, 0.68, 0.84], // Clear prussian
-      eyeAlpha: 0.99,
-      eyeOpen: 1.02,
-      eyeTilt: 0.03,
-      flowSpeed: 0.4,
-      fringeAmp: 0.012,
-      label: 'Corroborated · Verified',
+      colA: [0.30, 0.84, 0.68], // Luminous jade
+      colB: [0.64, 0.94, 0.74], // Soft mint
+      colC: [0.40, 0.78, 0.98], // Sky glow
+      eyeAlpha: 1.0,
+      eyeOpen: 1.04,
+      eyeTilt: 0.04,
+      eyeSmile: 0.22,
+      flowSpeed: 0.46,
+      fringeAmp: 0.026,
+      label: 'Source verified',
     },
   },
 }
@@ -215,7 +230,7 @@ export function resolveGuideState(params: {
     return {
       mode: 'sphere',
       feeling: 'thinking',
-      note: 'Compiling verified primary witnesses and checksummed Parquet frames — zero AI-invented numbers.',
+      note: 'Pulling the original sources and checking the numbers for this story.',
     }
   }
 
@@ -223,7 +238,7 @@ export function resolveGuideState(params: {
     return {
       mode: 'sphere',
       feeling: 'thinking',
-      note: 'This question enters quantitative uncertainty bounds — click to inspect verifiable intervals and assumptions.',
+      note: 'This chapter looks at data with real blind spots — click to see the honest range.',
     }
   }
 
@@ -231,7 +246,7 @@ export function resolveGuideState(params: {
     return {
       mode: 'human',
       feeling: 'listening',
-      note: 'Hovering an archival lineage — select any question or region to inspect primary records and legal context.',
+      note: 'Click any story or place to walk through the primary records together.',
     }
   }
 
@@ -242,7 +257,7 @@ export function resolveGuideState(params: {
     return {
       mode: baseMode,
       feeling: 'cautious',
-      note: 'An upstream archival record changed after this page was compiled — recompile to refresh every citation.',
+      note: 'One of the underlying records changed since this page was built — refresh to see the updated version.',
     }
   }
 
@@ -253,7 +268,7 @@ export function resolveGuideState(params: {
     return {
       mode: 'sphere',
       feeling: 'cautious',
-      note: 'Why there is no middle forecast line: when police reporting is incomplete, every value inside the shaded Manski bracket fits the record equally well.',
+      note: 'Notice there is no middle forecast line: when reporting is incomplete, any point inside the shaded bracket fits the record equally well.',
     }
   }
 
@@ -262,20 +277,20 @@ export function resolveGuideState(params: {
       return {
         mode: 'human',
         feeling: 'solemn',
-        note: 'This dossier separates documented harm, active court charges under presumption of innocence, community context, and statutory findings — with minors redacted.',
+        note: 'This is a live case. I keep what happened, active court charges, community statements, and legal findings in separate lanes — with minors redacted.',
       }
     }
     if (activeInquiry.visualKind === 'mse_capture_recapture') {
       return {
         mode: 'sphere',
         feeling: 'solemn',
-        note: 'No single historical list recorded every victim. Overlap across three independent archives bounds how many casualties were missed.',
+        note: 'No single historical record counted everyone lost. Comparing three independent archives shows how many names were likely missed.',
       }
     }
     return {
       mode: 'human',
       feeling: 'solemn',
-      note: 'Approaching sensitive archival testimony. Verbatim distressing quotes remain behind the R2/R3 trauma gate until you explicitly opt in.',
+      note: 'This chapter includes distressing historical testimony. Graphic quotes stay tucked away until you choose to reveal them.',
     }
   }
 
@@ -283,7 +298,7 @@ export function resolveGuideState(params: {
     return {
       mode: 'sphere',
       feeling: 'cautious',
-      note: 'Household surveys count roughly 30× more bias victimizations than police logs — and in 2021, voluntary FBI reporting dropped to 64.8% coverage.',
+      note: 'Household surveys count roughly 30× more bias incidents than police logs — and in 2021, voluntary FBI reporting dropped to 64.8% coverage.',
     }
   }
 
@@ -291,7 +306,7 @@ export function resolveGuideState(params: {
     return {
       mode: 'sphere',
       feeling: 'thinking',
-      note: 'These brackets stress-test whether a policy effect survives even if treated and comparison states had drifted apart on their own.',
+      note: 'Drag or scan across the brackets to see whether a policy effect holds up even when underlying trends shift.',
     }
   }
 
@@ -299,7 +314,7 @@ export function resolveGuideState(params: {
     return {
       mode: 'sphere',
       feeling: 'listening',
-      note: 'State clusters show where reporting rates correlate across borders — never where individuals live. Sub-municipal targeting is blocked by Ring-0 policy.',
+      note: 'Highlighted states show where reporting rates cluster across borders — never where individuals live.',
     }
   }
 
@@ -307,7 +322,7 @@ export function resolveGuideState(params: {
     return {
       mode: baseMode,
       feeling: 'verified',
-      note: 'L3 Raw Witness view active: inspect exact diplomatic quotes, character offsets, IIIF scan crops, and cryptographic SHA-256 hashes.',
+      note: 'You are viewing the raw primary archive — click any source link to open the original scan, verbatim quote, and citation.',
     }
   }
 
@@ -315,13 +330,13 @@ export function resolveGuideState(params: {
     return {
       mode: 'sphere',
       feeling: 'thinking',
-      note: 'Every interval below is computed deterministically from immutable Apache Parquet slices with explicit reporting assumptions.',
+      note: 'Every range below comes straight from published data with its missing-data assumptions shown in plain sight.',
     }
   }
 
   return {
     mode: 'human',
     feeling: response ? 'verified' : 'calm',
-    note: 'Every statement below links directly to primary witnesses. Click any citation chip or chart mark to open the split-screen evidence folio.',
+    note: 'Every line below traces back to an original letter, court filing, or witness — click any source to read it side by side.',
   }
 }

@@ -307,12 +307,12 @@ export function ChronicleExplorer({
           style={{ margin: 0 }}
         >
           <span className="tone-ink">
-            Historical propositions are tracked across four temporal dimensions,
-            nine spatial precision tiers, and cycle-safe provenance graphs.
+            Timelines, uncertainty ranges, and connected community histories.
           </span>{' '}
           <span className="tone-grey">
-            Every cross-community connection dossier requires at least three
-            structural divergences and explicit falsification criteria.
+            Dates keep their historical fuzziness intact, competing witness
+            accounts appear side by side, and every cross-community link notes
+            at least three ways the stories differ.
           </span>
         </h1>
       </header>

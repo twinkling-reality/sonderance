@@ -3,7 +3,6 @@ import {
   type SonderanceTheme,
 } from './ArchivalGuideCanvas'
 import {
-  GUIDE_PALETTES,
   type GuideFeeling,
   type GuideFormMode,
 } from './guideStates'
@@ -18,17 +17,19 @@ interface GuideCompanionDockProps {
   testId?: string
 }
 
+/**
+ * Open-air conversational companion presence: sculpted avatar directly leading
+ * the reader with a single clear sentence — zero boxes, zero cheesy pills.
+ */
 export function GuideCompanionDock({
   mode,
   theme,
   feeling,
   note,
-  size = 152,
+  size = 86,
   compact = false,
   testId = 'sentinel-canvas',
 }: GuideCompanionDockProps) {
-  const palette = GUIDE_PALETTES[theme][feeling]
-
   return (
     <div
       className={`guide-companion-dock ${compact ? 'is-compact' : ''}`}
@@ -41,14 +42,11 @@ export function GuideCompanionDock({
           theme={theme}
           feeling={feeling}
           width={size}
-          height={size}
+          height={Math.round(size * 1.14)}
           testId={testId}
         />
       </div>
-      <div className="guide-companion-copy">
-        <span className="guide-state-label mono">{palette.label}</span>
-        <p className="guide-plain-note">{note}</p>
-      </div>
+      <p className="guide-plain-note">{note}</p>
     </div>
   )
 }

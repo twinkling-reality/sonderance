@@ -16,15 +16,16 @@ import {
   US_ALBERS_STATES,
 } from '../../data/usAlbersStates'
 import { WORLD_CONTINENTS } from '../../data/worldAtlasGeometry'
-import { formatNumber } from '../../utils/formatting'
 import type {
   GazetteerPlacePoint,
   LisaStateUnit,
   SpatialMoranSummary,
   StateCoverageDatum,
 } from '../charts/AlbersSpatialMapChart'
-import type { SonderanceTheme } from '../guide/ArchivalGuideCanvas'
-import { GuideCompanionDock } from '../guide/GuideCompanionDock'
+import {
+  ArchivalGuideCanvas,
+  type SonderanceTheme,
+} from '../guide/ArchivalGuideCanvas'
 import type { GuideFeeling, GuideFormMode } from '../guide/guideStates'
 import { AtlasFocalCard, type AtlasFocalSelection } from './AtlasFocalCard'
 import {
@@ -66,10 +67,9 @@ interface SpatialAtlasExplorerProps {
   onExitToReading?: () => void
 }
 
-const DEFAULT_ROT_LON = -96.5
+const DEFAULT_ROT_LON = -95.5
 const DEFAULT_ROT_LAT = 37.5
 
-// Deterministic 90-case regional density weights across states for the Stratification lens
 const STRATIFICATION_STATE_COUNTS: Record<string, number> = {
   NY: 14,
   CA: 13,
@@ -98,39 +98,38 @@ const STRATIFICATION_STATE_COUNTS: Record<string, number> = {
 function lisaFill(cluster: string): string {
   switch (cluster) {
     case 'HIGH_HIGH':
-      return 'var(--signal-oxblood)'
+      return 'var(--signal-carmine)'
     case 'LOW_LOW':
-      return 'var(--signal-prussian)'
+      return 'var(--accent)'
     case 'HIGH_LOW':
-      return 'var(--signal-amber)'
+      return 'var(--signal-ochre)'
     case 'LOW_HIGH':
-      return 'var(--signal-violet)'
+      return 'var(--signal-pine)'
     default:
-      return 'var(--map-land-fill)'
+      return 'var(--globe-land-focus)'
   }
 }
 
 function coverageFill(cov: number | undefined): string {
-  if (cov === undefined || !Number.isFinite(cov)) return 'var(--map-land-fill)'
-  if (cov < 0.35) return 'var(--signal-oxblood)'
-  if (cov < 0.7) return 'var(--signal-amber)'
-  if (cov < 0.9) return 'var(--signal-prussian)'
-  return 'var(--signal-sage)'
+  if (cov === undefined || !Number.isFinite(cov)) return 'var(--globe-land-focus)'
+  if (cov < 0.35) return 'var(--signal-carmine)'
+  if (cov < 0.7) return 'var(--signal-ochre)'
+  if (cov < 0.9) return 'var(--accent)'
+  return 'var(--signal-pine)'
 }
 
-function stratificationFill(count: number | undefined): string {
-  if (!count) return 'var(--map-land-fill)'
-  if (count >= 10) return 'var(--signal-prussian)'
-  if (count >= 5) return 'var(--signal-sage)'
-  if (count >= 3) return 'var(--signal-amber)'
-  return 'var(--signal-violet)'
+function stratificationFill(count: number): string {
+  if (count >= 10) return 'var(--accent)'
+  if (count >= 5) return 'var(--signal-ochre)'
+  if (count >= 2) return 'var(--signal-pine)'
+  return 'var(--globe-land-focus)'
 }
 
 export function SpatialAtlasExplorer({
   theme,
   activeInquiryId,
   gazetteerPlaces = [],
-  moranSummary = null,
+  moranSummary,
   stateCoverageRows = [],
   corpusCounts,
   defaultProjection = 'globe',
@@ -138,60 +137,46 @@ export function SpatialAtlasExplorer({
   compact = false,
   onOpenInquiry,
   onInspectArk,
-  onExitToReading,
 }: SpatialAtlasExplorerProps) {
-  const uid = useId().replace(/:/g, '_')
-
+  const uid = useId().replace(/:/g, '')
   const [projection, setProjection] =
     useState<AtlasProjectionMode>(defaultProjection)
   const [morphT, setMorphT] = useState<number>(
     defaultProjection === 'flat' ? 1 : 0,
   )
   const [lens, setLens] = useState<AtlasSpatialLens>(defaultLens)
+  const [inspectorTab, setInspectorTab] = useState<'focus' | 'stories'>('focus')
   const [activeFacet, setActiveFacet] = useState<InquiryFacet>('All')
-  const [rotLon, setRotLon] = useState<number>(DEFAULT_ROT_LON)
-  const [rotLat, setRotLat] = useState<number>(DEFAULT_ROT_LAT)
+  const [rot, setRot] = useState<{ lon: number; lat: number }>({
+    lon: DEFAULT_ROT_LON,
+    lat: DEFAULT_ROT_LAT,
+  })
   const [zoom, setZoom] = useState<number>(1.0)
-  const [isDragging, setIsDragging] = useState<boolean>(false)
+  const [dragging, setDragging] = useState<boolean>(false)
+  const dragStartRef = useRef<{
+    x: number
+    y: number
+    lon: number
+    lat: number
+    moved: boolean
+  } | null>(null)
+  const animRafRef = useRef<number>(0)
 
-  const initialInq = useMemo(
+  const initialInquiry = useMemo(
     () =>
-      CASE_INQUIRIES.find((c) => c.id === activeInquiryId) ?? CASE_INQUIRIES[0],
+      CASE_INQUIRIES.find((c) => c.id === activeInquiryId) ??
+      CASE_INQUIRIES[0],
     [activeInquiryId],
   )
-  const [selectedInquiryId, setSelectedInquiryId] = useState<string>(
-    initialInq.id,
-  )
-  const [focalSelection, setFocalSelection] =
-    useState<AtlasFocalSelection | null>(() => ({
-      kind: 'inquiry',
-      inquiry: initialInq,
-      anchor: getInquiryGeoAnchor(initialInq.id),
-    }))
-  const [hoveredInquiry, setHoveredInquiry] = useState<CaseInquiryItem | null>(
-    null,
-  )
 
-  const dragRef = useRef<{
-    active: boolean
-    startX: number
-    startY: number
-    startLon: number
-    startLat: number
-  }>({
-    active: false,
-    startX: 0,
-    startY: 0,
-    startLon: DEFAULT_ROT_LON,
-    startLat: DEFAULT_ROT_LAT,
-  })
+  const [selection, setSelection] = useState<AtlasFocalSelection>(() => ({
+    kind: 'inquiry',
+    inquiry: initialInquiry,
+    anchor: getInquiryGeoAnchor(initialInquiry.id),
+  }))
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
 
-  const morphTRef = useRef<number>(morphT)
-  useEffect(() => {
-    morphTRef.current = morphT
-  }, [morphT])
-
-  // Smooth morph animation between Orthographic 3D Globe (0) and Flat Albers Equal-Area (1)
+  // Smooth Globe <-> Flat Equal-Area morph animation
   useEffect(() => {
     const target = projection === 'flat' ? 1 : 0
     const prefersReduced =
@@ -199,89 +184,97 @@ export function SpatialAtlasExplorer({
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const startT = morphTRef.current
-    const delta = target - startT
-
-    if (prefersReduced || Math.abs(delta) < 0.002) {
-      const immediateId = window.requestAnimationFrame(() => {
-        setMorphT(target)
-      })
-      return () => window.cancelAnimationFrame(immediateId)
-    }
-
     let rafId = 0
-    const duration = 620
-    const t0 = performance.now()
-
-    const step = (now: number) => {
-      const u = Math.min(1, (now - t0) / duration)
-      // Smooth cubic ease-out
-      const eased = 1 - Math.pow(1 - u, 3)
-      setMorphT(startT + delta * eased)
-      if (u < 1) {
-        rafId = window.requestAnimationFrame(step)
-      } else {
+    const step = () => {
+      if (prefersReduced) {
         setMorphT(target)
-      }
-    }
-    rafId = window.requestAnimationFrame(step)
-    return () => window.cancelAnimationFrame(rafId)
-  }, [projection])
-
-  // Keyboard shortcut [M] toggles Globe 3D <-> Flat Albers Equal-Area inside Atlas
-  useEffect(() => {
-    if (compact) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-      const target = e.target as HTMLElement | null
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable)
-      ) {
         return
       }
+      setMorphT((prev) => {
+        const diff = target - prev
+        if (Math.abs(diff) < 0.008) return target
+        rafId = window.requestAnimationFrame(step)
+        return prev + diff * 0.16
+      })
+    }
+    rafId = window.requestAnimationFrame(step)
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
+  }, [projection])
+
+  const flyToCoordinates = useCallback((targetLon: number, targetLat: number) => {
+    const clampedLat = Math.max(-55, Math.min(68, targetLat))
+    if (animRafRef.current) window.cancelAnimationFrame(animRafRef.current)
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReduced) {
+      setRot({ lon: normalizeLon(targetLon), lat: clampedLat })
+      return
+    }
+
+    const tick = () => {
+      setRot((prev) => {
+        let dLon = targetLon - prev.lon
+        while (dLon > 180) dLon -= 360
+        while (dLon < -180) dLon += 360
+        const dLat = clampedLat - prev.lat
+        if (Math.abs(dLon) < 0.14 && Math.abs(dLat) < 0.14) {
+          return { lon: normalizeLon(targetLon), lat: clampedLat }
+        }
+        animRafRef.current = window.requestAnimationFrame(tick)
+        return {
+          lon: normalizeLon(prev.lon + dLon * 0.14),
+          lat: prev.lat + dLat * 0.14,
+        }
+      })
+    }
+    animRafRef.current = window.requestAnimationFrame(tick)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (animRafRef.current) window.cancelAnimationFrame(animRafRef.current)
+    }
+  }, [])
+
+  // Keyboard ergonomics: [M] Globe <-> Flat, [Enter] open focused story
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const tag = (e.target as HTMLElement | null)?.tagName ?? ''
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       if (e.key === 'm' || e.key === 'M') {
         e.preventDefault()
         setProjection((p) => (p === 'globe' ? 'flat' : 'globe'))
-      } else if (e.key === 'r' || e.key === 'R') {
+      } else if (
+        e.key === 'Enter' &&
+        tag !== 'BUTTON' &&
+        tag !== 'A' &&
+        selection.kind === 'inquiry' &&
+        selection.inquiry
+      ) {
         e.preventDefault()
-        setRotLon(DEFAULT_ROT_LON)
-        setRotLat(DEFAULT_ROT_LAT)
-        setZoom(1.0)
+        onOpenInquiry(selection.inquiry)
       }
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [compact])
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onOpenInquiry, selection])
 
-  const slewToCoords = useCallback((lon: number, lat: number) => {
-    setRotLon(normalizeLon(lon))
-    setRotLat(Math.max(-55, Math.min(65, lat)))
-  }, [])
-
-  const globeParams = useMemo<GlobeViewParams>(
-    () => ({
-      rotLon,
-      rotLat,
-      cx: 480,
-      cy: 294,
-      radius: 274 * zoom,
-    }),
-    [rotLon, rotLat, zoom],
-  )
-
+  // Index LISA & NIBRS state telemetry
   const lisaByAbbr = useMemo(() => {
     const map = new Map<string, LisaStateUnit>()
-    for (const u of moranSummary?.lisa_units ?? []) {
-      map.set(u.unit_id.toUpperCase(), u)
+    for (const unit of moranSummary?.lisa_units ?? []) {
+      map.set(unit.unit_id.toUpperCase(), unit)
     }
     return map
   }, [moranSummary])
 
-  const covByAbbr = useMemo(() => {
+  const coverageByAbbr = useMemo(() => {
     const map = new Map<string, StateCoverageDatum>()
     for (const row of stateCoverageRows) {
       map.set(row.state_abbr.toUpperCase(), row)
@@ -289,313 +282,640 @@ export function SpatialAtlasExplorer({
     return map
   }, [stateCoverageRows])
 
-  // Filtered inquiries for the facet rail
-  const facetInquiries = useMemo(() => {
-    if (activeFacet === 'All') {
-      return CASE_INQUIRIES.filter((c) => c.featuredInAll)
-    }
-    return CASE_INQUIRIES.filter((c) => c.facets.includes(activeFacet))
-  }, [activeFacet])
+  // Centered spacious coordinate frame shifted slightly left so right inspector sits cleanly over ocean
+  const globeParams = useMemo<GlobeViewParams>(
+    () => ({
+      rotLon: rot.lon,
+      rotLat: rot.lat,
+      cx: 480,
+      cy: 312,
+      radius: 268 * zoom,
+    }),
+    [rot.lat, rot.lon, zoom],
+  )
 
-  // Graticule lines for 3D Globe atmosphere (fade out smoothly when flat)
-  const graticulePaths = useMemo(() => {
-    if (morphT > 0.92) return []
-    const lines: string[] = []
-    for (let lon = -180; lon < 180; lon += 30) {
-      const cmds: string[] = []
-      for (let lat = -75; lat <= 75; lat += 10) {
-        const pt = projectOrthographic(lat, lon, globeParams)
-        if (pt.visible) {
-          cmds.push(`${cmds.length === 0 ? 'M' : 'L'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
-        }
-      }
-      if (cmds.length > 2) lines.push(cmds.join(' '))
-    }
-    for (let lat = -60; lat <= 60; lat += 30) {
-      const cmds: string[] = []
-      for (let lon = -180; lon <= 180; lon += 10) {
-        const pt = projectOrthographic(lat, lon, globeParams)
-        if (pt.visible) {
-          cmds.push(`${cmds.length === 0 ? 'M' : 'L'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
-        }
-      }
-      if (cmds.length > 2) lines.push(cmds.join(' '))
-    }
-    return lines
-  }, [globeParams, morphT])
-
-  const worldPaths = useMemo(() => {
-    if (morphT > 0.94) return []
-    return WORLD_CONTINENTS.map((cont) => ({
-      id: cont.id,
-      d: ringsToMorphedSvgPath(cont.rings, morphT, globeParams),
-    })).filter((c) => c.d.length > 0)
-  }, [globeParams, morphT])
+  // Real Natural Earth 110m continents
+  const continentPaths = useMemo(
+    () =>
+      WORLD_CONTINENTS.map((c) => ({
+        id: c.id,
+        name: c.name,
+        d: ringsToMorphedSvgPath(c.rings, morphT, globeParams),
+      })),
+    [globeParams, morphT],
+  )
 
   const statePaths = useMemo(
     () =>
-      US_ALBERS_STATES.map((st) => {
-        const d = ringsToMorphedSvgPath(st.rings, morphT, globeParams)
-        const center = projectMorphed(
-          st.centroid[1],
-          st.centroid[0],
-          morphT,
-          globeParams,
-        )
-        return { ...st, d, center }
-      }),
+      US_ALBERS_STATES.map((st) => ({
+        st,
+        d: ringsToMorphedSvgPath(st.rings, morphT, globeParams),
+      })),
     [globeParams, morphT],
   )
 
   const treatyPaths = useMemo(
     () =>
-      HISTORICAL_TREATY_POLYGONS.map((tp) => ({
-        ...tp,
-        d: ringsToMorphedSvgPath(tp.rings, morphT, globeParams),
-        center: projectMorphed(tp.centroid[1], tp.centroid[0], morphT, globeParams),
+      HISTORICAL_TREATY_POLYGONS.map((t) => ({
+        treaty: t,
+        d: ringsToMorphedSvgPath(t.rings, morphT, globeParams),
       })),
     [globeParams, morphT],
   )
 
-  const activeFocusInquiryId =
-    hoveredInquiry?.id ??
-    (focalSelection?.kind === 'inquiry'
-      ? focalSelection.inquiry?.id
-      : selectedInquiryId) ??
-    selectedInquiryId
+  const graticulePaths = useMemo(() => {
+    if (morphT > 0.72) return []
+    const out: string[] = []
+    for (let lon = -180; lon < 180; lon += 20) {
+      const pts: string[] = []
+      for (let lat = -70; lat <= 78; lat += 6) {
+        const p = projectOrthographic(lat, lon, globeParams)
+        if (p.cosC >= 0.02) {
+          pts.push(`${pts.length === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+        }
+      }
+      if (pts.length > 2) out.push(pts.join(' '))
+    }
+    for (let lat = -60; lat <= 75; lat += 15) {
+      const pts: string[] = []
+      for (let lon = -180; lon <= 180; lon += 6) {
+        const p = projectOrthographic(lat, lon, globeParams)
+        if (p.cosC >= 0.02) {
+          pts.push(`${pts.length === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+        }
+      }
+      if (pts.length > 2) out.push(pts.join(' '))
+    }
+    return out
+  }, [globeParams, morphT])
 
-  const renderedArcs = useMemo(
+  const lineageArcs = useMemo(
     () =>
-      SPATIAL_LINEAGE_ARCS.map((arc) => {
-        const geom = buildMorphedArcPath(arc.from, arc.to, morphT, globeParams)
-        const isHighlighted =
-          arc.fromInquiryId === activeFocusInquiryId ||
-          arc.toInquiryId === activeFocusInquiryId
-        return { ...arc, ...geom, isHighlighted }
-      }).filter((a) => a.visible && a.d.length > 0),
-    [activeFocusInquiryId, globeParams, morphT],
+      SPATIAL_LINEAGE_ARCS.map((arc) => ({
+        arc,
+        ...buildMorphedArcPath(arc.from, arc.to, morphT, globeParams, 28),
+      })),
+    [globeParams, morphT],
   )
 
-  // Curated archival halos plotted cleanly with 9-tier uncertainty radii (zero false pins)
-  const inquiryHalos = useMemo(() => {
-    return CASE_INQUIRIES.filter(
-      (inq) =>
-        activeFacet === 'All'
-          ? Boolean(inq.featuredInAll) ||
-            inq.id === selectedInquiryId ||
-            inq.id === hoveredInquiry?.id
-          : inq.facets.includes(activeFacet) || inq.id === selectedInquiryId,
-    )
-      .map((inq) => {
-        const anchor = INQUIRY_GEO_ANCHORS[inq.id]
-        if (!anchor) return null
+  const filteredInquiries = useMemo(() => {
+    if (activeFacet === 'All') return CASE_INQUIRIES
+    return CASE_INQUIRIES.filter((c) => c.facets.includes(activeFacet))
+  }, [activeFacet])
+
+  const projectedInquiryNodes = useMemo(() => {
+    const visibleSet = new Set(filteredInquiries.map((c) => c.id))
+    return Object.values(INQUIRY_GEO_ANCHORS)
+      .filter((a) => visibleSet.has(a.inquiryId))
+      .map((anchor) => {
+        const inquiry = CASE_INQUIRIES.find((c) => c.id === anchor.inquiryId)
+        if (!inquiry) return null
         const pt = projectMorphed(anchor.lat, anchor.lon, morphT, globeParams)
-        if (!pt.visible) return null
-        const haloR = Math.min(
-          30,
-          Math.max(10, Math.log10(Math.max(anchor.uncertaintyRadiusMeters, 1000)) * 5.2),
-        )
-        return { inq, anchor, pt, haloR }
+        return { anchor, inquiry, pt }
       })
       .filter((x): x is NonNullable<typeof x> => x !== null)
-  }, [activeFacet, globeParams, hoveredInquiry?.id, morphT, selectedInquiryId])
+  }, [filteredInquiries, globeParams, morphT])
 
-  const projectedGazetteer = useMemo(() => {
-    if (lens !== 'archive' || gazetteerPlaces.length === 0) return []
-    return gazetteerPlaces
-      .filter(
-        (p) =>
-          typeof p.latitude === 'number' && typeof p.longitude === 'number',
-      )
-      .slice(0, 14)
-      .map((p) => {
-        const pt = projectMorphed(p.latitude!, p.longitude!, morphT, globeParams)
-        const r = Math.min(
-          26,
-          Math.max(
-            9,
-            Math.log10(Math.max(p.uncertaintyRadiusMeters ?? 12000, 1000)) * 4.8,
-          ),
+  const projectedPlaces = useMemo(
+    () =>
+      gazetteerPlaces
+        .filter(
+          (p): p is GazetteerPlacePoint & { latitude: number; longitude: number } =>
+            p.latitude !== null &&
+            p.longitude !== null &&
+            Number.isFinite(p.latitude) &&
+            Number.isFinite(p.longitude),
         )
-        return { place: p, pt, r }
-      })
-      .filter((item) => item.pt.visible)
-  }, [gazetteerPlaces, globeParams, lens, morphT])
+        .slice(0, 14)
+        .map((place) => ({
+          place,
+          pt: projectMorphed(place.latitude, place.longitude, morphT, globeParams),
+        })),
+    [gazetteerPlaces, globeParams, morphT],
+  )
 
-  const handleSelectInquiryNode = useCallback(
+  const handleSelectInquiry = useCallback(
     (inq: CaseInquiryItem) => {
       const anchor = getInquiryGeoAnchor(inq.id)
-      setSelectedInquiryId(inq.id)
-      setFocalSelection({ kind: 'inquiry', inquiry: inq, anchor })
+      setSelection({ kind: 'inquiry', inquiry: inq, anchor })
+      setInspectorTab('focus')
       if (projection === 'globe') {
-        slewToCoords(anchor.lon, anchor.lat)
+        flyToCoordinates(anchor.lon, anchor.lat)
       }
     },
-    [projection, slewToCoords],
+    [flyToCoordinates, projection],
   )
 
   const handleSelectState = useCallback(
-    (st: (typeof statePaths)[number]) => {
-      const stateInquiries = getInquiriesForState(st.abbr)
-      setFocalSelection({
+    (abbr: string, name: string, fips: string) => {
+      const inquiries = getInquiriesForState(abbr)
+      setSelection({
         kind: 'state',
-        stateAbbr: st.abbr,
-        stateName: st.name,
-        stateFips: st.fips,
-        lisa: lisaByAbbr.get(st.abbr) ?? null,
-        coverage: covByAbbr.get(st.abbr) ?? null,
-        stateInquiries,
+        stateAbbr: abbr,
+        stateName: name,
+        stateFips: fips,
+        lisa: lisaByAbbr.get(abbr.toUpperCase()) ?? null,
+        coverage: coverageByAbbr.get(abbr.toUpperCase()) ?? null,
+        stateInquiries: inquiries,
       })
+      setInspectorTab('focus')
     },
-    [covByAbbr, lisaByAbbr],
+    [coverageByAbbr, lisaByAbbr],
   )
 
-  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (projection !== 'globe') return
-    if ((e.target as HTMLElement)?.closest('[role="button"]')) return
-    dragRef.current = {
-      active: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      startLon: rotLon,
-      startLat: rotLat,
-    }
-    setIsDragging(true)
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
+  const handleSelectTreaty = useCallback(
+    (treaty: (typeof HISTORICAL_TREATY_POLYGONS)[number]) => {
+      setSelection({ kind: 'treaty', treaty })
+      setInspectorTab('focus')
+    },
+    [],
+  )
 
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragRef.current.active || projection !== 'globe') return
-    const dx = e.clientX - dragRef.current.startX
-    const dy = e.clientY - dragRef.current.startY
-    const sensitivity = 0.28 / zoom
-    setRotLon(normalizeLon(dragRef.current.startLon - dx * sensitivity))
-    setRotLat(
-      Math.max(-65, Math.min(70, dragRef.current.startLat + dy * sensitivity)),
-    )
-  }
-
-  const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragRef.current.active) return
-    dragRef.current.active = false
-    setIsDragging(false)
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId)
-    }
-  }
-
-  const connectedForFocal = useMemo(() => {
-    if (!focalSelection) return []
-    if (focalSelection.kind === 'inquiry' && focalSelection.anchor) {
-      return focalSelection.anchor.connectedInquiryIds
+  const connectedInquiries = useMemo(() => {
+    if (selection.kind === 'inquiry' && selection.inquiry) {
+      const activeId = selection.inquiry.id
+      const ids = new Set<string>()
+      for (const arc of SPATIAL_LINEAGE_ARCS) {
+        if (arc.fromInquiryId === activeId) ids.add(arc.toInquiryId)
+        if (arc.toInquiryId === activeId) ids.add(arc.fromInquiryId)
+      }
+      return Array.from(ids)
         .map((id) => CASE_INQUIRIES.find((c) => c.id === id))
         .filter((c): c is CaseInquiryItem => Boolean(c))
     }
-    if (focalSelection.kind === 'treaty' && focalSelection.treaty) {
-      const id = focalSelection.treaty.id
-      if (id.includes('bridger')) {
-        return CASE_INQUIRIES.filter((c) =>
-          ['inq-fort-bridger-spatial', 'inq-rock-springs-chrono'].includes(c.id),
-        )
-      }
-      if (id.includes('guadalupe')) {
-        return CASE_INQUIRIES.filter((c) =>
-          ['inq-guadalupe-hidalgo-1848', 'inq-bracero-1942', 'inq-mendez-1947'].includes(
-            c.id,
-          ),
-        )
-      }
-      return CASE_INQUIRIES.filter((c) =>
-        ['inq-freedmen-1866', 'inq-tulsa-1921-mse'].includes(c.id),
+    if (selection.kind === 'treaty' && selection.treaty) {
+      return CASE_INQUIRIES.filter(
+        (c) =>
+          c.facets.includes('Indigenous') ||
+          c.id === 'inq-fort-bridger-treaty' ||
+          c.id === 'inq-rock-springs-chrono',
       )
     }
     return []
-  }, [focalSelection])
+  }, [selection])
 
-  // Derive Guide Companion posture & plain-language guidance from active atlas state
-  const atlasGuideState = useMemo<{
+  // Living Guide Avatar mood & concise conversational note for the Atlas
+  const guideState = useMemo<{
     mode: GuideFormMode
     feeling: GuideFeeling
     note: string
   }>(() => {
-    const active = hoveredInquiry ?? focalSelection?.inquiry ?? initialInq
     if (lens === 'nibrs_coverage') {
       return {
         mode: 'sphere',
         feeling: 'cautious',
-        note: 'In 2021, FBI reporting switched to NIBRS and national coverage dropped to 64.8% (CA 14%, FL 18%, NY 28%) — flatten to Equal-Area [M] to compare state coverage.',
+        note: 'Red and amber states had major police reporting drops in 2021 — click any state to compare 2021 against 2024.',
       }
     }
     if (lens === 'lisa') {
       return {
         mode: 'sphere',
-        feeling: 'listening',
-        note: 'State Moran’s I / BH-FDR clusters reflect aggregate reporting correlation across borders — sub-municipal targeting is strictly blocked by Ring-0 policy.',
+        feeling: 'thinking',
+        note: 'Showing regional clusters that hold up after statistical false-discovery checks. Press M to compare areas flat.',
       }
     }
-    if (active.visualKind === 'r3_firewall') {
+    if (lens === 'stratification') {
+      return {
+        mode: 'sphere',
+        feeling: 'listening',
+        note: 'Viewing where our 90 stratified cases span regions and communities without exaggerating any single place.',
+      }
+    }
+    if (selection.kind === 'treaty' && selection.treaty) {
       return {
         mode: 'human',
         feeling: 'solemn',
-        note: `Focused on ${getInquiryGeoAnchor(active.id).regionLabel} — R3 legal firewall separates documented harm, active court tracks, and statutory determinations.`,
+        note: `Viewing ${selection.treaty.label} — drawn as a historic territory rather than a point pin.`,
       }
     }
-    if (active.sentinelMode === 'sphere') {
+    if (selection.kind === 'inquiry' && selection.inquiry) {
+      const isSolemn =
+        selection.inquiry.visualKind === 'r3_firewall' ||
+        selection.inquiry.visualKind === 'mse_capture_recapture'
       return {
-        mode: 'sphere',
-        feeling: 'thinking',
-        note: `Drag the globe or switch to Flat Equal-Area [M] to inspect uncertainty bounds and reporting assumptions for ${getInquiryGeoAnchor(active.id).regionLabel}.`,
+        mode: selection.inquiry.sentinelMode,
+        feeling: isSolemn ? 'solemn' : 'listening',
+        note:
+          projection === 'globe'
+            ? 'Drag the globe to explore, or press Enter to open this story and its primary witnesses.'
+            : 'Equal-area projection active so every state and treaty compares at true scale.',
       }
     }
     return {
       mode: 'human',
-      feeling: hoveredInquiry ? 'listening' : 'calm',
-      note: 'Drag to orbit the globe, click any luminous uncertainty halo or state, or press [M] to flatten into distortion-free USGS Albers Equal-Area.',
+      feeling: 'calm',
+      note: 'Drag the globe or pick any highlighted region — dashed rings mark approximate historical locations.',
     }
-  }, [focalSelection?.inquiry, hoveredInquiry, initialInq, lens])
+  }, [lens, projection, selection])
 
-  const sphereOpacity = Math.max(0, 1 - morphT * 1.15)
-  const insetOpacity = Math.max(0, (morphT - 0.55) / 0.45)
+  // Pointer drag rotation for 3D Globe
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (projection !== 'globe') return
+    if ((e.target as HTMLElement).closest('[data-atlas-interactive="true"]')) {
+      return
+    }
+    dragStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      lon: rot.lon,
+      lat: rot.lat,
+      moved: false,
+    }
+    setDragging(true)
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const start = dragStartRef.current
+    if (!start) return
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) start.moved = true
+    const scale = 0.28 / zoom
+    setRot({
+      lon: normalizeLon(start.lon - dx * scale),
+      lat: Math.max(-58, Math.min(72, start.lat + dy * scale)),
+    })
+  }
+
+  const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    dragStartRef.current = null
+    setDragging(false)
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    }
+  }
+
+  const counts = corpusCounts ?? {
+    entities: 122,
+    assertions: 129,
+    datasets: 11,
+    r3Cases: 17,
+    stratifiedCases: 90,
+  }
+
+  const sphereOpacity = Math.max(0, 1 - morphT * 1.45)
 
   return (
     <section
-      className={`spatial-atlas-shell ${compact ? 'is-compact' : ''}`}
+      className={`spatial-atlas-stage ${compact ? 'is-compact' : ''}`}
       data-testid="spatial-atlas-explorer"
       data-atlas-projection={projection}
       data-atlas-lens={lens}
-      aria-label="Sonderance Interactive Globe and Flat Equal-Area Spatial Explorer"
+      aria-label="Interactive 3D Globe and Equal-Area Spatial Archive Atlas"
     >
-      {/* Top HUD Bar: Projection Morph Toggle + Spatial Lens Switcher */}
-      <div className="atlas-top-hud">
-        <div className="atlas-title-block">
-          <div className="atlas-title-row">
-            {compact ? (
-              <h2 className="atlas-heading">Spatial Archive &amp; Jurisdiction Atlas</h2>
-            ) : (
-              <h1 className="atlas-heading">Spatial Archive &amp; Jurisdiction Atlas</h1>
+      {/* 100% FULL-BLEED INTERACTIVE 3D GLOBE <-> FLAT ALBERS EQUAL-AREA CANVAS */}
+      <div className={`atlas-fullbleed-canvas ${dragging ? 'is-dragging' : ''}`}>
+        <svg
+          className="atlas-svg"
+          viewBox="0 0 960 600"
+          preserveAspectRatio="xMidYMid meet"
+          role="group"
+          aria-label={
+            projection === 'globe'
+              ? 'Interactive 3D Orthographic Globe with Natural Earth coastlines, US states, treaty territories, and linked archival stories'
+              : 'Flat USGS Albers Equal-Area map of 50 US states, DC, treaty territories, and linked archival stories'
+          }
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+        >
+          <defs>
+            <clipPath id={`atlas-sphere-clip-${uid}`}>
+              <circle
+                cx={globeParams.cx}
+                cy={globeParams.cy}
+                r={globeParams.radius}
+              />
+            </clipPath>
+            <radialGradient id={`atlas-ocean-${uid}`} cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stopColor="var(--globe-ocean-lit)" />
+              <stop offset="70%" stopColor="var(--globe-ocean)" />
+              <stop offset="100%" stopColor="var(--globe-ocean-edge)" />
+            </radialGradient>
+            <radialGradient id={`atlas-atmo-${uid}`} cx="50%" cy="50%" r="50%">
+              <stop offset="80%" stopColor="var(--globe-atmo)" stopOpacity="0" />
+              <stop offset="94%" stopColor="var(--globe-atmo)" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="var(--globe-atmo)" stopOpacity="0" />
+            </radialGradient>
+            <pattern
+              id={`treaty-hatch-${uid}`}
+              width="7"
+              height="7"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(35)"
+            >
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="7"
+                stroke="var(--signal-ochre)"
+                strokeWidth="1.2"
+                strokeOpacity="0.45"
+              />
+            </pattern>
+          </defs>
+
+          {/* 3D Atmospheric Rim Glow & Ocean Sphere (dissolves cleanly in Flat Albers mode) */}
+          {sphereOpacity > 0.01 && (
+            <g style={{ opacity: sphereOpacity }}>
+              <circle
+                cx={globeParams.cx}
+                cy={globeParams.cy}
+                r={globeParams.radius + 26}
+                fill={`url(#atlas-atmo-${uid})`}
+              />
+              <circle
+                cx={globeParams.cx}
+                cy={globeParams.cy}
+                r={globeParams.radius}
+                fill={`url(#atlas-ocean-${uid})`}
+                stroke="var(--globe-rim)"
+                strokeWidth="1.2"
+              />
+            </g>
+          )}
+
+          {/* World Continents + Graticule clipped cleanly to the 3D sphere; frames Flat Albers cleanly inside the open safe-zone away from all HUD controls */}
+          <g
+            transform={
+              morphT > 0.005
+                ? `translate(${(-16 * morphT).toFixed(1)}, ${(108 * morphT).toFixed(1)}) scale(${(1 - 0.25 * morphT).toFixed(4)})`
+                : undefined
+            }
+          >
+            <g
+              clipPath={
+                morphT < 0.35 ? `url(#atlas-sphere-clip-${uid})` : undefined
+              }
+            >
+              {graticulePaths.length > 0 && (
+                <g
+                  fill="none"
+                  stroke="var(--globe-graticule)"
+                  strokeWidth="0.6"
+                  style={{ opacity: Math.max(0, 1 - morphT * 1.6) }}
+                >
+                  {graticulePaths.map((d, i) => (
+                    <path key={i} d={d} />
+                  ))}
+                </g>
+              )}
+
+              {/* Authentic Natural Earth 110m landmasses */}
+              {sphereOpacity > 0.01 && (
+                <g style={{ opacity: sphereOpacity }}>
+                  {continentPaths.map((c) =>
+                    c.d ? (
+                      <path
+                        key={c.id}
+                        d={c.d}
+                        fill="var(--globe-land)"
+                        stroke="var(--globe-coast)"
+                        strokeWidth="0.8"
+                        strokeLinejoin="round"
+                      />
+                    ) : null,
+                  )}
+                </g>
+              )}
+
+              {/* 50 US States + D.C. Equal-Area Interactive Layer */}
+              <g data-testid="atlas-states-layer">
+                {statePaths.map(({ st, d }) => {
+                  if (!d) return null
+                  const lisa = lisaByAbbr.get(st.abbr)
+                  const cov = coverageByAbbr.get(st.abbr)
+                  const stratCount = STRATIFICATION_STATE_COUNTS[st.abbr] ?? 0
+                  let fill = 'var(--globe-land-focus)'
+                  if (lens === 'nibrs_coverage') {
+                    fill = coverageFill(cov?.nibrs_2021_coverage_share)
+                  } else if (lens === 'lisa') {
+                    fill = lisaFill(lisa?.cluster ?? 'NOT_SIGNIFICANT')
+                  } else if (lens === 'stratification') {
+                    fill = stratificationFill(stratCount)
+                  }
+                  const isSelected =
+                    selection.kind === 'state' && selection.stateAbbr === st.abbr
+                  return (
+                    <path
+                      key={st.abbr}
+                      d={d}
+                      data-state-abbr={st.abbr}
+                      data-atlas-interactive="true"
+                      className={`atlas-state-poly ${isSelected ? 'is-selected' : ''}`}
+                      fill={fill}
+                      fillOpacity={lens === 'archive' ? 0.92 : 0.78}
+                      stroke={isSelected ? 'var(--accent)' : 'var(--globe-state-line)'}
+                      strokeWidth={isSelected ? 1.6 : 0.65}
+                      strokeLinejoin="round"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Inspect ${st.name}`}
+                      onClick={() => handleSelectState(st.abbr, st.name, st.fips)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          handleSelectState(st.abbr, st.name, st.fips)
+                        }
+                      }}
+                    >
+                      <title>{st.name}</title>
+                    </path>
+                  )
+                })}
+              </g>
+
+              {/* 3 Diachronic Indigenous Treaty Territories (Hatched Polygons, Never Exact Pins) */}
+              <g data-testid="atlas-treaties-layer">
+                {treatyPaths.map(({ treaty, d }) => {
+                  if (!d) return null
+                  const isSelected =
+                    selection.kind === 'treaty' &&
+                    selection.treaty?.id === treaty.id
+                  return (
+                    <path
+                      key={treaty.id}
+                      d={d}
+                      data-treaty-id={treaty.id}
+                      data-atlas-interactive="true"
+                      className={`atlas-treaty-poly ${isSelected ? 'is-selected' : ''}`}
+                      fill={`url(#treaty-hatch-${uid})`}
+                      stroke="var(--signal-ochre)"
+                      strokeWidth={isSelected ? 2 : 1.1}
+                      strokeDasharray="4 2.5"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Inspect ${treaty.label}`}
+                      onClick={() => handleSelectTreaty(treaty)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          handleSelectTreaty(treaty)
+                        }
+                      }}
+                    >
+                      <title>{treaty.label}</title>
+                    </path>
+                  )
+                })}
+              </g>
+            </g>
+
+            {/* Hair-Thin Curved Geodesic Lineage Threads (unclipped so elevated arcs soar gracefully) */}
+            <g data-testid="atlas-lineage-arcs" fill="none">
+              {lineageArcs.map(({ arc, d, visible }) => {
+                if (!visible || !d) return null
+                const isHighlighted =
+                  selection.kind === 'inquiry' &&
+                  (selection.inquiry?.id === arc.fromInquiryId ||
+                    selection.inquiry?.id === arc.toInquiryId)
+                return (
+                  <path
+                    key={arc.id}
+                    d={d}
+                    className={`atlas-lineage-arc ${isHighlighted ? 'is-highlighted' : ''}`}
+                    stroke={
+                      isHighlighted ? 'var(--accent)' : 'var(--globe-arc)'
+                    }
+                    strokeWidth={isHighlighted ? 1.75 : 1.0}
+                    strokeOpacity={isHighlighted ? 0.92 : 0.44}
+                    strokeLinecap="round"
+                  />
+                )
+              })}
+            </g>
+
+            {/* Secondary Gazetteer Uncertainty Halos */}
+            {projectedPlaces.length > 0 && (
+              <g data-testid="atlas-gazetteer-halos">
+                {projectedPlaces.map(({ place, pt }, pIdx) => {
+                  if (!pt.visible) return null
+                  return (
+                    <circle
+                      key={`${place.placeName}-${pIdx}`}
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={6.5}
+                      fill="none"
+                      stroke="var(--ink-muted)"
+                      strokeWidth="0.9"
+                      strokeDasharray="2 2"
+                      strokeOpacity="0.65"
+                      data-atlas-interactive="true"
+                      className="atlas-place-halo"
+                      onClick={() => {
+                        setSelection({ kind: 'place', place })
+                        setInspectorTab('focus')
+                      }}
+                    >
+                      <title>{place.placeName}</title>
+                    </circle>
+                  )
+                })}
+              </g>
             )}
-            <span className="atlas-projection-pill mono">
-              {projection === 'globe'
-                ? `Orthographic 3D · ${Math.abs(rotLat).toFixed(1)}°${rotLat >= 0 ? 'N' : 'S'}, ${Math.abs(rotLon).toFixed(1)}°${rotLon >= 0 ? 'E' : 'W'}`
-                : 'USGS Albers Equal-Area Conic · 50 States + D.C.'}
-            </span>
+
+            {/* Story Uncertainty Halos & Luminous Origin Nodes (Never False Exact Pushpins) */}
+            <g data-testid="atlas-inquiry-halos">
+              {projectedInquiryNodes.map(({ anchor, inquiry, pt }) => {
+                if (!pt.visible) return null
+                const isSelected =
+                  selection.kind === 'inquiry' &&
+                  selection.inquiry?.id === inquiry.id
+                const isHovered = hoveredId === inquiry.id
+                const isR3 = inquiry.visualKind === 'r3_firewall'
+                const nodeColor = isR3
+                  ? 'var(--signal-carmine)'
+                  : inquiry.sentinelMode === 'sphere'
+                    ? 'var(--signal-ochre)'
+                    : 'var(--accent)'
+                const haloR = Math.min(
+                  18,
+                  Math.max(8, Math.log10(Math.max(1000, anchor.uncertaintyRadiusMeters)) * 2.9),
+                )
+
+                return (
+                  <g
+                    key={inquiry.id}
+                    data-atlas-inquiry={inquiry.id}
+                    data-atlas-interactive="true"
+                    className={`atlas-inquiry-node ${isSelected ? 'is-selected' : ''}`}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${anchor.regionLabel}: ${inquiry.question}`}
+                    onMouseEnter={() => setHoveredId(inquiry.id)}
+                    onMouseLeave={() => setHoveredId((prev) => (prev === inquiry.id ? null : prev))}
+                    onClick={() => handleSelectInquiry(inquiry)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        handleSelectInquiry(inquiry)
+                      }
+                    }}
+                  >
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isSelected || isHovered ? haloR + 3 : haloR}
+                      fill={nodeColor}
+                      fillOpacity={isSelected ? 0.14 : 0.05}
+                      stroke={nodeColor}
+                      strokeWidth={isSelected ? 1.45 : 0.9}
+                      strokeDasharray="3.5 2.5"
+                      strokeOpacity={isSelected || isHovered ? 0.92 : 0.52}
+                    />
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isSelected ? 4.2 : 2.8}
+                      fill={nodeColor}
+                      stroke="var(--bg-canvas)"
+                      strokeWidth="1.2"
+                    />
+                    {(isSelected || isHovered) && (
+                      <text
+                        x={pt.x}
+                        y={pt.y - haloR - 9}
+                        textAnchor="middle"
+                        className="atlas-node-label"
+                      >
+                        {anchor.regionLabel}
+                      </text>
+                    )}
+                  </g>
+                )
+              })}
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      {/* TOP-LEFT OPEN-AIR COMPANION HUD (ZERO box/card behind avatar!) */}
+      <div className="atlas-hud-topleft">
+        <div className="atlas-companion-strip">
+          <ArchivalGuideCanvas
+            mode={guideState.mode}
+            feeling={guideState.feeling}
+            theme={theme}
+            width={72}
+            height={84}
+            testId="sentinel-canvas"
+          />
+          <div className="atlas-companion-speech">
+            <h1 className="atlas-stage-heading">Explore the archive</h1>
+            <p className="atlas-companion-line">{guideState.note}</p>
           </div>
-          <p className="atlas-subtitle">
-            <span className="tone-ink">
-              Explore where verified histories, treaties, and reporting shocks meet.
-            </span>{' '}
-            <span className="tone-grey">
-              Historical places render as honest 9-tier uncertainty halos — never false exact pins.
-            </span>
-          </p>
         </div>
 
+        {/* Clean borderless Projection + Lens controls */}
         <div className="atlas-controls-cluster">
-          {/* Globe <-> Flat Equal-Area Switcher */}
           <div
-            className="atlas-segmented"
+            className="atlas-seg-group"
             role="group"
-            aria-label="Map projection mode"
+            aria-label="Map projection"
           >
             <button
               type="button"
@@ -604,7 +924,7 @@ export function SpatialAtlasExplorer({
               aria-pressed={projection === 'globe'}
               onClick={() => setProjection('globe')}
             >
-              Globe 3D
+              3D Globe
             </button>
             <button
               type="button"
@@ -617,614 +937,190 @@ export function SpatialAtlasExplorer({
             </button>
           </div>
 
-          {/* Spatial Data Lenses */}
           <div
-            className="atlas-segmented"
+            className="atlas-lens-row"
             role="group"
-            aria-label="Spatial data layer"
+            aria-label="Map data lens"
           >
             {(
               [
-                { id: 'archive', label: 'Archive & Treaties' },
-                { id: 'nibrs_coverage', label: '2021 NIBRS Shock' },
-                { id: 'lisa', label: 'Moran’s I / LISA' },
-                { id: 'stratification', label: '90-Case Spread' },
+                ['archive', 'Stories'],
+                ['nibrs_coverage', '2021 Drop'],
+                ['lisa', 'Clusters'],
+                ['stratification', '90 Cases'],
               ] as const
-            ).map((item) => (
+            ).map(([lensKey, label]) => (
               <button
-                key={item.id}
+                key={lensKey}
                 type="button"
-                data-testid={`atlas-lens-${item.id}`}
-                className={`atlas-seg-btn ${lens === item.id ? 'is-active' : ''}`}
-                aria-pressed={lens === item.id}
-                onClick={() => setLens(item.id)}
+                data-testid={`atlas-lens-${lensKey}`}
+                className={`atlas-lens-btn ${lens === lensKey ? 'is-active' : ''}`}
+                aria-pressed={lens === lensKey}
+                onClick={() => setLens(lensKey)}
               >
-                {item.label}
+                {label}
               </button>
             ))}
           </div>
+
+          {lens === 'nibrs_coverage' && (
+            <div className="atlas-lens-key" aria-label="2021 reporting coverage scale">
+              <span><i style={{ background: 'var(--signal-carmine)' }} />&lt;35%</span>
+              <span><i style={{ background: 'var(--signal-ochre)' }} />35–70%</span>
+              <span><i style={{ background: 'var(--accent)' }} />70–90%</span>
+              <span><i style={{ background: 'var(--signal-pine)' }} />&gt;90%</span>
+            </div>
+          )}
+          {lens === 'lisa' && (
+            <div className="atlas-lens-key" aria-label="Spatial cluster key">
+              <span><i style={{ background: 'var(--signal-carmine)' }} />High-High</span>
+              <span><i style={{ background: 'var(--accent)' }} />Low-Low</span>
+              <span><i style={{ background: 'var(--signal-ochre)' }} />High-Low</span>
+              <span><i style={{ background: 'var(--signal-pine)' }} />Low-High</span>
+            </div>
+          )}
+          {lens === 'stratification' && (
+            <div className="atlas-lens-key" aria-label="Stratified case density">
+              <span><i style={{ background: 'var(--accent)' }} />10+ cases</span>
+              <span><i style={{ background: 'var(--signal-ochre)' }} />5–9</span>
+              <span><i style={{ background: 'var(--signal-pine)' }} />2–4</span>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Main Atlas Stage Grid: Interactive Globe/Flat Viewport + Focal Inspector */}
-      <div className="atlas-main-stage">
-        {/* Left Quiet Facet & Inquiry Rail (Stage 2 Guided Spatial Selection) */}
-        {!compact && (
-          <aside
-            className="atlas-inquiry-rail"
-            aria-label="Filter archive inquiries by community or method"
+      {/* BOTTOM-LEFT BORDERLESS THIN-NUMERAL TELEMETRY (directly inspired by @uixninja) */}
+      <dl className="atlas-telemetry-bare" aria-label="Archive scope">
+        <div>
+          <dd className="mono">{counts.entities}</dd>
+          <dt>Verified records</dt>
+        </div>
+        <div>
+          <dd className="mono">{counts.stratifiedCases}</dd>
+          <dt>Stratified cases</dt>
+        </div>
+        <div>
+          <dd className="mono">{counts.r3Cases}</dd>
+          <dt>Legal firewalls</dt>
+        </div>
+        <div>
+          <dd className="mono">{counts.datasets}</dd>
+          <dt>Data panels</dt>
+        </div>
+      </dl>
+
+      {/* BOTTOM-CENTER MINIMAL CAMERA CONTROLS */}
+      <div className="atlas-camera-bar" role="group" aria-label="Map controls">
+        <button
+          type="button"
+          className="atlas-cam-btn"
+          aria-label="Zoom out"
+          onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.16).toFixed(2)))}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          className="atlas-cam-btn"
+          aria-label="Reset map center"
+          onClick={() => {
+            setZoom(1)
+            flyToCoordinates(DEFAULT_ROT_LON, DEFAULT_ROT_LAT)
+          }}
+        >
+          Reset
+        </button>
+        <button
+          type="button"
+          className="atlas-cam-btn"
+          aria-label="Zoom in"
+          onClick={() => setZoom((z) => Math.min(1.65, +(z + 0.16).toFixed(2)))}
+        >
+          +
+        </button>
+        <span className="atlas-cam-sep" aria-hidden="true" />
+        <button
+          type="button"
+          className="atlas-cam-btn"
+          aria-keyshortcuts="M"
+          onClick={() =>
+            setProjection((p) => (p === 'globe' ? 'flat' : 'globe'))
+          }
+        >
+          <kbd className="keycap keycap-sm">M</kbd>
+          <span>{projection === 'globe' ? 'Flatten' : 'Globe'}</span>
+        </button>
+      </div>
+
+      {/* RIGHT FLOATING INSPECTOR (ONE clean flat plane — ZERO nested cards, ZERO vertical colored bars) */}
+      <aside className="atlas-inspector-island" aria-label="Atlas inspector">
+        <div className="atlas-inspector-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={inspectorTab === 'focus'}
+            className={`atlas-inspector-tab ${inspectorTab === 'focus' ? 'is-active' : ''}`}
+            onClick={() => setInspectorTab('focus')}
           >
-            <div className="atlas-rail-guide">
-              <GuideCompanionDock
-                mode={atlasGuideState.mode}
-                theme={theme}
-                feeling={atlasGuideState.feeling}
-                note={atlasGuideState.note}
-                size={88}
-                compact
-              />
-            </div>
-
-            <div className="atlas-rail-facets" role="group" aria-label="Atlas inquiry facets">
-              {INQUIRY_FACETS.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  className={`atlas-facet-chip ${activeFacet === f ? 'is-active' : ''}`}
-                  aria-pressed={activeFacet === f}
-                  onClick={() => setActiveFacet(f)}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
-
-            <ul className="atlas-rail-list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {facetInquiries.map((inq) => {
-                const anchor = getInquiryGeoAnchor(inq.id)
-                const isSelected = selectedInquiryId === inq.id
-                return (
-                  <li key={inq.id} style={{ margin: 0, padding: 0 }}>
-                    <button
-                      type="button"
-                      className={`atlas-rail-item ${isSelected ? 'is-selected' : ''}`}
-                      aria-current={isSelected ? 'true' : undefined}
-                      onMouseEnter={() => {
-                        setHoveredInquiry(inq)
-                        if (projection === 'globe') {
-                          slewToCoords(anchor.lon, anchor.lat)
-                        }
-                      }}
-                      onMouseLeave={() => setHoveredInquiry(null)}
-                      onFocus={() => setHoveredInquiry(inq)}
-                      onBlur={() => setHoveredInquiry(null)}
-                      onClick={() => handleSelectInquiryNode(inq)}
-                    >
-                      <span className="atlas-rail-q">{inq.question}</span>
-                      <span className="atlas-rail-meta mono">
-                        {anchor.regionLabel} · {anchor.eraLabel}
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </aside>
-        )}
-
-        {/* Center Interactive Globe <-> Flat SVG Viewport */}
-        <div className="atlas-viewport-wrap">
-          <svg
-            className={`atlas-svg ${projection === 'globe' ? (isDragging ? 'is-dragging' : 'is-draggable') : ''}`}
-            viewBox="0 0 960 600"
-            role="group"
-            data-testid="spatial-atlas-svg"
-            aria-label={
-              projection === 'globe'
-                ? 'Interactive 3D Orthographic Globe showing historical uncertainty halos, Indigenous treaties, cross-community lineage arcs, and all 50 US states plus D.C.'
-                : 'Flat USGS Albers Equal-Area Conic map showing all 50 US states plus D.C., Indigenous treaties, uncertainty halos, LISA clusters, and 2021 NIBRS coverage.'
-            }
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
+            Selected
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={inspectorTab === 'stories'}
+            className={`atlas-inspector-tab ${inspectorTab === 'stories' ? 'is-active' : ''}`}
+            onClick={() => setInspectorTab('stories')}
           >
-            <title>Sonderance Interactive Globe and Albers Equal-Area Atlas</title>
-            <defs>
-              {/* Ocean sphere depth shading */}
-              <radialGradient
-                id={`globe_ocean_${uid}`}
-                cx="42%"
-                cy="38%"
-                r="64%"
-              >
-                <stop offset="0%" stopColor="var(--atlas-ocean-inner)" />
-                <stop offset="100%" stopColor="var(--atlas-ocean-outer)" />
-              </radialGradient>
+            Stories ({filteredInquiries.length})
+          </button>
+        </div>
 
-              {/* Atmospheric Fresnel rim glow (uixninja-inspired warm upper horizon + cool limb) */}
-              <radialGradient
-                id={`globe_fresnel_${uid}`}
-                cx="50%"
-                cy="42%"
-                r="52%"
-              >
-                <stop offset="76%" stopColor="transparent" stopOpacity="0" />
-                <stop
-                  offset="94%"
-                  stopColor="var(--atlas-rim-warm)"
-                  stopOpacity={theme === 'dark' ? 0.42 : 0.24}
-                />
-                <stop
-                  offset="100%"
-                  stopColor="var(--atlas-rim-cool)"
-                  stopOpacity={theme === 'dark' ? 0.56 : 0.34}
-                />
-              </radialGradient>
-
-              {/* Outer atmospheric halo */}
-              <radialGradient
-                id={`globe_halo_${uid}`}
-                cx="50%"
-                cy="48%"
-                r="50%"
-              >
-                <stop
-                  offset="82%"
-                  stopColor="var(--atlas-rim-warm)"
-                  stopOpacity={theme === 'dark' ? 0.22 : 0.12}
-                />
-                <stop offset="100%" stopColor="transparent" stopOpacity="0" />
-              </radialGradient>
-
-              <clipPath id={`globe_clip_${uid}`}>
-                <circle
-                  cx={globeParams.cx}
-                  cy={globeParams.cy}
-                  r={globeParams.radius + 1}
-                />
-              </clipPath>
-            </defs>
-
-            {/* 3D Globe Atmosphere & Ocean Disc (smoothly fades out when flattened to Albers) */}
-            {sphereOpacity > 0.01 && (
-              <g opacity={sphereOpacity}>
-                <circle
-                  cx={globeParams.cx}
-                  cy={globeParams.cy}
-                  r={globeParams.radius * 1.14}
-                  fill={`url(#globe_halo_${uid})`}
-                />
-                <circle
-                  cx={globeParams.cx}
-                  cy={globeParams.cy}
-                  r={globeParams.radius}
-                  fill={`url(#globe_ocean_${uid})`}
-                  stroke="var(--atlas-rim-warm)"
-                  strokeWidth={theme === 'dark' ? 1.5 : 1.1}
-                />
-
-                {/* Spherical Graticule */}
-                <g clipPath={`url(#globe_clip_${uid})`} aria-hidden="true">
-                  {graticulePaths.map((d, idx) => (
-                    <path
-                      key={idx}
-                      d={d}
-                      fill="none"
-                      stroke="var(--atlas-graticule)"
-                      strokeWidth="0.75"
-                    />
-                  ))}
-                </g>
-
-                {/* World Continental Context Layer */}
-                <g clipPath={`url(#globe_clip_${uid})`} aria-hidden="true">
-                  {worldPaths.map((cont) => (
-                    <path
-                      key={cont.id}
-                      d={cont.d}
-                      fill="var(--atlas-world-land)"
-                      stroke="var(--atlas-world-stroke)"
-                      strokeWidth="0.7"
-                    />
-                  ))}
-                </g>
-              </g>
-            )}
-
-            {/* Flat Albers Inset Frames (Alaska & Hawaii — smoothly fade in as flat projection settles) */}
-            {insetOpacity > 0.02 && (
-              <g opacity={insetOpacity} aria-hidden="true">
-                <rect
-                  x="24"
-                  y="416"
-                  width="216"
-                  height="160"
-                  rx="3"
-                  fill="none"
-                  stroke="var(--rule)"
-                  strokeDasharray="3 3"
-                />
-                <text x="34" y="566" fontSize="10" fill="var(--grey)">
-                  Alaska (Albers Inset)
-                </text>
-                <rect
-                  x="252"
-                  y="470"
-                  width="136"
-                  height="106"
-                  rx="3"
-                  fill="none"
-                  stroke="var(--rule)"
-                  strokeDasharray="3 3"
-                />
-                <text x="262" y="484" fontSize="10" fill="var(--grey)">
-                  Hawaii (Inset)
-                </text>
-              </g>
-            )}
-
-            {/* 50 States + D.C. Interactive Choropleth & Jurisdiction Layer */}
-            <g data-testid="atlas-states-layer">
-              {statePaths.map((st) => {
-                if (!st.d) return null
-                const lisa = lisaByAbbr.get(st.abbr)
-                const cov = covByAbbr.get(st.abbr)
-                const stratCount = STRATIFICATION_STATE_COUNTS[st.abbr]
-                const isSelected =
-                  focalSelection?.kind === 'state' &&
-                  focalSelection.stateAbbr === st.abbr
-
-                let fill = 'var(--map-land-fill)'
-                let fillOpacity = 0.92
-
-                if (lens === 'lisa' && lisa) {
-                  fill = lisaFill(lisa.cluster)
-                  fillOpacity = lisa.cluster === 'NOT_SIGNIFICANT' ? 0.85 : 0.74
-                } else if (lens === 'nibrs_coverage' && cov) {
-                  fill = coverageFill(cov.nibrs_2021_coverage_share)
-                  fillOpacity = 0.78
-                } else if (lens === 'stratification' && stratCount) {
-                  fill = stratificationFill(stratCount)
-                  fillOpacity = 0.68
-                }
-
-                return (
-                  <g
-                    key={st.abbr}
-                    data-state-abbr={st.abbr}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`${st.name} (${st.abbr})${
-                      lens === 'nibrs_coverage' && cov?.nibrs_2021_coverage_share !== undefined
-                        ? `: 2021 NIBRS coverage ${Math.round(cov.nibrs_2021_coverage_share * 100)}%`
-                        : lens === 'lisa' && lisa
-                          ? `: LISA ${lisa.cluster}`
-                          : ''
-                    }`}
-                    onClick={() => handleSelectState(st)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        handleSelectState(st)
-                      }
-                    }}
-                    style={{ cursor: 'pointer' }}
+        <div className="atlas-inspector-scroll">
+          {inspectorTab === 'focus' ? (
+            <AtlasFocalCard
+              selection={selection}
+              connectedInquiries={connectedInquiries}
+              onOpenInquiry={onOpenInquiry}
+              onSelectInquiryPreview={handleSelectInquiry}
+              onInspectArk={onInspectArk}
+            />
+          ) : (
+            <div className="atlas-stories-index">
+              <div className="atlas-facet-strip" role="group" aria-label="Filter stories">
+                {INQUIRY_FACETS.map((facet) => (
+                  <button
+                    key={facet}
+                    type="button"
+                    className={`atlas-facet-link ${activeFacet === facet ? 'is-active' : ''}`}
+                    aria-pressed={activeFacet === facet}
+                    onClick={() => setActiveFacet(facet)}
                   >
-                    <path
-                      d={st.d}
-                      fill={fill}
-                      fillOpacity={fillOpacity}
-                      stroke={isSelected ? 'var(--ink)' : 'var(--map-land-stroke)'}
-                      strokeWidth={isSelected ? 1.9 : 0.85}
-                    />
-                    {st.abbr === 'CT' && lens !== 'archive' && st.center.visible && (
-                      <circle
-                        cx={st.center.x}
-                        cy={st.center.y}
-                        r={4.2}
-                        fill="var(--signal-amber)"
-                        stroke="var(--bg-elevated)"
-                        strokeWidth="1.2"
-                      />
-                    )}
-                  </g>
-                )
-              })}
-            </g>
-
-            {/* 3 Diachronic Indigenous Treaty Polygons (1848, 1866, 1868) */}
-            {lens === 'archive' && (
-              <g data-testid="atlas-treaties-layer">
-                {treatyPaths.map((tp) => {
-                  if (!tp.d) return null
-                  const isSel =
-                    focalSelection?.kind === 'treaty' &&
-                    focalSelection.treaty?.id === tp.id
+                    {facet}
+                  </button>
+                ))}
+              </div>
+              <div className="atlas-stories-list">
+                {filteredInquiries.map((inq) => {
+                  const isCurrent =
+                    selection.kind === 'inquiry' &&
+                    selection.inquiry?.id === inq.id
                   return (
-                    <g
-                      key={tp.id}
-                      data-treaty-id={tp.id}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`${tp.label} (${tp.edtf})`}
-                      onClick={() =>
-                        setFocalSelection({ kind: 'treaty', treaty: tp })
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          setFocalSelection({ kind: 'treaty', treaty: tp })
-                        }
-                      }}
-                      style={{ cursor: 'pointer' }}
+                    <button
+                      key={inq.id}
+                      type="button"
+                      className={`atlas-story-item ${isCurrent ? 'is-active' : ''}`}
+                      onClick={() => handleSelectInquiry(inq)}
                     >
-                      <path
-                        d={tp.d}
-                        fill="var(--signal-violet)"
-                        fillOpacity={isSel ? 0.28 : 0.13}
-                        stroke="var(--signal-violet)"
-                        strokeWidth={isSel ? 1.9 : 1.15}
-                        strokeDasharray="5 3"
-                      />
-                    </g>
+                      <span className="atlas-story-q">{inq.question}</span>
+                      <span className="atlas-story-meta mono">{inq.shortMeta}</span>
+                    </button>
                   )
                 })}
-              </g>
-            )}
-
-            {/* Luminous Curved Cross-Community & Legal Lineage Arcs (uixninja-inspired) */}
-            <g data-testid="atlas-lineage-arcs" aria-hidden="true">
-              {renderedArcs.map((arc) => (
-                <path
-                  key={arc.id}
-                  d={arc.d}
-                  fill="none"
-                  stroke={
-                    arc.isHighlighted
-                      ? 'var(--atlas-arc-active)'
-                      : 'var(--atlas-arc)'
-                  }
-                  strokeWidth={arc.isHighlighted ? 2.1 : 1.05}
-                  strokeOpacity={arc.isHighlighted ? 0.95 : 0.42}
-                  strokeLinecap="round"
-                />
-              ))}
-            </g>
-
-            {/* Gazetteer Uncertainty Halos (subtle background witness rings) */}
-            {lens === 'archive' && projectedGazetteer.length > 0 && (
-              <g data-testid="atlas-gazetteer-layer">
-                {projectedGazetteer.map(({ place, pt, r }, idx) => (
-                  <g
-                    key={`${place.placeName}-${idx}`}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`Gazetteer uncertainty halo: ${place.placeName}`}
-                    onClick={() =>
-                      setFocalSelection({ kind: 'place', place })
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        setFocalSelection({ kind: 'place', place })
-                      }
-                    }}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={r}
-                      fill="var(--signal-prussian)"
-                      fillOpacity="0.08"
-                      stroke="var(--signal-prussian)"
-                      strokeOpacity="0.48"
-                      strokeWidth="1"
-                      strokeDasharray="3 2"
-                    />
-                  </g>
-                ))}
-              </g>
-            )}
-
-            {/* Curated Archival Inquiry 9-Tier Uncertainty Halos */}
-            <g data-testid="atlas-inquiry-halos">
-              {inquiryHalos.map(({ inq, anchor, pt, haloR }) => {
-                const isSelected = activeFocusInquiryId === inq.id
-                const isR3 = inq.visualKind === 'r3_firewall'
-                const accent = isR3
-                  ? 'var(--signal-oxblood)'
-                  : inq.sentinelMode === 'sphere'
-                    ? 'var(--signal-prussian)'
-                    : 'var(--signal-terracotta)'
-                return (
-                  <g
-                    key={inq.id}
-                    data-atlas-inquiry={inq.id}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`${anchor.regionLabel} (${anchor.eraLabel}): ${inq.question}`}
-                    onMouseEnter={() => setHoveredInquiry(inq)}
-                    onMouseLeave={() => setHoveredInquiry(null)}
-                    onClick={() => handleSelectInquiryNode(inq)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        handleSelectInquiryNode(inq)
-                      }
-                    }}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={isSelected ? haloR * 1.15 : haloR * 0.82}
-                      fill={accent}
-                      fillOpacity={isSelected ? 0.24 : 0.12}
-                      stroke={accent}
-                      strokeWidth={isSelected ? 1.8 : 1.1}
-                      strokeDasharray="4 2"
-                    />
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={isSelected ? 4.8 : 3.2}
-                      fill={accent}
-                      stroke="var(--bg-elevated)"
-                      strokeWidth="1.2"
-                    />
-                    {isSelected && (
-                      <g>
-                        <rect
-                          x={Math.min(770, Math.max(20, pt.x - 74))}
-                          y={Math.max(16, pt.y - haloR - 26)}
-                          width={148}
-                          height={20}
-                          rx={3}
-                          fill="var(--glass-bg-strong)"
-                          stroke={accent}
-                          strokeWidth="0.9"
-                        />
-                        <text
-                          x={Math.min(844, Math.max(94, pt.x))}
-                          y={Math.max(30, pt.y - haloR - 12)}
-                          textAnchor="middle"
-                          fontSize="10"
-                          fill="var(--ink)"
-                        >
-                          {anchor.regionLabel.slice(0, 24)}
-                        </text>
-                      </g>
-                    )}
-                  </g>
-                )
-              })}
-            </g>
-
-            {/* Atmospheric Fresnel Rim Overlay (gives 3D sphere its crisp illuminated edge) */}
-            {sphereOpacity > 0.01 && (
-              <circle
-                cx={globeParams.cx}
-                cy={globeParams.cy}
-                r={globeParams.radius}
-                fill={`url(#globe_fresnel_${uid})`}
-                opacity={sphereOpacity}
-                pointerEvents="none"
-              />
-            )}
-          </svg>
-
-          {/* Bottom-Left Borderless Thin-Numeral Telemetry (uixninja-inspired) */}
-          <div className="atlas-telemetry-hud" aria-label="Archive spatial summary">
-            <div className="atlas-telemetry-metric">
-              <span className="atlas-telemetry-num">
-                {corpusCounts?.entities ?? 122}
-              </span>
-              <span className="atlas-telemetry-lbl">Entities</span>
-            </div>
-            <div className="atlas-telemetry-metric">
-              <span className="atlas-telemetry-num">
-                {corpusCounts?.stratifiedCases ?? 90}
-              </span>
-              <span className="atlas-telemetry-lbl">Stratified Cases</span>
-            </div>
-            <div className="atlas-telemetry-metric">
-              <span className="atlas-telemetry-num">
-                {corpusCounts?.r3Cases ?? 17}
-              </span>
-              <span className="atlas-telemetry-lbl">R3 Firewalls</span>
-            </div>
-            <div className="atlas-telemetry-metric">
-              <span className="atlas-telemetry-num">
-                {corpusCounts?.datasets ?? 11}
-              </span>
-              <span className="atlas-telemetry-lbl">Parquet Panels</span>
-            </div>
-            {lens === 'lisa' && moranSummary && (
-              <div className="atlas-telemetry-metric">
-                <span className="atlas-telemetry-num">
-                  {formatNumber(moranSummary.morans_i, 3)}
-                </span>
-                <span className="atlas-telemetry-lbl">Global Moran’s I</span>
               </div>
-            )}
-          </div>
-
-          {/* Bottom-Center Floating Camera Pill (uixninja-inspired) */}
-          <div
-            className="atlas-camera-pill"
-            role="group"
-            aria-label="Globe camera and projection controls"
-          >
-            <button
-              type="button"
-              className="atlas-cam-btn"
-              aria-label="Zoom out"
-              disabled={projection === 'flat'}
-              onClick={() => setZoom((z) => Math.max(0.72, Number((z - 0.16).toFixed(2))))}
-            >
-              −
-            </button>
-            <button
-              type="button"
-              className="atlas-cam-btn"
-              aria-label="Reset view to United States"
-              onClick={() => {
-                setRotLon(DEFAULT_ROT_LON)
-                setRotLat(DEFAULT_ROT_LAT)
-                setZoom(1.0)
-              }}
-            >
-              ◎
-            </button>
-            <button
-              type="button"
-              className="atlas-cam-btn"
-              aria-label="Zoom in"
-              disabled={projection === 'flat'}
-              onClick={() => setZoom((z) => Math.min(1.65, Number((z + 0.16).toFixed(2))))}
-            >
-              +
-            </button>
-            <span className="atlas-cam-sep" aria-hidden="true" />
-            <button
-              type="button"
-              className="atlas-cam-btn atlas-cam-morph"
-              aria-label="Toggle Globe 3D and Flat Equal-Area projection (shortcut M)"
-              onClick={() =>
-                setProjection((p) => (p === 'globe' ? 'flat' : 'globe'))
-              }
-            >
-              <kbd className="keycap keycap-sm">M</kbd>
-              <span>{projection === 'globe' ? 'Flatten' : 'Globe'}</span>
-            </button>
-            {onExitToReading && (
-              <>
-                <span className="atlas-cam-sep" aria-hidden="true" />
-                <button
-                  type="button"
-                  className="atlas-cam-btn atlas-cam-morph"
-                  onClick={onExitToReading}
-                >
-                  <span>Reading Stage →</span>
-                </button>
-              </>
-            )}
-          </div>
+            </div>
+          )}
         </div>
-
-        {/* Right Frosted Focal Inspector Card */}
-        <div className="atlas-focal-wrap">
-          <AtlasFocalCard
-            selection={focalSelection}
-            connectedInquiries={connectedForFocal}
-            onOpenInquiry={onOpenInquiry}
-            onSelectInquiryPreview={handleSelectInquiryNode}
-            onInspectArk={onInspectArk}
-          />
-        </div>
-      </div>
+      </aside>
     </section>
   )
 }

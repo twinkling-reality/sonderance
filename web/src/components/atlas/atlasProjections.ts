@@ -6,8 +6,8 @@ const RAD2DEG = 180 / Math.PI
 export interface GlobeViewParams {
   rotLon: number // Center longitude in degrees (e.g. -97 for North America)
   rotLat: number // Center latitude in degrees (e.g. 38)
-  cx: number // Screen center X in SVG/Canvas coordinate space (0..960)
-  cy: number // Screen center Y in SVG/Canvas coordinate space (0..600)
+  cx: number // Screen center X in SVG/Canvas coordinate space
+  cy: number // Screen center Y in SVG/Canvas coordinate space
   radius: number // Globe radius in coordinate units
 }
 
@@ -20,7 +20,7 @@ export interface ProjectedPoint {
 }
 
 /**
- * Spherical orthographic projection onto a 2D viewport (960x600 coordinate space).
+ * Spherical orthographic projection onto a 2D viewport.
  */
 export function projectOrthographic(
   latDeg: number,
@@ -49,14 +49,14 @@ export function projectOrthographic(
   return {
     x,
     y,
-    visible: cosC >= -0.02,
+    visible: cosC >= -0.015,
     cosC,
   }
 }
 
 /**
  * Smoothly interpolate between Orthographic 3D Globe (morphT = 0) and
- * USGS Albers Equal-Area Conic flat map (morphT = 1) inside the shared 960x600 frame.
+ * USGS Albers Equal-Area Conic flat map (morphT = 1).
  */
 export function projectMorphed(
   latDeg: number,
@@ -83,9 +83,21 @@ export function projectMorphed(
   }
 }
 
+function projectToRim(p: ProjectedPoint, globe: GlobeViewParams): [number, number, number] {
+  const dx = p.x - globe.cx
+  const dy = p.y - globe.cy
+  const ang = Math.atan2(dy, dx)
+  return [
+    globe.cx + Math.cos(ang) * globe.radius,
+    globe.cy + Math.sin(ang) * globe.radius,
+    ang,
+  ]
+}
+
 /**
- * Convert a [lon, lat] polygon ring into an SVG path string at the given morph factor.
- * Handles orthographic limb clamping cleanly when morphT < 0.35.
+ * Convert a [lon, lat] polygon ring set into a clean SVG path string at the given morph factor.
+ * On the 3D sphere (morphT < 0.35), smoothly interpolates horizon crossings and walks
+ * along the spherical limb arc so large continents never tear or draw chords across the globe.
  */
 export function ringsToMorphedSvgPath(
   rings: ReadonlyArray<ReadonlyArray<readonly [number, number]>>,
@@ -93,32 +105,82 @@ export function ringsToMorphedSvgPath(
   globe: GlobeViewParams,
 ): string {
   const paths: string[] = []
+  const onSphere = morphT < 0.35
+
   for (const ring of rings) {
     if (ring.length < 3) continue
-    let anyVisible = false
-    const pts: ProjectedPoint[] = []
-    for (const [lon, lat] of ring) {
+    let visibleCount = 0
+    const pts: ProjectedPoint[] = new Array(ring.length)
+    for (let i = 0; i < ring.length; i += 1) {
+      const [lon, lat] = ring[i]
       const p = projectMorphed(lat, lon, morphT, globe)
-      if (p.visible) anyVisible = true
-      pts.push(p)
+      if (p.cosC > 0) visibleCount += 1
+      pts[i] = p
     }
-    if (!anyVisible) continue
+    if (onSphere && visibleCount === 0) continue
 
-    const cmds: string[] = []
-    for (let i = 0; i < pts.length; i += 1) {
-      const p = pts[i]
-      // Clamp slightly-over-the-limb vertices to horizon when on the sphere
-      let px = p.x
-      let py = p.y
-      if (morphT < 0.35 && p.cosC < 0) {
-        const dx = px - globe.cx
-        const dy = py - globe.cy
-        const len = Math.hypot(dx, dy) || 1
-        px = globe.cx + (dx / len) * globe.radius
-        py = globe.cy + (dy / len) * globe.radius
+    const outPts: Array<[number, number]> = []
+
+    if (!onSphere) {
+      for (const p of pts) {
+        outPts.push([p.x, p.y])
       }
-      cmds.push(`${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`)
+    } else {
+      for (let i = 0; i < pts.length; i += 1) {
+        const curr = pts[i]
+        const prev = i > 0 ? pts[i - 1] : pts[pts.length - 1]
+
+        if (curr.cosC >= 0) {
+          if (prev.cosC < 0 && outPts.length > 0) {
+            // Re-entering front hemisphere: walk cleanly along the circular limb from last rim point
+            const tHit = Math.max(0, Math.min(1, -prev.cosC / (curr.cosC - prev.cosC || 1e-6)))
+            const hitP: ProjectedPoint = {
+              x: prev.x + (curr.x - prev.x) * tHit,
+              y: prev.y + (curr.y - prev.y) * tHit,
+              visible: true,
+              cosC: 0,
+            }
+            const [rx1, ry1, a1] = projectToRim(hitP, globe)
+            const last = outPts[outPts.length - 1]
+            const a0 = Math.atan2(last[1] - globe.cy, last[0] - globe.cx)
+            let da = a1 - a0
+            while (da > Math.PI) da -= Math.PI * 2
+            while (da < -Math.PI) da += Math.PI * 2
+            const steps = Math.max(1, Math.min(18, Math.ceil(Math.abs(da) / 0.14)))
+            for (let s = 1; s < steps; s += 1) {
+              const a = a0 + (da * s) / steps
+              outPts.push([
+                globe.cx + Math.cos(a) * globe.radius,
+                globe.cy + Math.sin(a) * globe.radius,
+              ])
+            }
+            outPts.push([rx1, ry1])
+          }
+          outPts.push([curr.x, curr.y])
+        } else {
+          // Back hemisphere: if transitioning from front, snap exit onto limb; otherwise track rim smoothly
+          if (prev.cosC >= 0) {
+            const tHit = Math.max(0, Math.min(1, prev.cosC / (prev.cosC - curr.cosC || 1e-6)))
+            const hitP: ProjectedPoint = {
+              x: prev.x + (curr.x - prev.x) * tHit,
+              y: prev.y + (curr.y - prev.y) * tHit,
+              visible: true,
+              cosC: 0,
+            }
+            const [rx, ry] = projectToRim(hitP, globe)
+            outPts.push([rx, ry])
+          } else if (outPts.length === 0) {
+            const [rx, ry] = projectToRim(curr, globe)
+            outPts.push([rx, ry])
+          }
+        }
+      }
     }
+
+    if (outPts.length < 3) continue
+    const cmds = outPts.map(
+      ([x, y], idx) => `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`,
+    )
     paths.push(`${cmds.join(' ')} Z`)
   }
   return paths.join(' ')
@@ -133,7 +195,7 @@ export function buildMorphedArcPath(
   toLonLat: readonly [number, number],
   morphT: number,
   globe: GlobeViewParams,
-  steps = 24,
+  steps = 28,
 ): { d: string; midX: number; midY: number; visible: boolean } {
   const [lon1, lat1] = fromLonLat
   const [lon2, lat2] = toLonLat
@@ -158,7 +220,7 @@ export function buildMorphedArcPath(
   let midX = globe.cx
   let midY = globe.cy
 
-  const flatLift = Math.min(48, Math.max(18, omega * 120))
+  const flatLift = Math.min(44, Math.max(16, omega * 110))
 
   for (let i = 0; i <= steps; i += 1) {
     const u = i / steps
@@ -180,9 +242,8 @@ export function buildMorphedArcPath(
     const lat = Math.asin(Math.max(-1, Math.min(1, vz))) * RAD2DEG
     const lon = Math.atan2(vy, vx) * RAD2DEG
 
-    // Graceful luminous arc elevation above the sphere (inspired by @uixninja)
     const parabola = 4 * u * (1 - u)
-    const alt = 1 + parabola * Math.min(0.14, 0.04 + omega * 0.14) * (1 - morphT)
+    const alt = 1 + parabola * Math.min(0.12, 0.035 + omega * 0.13) * (1 - morphT)
     const pt = projectMorphed(lat, lon, morphT, globe, alt)
     const liftedY = pt.y - parabola * flatLift * morphT
 
@@ -205,7 +266,7 @@ export function buildMorphedArcPath(
 }
 
 export function normalizeLon(lon: number): number {
-  let out = ((lon + 180) % 360 + 360) % 360 - 180
+  let out = (((lon + 180) % 360) + 360) % 360 - 180
   if (out === -180) out = 180
   return out
 }

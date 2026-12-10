@@ -5,22 +5,14 @@ interface ChartReadingCueProps {
 }
 
 /**
- * Distill / NYT-Graphics-inspired plain-language reading cue placed quietly above
- * complex statistical or archival visual instruments so non-specialists immediately
- * grasp what the marks mean — and what they intentionally refuse to claim.
+ * Clean editorial caption placed quietly above statistical and archival visual
+ * instruments — zero vertical colored bars, zero boxed backgrounds, pure legible voice.
  */
-export function ChartReadingCue({
-  lead,
-  detail,
-  tone = 'prussian',
-}: ChartReadingCueProps) {
+export function ChartReadingCue({ lead, detail }: ChartReadingCueProps) {
   return (
-    <div className={`chart-reading-cue tone-${tone}`}>
-      <span className="chart-cue-label mono">How to read</span>
-      <p className="chart-cue-text">
-        <span className="tone-ink">{lead}</span>{' '}
-        <span className="tone-grey">{detail}</span>
-      </p>
-    </div>
+    <p className="chart-reading-cue">
+      <span className="tone-ink">{lead}</span>{' '}
+      <span className="tone-grey">{detail}</span>
+    </p>
   )
 }

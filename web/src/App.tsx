@@ -69,8 +69,8 @@ const SECTION_TITLES: Record<MonographSection, string> = {
 
 const SECTION_LABELS: Record<MonographSection, string> = {
   atlas: 'Spatial Atlas',
-  understanding: 'Inquiry',
-  dynamics: 'Quantitative',
+  understanding: 'Stories',
+  dynamics: 'Data',
   explorer: 'Chronicle',
   community: 'Stewardship',
 }
@@ -538,7 +538,7 @@ export function App({
               }
               onClick={() => handleSelectSection('understanding')}
             >
-              Inquiry
+              Stories
             </button>
 
             <button
@@ -549,7 +549,7 @@ export function App({
               aria-current={activeSection === 'dynamics' ? 'page' : undefined}
               onClick={() => handleSelectSection('dynamics')}
             >
-              Quantitative
+              Data
             </button>
 
             <button
@@ -583,10 +583,11 @@ export function App({
               className="trauma-toggle-btn"
               aria-pressed={stewardship.acknowledgeTraumaGate}
               onClick={handleToggleTraumaGate}
-              title="Control rolling agency over R2/R3 distressing archival testimony and primary witnesses"
+              title="Control whether distressing primary quotes are shown"
             >
-              R2/R3 Gate:{' '}
-              {stewardship.acknowledgeTraumaGate ? 'Opted In' : 'Protected'}
+              {stewardship.acknowledgeTraumaGate
+                ? 'Sensitive quotes: Shown'
+                : 'Sensitive quotes: Hidden'}
             </button>
 
             <button
@@ -599,7 +600,7 @@ export function App({
               }
             >
               <kbd className="keycap keycap-sm">S</kbd>
-              <span>ARK &amp; Custody</span>
+              <span>Sources</span>
             </button>
 
             <button
@@ -608,7 +609,7 @@ export function App({
               data-testid="theme-toggle"
               className="chrome-key-btn"
               aria-pressed={theme === 'dark'}
-              aria-label={`Switch color theme (currently ${theme === 'light' ? 'Daylight Paper' : 'Obsidian'}, shortcut T)`}
+              aria-label={`Switch color theme (currently ${theme === 'light' ? 'Archival Paper' : 'Deep Obsidian'}, shortcut T)`}
               onClick={handleToggleTheme}
             >
               <kbd className="keycap keycap-sm">T</kbd>
@@ -616,12 +617,7 @@ export function App({
             </button>
 
             {bootstrapping && (
-              <span
-                className="mono"
-                style={{ fontSize: '0.72rem', color: 'var(--grey)' }}
-              >
-                Syncing…
-              </span>
+              <span className="masthead-sync-note">Syncing…</span>
             )}
           </div>
         </div>
@@ -789,23 +785,25 @@ export function App({
         onInspectArk={handleInspectArk}
       />
 
-      <footer className="monograph-colophon">
-        <div className="colophon-inner">
-          <div>
-            Project Sonderance — 30-Year Public Historical &amp; Quantitative
-            Research Infrastructure (Zero-LLM Read Path:{' '}
-            <code>
-              {health?.llm_provider ?? editionSummary?.llm_provider ?? 'none'}
-            </code>
-            )
+      {activeSection !== 'atlas' && (
+        <footer className="monograph-colophon">
+          <div className="colophon-inner">
+            <span>
+              Project Sonderance — Public Historical &amp; Quantitative Archive
+              (Zero-LLM read path:{' '}
+              <code>
+                {health?.llm_provider ?? editionSummary?.llm_provider ?? 'none'}
+              </code>
+              )
+            </span>
+            <span className="mono" style={{ fontSize: '0.73rem' }}>
+              {editionSummary
+                ? `${editionSummary.counts.entities} records · ${editionSummary.counts.published_assertions} cited statements · ${editionSummary.counts.statistical_datasets} data panels`
+                : `Edition ${editionTag} · Offline archive`}
+            </span>
           </div>
-          <div className="mono" style={{ fontSize: '0.73rem' }}>
-            {editionSummary
-              ? `${editionSummary.counts.sources} sources, ${editionSummary.counts.entities} entities, ${editionSummary.counts.published_assertions} assertions, ${editionSummary.counts.statistical_datasets} Parquet panels`
-              : 'SQLite, Zstd Parquet, ISO 8601-2 EDTF, W3C Annotation, IIIF 3.0, RFC 6962 Merkle'}
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   )
 }

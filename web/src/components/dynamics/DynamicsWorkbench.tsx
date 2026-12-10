@@ -1251,13 +1251,12 @@ export function DynamicsWorkbench({
           style={{ margin: 0 }}
         >
           <span className="tone-ink">
-            Every statistical bound and spatial diagnostic is computed live from
-            content-addressed Apache Parquet frames.
+            Honest statistical ranges across eleven public datasets.
           </span>{' '}
           <span className="tone-grey">
-            Unanchored police reporting drops are separated from latent
-            incidence, central trend lines are suppressed inside partial
-            identification sets, and prohibited estimands fail at compile time.
+            Reporting drops are separated from real shifts, central trend lines
+            stay hidden inside partial-identification brackets, and unsafe
+            forecasts are blocked before they render.
           </span>
         </h1>
       </header>

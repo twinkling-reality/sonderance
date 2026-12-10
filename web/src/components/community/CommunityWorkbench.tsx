@@ -316,14 +316,12 @@ export function CommunityWorkbench({
           style={{ margin: 0 }}
         >
           <span className="tone-ink">
-            Contemporary legal records enforce quadripartite separation and
-            living-person redaction by default.
+            Legal boundaries, living-person privacy, and community review.
           </span>{' '}
           <span className="tone-grey">
-            Archival evidence gaps are prioritized via Expected Predictive
-            Information Gain, all 19 contribution workflows require independent
-            signed review quorums, and salted Merkle editions verify 30-year
-            permanence.
+            Contemporary dossiers keep charges separate from lived testimony,
+            redact minors by default, and require independent review before new
+            records enter the archive.
           </span>
         </h1>
       </header>

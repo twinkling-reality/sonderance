@@ -1,285 +1,187 @@
-/* ==========================================================================
-   SONDERANCE — Unified Editorial & Spatial Atlas Design Tokens
-   Dual Themes: Daylight Paper (#F2EFEA) & Obsidian (#0B1012)
-   100% Offline-Capable · Zero External CDNs · WCAG 2.1 AA Verified (>= 4.5:1)
-   ========================================================================== */
+/* ============================================================================
+   PROJECT SONDERANCE — ARCHIVAL PAPER & DEEP OBSIDIAN DESIGN TOKENS
+   Zero-CDN typography, WCAG 2.1 AA+ verified ink scales, zero AI-slop defaults.
+   ============================================================================ */
 
 :root,
-[data-theme='light'] {
+:root[data-theme='light'] {
   color-scheme: light;
 
-  /* Core Daylight Paper Surfaces */
-  --paper: #f2efea;
-  --bg: #f2efea;
-  --bg-elevated: #faf8f4;
-  --bg-card: #fdfdfc;
-  --bg-subtle: #e9e4dc;
-  --bg-deep: #dfd8cd;
+  /* Core Grounds & Hairlines (Cool-Warm Archival Rag Paper — zero yellow cream slop) */
+  --bg-canvas: #f5f4f0;
+  --bg: #f5f4f0;
+  --bg-paper: #f5f4f0;
+  --bg-surface: #fcfcfa;
+  --bg-elevated: #fcfcfa;
+  --bg-paper-elevated: #fcfcfa;
+  --bg-subtle: #eceae3;
+  --surface-paper: #fcfcfa;
+  --bg-overlay: rgba(245, 244, 240, 0.92);
+  --bg-island: rgba(252, 252, 250, 0.90);
+  --bg-hover: rgba(24, 26, 28, 0.045);
+  --table-row-hover: rgba(24, 26, 28, 0.035);
 
-  /* Two-Tone Thin Speaking Ink (WCAG AA >= 5.6:1 on #F2EFEA & #FAF8F4) */
-  --ink: #181a1d;
-  --ink-secondary: #30343a;
-  --grey: #535960;
-  --ink-inverse: #faf8f4;
+  /* Ink Hierarchy (WCAG 2.1 AA+ verified on #F5F4F0 and #FCFCFA) */
+  --ink: #181a1c;             /* >15.5:1 */
+  --ink-primary: #181a1c;
+  --ink-secondary: #4e5359;   /* 7.1:1 */
+  --grey: #545960;            /* 6.4:1 */
+  --ink-muted: #585d64;       /* 5.9:1 */
 
-  /* Hairline Architectural Rules */
-  --rule: rgba(24, 26, 29, 0.14);
-  --rule-subtle: rgba(24, 26, 29, 0.085);
-  --rule-strong: rgba(24, 26, 29, 0.34);
+  /* Hairlines & Focus */
+  --rule: rgba(24, 26, 28, 0.11);
+  --rule-hairline: rgba(24, 26, 28, 0.11);
+  --rule-subtle: rgba(24, 26, 28, 0.07);
+  --rule-strong: rgba(24, 26, 28, 0.22);
+  --border-subtle: rgba(24, 26, 28, 0.13);
+  --focus-ring: #1e4b8e;
 
-  /* High-Contrast Mineral Signal Accents (>= 5.8:1 on Daylight Paper) */
-  --signal-prussian: #164c72;
-  --signal-prussian-hover: #0e3754;
-  --signal-oxblood: #8c241b;
-  --signal-oxblood-hover: #6e1a13;
-  --signal-amber: #7a4a06;
-  --signal-sage: #1a583b;
-  --signal-violet: #563587;
-  --signal-terracotta: #a4491b;
+  /* Single Primary Editorial Accent: Archival Cobalt Ink */
+  --accent: #1e4b8e;          /* 7.9:1 on paper */
+  --accent-ink: #ffffff;
+  --accent-prussian: #1e4b8e;
 
-  /* Quiet Semantic Washes */
-  --wash-prussian: #e2edf5;
-  --wash-oxblood: #f5e5e3;
-  --wash-amber: #f5ecdb;
-  --wash-sage: #e2efe8;
-  --wash-violet: #ece6f4;
-  --wash-neutral: #ebe6de;
+  /* Keycap Grammar */
+  --keycap-bg: #1e2124;
+  --keycap-ink: #f5f4f0;
 
-  /* Semantic Border Accents */
-  --rule-prussian: rgba(22, 76, 114, 0.36);
-  --rule-oxblood: rgba(140, 36, 27, 0.38);
-  --rule-amber: rgba(122, 74, 6, 0.42);
-  --rule-sage: rgba(26, 88, 59, 0.36);
-  --rule-violet: rgba(86, 53, 135, 0.36);
+  /* Strictly Semantic Data & Legal Signals (never decorative!) */
+  --signal-prussian: #1e4b8e;
+  --signal-oxblood: #9b2628;
+  --signal-carmine: #9b2628;
+  --signal-amber: #8a560f;
+  --signal-ochre: #8a560f;
+  --signal-sage: #1a644b;
+  --signal-pine: #1a644b;
+  --signal-violet: #58438c;
 
-  /* Editorial Highlights & Charts */
-  --quote-highlight-bg: #f3e3b0;
-  --table-row-hover: rgba(24, 26, 29, 0.035);
-  --chart-band-neutral: rgba(22, 76, 114, 0.09);
-  --chart-hatch-prussian: rgba(22, 76, 114, 0.28);
-  --chart-hatch-oxblood: rgba(140, 36, 27, 0.34);
-  --chart-grid-line: rgba(24, 26, 29, 0.09);
-  --chart-crosshair: rgba(24, 26, 29, 0.32);
-  --map-land-fill: #e6e1d7;
-  --map-land-stroke: rgba(24, 26, 29, 0.24);
+  /* Subtle Semantic Data Washes */
+  --wash-prussian: rgba(30, 75, 142, 0.09);
+  --wash-oxblood: rgba(155, 38, 40, 0.09);
+  --wash-amber: rgba(138, 86, 15, 0.10);
+  --wash-sage: rgba(26, 100, 75, 0.09);
+  --wash-neutral: rgba(24, 26, 28, 0.05);
 
-  /* Standalone Squircle Keycaps & Quiet Controls */
-  --keycap-bg: #292c31;
-  --keycap-ink: #faf8f4;
-  --keycap-accent-bg: #164c72;
-  --keycap-accent-ink: #ffffff;
-  --control-line: rgba(24, 26, 29, 0.16);
-  --control-line-strong: rgba(24, 26, 29, 0.34);
-  --control-fill: rgba(24, 26, 29, 0.048);
+  /* Cartography & 3D Globe Tokens (Daylight Archival Atlas) */
+  --globe-ocean-lit: #eff2f6;
+  --globe-ocean: #e4e9f0;
+  --globe-ocean-edge: #d4dce6;
+  --globe-atmo: #4a7ec7;
+  --globe-rim: rgba(30, 75, 142, 0.24);
+  --globe-graticule: rgba(24, 26, 28, 0.075);
+  --globe-land: #e6e3db;
+  --globe-land-focus: #dedad0;
+  --globe-coast: rgba(24, 26, 28, 0.28);
+  --globe-state-line: rgba(24, 26, 28, 0.19);
+  --globe-arc: #275ba8;
 
-  /* Frosted Overlays & Spatial HUD Glass */
-  --glass-bg: rgba(250, 248, 244, 0.9);
-  --glass-bg-strong: rgba(250, 248, 244, 0.96);
-  --glass-border: rgba(24, 26, 29, 0.14);
-  --glass-shadow:
-    0 1px 2px rgba(24, 26, 29, 0.07),
-    0 14px 36px rgba(24, 26, 29, 0.11);
-  --ask-veil:
-    radial-gradient(
-      ellipse 56% 42% at 50% 100%,
-      rgba(22, 76, 114, 0.1) 0%,
-      rgba(22, 76, 114, 0.025) 56%,
-      rgba(22, 76, 114, 0) 100%
-    ),
-    radial-gradient(
-      ellipse 78% 100% at 50% 100%,
-      rgba(242, 239, 234, 0.98) 0%,
-      rgba(242, 239, 234, 0.94) 36%,
-      rgba(242, 239, 234, 0.72) 64%,
-      rgba(242, 239, 234, 0.18) 88%,
-      rgba(242, 239, 234, 0) 100%
-    );
+  /* Aliases consumed by inline SVG charts */
+  --atlas-ocean-inner: #eff2f6;
+  --atlas-ocean-outer: #d7dfe9;
+  --atlas-rim-warm: rgba(30, 75, 142, 0.28);
+  --atlas-world-land: #e6e3db;
+  --atlas-world-stroke: rgba(24, 26, 28, 0.24);
+  --map-land-fill: #e3dfd6;
+  --map-land-stroke: rgba(24, 26, 28, 0.25);
+  --chart-band-neutral: rgba(24, 26, 28, 0.06);
+  --chart-crosshair: rgba(24, 26, 28, 0.32);
+  --chart-hatch-prussian: rgba(30, 75, 142, 0.26);
+  --chart-hatch-oxblood: rgba(155, 38, 40, 0.28);
 
-  /* Globe / Spatial Atlas Surfaces (Daylight Paper Cartography) */
-  --atlas-backdrop: radial-gradient(
-    ellipse 72% 72% at 50% 48%,
-    rgba(255, 253, 249, 0.72) 0%,
-    rgba(242, 239, 234, 0.92) 68%,
-    #ebe6dd 100%
-  );
-  --atlas-ocean-inner: #e7ecef;
-  --atlas-ocean-outer: #d6e0e6;
-  --atlas-graticule: rgba(24, 26, 29, 0.08);
-  --atlas-world-land: #dcd6cb;
-  --atlas-world-stroke: rgba(24, 26, 29, 0.18);
-  --atlas-rim-warm: rgba(164, 73, 27, 0.42);
-  --atlas-rim-cool: rgba(22, 76, 114, 0.34);
-  --atlas-arc: rgba(164, 73, 27, 0.56);
-  --atlas-arc-active: #8c241b;
+  /* Editorial & UI Type System (Matthew Carter Charter + Clean Humanist Sans) */
+  --font-serif: 'Charter', 'Bitstream Charter', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Avenir Next', 'Helvetica Neue', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', 'Liberation Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
 
-  /* Backward-compatible semantic aliases */
-  --bg-parchment: var(--bg);
-  --bg-paper-elevated: var(--bg-elevated);
-  --bg-folio: var(--bg-subtle);
-  --bg-folio-deep: var(--bg-deep);
-  --ink-primary: var(--ink);
-  --ink-muted: var(--grey);
-  --accent-oxblood: var(--signal-oxblood);
-  --accent-oxblood-hover: var(--signal-oxblood-hover);
-  --accent-prussian: var(--signal-prussian);
-  --accent-prussian-hover: var(--signal-prussian-hover);
-  --accent-amber-ink: var(--signal-amber);
-  --accent-sage-ink: var(--signal-sage);
-  --rule-hairline: var(--rule);
-
-  /* Offline-Capable Editorial Font Stacks (Zero External CDNs) */
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'SFMono-Regular', 'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
-
-  /* Spatial & Motion Tokens */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-
-  --max-stage-width: 1180px;
-  --max-monograph-width: 1280px;
-  --prose-measure: 68ch;
-  --drawer-width: 520px;
-  --radius-sm: 3px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --radius-pill: 999px;
-
-  --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-camera: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-feedback: 140ms;
-  --dur-reveal: 240ms;
-  --dur-panel: 300ms;
-
-  --shadow-folio: 0 1px 2px rgba(24, 26, 29, 0.045);
-  --shadow-drawer: -10px 0 34px rgba(24, 26, 29, 0.12);
+  /* Shadows reserved strictly for floating overlays over live cartography */
+  --shadow-float: 0 12px 36px rgba(15, 20, 26, 0.09), 0 1px 3px rgba(15, 20, 26, 0.06);
+  --shadow-drawer: -12px 0 40px rgba(15, 20, 26, 0.12);
 }
 
-[data-theme='dark'] {
+:root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* Deep Obsidian Surfaces */
-  --paper: #0b1012;
-  --bg: #0b1012;
-  --bg-elevated: #12191d;
-  --bg-card: #151e23;
-  --bg-subtle: #192329;
-  --bg-deep: #212e36;
+  /* Core Grounds (Deep Space Obsidian — crisp @uixninja clarity) */
+  --bg-canvas: #0b0e11;
+  --bg: #0b0e11;
+  --bg-paper: #0b0e11;
+  --bg-surface: #12171d;
+  --bg-elevated: #12171d;
+  --bg-paper-elevated: #12171d;
+  --bg-subtle: #171d25;
+  --surface-paper: #12171d;
+  --bg-overlay: rgba(11, 14, 17, 0.90);
+  --bg-island: rgba(16, 21, 27, 0.88);
+  --bg-hover: rgba(240, 242, 245, 0.06);
+  --table-row-hover: rgba(240, 242, 245, 0.04);
 
-  /* Luminous Speaking Ink on Obsidian */
-  --ink: #eceae3;
-  --ink-secondary: #cdd5da;
-  --grey: #9ba7ae;
-  --ink-inverse: #0b1012;
+  /* Ink Hierarchy (WCAG 2.1 AA+ verified on #0B0E11 and #12171D) */
+  --ink: #f0f2f5;             /* >16.5:1 */
+  --ink-primary: #f0f2f5;
+  --ink-secondary: #adb6c2;   /* 9.0:1 */
+  --grey: #96a0ad;            /* 6.8:1 */
+  --ink-muted: #939da9;       /* 6.4:1 */
 
-  /* Architectural Hairline Rules */
-  --rule: rgba(236, 234, 227, 0.15);
-  --rule-subtle: rgba(236, 234, 227, 0.085);
-  --rule-strong: rgba(236, 234, 227, 0.34);
+  /* Hairlines & Focus */
+  --rule: rgba(240, 242, 245, 0.10);
+  --rule-hairline: rgba(240, 242, 245, 0.10);
+  --rule-subtle: rgba(240, 242, 245, 0.065);
+  --rule-strong: rgba(240, 242, 245, 0.21);
+  --border-subtle: rgba(240, 242, 245, 0.13);
+  --focus-ring: #6bc4e4;
 
-  /* High-Contrast Mineral Signal Accents on Obsidian (>= 6.4:1) */
-  --signal-prussian: #7ec2ee;
-  --signal-prussian-hover: #a1d4f4;
-  --signal-oxblood: #f28a7e;
-  --signal-oxblood-hover: #f7a79e;
-  --signal-amber: #ebb968;
-  --signal-sage: #72ce9e;
-  --signal-violet: #c4a8f0;
-  --signal-terracotta: #ea9264;
+  /* Single Primary Editorial Accent: Luminous Cerulean */
+  --accent: #6bc4e4;          /* 9.6:1 on obsidian */
+  --accent-ink: #091016;
+  --accent-prussian: #6bc4e4;
 
-  /* Quiet Dark Semantic Washes */
-  --wash-prussian: rgba(126, 194, 238, 0.13);
-  --wash-oxblood: rgba(242, 138, 126, 0.14);
-  --wash-amber: rgba(235, 185, 104, 0.13);
-  --wash-sage: rgba(114, 206, 158, 0.13);
-  --wash-violet: rgba(196, 168, 240, 0.13);
-  --wash-neutral: rgba(236, 234, 227, 0.06);
+  /* Keycap Grammar */
+  --keycap-bg: #eceff4;
+  --keycap-ink: #0b0e11;
 
-  --rule-prussian: rgba(126, 194, 238, 0.44);
-  --rule-oxblood: rgba(242, 138, 126, 0.44);
-  --rule-amber: rgba(235, 185, 104, 0.46);
-  --rule-sage: rgba(114, 206, 158, 0.42);
-  --rule-violet: rgba(196, 168, 240, 0.44);
+  /* Strictly Semantic Data & Legal Signals */
+  --signal-prussian: #6bc4e4;
+  --signal-oxblood: #f08486;
+  --signal-carmine: #f08486;
+  --signal-amber: #ebb663;
+  --signal-ochre: #ebb663;
+  --signal-sage: #62cfa4;
+  --signal-pine: #62cfa4;
+  --signal-violet: #b69ef5;
 
-  --quote-highlight-bg: rgba(235, 185, 104, 0.22);
-  --table-row-hover: rgba(236, 234, 227, 0.045);
-  --chart-band-neutral: rgba(126, 194, 238, 0.12);
-  --chart-hatch-prussian: rgba(126, 194, 238, 0.34);
-  --chart-hatch-oxblood: rgba(242, 138, 126, 0.38);
-  --chart-grid-line: rgba(236, 234, 227, 0.08);
-  --chart-crosshair: rgba(236, 234, 227, 0.32);
-  --map-land-fill: #18222a;
-  --map-land-stroke: rgba(236, 234, 227, 0.24);
+  /* Subtle Semantic Data Washes */
+  --wash-prussian: rgba(107, 196, 228, 0.13);
+  --wash-oxblood: rgba(240, 132, 134, 0.13);
+  --wash-amber: rgba(235, 182, 99, 0.13);
+  --wash-sage: rgba(98, 207, 164, 0.12);
+  --wash-neutral: rgba(240, 242, 245, 0.06);
 
-  /* Keycaps & Quiet Controls on Obsidian */
-  --keycap-bg: #e5eaee;
-  --keycap-ink: #0b1012;
-  --keycap-accent-bg: #7ec2ee;
-  --keycap-accent-ink: #081219;
-  --control-line: rgba(236, 234, 227, 0.16);
-  --control-line-strong: rgba(236, 234, 227, 0.34);
-  --control-fill: rgba(236, 234, 227, 0.065);
+  /* Cartography & 3D Globe Tokens (Obsidian Cosmos Atlas) */
+  --globe-ocean-lit: #131b24;
+  --globe-ocean: #0d131a;
+  --globe-ocean-edge: #080c11;
+  --globe-atmo: #6bc4e4;
+  --globe-rim: rgba(107, 196, 228, 0.36);
+  --globe-graticule: rgba(240, 242, 245, 0.065);
+  --globe-land: #1a222c;
+  --globe-land-focus: #202a36;
+  --globe-coast: rgba(164, 192, 218, 0.34);
+  --globe-state-line: rgba(164, 192, 218, 0.24);
+  --globe-arc: #6bc4e4;
 
-  /* Frosted Overlays & Spatial HUD Glass */
-  --glass-bg: rgba(16, 23, 27, 0.88);
-  --glass-bg-strong: rgba(16, 23, 27, 0.95);
-  --glass-border: rgba(236, 234, 227, 0.14);
-  --glass-shadow:
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.06),
-    0 2px 10px rgba(0, 0, 0, 0.32),
-    0 22px 48px rgba(0, 0, 0, 0.52);
-  --ask-veil:
-    radial-gradient(
-      ellipse 56% 42% at 50% 100%,
-      rgba(126, 194, 238, 0.14) 0%,
-      rgba(126, 194, 238, 0.04) 55%,
-      rgba(126, 194, 238, 0) 100%
-    ),
-    radial-gradient(
-      ellipse 78% 100% at 50% 100%,
-      rgba(11, 16, 18, 0.98) 0%,
-      rgba(11, 16, 18, 0.94) 36%,
-      rgba(11, 16, 18, 0.68) 64%,
-      rgba(11, 16, 18, 0.18) 88%,
-      rgba(11, 16, 18, 0) 100%
-    );
+  /* Aliases consumed by inline SVG charts */
+  --atlas-ocean-inner: #131b24;
+  --atlas-ocean-outer: #090d12;
+  --atlas-rim-warm: rgba(107, 196, 228, 0.38);
+  --atlas-world-land: #1a222c;
+  --atlas-world-stroke: rgba(164, 192, 218, 0.30);
+  --map-land-fill: #1c2530;
+  --map-land-stroke: rgba(164, 192, 218, 0.28);
+  --chart-band-neutral: rgba(240, 242, 245, 0.08);
+  --chart-crosshair: rgba(240, 242, 245, 0.35);
+  --chart-hatch-prussian: rgba(107, 196, 228, 0.30);
+  --chart-hatch-oxblood: rgba(240, 132, 134, 0.32);
 
-  /* Globe / Spatial Atlas Surfaces (Obsidian Luminous Atmosphere — uixninja-inspired) */
-  --atlas-backdrop: radial-gradient(
-    ellipse 74% 74% at 50% 48%,
-    rgba(24, 35, 42, 0.68) 0%,
-    rgba(11, 16, 18, 0.94) 68%,
-    #06090b 100%
-  );
-  --atlas-ocean-inner: #0d151a;
-  --atlas-ocean-outer: #070b0e;
-  --atlas-graticule: rgba(236, 234, 227, 0.075);
-  --atlas-world-land: #1a242b;
-  --atlas-world-stroke: rgba(236, 234, 227, 0.17);
-  --atlas-rim-warm: rgba(234, 122, 86, 0.68);
-  --atlas-rim-cool: rgba(126, 194, 238, 0.42);
-  --atlas-arc: rgba(234, 152, 102, 0.72);
-  --atlas-arc-active: #f7c79f;
-
-  --shadow-folio: 0 1px 2px rgba(0, 0, 0, 0.34);
-  --shadow-drawer: -12px 0 38px rgba(0, 0, 0, 0.52);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.30);
+  --shadow-drawer: -14px 0 48px rgba(0, 0, 0, 0.55);
 }

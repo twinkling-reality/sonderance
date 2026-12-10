@@ -22,6 +22,10 @@ function renderBreakableToken(text: string): ReactNode {
   )
 }
 
+/**
+ * Magazine-grade 4-lane hairline legal ledger — zero nested card boxes, zero
+ * colored vertical left bars, full Ring-0 quadripartite separation & P06 redaction.
+ */
 export function QuadripartiteR3FirewallCard({
   r3Case,
   witnessArks = [],
@@ -36,60 +40,49 @@ export function QuadripartiteR3FirewallCard({
 
   return (
     <section
-      className="r3-firewall-card"
+      className="r3-editorial-ledger"
       data-testid="quadripartite-r3-firewall"
-      aria-label={`Quadripartite R3 legal-vs-lived-harm firewall for ${r3Case.event_label}`}
+      aria-label={`Legal-vs-lived-harm separation for ${r3Case.event_label}`}
     >
-      <div className="folio-header-row">
+      <div className="r3-ledger-head">
         <div>
-          <h3 style={{ margin: 0, fontWeight: 400 }}>{r3Case.event_label}</h3>
-          <div className="chart-subtitle">
-            Quadripartite R3 Legal-vs-Lived-Event Firewall separating documented harm, charging
-            tracks under presumption of innocence, community context, and statutory adjudication
-          </div>
+          <h3 className="r3-ledger-title">{r3Case.event_label}</h3>
+          <p className="r3-ledger-sub">
+            Four-lane legal separation keeping documented harm, active court charges,
+            community statements, and statutory bias findings strictly distinct.
+          </p>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
-          <span
-            className="epistemic-tag status-r3"
-            data-testid="p06-redaction-badge"
-          >
+        <div className="r3-ledger-safeguards">
+          <span className="r3-safeguard-item is-protected" data-testid="p06-redaction-badge">
             P06 Minors &amp; Living Persons Redacted:{' '}
-            {r3Case.private_living_persons_redacted ? 'True' : 'False'}
+            <strong>{r3Case.private_living_persons_redacted ? 'True' : 'False'}</strong>
           </span>
-          <span
-            className={
-              r3Case.bias_motive_established_in_law
-                ? 'epistemic-tag status-corroborated'
-                : 'epistemic-tag status-contested'
-            }
-          >
+          <span className="r3-safeguard-item">
             Bias Motive in Law:{' '}
-            {r3Case.bias_motive_established_in_law ? 'Sustained' : 'Not Established'}
+            <strong>
+              {r3Case.bias_motive_established_in_law ? 'Sustained' : 'Not Established'}
+            </strong>
           </span>
         </div>
       </div>
 
-      <div className="r3-four-col-grid">
-        {/* Column 1: Documented Event */}
-        <article className="r3-column" data-testid="r3-slot-documented-event">
-          <span className="r3-column-index">Slot 01</span>
-          <h4 className="r3-column-title">Documented Event</h4>
-          <p style={{ fontSize: '0.86rem', lineHeight: 1.56, margin: 0 }}>
-            {r3Case.documented_event_summary}
-          </p>
+      <div className="r3-four-lane-grid">
+        {/* Lane 1: Documented Event */}
+        <article className="r3-lane" data-testid="r3-slot-documented-event">
+          <h4 className="r3-lane-title">1. Documented Event</h4>
+          <p className="r3-lane-body">{r3Case.documented_event_summary}</p>
         </article>
 
-        {/* Column 2: Jurisdictional Tracks & Charges */}
-        <article className="r3-column" data-testid="r3-slot-official-charges">
-          <span className="r3-column-index">Slot 02</span>
-          <h4 className="r3-column-title">Jurisdictional Tracks &amp; Charges</h4>
+        {/* Lane 2: Jurisdictional Tracks & Charges */}
+        <article className="r3-lane" data-testid="r3-slot-official-charges">
+          <h4 className="r3-lane-title">2. Jurisdictional Tracks &amp; Charges</h4>
           {r3Case.official_charges.length === 0 ? (
-            <p style={{ fontSize: '0.84rem', color: 'var(--grey)', margin: 0 }}>
+            <p className="r3-lane-muted">
               No charging instruments recorded on public docket.
             </p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div className="r3-lane-stack">
               {r3Case.official_charges.map((ch, idx) => {
                 const trackLabel = String(
                   ch.docket_category ?? ch.track ?? ch.statute ?? 'Procedural Track',
@@ -105,70 +98,49 @@ export function QuadripartiteR3FirewallCard({
                   ch.note ?? ch.procedural_note ?? ch.redaction_note ?? '',
                 )
                 return (
-                  <div key={idx} className="r3-track-item">
-                    <div style={{ color: 'var(--ink)', fontWeight: 500 }}>{trackLabel}</div>
+                  <div key={idx} className="r3-entry">
+                    <div className="r3-entry-heading">{trackLabel}</div>
                     {stage && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginTop: '0.25rem' }}>
-                        <span
-                          className="epistemic-tag status-prussian"
-                          style={{ overflowWrap: 'normal', wordBreak: 'normal' }}
-                        >
-                          {renderBreakableToken(stage)}
-                        </span>
-                        {Boolean(ch.is_minor_respondent || ch.p06_minor_redacted) && (
-                          <span className="epistemic-tag status-r3">
-                            P06 Minor Redacted
-                          </span>
-                        )}
+                      <div className="r3-entry-meta mono">
+                        {renderBreakableToken(stage)}
+                        {Boolean(ch.is_minor_respondent || ch.p06_minor_redacted) &&
+                          ' · P06 Minor Redacted'}
                       </div>
                     )}
                     {framework && (
-                      <div
-                        className="mono"
-                        style={{ fontSize: '0.73rem', color: 'var(--grey)', marginTop: '0.25rem' }}
-                      >
-                        {framework}
-                      </div>
+                      <div className="r3-entry-meta mono">{framework}</div>
                     )}
                     {offenses.length > 0 && (
-                      <ul
-                        style={{
-                          margin: '0.25rem 0 0',
-                          paddingLeft: '1rem',
-                          fontSize: '0.79rem',
-                          color: 'var(--ink)',
-                        }}
-                      >
+                      <ul className="r3-offense-list">
                         {offenses.map((off, oIdx) => (
                           <li key={oIdx}>{off}</li>
                         ))}
                       </ul>
                     )}
                     {noteText && (
-                      <div style={{ fontSize: '0.77rem', color: 'var(--grey)', marginTop: '0.25rem' }}>
+                      <p className="r3-entry-note">
                         {renderBreakableToken(noteText)}
-                      </div>
+                      </p>
                     )}
                   </div>
                 )
               })}
             </div>
           )}
-          <div style={{ fontSize: '0.74rem', color: 'var(--grey)', marginTop: 'auto' }}>
+          <p className="r3-lane-footnote">
             Presumption of innocence applies across all pending charges and juvenile petitions.
-          </div>
+          </p>
         </article>
 
-        {/* Column 3: Community & Solidarity Context */}
-        <article className="r3-column" data-testid="r3-slot-alleged-motives">
-          <span className="r3-column-index">Slot 03</span>
-          <h4 className="r3-column-title">Community &amp; Solidarity Context</h4>
+        {/* Lane 3: Community & Solidarity Context */}
+        <article className="r3-lane" data-testid="r3-slot-alleged-motives">
+          <h4 className="r3-lane-title">3. Community &amp; Solidarity Context</h4>
           {r3Case.alleged_motives.length === 0 ? (
-            <p style={{ fontSize: '0.84rem', color: 'var(--grey)', margin: 0 }}>
+            <p className="r3-lane-muted">
               No attributed motive or solidarity records filed.
             </p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+            <div className="r3-lane-stack">
               {r3Case.alleged_motives.map((mot, idx) => {
                 const heading = String(
                   mot.alleged_bias_category ?? mot.alleged_motive ?? 'Attributed Context',
@@ -180,23 +152,10 @@ export function QuadripartiteR3FirewallCard({
                   mot.asserted_by ?? mot.source ?? mot.attributed_to ?? 'Public Record',
                 )
                 return (
-                  <div key={idx} className="r3-track-item">
-                    <div style={{ color: 'var(--ink)', fontWeight: 500 }}>{heading}</div>
-                    {body && (
-                      <div style={{ fontSize: '0.81rem', color: 'var(--ink)', marginTop: '0.2rem' }}>
-                        {body}
-                      </div>
-                    )}
-                    <div
-                      className="mono"
-                      style={{
-                        fontSize: '0.72rem',
-                        color: 'var(--signal-prussian)',
-                        marginTop: '0.25rem',
-                      }}
-                    >
-                      Attributed to: {actor}
-                    </div>
+                  <div key={idx} className="r3-entry">
+                    <div className="r3-entry-heading">{heading}</div>
+                    {body && <p className="r3-entry-body">{body}</p>}
+                    <div className="r3-entry-source">Attributed to: {actor}</div>
                   </div>
                 )
               })}
@@ -204,73 +163,56 @@ export function QuadripartiteR3FirewallCard({
           )}
         </article>
 
-        {/* Column 4: Statutory Bias-Enhancement Status */}
-        <article className="r3-column" data-testid="r3-slot-adjudicated-findings">
-          <span className="r3-column-index">Slot 04</span>
-          <h4 className="r3-column-title">Statutory Bias-Enhancement Status</h4>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+        {/* Lane 4: Statutory Bias-Enhancement Status */}
+        <article className="r3-lane" data-testid="r3-slot-adjudicated-findings">
+          <h4 className="r3-lane-title">4. Statutory Bias-Enhancement Status</h4>
+          <div className="r3-lane-stack">
             {r3Case.adjudicated_findings.map((fnd, idx) => (
-              <div key={idx} className="r3-track-item">
-                <div
-                  className="mono"
-                  style={{
-                    fontSize: '0.74rem',
-                    lineHeight: 1.4,
-                    color: 'var(--ink)',
-                    overflowWrap: 'normal',
-                    wordBreak: 'normal',
-                  }}
-                >
+              <div key={idx} className="r3-entry">
+                <div className="r3-entry-heading mono">
                   {renderBreakableToken(String(fnd.outcome ?? fnd.disposition ?? 'PENDING'))}
                 </div>
                 {Boolean(fnd.forum ?? fnd.proceeding) && (
-                  <div style={{ fontSize: '0.78rem', color: 'var(--grey)', marginTop: '0.15rem' }}>
+                  <div className="r3-entry-meta">
                     {String(fnd.forum ?? fnd.proceeding)}
                   </div>
                 )}
                 {Boolean(fnd.divergence_note ?? fnd.procedural_note) && (
-                  <div
-                    className="legal-divergence-callout"
-                    style={{
-                      marginTop: '0.4rem',
-                      overflowWrap: 'normal',
-                      wordBreak: 'normal',
-                    }}
-                  >
+                  <p className="r3-entry-note">
                     {renderBreakableToken(
                       String(fnd.divergence_note ?? fnd.procedural_note),
                     )}
-                  </div>
+                  </p>
                 )}
               </div>
             ))}
           </div>
           {!r3Case.bias_motive_established_in_law && (
-            <div style={{ fontSize: '0.76rem', color: 'var(--grey)', marginTop: 'auto' }}>
-              Epistemic separation rule: absence of a statutory hate-crime enhancement does not
-              negate lived community harm or documented institutional language-access barriers.
-            </div>
+            <p className="r3-lane-footnote">
+              Absence of a statutory hate-crime enhancement does not negate lived
+              community harm or documented language-access barriers.
+            </p>
           )}
         </article>
       </div>
 
-      {/* Clickable ARK witness strip */}
-      <div className="chart-controls-bar">
-        <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--grey)' }}>
-          Disposition verified: {r3Case.disposition_last_verified_at}
+      <div className="r3-ledger-footer">
+        <span className="mono r3-verified-date">
+          Verified {r3Case.disposition_last_verified_at}
         </span>
         {uniqueArks.length > 0 && onInspectArk && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.76rem', color: 'var(--grey)' }}>Witness Folios:</span>
-            {uniqueArks.map((ark) => (
+          <div className="r3-folio-links">
+            <span className="r3-folio-label">Primary folios:</span>
+            {uniqueArks.map((ark, i) => (
               <button
                 key={ark}
                 type="button"
-                className="citation-badge witness-span"
+                className="source-ref-link witness-span"
                 data-testid="citation-badge"
                 onClick={() => onInspectArk(ark)}
+                title={`Inspect witness folio ${ark}`}
               >
-                {shortenArk(ark)}
+                Witness {i + 1} ({shortenArk(ark)})
               </button>
             ))}
           </div>

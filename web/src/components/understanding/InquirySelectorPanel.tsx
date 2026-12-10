@@ -20,6 +20,11 @@ interface InquirySelectorPanelProps {
   onSelectInquiry: (inquiry: CaseInquiryItem) => void
 }
 
+/**
+ * Quiet, borderless left codex rail — zero boxes, zero pills, zero colored
+ * vertical bars. Hovering any story smoothly morphs the Guide Companion with
+ * zero DOM remounts while keeping the active story immediately above the fold.
+ */
 export function InquirySelectorPanel({
   activeFacet,
   onSelectFacet,
@@ -34,10 +39,17 @@ export function InquirySelectorPanel({
   onSelectInquiry,
 }: InquirySelectorPanelProps) {
   return (
-    <>
-      {/* 8-Facet Progressive Multi-Community & Quantitative Case Selector */}
+    <aside className="codex-rail" aria-label="Story index">
+      <div className="codex-rail-head">
+        <span className="codex-rail-title">Stories</span>
+        <span className="codex-rail-count mono">
+          {entityCount > 0 ? `${entityCount} records` : `${CASE_INQUIRIES.length} stories`}
+        </span>
+      </div>
+
+      {/* Clean borderless 8-facet filter links (zero pill soup) */}
       <div
-        className="facet-rail"
+        className="codex-facet-list"
         role="group"
         aria-label="Community and quantitative inquiry facets"
         data-testid="inquiry-facet-rail"
@@ -46,7 +58,7 @@ export function InquirySelectorPanel({
           <button
             key={facet}
             type="button"
-            className="facet-pill"
+            className={`codex-facet-btn ${activeFacet === facet ? 'is-active' : ''}`}
             aria-pressed={activeFacet === facet}
             onClick={() => onSelectFacet(facet)}
           >
@@ -55,8 +67,9 @@ export function InquirySelectorPanel({
         ))}
       </div>
 
+      {/* Hairline-separated story list (zero colored left stripes, zero card boxes) */}
       <div
-        className="case-question-list"
+        className="codex-story-list"
         role="group"
         aria-label="Plain-language research inquiries"
         onMouseLeave={() => onHoverSentinelMode(null)}
@@ -74,56 +87,45 @@ export function InquirySelectorPanel({
               onMouseEnter={() => onHoverSentinelMode(inq.sentinelMode)}
               onFocus={() => onHoverSentinelMode(inq.sentinelMode)}
               onBlur={() => onHoverSentinelMode(null)}
-              onClick={() => onSelectInquiry(inq)}
+              onClick={() => {
+                onHoverSentinelMode(null)
+                onSelectInquiry(inq)
+              }}
             >
-              <span className="case-question-text">{inq.question}</span>
-              <span className="case-question-meta">{inq.shortMeta}</span>
+              <span className="case-question-line">
+                {isActive && <span className="case-active-marker" aria-hidden="true" />}
+                <span className="case-question-text">{inq.question}</span>
+              </span>
+              <span className="case-question-meta mono">{inq.shortMeta}</span>
             </button>
           )
         })}
       </div>
 
-      <div className="case-selector-footer">
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-            alignItems: 'center',
-          }}
-        >
-          {activeFacet === 'All' && (
-            <button
-              type="button"
-              className="btn btn-compact"
-              data-testid="toggle-all-inquiries-btn"
-              onClick={onToggleShowAll}
-            >
-              {showAllInquiries
-                ? 'Show concise featured set (8)'
-                : `Browse all ${CASE_INQUIRIES.length} multi-community inquiries`}
-            </button>
-          )}
-          <span
-            className="mono"
-            style={{ fontSize: '0.73rem', color: 'var(--grey)' }}
+      <div className="codex-rail-footer">
+        {activeFacet === 'All' && (
+          <button
+            type="button"
+            className="codex-text-action"
+            data-testid="toggle-all-inquiries-btn"
+            onClick={onToggleShowAll}
           >
-            {entityCount > 0
-              ? `${entityCount} verified corpus entities loaded`
-              : `${CASE_INQUIRIES.length} curated inquiries`}
-          </span>
-        </div>
+            {showAllInquiries
+              ? 'Show concise selection (8)'
+              : `Browse all ${CASE_INQUIRIES.length} stories`}
+          </button>
+        )}
 
         <button
           type="button"
-          className="btn btn-compact"
+          className="codex-text-action"
           data-testid="toggle-custom-inquiry-btn"
           aria-expanded={showCustomForm}
           onClick={onToggleCustomForm}
         >
-          {showCustomForm ? 'Hide custom inquiry' : 'Custom inquiry & scope'}
+          {showCustomForm ? 'Close custom question' : 'Ask a custom question'}
         </button>
       </div>
-    </>
+    </aside>
   )
 }

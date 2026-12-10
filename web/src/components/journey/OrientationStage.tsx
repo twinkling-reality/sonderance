@@ -13,56 +13,56 @@ import {
 } from '../guide/ArchivalGuideCanvas'
 import type { GuideFeeling, GuideFormMode } from '../guide/guideStates'
 
-type InfoSheetTab = 'principles' | 'methodology' | 'architecture' | 'custody'
+type InfoSheetTab = 'principles' | 'methods' | 'sources'
 
 interface OrientationBeat {
   id: string
-  num: string
+  label: string
   leadInk: string
   leadGrey: string
   guideMode: GuideFormMode
   guideFeeling: GuideFeeling
   globeLon: number
   globeLat: number
-  caption: string
+  scopeNote: string
 }
 
 const ORIENTATION_BEATS: ReadonlyArray<OrientationBeat> = [
   {
     id: 'beat-witnesses',
-    num: '01',
-    leadInk: 'Every historical claim chained to verbatim primary witnesses.',
+    label: 'Original records',
+    leadInk: 'History is rarely as simple as one headline.',
     leadGrey:
-      'Inspect exact archival quotes, IIIF scan crops, and deduplicated wire dispatches — never ungrounded AI summaries or averaged casualty counts.',
+      'Let me walk you through the original letters, court files, and witness accounts, side by side.',
     guideMode: 'human',
     guideFeeling: 'calm',
-    globeLon: -102,
-    globeLat: 39,
-    caption: '122 verified entities · 129 versioned assertions · W3C & IIIF 3.0 custody',
+    globeLon: -98,
+    globeLat: 36,
+    scopeNote: '122 verified historical records spanning 1870 to 2026',
   },
   {
     id: 'beat-uncertainty',
-    num: '02',
-    leadInk: 'Honest uncertainty bounds instead of false forecasts.',
+    label: 'Honest ranges',
+    leadInk: 'When official records have gaps, I will not guess.',
     leadGrey:
-      'When household surveys reveal ~30× more bias victimizations than police logs and 2021 NIBRS coverage drops to 64.8%, Sonderance shows Manski brackets or abstains.',
+      'Instead of drawing a false trend line, I show the full honest range the evidence actually supports.',
     guideMode: 'sphere',
     guideFeeling: 'thinking',
-    globeLon: -88,
-    globeLat: 38,
-    caption: '11 Parquet panels · central-line-free Manski & HonestDiD · 5-Gate abstention',
+    globeLon: -84,
+    globeLat: 37,
+    scopeNote: '11 public data panels with explicit missing-data brackets',
   },
   {
     id: 'beat-dignity',
-    num: '03',
-    leadInk: 'Strict legal firewalls and dignity for living communities.',
+    label: 'Care and legal boundaries',
+    leadInk: 'Some chapters involve real people and deep harm.',
     leadGrey:
-      'Active contemporary cases separate documented harm, court charges under presumption of innocence, and statutory findings — with minors redacted and trauma testimony opt-in.',
+      'Court allegations stay separate from lived testimony, and graphic quotes stay hidden until you ask.',
     guideMode: 'human',
     guideFeeling: 'solemn',
-    globeLon: -77,
+    globeLon: -74,
     globeLat: 40,
-    caption: '17 R3 firewalls · P06 redaction · 90 stratified cases · 30-year offline Pet-Rock archive',
+    scopeNote: '17 active-case legal firewalls and opt-in trauma safeguards',
   },
 ]
 
@@ -73,100 +73,116 @@ const INFO_SHEET_COPY: Record<
     leadInk: string
     leadGrey: string
     specs: ReadonlyArray<{ label: string; value: string; detail: string }>
-    notes: ReadonlyArray<{ num: string; title: string; body: string }>
+    notes: ReadonlyArray<{ title: string; body: string }>
   }
 > = {
   principles: {
-    title: 'Epistemic & Ethical Principles',
-    leadInk: 'Built so everyday readers can verify every claim back to its source.',
+    title: 'How Sonderance reads the record',
+    leadInk: 'Built so any reader can trace every claim back to the original page.',
     leadGrey:
-      'Sonderance rejects black-box summaries, central-line guesswork, and sensationalized crime dashboards. Certainty is shown honestly — and when data cannot support a forecast, the platform explains why and abstains.',
+      'No black-box summaries, no invented midpoints, and no sensationalized crime dashboards. Certainty is drawn honestly, and when records cannot support a prediction, we explain why and abstain.',
     specs: [
-      { label: 'Read Path', value: 'Zero-LLM', detail: 'Deterministic template & data compiler' },
-      { label: 'Partial ID', value: 'No Central Line', detail: 'Manski & HonestDiD strict brackets' },
-      { label: 'Living Persons', value: 'R3 + P06 Firewall', detail: 'Presumption of innocence & minor redaction' },
-      { label: 'Trauma Agency', value: 'Opt-In Default Off', detail: 'R2/R3 distressing quotes gated' },
+      { label: 'Synthesis path', value: 'Zero AI guesswork', detail: 'Deterministic record compiler' },
+      { label: 'Missing data', value: 'Range brackets only', detail: 'No invented trend lines' },
+      { label: 'Active cases', value: 'Four-lane separation', detail: 'Presumption of innocence & minor redaction' },
+      { label: 'Graphic testimony', value: 'Hidden by default', detail: 'Revealed only when you opt in' },
     ],
     notes: [
       {
-        num: '01',
-        title: 'Plural witnesses preserved without averaging.',
-        body: 'When a 1885 telegraph wire reported 15 deaths and the Chinese Legation named 28, Sonderance collapses syndicated wire reprints to one root chain and displays both accounts side by side.',
+        title: 'Conflicting witnesses are shown together, never averaged.',
+        body: 'When an 1885 telegraph dispatch reported 15 deaths and the Chinese Legation named 28, Sonderance collapses syndicated wire reprints into one origin chain and lets you read both accounts side by side.',
       },
       {
-        num: '02',
-        title: 'Geographic honesty without false pins.',
-        body: 'Historical sites and Indigenous treaty territories render as 9-tier uncertainty halos and diachronic polygons — never misleading street-level pushpins.',
+        title: 'Approximate places stay approximate.',
+        body: 'Historical events and Indigenous treaty lands appear as honest geographic areas and soft uncertainty rings rather than misleading street pins.',
       },
       {
-        num: '03',
-        title: 'Anti-headline-bias stratification.',
-        body: 'Across 90 stratified cases, Shannon evenness and non-lethal harm balance prevent landmark headlines from crowding out routine or quiet archival harm.',
+        title: 'Dignity protects living people.',
+        body: 'Active legal cases strictly separate documented harm, official charges, community statements, and legal findings — with all minor names redacted.',
       },
     ],
   },
-  methodology: {
-    title: 'Econometric & Archival Methodology',
-    leadInk: 'Reproducible math over content-addressed Parquet panels.',
+  methods: {
+    title: 'How we measure uncertainty',
+    leadInk: 'Numbers change when reporting rules change.',
     leadGrey:
-      'Every interval, structural break, and spatial cluster is computed from immutable Apache Parquet slices with explicit reporting-coverage guards and Census taxonomy discontinuities.',
+      'In 2021, a federal reporting transition dropped voluntary police participation to 64.8% of the U.S. population. Household victimization surveys regularly count thirty times more bias incidents than police logs.',
     specs: [
-      { label: 'Reporting Gap', value: 'BJS NCVS vs. FBI', detail: '~30× household survey to police ratio' },
-      { label: 'Causal DiD', value: 'Callaway–Sant’Anna', detail: 'Paired with Rambachan–Roth HonestDiD M̄*' },
-      { label: 'Dark Figure', value: 'HRDAG K=3 MSE', detail: 'Multi-list capture-recapture bounds' },
-      { label: 'Spatial Scope', value: '50 States + 62 NY Counties', detail: 'BH-FDR LISA + CT-2022 FIPS crosswalk' },
+      { label: 'Partial bounds', value: 'Manski intervals', detail: 'Zero central line inside brackets' },
+      { label: 'Policy checks', value: 'HonestDiD sensitivity', detail: 'Tests whether trends could drift' },
+      { label: 'Structural breaks', value: 'PELT change detection', detail: 'Flags coverage drops before trends' },
+      { label: 'Under-counted tolls', value: 'Multi-list overlap', detail: 'Estimates people missed by every list' },
     ],
     notes: [
       {
-        num: '01',
-        title: '5-Stage Forecast Eligibility Gate.',
-        body: 'Police-reported bias series fail Gate 1 whenever reporting propensity is unanchored; Sonderance refuses point predictions and emits Manski identification bounds.',
+        title: 'Why forecasts sometimes refuse to draw a line.',
+        body: 'If police reporting rates are shifting in ways the data cannot pin down, any point forecast is fiction. Sonderance runs a five-stage eligibility check and shows bounds instead.',
       },
       {
-        num: '02',
-        title: '4-Gate PELT Structural Break Attribution.',
-        body: 'Separates administrative reporting drops (such as the 2021 FBI SRS-to-NIBRS drop to 64.8% coverage) from corroborated societal shifts.',
+        title: 'Equal-area maps prevent geographic distortion.',
+        body: 'Switch between the 3D globe and the flat USGS Albers Equal-Area projection at any time with M so state and treaty sizes compare honestly.',
       },
     ],
   },
-  architecture: {
-    title: 'Offline-First System Architecture',
-    leadInk: 'Engineered for 30-year preservation without cloud lock-in.',
+  sources: {
+    title: 'Primary archives and long-term preservation',
+    leadInk: 'Designed to remain readable for thirty years without external servers.',
     leadGrey:
-      'Zero external CDNs, zero third-party map tiles, and zero external web fonts. Every edition can be exported as a self-contained static Pet-Rock archival bundle verifiable offline via SubtleCrypto.',
+      'Every letter, legislative petition, newspaper page, and public statistical panel is content-addressed and bundled cleanly offline with zero third-party CDNs or tracking.',
     specs: [
-      { label: 'Storage', value: 'SQLite + Zstd Parquet', detail: 'Content-addressed SHA-256 slices' },
-      { label: 'Citations', value: 'ARK + W3C + IIIF 3.0', detail: 'BibTeX, CSL-JSON & JSON-LD receipts' },
-      { label: 'Integrity', value: 'RFC 6962 Merkle', detail: 'Salted inclusion proofs + Ed25519 audit' },
-      { label: 'Network', value: '0 External CDNs', detail: 'Runs completely offline on file://' },
+      { label: 'Permanent links', value: 'ARK identifiers', detail: 'Inspect any citation in one click' },
+      { label: 'Page scans', value: 'Exact crop regions', detail: 'Verbatim text tied to scan coordinates' },
+      { label: 'Offline edition', value: 'Zero CDN assets', detail: 'Works directly from local files' },
+      { label: 'Audit trail', value: 'Signed ledger', detail: 'Tamper-evident publication snapshots' },
     ],
     notes: [
       {
-        num: '01',
-        title: 'Universal Lineage DAG Freshness.',
-        body: 'If any upstream assertion or Parquet panel is revised after compilation, affected pages display a transparent STALE_DEPENDENCY banner with triggering ARKs.',
+        title: 'Direct access to primary documents.',
+        body: 'Click any source link inside a story to slide open the original quote, scan region, provenance chain, and copyable citation.',
       },
-    ],
-  },
-  custody: {
-    title: 'Primary Sources & Polycentric Stewardship',
-    leadInk: 'Community-governed archival custody with quorum review.',
-    leadGrey:
-      'Contributions require independent review (self-review is blocked at the kernel), conflict-of-interest declarations, and respect Traditional Knowledge (TK) and Biocultural (BC) stewardship notices.',
-    specs: [
-      { label: 'Catalog', value: '11 Bundled Manifests', detail: 'National, NYC 5-Borough, NYS 62-County & Municipal' },
-      { label: 'Firewall', value: '17 R3 Cases', detail: 'Including Jacky Liang (2026) & Vincent Chin (1982)' },
-      { label: 'Governance', value: 'Ed25519 + ORCID RBAC', detail: 'Append-only cryptographic audit chain' },
-      { label: 'OCR Safety', value: 'ALTO-IIIF CaMeL', detail: 'Prompt-injection quarantine on scans' },
-    ],
-    notes: [
       {
-        num: '01',
-        title: 'One-click cryptographic citation receipts.',
-        body: 'Every claim chip, map halo, and chart run opens the split-screen Evidence Folio with SHA-256 content digests, IIIF xywh crops, and exportable citations.',
+        title: 'Community stewardship and review.',
+        body: 'Independent reviewers verify new submissions under quorum rules, and no author can approve their own contribution.',
       },
     ],
   },
+}
+
+function SonderanceEmblem({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.25" />
+      <ellipse cx="12" cy="12" rx="3.8" ry="8.2" stroke="currentColor" strokeWidth="1.1" />
+      <line x1="3.8" y1="12" x2="20.2" y2="12" stroke="currentColor" strokeWidth="1.1" />
+    </svg>
+  )
+}
+
+function ThemeGlyph({ theme }: { theme: SonderanceTheme }) {
+  if (theme === 'dark') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.5" />
+        <path
+          d="M12 2.5V5M12 19v2.5M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2.5 12H5M19 12h2.5M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    )
+  }
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M20.2 14.6A8.2 8.2 0 0 1 9.4 3.8a8.2 8.2 0 1 0 10.8 10.8Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
 }
 
 interface OrientationStageProps {
@@ -186,252 +202,336 @@ interface OrientationStageProps {
 
 export function OrientationStage({
   theme,
-  editionTag,
   counts,
   onEnterAtlas,
   onEnterReading,
-  onSelectWorkbench,
   onToggleTheme,
 }: OrientationStageProps) {
-  const uid = useId().replace(/:/g, '_')
   const [beatIdx, setBeatIdx] = useState<number>(0)
-  const [paused, setPaused] = useState<boolean>(false)
-  const [openSheet, setOpenSheet] = useState<InfoSheetTab | null>(null)
+  const [infoTab, setInfoTab] = useState<InfoSheetTab | null>(null)
+  const [rot, setRot] = useState<{ lon: number; lat: number }>({
+    lon: ORIENTATION_BEATS[0].globeLon,
+    lat: ORIENTATION_BEATS[0].globeLat,
+  })
+  const uid = useId().replace(/:/g, '')
 
-  const activeBeat = ORIENTATION_BEATS[beatIdx] ?? ORIENTATION_BEATS[0]
+  const beat = ORIENTATION_BEATS[beatIdx] ?? ORIENTATION_BEATS[0]
 
-  // Calm auto-advance across the 3 editorial beats (pauses on sheet open or user selection)
+  // Gentle smooth camera rotation toward each story beat's region
   useEffect(() => {
-    if (paused || openSheet) return
+    const targetLon = beat.globeLon
+    const targetLat = beat.globeLat
     const prefersReduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) return
 
-    const timer = window.setInterval(() => {
-      setBeatIdx((prev) => (prev + 1) % ORIENTATION_BEATS.length)
-    }, 6800)
-    return () => window.clearInterval(timer)
-  }, [paused, openSheet])
+    let rafId = 0
+    const step = () => {
+      if (prefersReduced) {
+        setRot({ lon: targetLon, lat: targetLat })
+        return
+      }
+      setRot((prev) => {
+        const dLon = targetLon - prev.lon
+        const dLat = targetLat - prev.lat
+        if (Math.abs(dLon) < 0.08 && Math.abs(dLat) < 0.08) {
+          return { lon: targetLon, lat: targetLat }
+        }
+        rafId = window.requestAnimationFrame(step)
+        return {
+          lon: prev.lon + dLon * 0.085,
+          lat: prev.lat + dLat * 0.085,
+        }
+      })
+    }
+    rafId = window.requestAnimationFrame(step)
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
+  }, [beat.globeLon, beat.globeLat])
 
-  // Keyboard navigation on Stage 1: Enter -> Atlas, ArrowLeft/Right -> Beats, Esc -> close sheet
+  const goNext = useCallback(() => {
+    setBeatIdx((i) => (i + 1) % ORIENTATION_BEATS.length)
+  }, [])
+
+  const goPrev = useCallback(() => {
+    setBeatIdx((i) => (i - 1 + ORIENTATION_BEATS.length) % ORIENTATION_BEATS.length)
+  }, [])
+
+  // Keyboard ergonomics: Enter -> Enter Atlas, Left/Right -> step beats, Esc -> close sheet
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      const target = e.target as HTMLElement | null
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
-      ) {
+      const tag = (e.target as HTMLElement | null)?.tagName ?? ''
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+
+      if (infoTab !== null) {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          setInfoTab(null)
+        }
         return
       }
-      if (e.key === 'Escape' && openSheet) {
-        e.preventDefault()
-        setOpenSheet(null)
-        return
-      }
-      if (openSheet) return
-      if (e.key === 'Enter' && target?.tagName !== 'BUTTON') {
+      if (tag === 'BUTTON' || tag === 'A') return
+      if (e.key === 'Enter') {
         e.preventDefault()
         onEnterAtlas()
       } else if (e.key === 'ArrowRight') {
         e.preventDefault()
-        setPaused(true)
-        setBeatIdx((i) => (i + 1) % ORIENTATION_BEATS.length)
+        goNext()
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault()
-        setPaused(true)
-        setBeatIdx(
-          (i) => (i - 1 + ORIENTATION_BEATS.length) % ORIENTATION_BEATS.length,
-        )
+        goPrev()
       }
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onEnterAtlas, openSheet])
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [goNext, goPrev, infoTab, onEnterAtlas])
 
-  const selectBeat = useCallback((idx: number) => {
-    setPaused(true)
-    setBeatIdx(idx)
-  }, [])
-
-  // Luminous rising globe limb on the lower-right horizon (inspired by Siterra + @uixninja)
+  // Rising vast Earth horizon positioned cleanly below the open-air companion stage & action row
   const horizonGlobe = useMemo<GlobeViewParams>(
     () => ({
-      rotLon: activeBeat.globeLon,
-      rotLat: activeBeat.globeLat,
-      cx: 620,
-      cy: 560,
-      radius: 470,
+      rotLon: rot.lon,
+      rotLat: rot.lat,
+      cx: 720,
+      cy: 1265,
+      radius: 740,
     }),
-    [activeBeat.globeLat, activeBeat.globeLon],
+    [rot.lon, rot.lat],
   )
 
-  const horizonWorld = useMemo(
+  const continentPaths = useMemo(
     () =>
       WORLD_CONTINENTS.map((c) => ({
         id: c.id,
         d: ringsToMorphedSvgPath(c.rings, 0, horizonGlobe),
-      })).filter((c) => c.d.length > 0),
+      })),
     [horizonGlobe],
   )
 
-  const horizonStates = useMemo(
+  const stateOutlinePaths = useMemo(
     () =>
       US_ALBERS_STATES.map((st) => ({
         abbr: st.abbr,
         d: ringsToMorphedSvgPath(st.rings, 0, horizonGlobe),
-      })).filter((s) => s.d.length > 0),
+      })),
     [horizonGlobe],
   )
 
-  const horizonArcs = useMemo(
+  const graticulePaths = useMemo(() => {
+    const out: string[] = []
+    for (let lon = -180; lon < 180; lon += 20) {
+      const ring: Array<readonly [number, number]> = []
+      for (let lat = -60; lat <= 80; lat += 6) ring.push([lon, lat])
+      const pts: string[] = []
+      for (const [lo, la] of ring) {
+        const phi = (la * Math.PI) / 180
+        const lam = (lo * Math.PI) / 180
+        const phi0 = (horizonGlobe.rotLat * Math.PI) / 180
+        const lam0 = (horizonGlobe.rotLon * Math.PI) / 180
+        const cosC =
+          Math.sin(phi0) * Math.sin(phi) +
+          Math.cos(phi0) * Math.cos(phi) * Math.cos(lam - lam0)
+        if (cosC < 0.02) continue
+        const x = horizonGlobe.cx + horizonGlobe.radius * Math.cos(phi) * Math.sin(lam - lam0)
+        const y =
+          horizonGlobe.cy -
+          horizonGlobe.radius *
+            (Math.cos(phi0) * Math.sin(phi) -
+              Math.sin(phi0) * Math.cos(phi) * Math.cos(lam - lam0))
+        pts.push(`${pts.length === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`)
+      }
+      if (pts.length > 2) out.push(pts.join(' '))
+    }
+    for (let lat = -40; lat <= 70; lat += 15) {
+      const pts: string[] = []
+      for (let lon = -180; lon <= 180; lon += 5) {
+        const phi = (lat * Math.PI) / 180
+        const lam = (lon * Math.PI) / 180
+        const phi0 = (horizonGlobe.rotLat * Math.PI) / 180
+        const lam0 = (horizonGlobe.rotLon * Math.PI) / 180
+        const cosC =
+          Math.sin(phi0) * Math.sin(phi) +
+          Math.cos(phi0) * Math.cos(phi) * Math.cos(lam - lam0)
+        if (cosC < 0.02) continue
+        const x = horizonGlobe.cx + horizonGlobe.radius * Math.cos(phi) * Math.sin(lam - lam0)
+        const y =
+          horizonGlobe.cy -
+          horizonGlobe.radius *
+            (Math.cos(phi0) * Math.sin(phi) -
+              Math.sin(phi0) * Math.cos(phi) * Math.cos(lam - lam0))
+        pts.push(`${pts.length === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`)
+      }
+      if (pts.length > 2) out.push(pts.join(' '))
+    }
+    return out
+  }, [horizonGlobe])
+
+  const ambientArcs = useMemo(
     () =>
-      SPATIAL_LINEAGE_ARCS.slice(0, 8)
-        .map((arc) => ({
-          id: arc.id,
-          ...buildMorphedArcPath(arc.from, arc.to, 0, horizonGlobe, 18),
-        }))
-        .filter((a) => a.visible && a.d.length > 0),
+      SPATIAL_LINEAGE_ARCS.slice(0, 4).map((arc) => ({
+        id: arc.id,
+        ...buildMorphedArcPath(arc.from, arc.to, 0, horizonGlobe, 26),
+      })),
     [horizonGlobe],
   )
 
-  const sheetData = openSheet ? INFO_SHEET_COPY[openSheet] : null
+  const dynamicScopeNote =
+    beatIdx === 0 && counts
+      ? `${counts.entities} verified historical records and ${counts.assertions} cited statements`
+      : beat.scopeNote
+
+  const activeDoc = infoTab ? INFO_SHEET_COPY[infoTab] : null
 
   return (
-    <div
-      className="orientation-stage"
-      data-testid="orientation-stage"
-      data-theme-active={theme}
-    >
-      {/* Rising Luminous Globe Horizon Backdrop */}
-      <div className="orientation-horizon-backdrop" aria-hidden="true">
+    <div className="orientation-stage" data-testid="orientation-stage">
+      {/* Vast Real Natural Earth 110m Rising Earth Horizon along the bottom edge */}
+      <div className="orientation-globe-backdrop" aria-hidden="true">
         <svg
-          className="orientation-horizon-svg"
-          viewBox="0 0 1200 680"
+          className="orientation-globe-svg"
+          viewBox="0 0 1440 900"
           preserveAspectRatio="xMidYMax slice"
         >
           <defs>
-            <radialGradient id={`hor_ocean_${uid}`} cx="44%" cy="30%" r="68%">
-              <stop offset="0%" stopColor="var(--atlas-ocean-inner)" />
-              <stop offset="100%" stopColor="var(--atlas-ocean-outer)" />
-            </radialGradient>
-            <radialGradient id={`hor_rim_${uid}`} cx="50%" cy="44%" r="52%">
-              <stop offset="76%" stopColor="transparent" stopOpacity="0" />
-              <stop
-                offset="94%"
-                stopColor="var(--atlas-rim-warm)"
-                stopOpacity={theme === 'dark' ? 0.54 : 0.28}
-              />
-              <stop
-                offset="100%"
-                stopColor="var(--atlas-rim-cool)"
-                stopOpacity={theme === 'dark' ? 0.62 : 0.36}
-              />
-            </radialGradient>
-            <radialGradient id={`hor_aura_${uid}`} cx="50%" cy="50%" r="50%">
-              <stop
-                offset="80%"
-                stopColor="var(--atlas-rim-warm)"
-                stopOpacity={theme === 'dark' ? 0.24 : 0.14}
-              />
-              <stop offset="100%" stopColor="transparent" stopOpacity="0" />
-            </radialGradient>
-            <clipPath id={`hor_clip_${uid}`}>
+            <clipPath id={`horizon-clip-${uid}`}>
               <circle
                 cx={horizonGlobe.cx}
                 cy={horizonGlobe.cy}
                 r={horizonGlobe.radius}
               />
             </clipPath>
+            <radialGradient id={`horizon-ocean-${uid}`} cx="42%" cy="22%" r="72%">
+              <stop offset="0%" stopColor="var(--globe-ocean-lit)" />
+              <stop offset="68%" stopColor="var(--globe-ocean)" />
+              <stop offset="100%" stopColor="var(--globe-ocean-edge)" />
+            </radialGradient>
+            <radialGradient id={`horizon-atmo-${uid}`} cx="50%" cy="50%" r="50%">
+              <stop offset="86%" stopColor="var(--globe-atmo)" stopOpacity="0" />
+              <stop offset="96%" stopColor="var(--globe-atmo)" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="var(--globe-atmo)" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id={`horizon-fade-${uid}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--bg-canvas)" stopOpacity="0" />
+              <stop offset="65%" stopColor="var(--bg-canvas)" stopOpacity="0" />
+              <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0.72" />
+            </linearGradient>
           </defs>
 
+          {/* Soft atmospheric rim glow behind the Earth's curvature */}
           <circle
             cx={horizonGlobe.cx}
             cy={horizonGlobe.cy}
-            r={horizonGlobe.radius * 1.12}
-            fill={`url(#hor_aura_${uid})`}
+            r={horizonGlobe.radius + 32}
+            fill={`url(#horizon-atmo-${uid})`}
           />
+
+          {/* Earth sphere */}
           <circle
             cx={horizonGlobe.cx}
             cy={horizonGlobe.cy}
             r={horizonGlobe.radius}
-            fill={`url(#hor_ocean_${uid})`}
-            stroke="var(--atlas-rim-warm)"
-            strokeWidth={theme === 'dark' ? 1.5 : 1.0}
+            fill={`url(#horizon-ocean-${uid})`}
+            stroke="var(--globe-rim)"
+            strokeWidth="1.2"
           />
-          <g clipPath={`url(#hor_clip_${uid})`}>
-            {horizonWorld.map((w) => (
-              <path
-                key={w.id}
-                d={w.d}
-                fill="var(--atlas-world-land)"
-                stroke="var(--atlas-world-stroke)"
-                strokeWidth="0.7"
-              />
-            ))}
-            {horizonStates.map((st) => (
-              <path
-                key={st.abbr}
-                d={st.d}
-                fill="var(--map-land-fill)"
-                fillOpacity="0.82"
-                stroke="var(--map-land-stroke)"
-                strokeWidth="0.7"
-              />
-            ))}
-            {horizonArcs.map((arc) => (
-              <path
-                key={arc.id}
-                d={arc.d}
-                fill="none"
-                stroke="var(--atlas-arc)"
-                strokeWidth="1.35"
-                strokeOpacity="0.72"
-              />
-            ))}
+
+          <g clipPath={`url(#horizon-clip-${uid})`}>
+            {/* Subtle cartographic graticule */}
+            <g
+              fill="none"
+              stroke="var(--globe-graticule)"
+              strokeWidth="0.65"
+            >
+              {graticulePaths.map((d, i) => (
+                <path key={i} d={d} />
+              ))}
+            </g>
+
+            {/* Authentic Natural Earth 110m landmasses */}
+            <g>
+              {continentPaths.map((c) =>
+                c.d ? (
+                  <path
+                    key={c.id}
+                    d={c.d}
+                    fill="var(--globe-land)"
+                    stroke="var(--globe-coast)"
+                    strokeWidth="0.85"
+                    strokeLinejoin="round"
+                  />
+                ) : null,
+              )}
+            </g>
+
+            {/* Fine state boundaries */}
+            <g>
+              {stateOutlinePaths.map((st) =>
+                st.d ? (
+                  <path
+                    key={st.abbr}
+                    d={st.d}
+                    fill="var(--globe-land-focus)"
+                    stroke="var(--globe-state-line)"
+                    strokeWidth="0.55"
+                    strokeLinejoin="round"
+                  />
+                ) : null,
+              )}
+            </g>
+
+            {/* Hair-thin luminous curved geodesic threads (no jagged straight sticks) */}
+            <g fill="none">
+              {ambientArcs.map((arc) =>
+                arc.visible ? (
+                  <path
+                    key={arc.id}
+                    d={arc.d}
+                    stroke="var(--globe-arc)"
+                    strokeWidth="1.15"
+                    strokeLinecap="round"
+                    strokeOpacity="0.62"
+                  />
+                ) : null,
+              )}
+            </g>
           </g>
-          <circle
-            cx={horizonGlobe.cx}
-            cy={horizonGlobe.cy}
-            r={horizonGlobe.radius}
-            fill={`url(#hor_rim_${uid})`}
+
+          {/* Subtle bottom mist so the globe melts calmly into the frame edge */}
+          <rect
+            x="0"
+            y="620"
+            width="1440"
+            height="280"
+            fill={`url(#horizon-fade-${uid})`}
           />
         </svg>
       </div>
 
-      {/* Floating 3-Column Serene Top Bar */}
+      {/* Bare 3-column floating header (zero box, zero bottom border) */}
       <header className="orientation-topbar">
         <div className="orientation-brand">
-          <span className="brand-wordmark">Sonderance</span>
-          <span className="brand-edition mono">{editionTag}</span>
+          <SonderanceEmblem className="orientation-brand-mark" />
+          <span className="orientation-wordmark">Sonderance</span>
         </div>
 
-        <nav
-          className="orientation-doc-nav"
-          aria-label="About Project Sonderance"
-        >
+        <nav className="orientation-doc-nav" aria-label="About Sonderance">
           {(
             [
-              { id: 'principles', label: 'Principles' },
-              { id: 'methodology', label: 'Methodology' },
-              { id: 'architecture', label: 'Architecture' },
-              { id: 'custody', label: 'Sources & Custody' },
+              ['principles', 'Principles'],
+              ['methods', 'Methods'],
+              ['sources', 'Sources'],
             ] as const
-          ).map((tab) => (
+          ).map(([key, label]) => (
             <button
-              key={tab.id}
+              key={key}
               type="button"
-              className={`orientation-doc-btn ${openSheet === tab.id ? 'is-active' : ''}`}
-              aria-expanded={openSheet === tab.id}
-              onClick={() =>
-                setOpenSheet((prev) => (prev === tab.id ? null : tab.id))
-              }
+              className="orientation-doc-link"
+              aria-expanded={infoTab === key}
+              data-active={infoTab === key ? 'true' : undefined}
+              onClick={() => setInfoTab((prev) => (prev === key ? null : key))}
             >
-              {tab.label}
+              {label}
             </button>
           ))}
         </nav>
@@ -439,202 +539,206 @@ export function OrientationStage({
         <div className="orientation-top-actions">
           <button
             type="button"
-            className="orientation-skip-btn"
-            data-testid="orientation-skip-to-reading"
-            onClick={onEnterReading}
-          >
-            Direct to Reader
-          </button>
-          <button
-            type="button"
-            id="theme-toggle-btn"
-            data-testid="theme-toggle"
-            className="chrome-key-btn"
+            className="icon-ghost-btn"
+            data-testid="orientation-theme-toggle"
             aria-pressed={theme === 'dark'}
-            aria-label={`Switch color theme (currently ${theme === 'light' ? 'Daylight Paper' : 'Obsidian'}, shortcut T)`}
+            aria-label={
+              theme === 'dark'
+                ? 'Switch to Archival Paper light theme (T)'
+                : 'Switch to Deep Obsidian dark theme (T)'
+            }
+            title={theme === 'dark' ? 'Switch to light (T)' : 'Switch to dark (T)'}
             onClick={onToggleTheme}
           >
-            <kbd className="keycap">T</kbd>
-            <span>{theme === 'light' ? 'Paper' : 'Obsidian'}</span>
+            <ThemeGlyph theme={theme} />
           </button>
         </div>
       </header>
 
-      {/* Main Orientation Centerpiece: Living Archival Guide + Speaking Editorial Beats */}
-      <main id="main-monograph-content" className="orientation-main">
-        <div className="orientation-hero-grid">
-          <div className="orientation-copy-column">
-            {/* 3-Beat Quiet Progress Rail */}
-            <div
-              className="orientation-beats-rail"
-              role="tablist"
-              aria-label="Introduction highlights"
-            >
-              {ORIENTATION_BEATS.map((b, idx) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === beatIdx}
-                  className={`orientation-beat-dot ${idx === beatIdx ? 'is-active' : ''}`}
-                  onClick={() => selectBeat(idx)}
-                >
-                  <span className="mono">{b.num}</span>
-                  <span className="orientation-beat-bar" aria-hidden="true" />
-                </button>
-              ))}
-            </div>
+      {/* Open-air companion-led centerpiece (ZERO card box, ZERO shadow, anchored vertically) */}
+      <main className="orientation-center">
+        <div className="orientation-avatar-anchor">
+          <ArchivalGuideCanvas
+            mode={beat.guideMode}
+            feeling={beat.guideFeeling}
+            theme={theme}
+            width={132}
+            height={152}
+            testId="sentinel-canvas"
+          />
+        </div>
 
-            <h1 className="orientation-headline speaking-voice">
-              <span className="tone-ink">{activeBeat.leadInk}</span>{' '}
-              <span className="tone-grey">{activeBeat.leadGrey}</span>
-            </h1>
+        {/* Clean 3-beat hairline progress rail (zero 01/02/03 slop) */}
+        <div className="orientation-beat-bar">
+          <button
+            type="button"
+            className="orientation-step-arrow"
+            onClick={goPrev}
+            aria-label="Previous note"
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M10 3.5L5.5 8L10 12.5"
+                stroke="currentColor"
+                strokeWidth="1.35"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
 
-            <p className="orientation-caption mono">{activeBeat.caption}</p>
-
-            {/* Primary & Secondary Spatial Journey CTAs */}
-            <div className="orientation-cta-row">
+          <div
+            className="orientation-beat-tracks"
+            role="tablist"
+            aria-label="Introduction notes"
+          >
+            {ORIENTATION_BEATS.map((b, idx) => (
               <button
+                key={b.id}
                 type="button"
-                className="orientation-primary-cta"
-                data-testid="opening-start-btn"
-                onClick={onEnterAtlas}
+                role="tab"
+                aria-selected={idx === beatIdx}
+                aria-label={b.label}
+                className={`orientation-track-btn ${idx === beatIdx ? 'is-active' : ''}`}
+                onClick={() => setBeatIdx(idx)}
               >
-                <kbd className="keycap keycap-accent">↵</kbd>
-                <span>Explore Spatial Atlas &amp; Archive</span>
+                <span className="orientation-track-line" aria-hidden="true" />
               </button>
-
-              <button
-                type="button"
-                className="orientation-secondary-cta"
-                data-testid="opening-reader-btn"
-                onClick={onEnterReading}
-              >
-                <span>Read Verified Dossiers</span>
-              </button>
-            </div>
-
-            {/* Quiet Direct Workbench Links for Returning Researchers */}
-            <div className="orientation-direct-links">
-              <span className="tone-grey">Or jump straight to:</span>
-              <button
-                type="button"
-                className="orientation-text-link"
-                onClick={() => onSelectWorkbench('dynamics')}
-              >
-                Quantitative Bounds
-              </button>
-              <button
-                type="button"
-                className="orientation-text-link"
-                onClick={() => onSelectWorkbench('explorer')}
-              >
-                90-Case Stratification
-              </button>
-              <button
-                type="button"
-                className="orientation-text-link"
-                onClick={() => onSelectWorkbench('community')}
-              >
-                17 R3 Firewalls &amp; Stewardship
-              </button>
-            </div>
+            ))}
           </div>
 
-          {/* Living Archival Guide Companion reacting smoothly to each beat */}
-          <div className="orientation-guide-column">
-            <ArchivalGuideCanvas
-              mode={activeBeat.guideMode}
-              theme={theme}
-              feeling={activeBeat.guideFeeling}
-              width={236}
-              height={236}
-              testId="sentinel-canvas"
-            />
-            <span className="orientation-guide-caption mono">
-              {activeBeat.guideMode === 'sphere'
-                ? 'Archival Guide · Computing Bounds'
-                : activeBeat.guideFeeling === 'solemn'
-                  ? 'Archival Guide · Witnessing (R2/R3 Protected)'
-                  : 'Archival Guide · Following Your Reading'}
-            </span>
-          </div>
+          <button
+            type="button"
+            className="orientation-step-arrow"
+            onClick={goNext}
+            aria-label="Next note"
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M6 3.5L10.5 8L6 12.5"
+                stroke="currentColor"
+                strokeWidth="1.35"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        {/* Fixed-height spoken editorial stage so controls below never jump */}
+        <div className="orientation-statement-stage" aria-live="polite">
+          <h1 className="orientation-headline" key={beat.id}>
+            <span className="tone-ink">{beat.leadInk}</span>{' '}
+            <span className="tone-grey">{beat.leadGrey}</span>
+          </h1>
+        </div>
+
+        <button
+          type="button"
+          className="orientation-scope-note"
+          onClick={() => setInfoTab('sources')}
+        >
+          {dynamicScopeNote}
+        </button>
+
+        {/* Single crisp game-like entry prompt + quiet secondary text link */}
+        <div className="orientation-actions">
+          <button
+            type="button"
+            className="enter-prompt-btn"
+            data-testid="opening-start-btn"
+            aria-keyshortcuts="Enter"
+            onClick={onEnterAtlas}
+          >
+            <kbd className="keycap keycap-accent" aria-hidden="true">
+              ↵
+            </kbd>
+            <span>Enter the Atlas</span>
+          </button>
+
+          <button
+            type="button"
+            className="orientation-quiet-link"
+            data-testid="opening-read-dossiers-btn"
+            onClick={onEnterReading}
+          >
+            or browse stories directly
+          </button>
         </div>
       </main>
 
-      {/* Quiet Bottom Telemetry & Keyboard Hint Footer */}
-      <footer className="orientation-footer">
-        <div className="mono orientation-counts">
-          {counts
-            ? `${counts.entities} entities · ${counts.assertions} assertions · ${counts.datasets} Parquet panels · Zero-LLM read path`
-            : '122 verified entities · 90 stratified cases · 17 R3 firewalls · 100% offline capable'}
-        </div>
-        <div className="orientation-key-hints">
-          <span className="chrome-key-static">
-            <kbd className="keycap keycap-sm">←</kbd>
-            <kbd className="keycap keycap-sm">→</kbd>
-            <span>Beats</span>
-          </span>
-          <span className="chrome-key-static">
-            <kbd className="keycap keycap-sm">↵</kbd>
-            <span>Enter Atlas</span>
-          </span>
-        </div>
-      </footer>
-
-      {/* Frosted Editorial Documentation Sheet */}
-      {sheetData && (
+      {/* Unified Frosted Editorial Documentation Sheet (opens over full viewport) */}
+      {infoTab && activeDoc && (
         <div
-          className="frosted-sheet-backdrop"
+          className="frosted-overlay"
           role="dialog"
           aria-modal="true"
-          aria-label={sheetData.title}
+          aria-label={activeDoc.title}
           data-testid="orientation-info-sheet"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setOpenSheet(null)
-          }}
+          onClick={() => setInfoTab(null)}
         >
-          <div className="frosted-sheet-panel">
-            <div className="frosted-sheet-head">
-              <div>
-                <div className="atlas-focal-kicker">Project Sonderance</div>
-                <h2 className="frosted-sheet-title">{sheetData.title}</h2>
+          <div className="frosted-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="frosted-sheet-top">
+              <div className="frosted-sheet-tabs" role="tablist">
+                {(
+                  [
+                    ['principles', 'Principles'],
+                    ['methods', 'Methods'],
+                    ['sources', 'Sources'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={infoTab === key}
+                    className={`frosted-tab ${infoTab === key ? 'is-active' : ''}`}
+                    onClick={() => setInfoTab(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
               <button
                 type="button"
                 className="chrome-key-btn"
-                onClick={() => setOpenSheet(null)}
+                onClick={() => setInfoTab(null)}
               >
                 <kbd className="keycap">Esc</kbd>
                 <span>Close</span>
               </button>
             </div>
 
-            <p className="speaking-voice frosted-sheet-lead">
-              <span className="tone-ink">{sheetData.leadInk}</span>{' '}
-              <span className="tone-grey">{sheetData.leadGrey}</span>
-            </p>
+            <div className="frosted-sheet-grid">
+              <div className="frosted-spec-col">
+                <h2 className="frosted-col-heading">{activeDoc.title}</h2>
+                <dl className="hairline-spec-list">
+                  {activeDoc.specs.map((row) => (
+                    <div key={row.label} className="hairline-spec-row">
+                      <dt>{row.label}</dt>
+                      <dd>
+                        <strong>{row.value}</strong>
+                        <span>{row.detail}</span>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
 
-            <div className="frosted-spec-strip">
-              {sheetData.specs.map((spec) => (
-                <div key={spec.label} className="frosted-spec-cell">
-                  <span className="frosted-spec-label">{spec.label}</span>
-                  <span className="frosted-spec-val">{spec.value}</span>
-                  <span className="frosted-spec-detail">{spec.detail}</span>
+              <div className="frosted-narrative-col">
+                <p className="frosted-lead-statement">
+                  <span className="tone-ink">{activeDoc.leadInk}</span>{' '}
+                  <span className="tone-grey">{activeDoc.leadGrey}</span>
+                </p>
+                <div className="frosted-notes-list">
+                  {activeDoc.notes.map((n) => (
+                    <div key={n.title} className="frosted-note-row">
+                      <h3>{n.title}</h3>
+                      <p>{n.body}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-
-            <div className="frosted-notes-list">
-              {sheetData.notes.map((n) => (
-                <div key={n.num} className="frosted-note-row">
-                  <span className="mono frosted-note-num">{n.num}</span>
-                  <div>
-                    <div className="frosted-note-title">{n.title}</div>
-                    <p className="frosted-note-body">{n.body}</p>
-                  </div>
-                </div>
-              ))}
+              </div>
             </div>
           </div>
         </div>

@@ -28,30 +28,33 @@ void main() {
 }
 `
 
-// Pure WebGL1 (GLSL ES 1.00) luminous painterly mineral companion shader inspired by
-// @joshkim456's cursor-tracking bust + smooth melt-into-thinking-orb with fine stipple
-// dissolving edges and expressive self-illuminated white eyes — 100% offline zero-CDN.
+// Pure WebGL1 (GLSL ES 1.00) sculpted volumetric companion shader inspired directly by
+// @joshkim456's crisp egg/capsule head + slender tapered neck, silky translucent 3D color
+// fields, delicate fine micro-fuzz ONLY on the outer rim, expressive glowing pure-white
+// 3D-tracked eyes, and smooth melt into a clean luminous sphere when thinking.
+// Renders with true premultiplied transparent alpha so it floats cleanly over any surface.
 const FRAGMENT_SHADER_SRC = `
 precision mediump float;
 
 varying vec2 v_uv;
 uniform vec2 u_resolution;
 uniform float u_time;
-uniform float u_orbMix;      // 0.0 = humanoid archival bust, 1.0 = hovering luminous orb
+uniform float u_orbMix;      // 0.0 = sculpted head + slender neck, 1.0 = clean luminous sphere
 uniform vec2 u_pointer;      // normalized pointer look offset (-1..1)
-uniform float u_blink;       // 0.0 = open, 1.0 = blinked closed
-uniform float u_eyeOpen;     // vertical eye aperture
+uniform float u_blink;       // 0.0 = open, 1.0 = closed
+uniform float u_eyeOpen;     // vertical eye openness
 uniform float u_eyeTilt;     // subtle emotional tilt
-uniform float u_fringeAmp;   // subtle organic stipple fringe amplitude
-uniform float u_flowSpeed;   // fluid gradient velocity
-uniform vec3 u_bg;
+uniform float u_eyeSmile;    // warm bottom crescent curve
+uniform float u_fringeAmp;   // fine wispy rim hair amplitude
+uniform float u_flowSpeed;   // gentle internal color drift speed
 uniform vec3 u_colA;
 uniform vec3 u_colB;
 uniform vec3 u_colC;
+uniform float u_isDark;
 
 float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.5);
   return fract(p.x * p.y);
 }
 
@@ -60,16 +63,17 @@ float smin(float a, float b, float k) {
   return mix(b, a, h) - k * h * (1.0 - h);
 }
 
-// Smooth organic value noise for watercolor / mineral pigment flow
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  float a = hash21(i);
-  float b = hash21(i + vec2(1.0, 0.0));
-  float c = hash21(i + vec2(0.0, 1.0));
-  float d = hash21(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+// Sculpted warm oval-capsule head (gentle organic cheek fullness, soft chin — true @joshkim456 proportion)
+float sdSculptedHead(vec2 p) {
+  float taper = 1.0 + clamp(p.y * 0.08, -0.05, 0.07);
+  vec2 q = vec2(p.x / (0.41 * taper), p.y / 0.45);
+  return (length(q) - 1.0) * 0.40;
+}
+
+// Clean proportional neck smoothly meeting the chin and ending cleanly at a soft rounded hem
+float sdSlenderNeck(vec2 p) {
+  vec2 d = abs(p) - vec2(0.185, 0.25);
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 0.04;
 }
 
 void main() {
@@ -77,226 +81,284 @@ void main() {
   p.x *= u_resolution.x / max(u_resolution.y, 1.0);
 
   float t = u_time;
-  float breath = sin(t * 1.15) * 0.016;
-
-  // 3D pointer-tracking subtle head sway & parallax
+  float breath = sin(t * 1.35) * 0.015;
   vec2 look = clamp(u_pointer, vec2(-1.0), vec2(1.0));
-  vec2 headShift = vec2(look.x * 0.09, look.y * 0.055 + breath);
-  float tiltAngle = -look.x * 0.11;
+
+  // Subtle responsive 3D head sway & tilt toward reader's cursor
+  vec2 headCenter = vec2(look.x * 0.055, 0.14 + look.y * 0.035 + breath);
+  float tiltAngle = -look.x * 0.085;
   float ca = cos(tiltAngle);
   float sa = sin(tiltAngle);
   mat2 headRot = mat2(ca, -sa, sa, ca);
 
-  // 1) Humanoid Bust SDF (oval head + tapered neck + gentle dissolving shoulders)
-  vec2 hp = headRot * (p - (vec2(0.0, 0.24) + headShift));
-  // Subtle undulating crown ripple (very gentle on solemn, expressive on listening)
-  float headAng = atan(hp.y, hp.x);
-  float crownWave = sin(headAng * 7.0 + t * 2.1) * cos(headAng * 4.0 - t * 1.4)
-                  * u_fringeAmp * smoothstep(-0.1, 0.55, hp.y);
-  vec2 headRad = vec2(0.32, 0.39);
-  float dHead = (length(hp / headRad) - 1.0) * 0.33 - crownWave;
+  vec2 hp = headRot * (p - headCenter);
+  float dHead = sdSculptedHead(hp);
 
-  vec2 np = p - vec2(look.x * 0.035, -0.14 + breath * 0.4);
-  float dNeck = (length(np / vec2(0.135, 0.22)) - 1.0) * 0.15;
+  vec2 np = p - vec2(look.x * 0.02, -0.30 + breath * 0.45);
+  float dNeck = sdSlenderNeck(np);
 
-  vec2 sp = p - vec2(look.x * 0.015, -0.66);
-  float dShoulders = (length(sp / vec2(0.58, 0.42)) - 1.0) * 0.42;
+  // Smooth anatomical join between head and neck, clipped softly at neck hem
+  float bustSdf = smin(dHead, dNeck, 0.15);
+  float neckCut = -0.60 - p.y; // > 0 below neck hem
+  bustSdf = max(bustSdf, neckCut);
 
-  float bustSdf = smin(dHead, smin(dNeck, dShoulders, 0.11), 0.14);
+  // Smooth clean luminous pearl sphere when thinking (NO spiky jagged amoeba!)
+  vec2 op = p - vec2(look.x * 0.045, 0.02 + sin(t * 1.7) * 0.026);
+  float orbSdf = length(op) - 0.48;
 
-  // 2) Hovering Luminous Thinking Orb SDF (neck & shoulders melt seamlessly into sphere!)
-  vec2 op = p - vec2(look.x * 0.06, 0.04 + sin(t * 1.65) * 0.035);
-  float orbAng = atan(op.y, op.x);
-  float orbRipple = (sin(orbAng * 9.0 + t * 2.8) * 0.55 + sin(orbAng * 5.0 - t * 2.1) * 0.45)
-                  * (u_fringeAmp + 0.016);
-  float orbSdf = length(op) - (0.43 + orbRipple);
-
-  // Seamless continuous morph between humanoid archival bust and hovering harmonic orb
   float formSdf = mix(bustSdf, orbSdf, u_orbMix);
 
-  // Bottom shoulder dissolve into page background (fades smoothly in bust mode, lifted in orb mode)
-  float bottomDissolve = mix(smoothstep(-0.92, -0.22, p.y), 1.0, u_orbMix);
-  float radialOuter = smoothstep(0.98, 0.48, length(p));
+  // Delicate high-frequency micro-fuzz strands ONLY at the outer boundary (like fine luminous velvet)
+  float ang = atan(p.y - headCenter.y * (1.0 - u_orbMix), p.x - headCenter.x * (1.0 - u_orbMix));
+  float fineStrand = sin(ang * 64.0 + t * 1.4) * 0.5 + 0.5;
+  float medStrand = sin(ang * 31.0 - t * 0.9) * 0.5 + 0.5;
+  float grain = hash21(floor(v_uv * u_resolution * 0.85));
+  float fuzzReach = (u_fringeAmp + 0.014) * (0.45 + 0.55 * fineStrand * medStrand) * (0.65 + 0.35 * grain);
+  float fuzzGate = mix(smoothstep(-0.56, -0.32, p.y), 1.0, u_orbMix);
 
-  // Fine stippled / halftone grain dissolve right along the organic boundary
-  vec2 grainCell = floor(gl_FragCoord.xy / 1.5);
-  float stipple = hash21(grainCell);
-  float softEdge = smoothstep(0.085, -0.055, formSdf);
-  float stippleMask = smoothstep(0.13, -0.02, formSdf + (stipple - 0.5) * 0.095);
-  float bodyAlpha = mix(softEdge, stippleMask, 0.42) * bottomDissolve * radialOuter;
+  // Crisp inner silhouette + ultra-delicate outer velvet micro-halo
+  float coreAlpha = 1.0 - smoothstep(-0.014, 0.022, formSdf);
+  float rimFuzz = (1.0 - smoothstep(0.0, max(0.016, fuzzReach), formSdf)) * smoothstep(-0.025, 0.014, formSdf) * 0.58 * fuzzGate;
+  float shapeAlpha = clamp(coreAlpha + rimFuzz, 0.0, 1.0);
 
-  // Soft outer aura / luminescence bloom around the companion
-  float aura = exp(-max(formSdf, 0.0) * 7.5) * 0.24 * bottomDissolve * radialOuter;
+  // Clean soft-bottom fade at the base of the neck
+  float hemFade = mix(smoothstep(-0.63, -0.49, p.y), 1.0, u_orbMix);
+  shapeAlpha *= hemFade;
 
-  // Painterly flowing 3-pigment mineral mesh gradient
-  float ft = t * u_flowSpeed;
-  vec2 gradUv = p + vec2(sin(ft * 0.55) * 0.16, cos(ft * 0.42) * 0.14);
-  float n1 = vnoise(gradUv * 2.4 + vec2(ft * 0.25, -ft * 0.18));
-  float n2 = vnoise(gradUv * 3.8 - vec2(ft * 0.2, ft * 0.22));
-  float wTop = smoothstep(-0.35, 0.62, p.y + (n1 - 0.5) * 0.45);
-  float wMid = smoothstep(-0.65, 0.35, p.x * 0.65 + (n2 - 0.5) * 0.55);
+  if (shapeAlpha < 0.004) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
 
-  vec3 pigment = mix(u_colC, u_colB, wMid);
-  pigment = mix(pigment, u_colA, wTop * 0.78);
+  // True 3D spherical normal estimation for sculptural silk shading
+  vec2 centerRef = mix(headCenter, vec2(look.x * 0.045, 0.02), u_orbMix);
+  vec2 rel = (p - centerRef) / mix(vec2(0.45, 0.56), vec2(0.50, 0.50), u_orbMix);
+  float r2 = clamp(dot(rel, rel), 0.0, 0.98);
+  vec3 N = normalize(vec3(rel.x, rel.y, sqrt(max(0.02, 1.0 - r2))));
 
-  // Subtle sculptural 3D spherical lighting & subtle harmonic latitude lines in orb mode
-  vec2 litCenter = mix(vec2(-0.08, 0.32) + headShift, vec2(-0.08, 0.14), u_orbMix);
-  float specGlow = exp(-pow(length(p - litCenter) * 1.9, 2.0)) * 0.22;
-  float rimLight = smoothstep(-0.18, 0.02, formSdf) * smoothstep(0.09, -0.02, formSdf) * 0.18;
+  // Silky 3-zone luminous multi-hue pigment field (flowing smoothly across 3D form)
+  float driftX = sin(t * u_flowSpeed * 0.7) * 0.14;
+  float driftY = cos(t * u_flowSpeed * 0.55) * 0.10;
+  float topMask = smoothstep(-0.18, 0.65, p.y + driftY + rel.x * 0.16);
+  float lowMask = smoothstep(0.05, -0.58, p.y - driftY * 0.5);
 
-  // Subtle harmonic orbital contours visible only when melted into quantitative orb mode
-  float harmonicRings = (sin(op.y * 22.0 + t * 1.4) * 0.5 + 0.5) * 0.07 * u_orbMix;
-  pigment += vec3(specGlow + rimLight + harmonicRings);
+  vec3 baseCol = mix(u_colB, u_colA, topMask);
+  baseCol = mix(baseCol, u_colC, lowMask * (1.0 - u_orbMix * 0.45));
 
-  // Fine mineral paper grain across pigment body
-  pigment += (stipple - 0.5) * 0.045;
-  pigment = clamp(pigment, 0.0, 1.0);
+  // Subtle pearlescent side-bloom highlight
+  float sideBloom = smoothstep(-0.4, 0.75, -rel.x * 0.65 + rel.y * 0.55 + driftX);
+  vec3 highlightCol = mix(baseCol, vec3(1.0, 0.99, 0.97), 0.34);
+  vec3 col = mix(baseCol, highlightCol, sideBloom * 0.45);
 
-  // 3) Expressive Self-Illuminated Pure-White Eyes (no nose/mouth — pure emotional clarity)
-  vec2 eyeBaseCenter = mix(
-    vec2(0.0, 0.25) + headShift + vec2(look.x * 0.075, look.y * 0.048),
-    vec2(0.0, 0.06) + vec2(look.x * 0.075, look.y * 0.05),
-    u_orbMix
-  );
-  vec2 ep = headRot * (p - eyeBaseCenter);
+  // Crisp studio 3D lighting: soft key light top-left + smooth subsurface shadow + airy Fresnel rim
+  vec3 L = normalize(vec3(-0.42 + look.x * 0.18, 0.58 + look.y * 0.14, 0.72));
+  float diff = dot(N, L) * 0.5 + 0.5;
+  float wrapShade = mix(0.84, 1.12, smoothstep(0.12, 0.92, diff));
+  col *= wrapShade;
 
-  // Subtle perspective foreshortening as head turns horizontally
-  float eyeSep = mix(0.118, 0.108, u_orbMix);
-  float leftScaleX = 1.0 + look.x * 0.12;
-  float rightScaleX = 1.0 - look.x * 0.12;
-  float openFactor = max(0.07, u_eyeOpen * (1.0 - u_blink * 0.92));
+  // Soft translucent rim radiance
+  float fresnel = pow(1.0 - max(N.z, 0.0), 2.4);
+  col = mix(col, mix(u_colA, vec3(1.0), 0.55), fresnel * mix(0.28, 0.42, u_isDark));
 
-  // Left eye
-  vec2 lp = ep - vec2(-eyeSep, 0.0);
-  float cL = cos(u_eyeTilt);
-  float sL = sin(u_eyeTilt);
-  lp = mat2(cL, -sL, sL, cL) * lp;
-  float dEyeL = length(lp / vec2(0.056 * leftScaleX, 0.084 * openFactor)) - 1.0;
+  // Slight crisp specular sheen on upper dome
+  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  float spec = pow(max(dot(N, H), 0.0), 18.0) * 0.16;
+  col += vec3(spec);
 
-  // Right eye
-  vec2 rp = ep - vec2(eyeSep, 0.0);
-  float cR = cos(-u_eyeTilt);
-  float sR = sin(-u_eyeTilt);
-  rp = mat2(cR, -sR, sR, cR) * rp;
-  float dEyeR = length(rp / vec2(0.056 * rightScaleX, 0.084 * openFactor)) - 1.0;
+  // Expressive pure-white glowing 3D-projected eyes tracking the cursor!
+  vec2 eyeLook = vec2(look.x * 0.115, look.y * 0.075);
+  vec2 faceOrigin = mix(headCenter + vec2(0.0, 0.01), vec2(look.x * 0.045, 0.02), u_orbMix) + eyeLook;
+  vec2 ep = headRot * (p - faceOrigin);
 
-  float dEyes = min(dEyeL, dEyeR);
-  float eyeCore = smoothstep(0.16, -0.22, dEyes);
-  float eyeGlow = exp(-max(dEyes, 0.0) * 3.8) * 0.42;
+  // Natural 3D foreshortening as character glances left/right
+  float leftScale = 1.0 - clamp(look.x * 0.14, -0.14, 0.16);
+  float rightScale = 1.0 + clamp(look.x * 0.14, -0.16, 0.14);
+  float eyeSep = mix(0.148, 0.132, u_orbMix);
+  float eyeH = mix(0.112, 0.092, u_orbMix) * u_eyeOpen * max(0.08, 1.0 - u_blink * 0.94);
+  float eyeW = mix(0.068, 0.060, u_orbMix);
 
-  // Compose with true premultiplied alpha transparency (zero opaque disc or square edge!)
-  vec3 whiteLum = vec3(0.995, 0.992, 0.985);
-  float eyeMask = clamp((eyeCore + eyeGlow) * smoothstep(0.12, -0.02, formSdf), 0.0, 1.0);
-  float edgeFade = smoothstep(0.98, 0.72, length(p));
-  float totalAlpha = clamp(bodyAlpha + aura * 0.85 + eyeMask, 0.0, 1.0) * edgeFade;
-  vec3 col = mix(pigment, whiteLum, eyeMask);
+  // Subtle symmetric emotional eye tilt
+  float ct = cos(u_eyeTilt);
+  float st = sin(u_eyeTilt);
+  vec2 le = ep - vec2(-eyeSep, 0.0);
+  le = mat2(ct, -st, st, ct) * le;
+  vec2 re = ep - vec2(eyeSep, 0.0);
+  re = mat2(ct, st, -st, ct) * re;
 
-  gl_FragColor = vec4(col * totalAlpha, totalAlpha);
+  float dEyeL = length(vec2(le.x / (eyeW * leftScale), le.y / eyeH)) - 1.0;
+  float dEyeR = length(vec2(re.x / (eyeW * rightScale), re.y / eyeH)) - 1.0;
+
+  // Optional warm gentle lower-lid smile crescent (active on calm/listening/verified)
+  if (u_eyeSmile > 0.01 && u_blink < 0.4) {
+    float smileCutL = -(le.y + eyeH * (0.95 - u_eyeSmile * 1.45) - (le.x * le.x) * 8.5);
+    float smileCutR = -(re.y + eyeH * (0.95 - u_eyeSmile * 1.45) - (re.x * re.x) * 8.5);
+    dEyeL = max(dEyeL, smileCutL * 4.5);
+    dEyeR = max(dEyeR, smileCutR * 4.5);
+  }
+
+  float eyeMaskL = 1.0 - smoothstep(-0.14, 0.12, dEyeL);
+  float eyeMaskR = 1.0 - smoothstep(-0.14, 0.12, dEyeR);
+  float eyeCore = clamp(eyeMaskL + eyeMaskR, 0.0, 1.0);
+  float eyeGlow = (exp(-max(dEyeL, 0.0) * 3.4) + exp(-max(dEyeR, 0.0) * 3.4)) * 0.22;
+
+  // Keep eyes cleanly inside the core volume
+  float eyeVis = coreAlpha * (1.0 - u_orbMix * 0.12);
+  col = mix(col, vec3(1.0, 1.0, 1.0), clamp(eyeCore * 0.98 + eyeGlow * 0.35, 0.0, 1.0) * eyeVis);
+
+  // Subtle ambient drop glow only around outer rim in dark mode
+  col = clamp(col, 0.0, 1.0);
+  gl_FragColor = vec4(col * shapeAlpha, shapeAlpha);
 }
 `
 
-function themeBgRgb(theme: SonderanceTheme): {
-  rgb: [number, number, number]
-  hex: string
-} {
-  if (theme === 'dark') {
-    return { rgb: [11 / 255, 16 / 255, 18 / 255], hex: '#0B1012' }
-  }
-  return { rgb: [242 / 255, 239 / 255, 234 / 255], hex: '#F2EFEA' }
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t
 }
 
-function rgbCss(c: [number, number, number], alpha = 1): string {
+function rgbStr(c: [number, number, number], alpha = 1): string {
   return `rgba(${Math.round(c[0] * 255)}, ${Math.round(c[1] * 255)}, ${Math.round(c[2] * 255)}, ${alpha})`
 }
 
-function drawFallback2D(
-  canvas: HTMLCanvasElement,
+/**
+ * Crisp sculpted 2D Canvas fallback matching the WebGL silhouette & shading so
+ * non-WebGL / software-rendered environments look equally sharp and refined.
+ */
+function drawSculpted2DFallback(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
   orbMix: number,
-  theme: SonderanceTheme,
-  feeling: GuideFeeling,
   pointerX: number,
   pointerY: number,
+  blink: number,
+  theme: SonderanceTheme,
+  feeling: GuideFeeling,
+  timeSec: number,
 ) {
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-  const w = canvas.width
-  const h = canvas.height
   const pal = GUIDE_PALETTES[theme][feeling]
-  const bg = themeBgRgb(theme)
-
   ctx.clearRect(0, 0, w, h)
 
-  const cx = w * 0.5 + pointerX * w * 0.04
-  const cy = h * (orbMix > 0.5 ? 0.48 : 0.39) - pointerY * h * 0.025
-
-  // Soft outer luminous aura
-  const auraGrad = ctx.createRadialGradient(cx, cy, w * 0.05, cx, cy, w * 0.44)
-  auraGrad.addColorStop(0, rgbCss(pal.colA, 0.36))
-  auraGrad.addColorStop(0.55, rgbCss(pal.colB, 0.16))
-  auraGrad.addColorStop(1, rgbCss(bg.rgb, 0))
-  ctx.fillStyle = auraGrad
-  ctx.beginPath()
-  ctx.arc(cx, cy, w * 0.44, 0, Math.PI * 2)
-  ctx.fill()
-
-  // Painterly body gradient
-  const bodyGrad = ctx.createLinearGradient(cx - w * 0.2, h * 0.14, cx + w * 0.2, h * 0.88)
-  bodyGrad.addColorStop(0, rgbCss(pal.colA, 0.96))
-  bodyGrad.addColorStop(0.52, rgbCss(pal.colB, 0.94))
-  bodyGrad.addColorStop(1, rgbCss(pal.colC, 0.25))
+  const cx = w * 0.5 + pointerX * w * 0.026
+  const breath = Math.sin(timeSec * 1.35) * h * 0.008
+  const headCy = h * lerp(0.41, 0.5, orbMix) + pointerY * h * 0.018 + breath
+  const headRx = w * lerp(0.245, 0.305, orbMix)
+  const headRy = h * lerp(0.285, 0.305, orbMix)
 
   ctx.save()
-  ctx.fillStyle = bodyGrad
 
-  if (orbMix > 0.5) {
-    // Hovering luminous harmonic orb
-    ctx.beginPath()
-    ctx.arc(cx, cy, w * 0.24, 0, Math.PI * 2)
-    ctx.fill()
-  } else {
-    // Soft humanoid bust (head + neck + dissolving shoulders)
-    ctx.beginPath()
-    ctx.ellipse(cx, h * 0.38, w * 0.165, h * 0.2, 0, 0, Math.PI * 2)
-    ctx.fill()
+  // Subtle soft luminous rim aura
+  const auraGrad = ctx.createRadialGradient(
+    cx,
+    headCy,
+    headRx * 0.72,
+    cx,
+    headCy,
+    headRx * 1.38,
+  )
+  auraGrad.addColorStop(0, rgbStr(pal.colA, theme === 'dark' ? 0.24 : 0.14))
+  auraGrad.addColorStop(1, rgbStr(pal.colA, 0))
+  ctx.fillStyle = auraGrad
+  ctx.beginPath()
+  ctx.arc(cx, headCy, headRx * 1.38, 0, Math.PI * 2)
+  ctx.fill()
 
-    ctx.beginPath()
-    ctx.ellipse(cx, h * 0.57, w * 0.072, h * 0.11, 0, 0, Math.PI * 2)
-    ctx.fill()
+  // Build unified sculpted head + slender neck path (ZERO wide shoulders!)
+  const bodyGrad = ctx.createLinearGradient(
+    cx - headRx * 0.6,
+    headCy - headRy,
+    cx + headRx * 0.5,
+    h * 0.86,
+  )
+  bodyGrad.addColorStop(0, rgbStr(pal.colA, 1))
+  bodyGrad.addColorStop(0.55, rgbStr(pal.colB, 1))
+  bodyGrad.addColorStop(1, rgbStr(pal.colC, 1))
 
-    const shGrad = ctx.createRadialGradient(
-      cx,
-      h * 0.78,
-      w * 0.05,
-      cx,
-      h * 0.8,
-      w * 0.34,
-    )
-    shGrad.addColorStop(0, rgbCss(pal.colC, 0.72))
-    shGrad.addColorStop(0.7, rgbCss(pal.colC, 0.24))
-    shGrad.addColorStop(1, rgbCss(bg.rgb, 0))
-    ctx.fillStyle = shGrad
+  if (orbMix < 0.92) {
+    const neckAlpha = 1 - orbMix
+    const neckW = w * 0.105 * (1 - orbMix * 0.35)
+    const neckTop = headCy + headRy * 0.62
+    const neckBot = h * 0.84
+
+    ctx.save()
+    ctx.globalAlpha = neckAlpha
+    const neckGrad = ctx.createLinearGradient(cx, neckTop, cx, neckBot)
+    neckGrad.addColorStop(0, rgbStr(pal.colB, 0.98))
+    neckGrad.addColorStop(0.75, rgbStr(pal.colC, 0.92))
+    neckGrad.addColorStop(1, rgbStr(pal.colC, 0))
+    ctx.fillStyle = neckGrad
     ctx.beginPath()
-    ctx.ellipse(cx, h * 0.8, w * 0.3, h * 0.2, 0, 0, Math.PI * 2)
+    ctx.moveTo(cx - neckW * 1.15, neckTop)
+    ctx.quadraticCurveTo(cx - neckW * 0.92, (neckTop + neckBot) * 0.5, cx - neckW, neckBot)
+    ctx.lineTo(cx + neckW, neckBot)
+    ctx.quadraticCurveTo(cx + neckW * 0.92, (neckTop + neckBot) * 0.5, cx + neckW * 1.15, neckTop)
+    ctx.closePath()
     ctx.fill()
+    ctx.restore()
   }
 
-  // Self-illuminated pure-white expressive eyes
-  const eyeY = orbMix > 0.5 ? cy - h * 0.01 : h * 0.38 - pointerY * h * 0.02
-  const eyeSep = w * 0.058
-  const eyeRx = w * 0.028
-  const eyeRy = h * 0.042 * pal.eyeOpen
+  // Sculpted egg/capsule head (or clean smooth pearl sphere)
+  ctx.fillStyle = bodyGrad
+  ctx.beginPath()
+  ctx.ellipse(cx, headCy, headRx, headRy, -pointerX * 0.06, 0, Math.PI * 2)
+  ctx.fill()
 
-  ctx.shadowColor = 'rgba(255, 255, 255, 0.85)'
-  ctx.shadowBlur = Math.max(4, w * 0.035)
-  ctx.fillStyle = '#FDFCFA'
+  // Studio 3D highlight dome top-left
+  const specGrad = ctx.createRadialGradient(
+    cx - headRx * 0.32,
+    headCy - headRy * 0.36,
+    headRx * 0.05,
+    cx - headRx * 0.18,
+    headCy - headRy * 0.2,
+    headRx * 1.05,
+  )
+  specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.44)')
+  specGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.08)')
+  specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)')
+  ctx.fillStyle = specGrad
+  ctx.beginPath()
+  ctx.ellipse(cx, headCy, headRx, headRy, -pointerX * 0.06, 0, Math.PI * 2)
+  ctx.fill()
+
+  // Crisp glowing pure-white expressive eyes with cursor parallax & blink
+  const eyeOffsetX = pointerX * w * 0.058
+  const eyeOffsetY = pointerY * h * 0.035
+  const eyeSep = w * lerp(0.086, 0.076, orbMix)
+  const eyeRx = w * lerp(0.036, 0.031, orbMix)
+  const eyeRy = Math.max(
+    1.2,
+    h * lerp(0.062, 0.050, orbMix) * pal.eyeOpen * (1 - blink * 0.92),
+  )
+
+  ctx.save()
+  ctx.shadowColor = 'rgba(255, 255, 255, 0.72)'
+  ctx.shadowBlur = 7
+  ctx.fillStyle = '#FFFFFF'
 
   ctx.beginPath()
-  ctx.ellipse(cx - eyeSep + pointerX * w * 0.025, eyeY, eyeRx, eyeRy, pal.eyeTilt, 0, Math.PI * 2)
+  ctx.ellipse(
+    cx - eyeSep + eyeOffsetX,
+    headCy + eyeOffsetY,
+    eyeRx * (1 - pointerX * 0.12),
+    eyeRy,
+    pal.eyeTilt,
+    0,
+    Math.PI * 2,
+  )
   ctx.fill()
 
   ctx.beginPath()
-  ctx.ellipse(cx + eyeSep + pointerX * w * 0.025, eyeY, eyeRx, eyeRy, -pal.eyeTilt, 0, Math.PI * 2)
+  ctx.ellipse(
+    cx + eyeSep + eyeOffsetX,
+    headCy + eyeOffsetY,
+    eyeRx * (1 + pointerX * 0.12),
+    eyeRy,
+    -pal.eyeTilt,
+    0,
+    Math.PI * 2,
+  )
   ctx.fill()
+  ctx.restore()
+
   ctx.restore()
 }
 
@@ -304,38 +366,20 @@ export function ArchivalGuideCanvas({
   mode,
   theme,
   feeling = 'calm',
-  width = 188,
-  height = 188,
+  width = 128,
+  height = 148,
   interactivePointer = true,
-  className,
+  className = '',
   testId = 'sentinel-canvas',
 }: ArchivalGuideCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const targetOrbRef = useRef<number>(mode === 'sphere' ? 1.0 : 0.0)
-  const currentOrbRef = useRef<number>(mode === 'sphere' ? 1.0 : 0.0)
+  const targetOrbRef = useRef<number>(mode === 'sphere' ? 1 : 0)
   const themeRef = useRef<SonderanceTheme>(theme)
   const feelingRef = useRef<GuideFeeling>(feeling)
-  const targetPtrRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
-  const curPtrRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
-
-  // Smoothly interpolated color & posture state so changes never jump
-  const curColorsRef = useRef<{
-    colA: [number, number, number]
-    colB: [number, number, number]
-    colC: [number, number, number]
-    eyeOpen: number
-    eyeTilt: number
-    fringeAmp: number
-    flowSpeed: number
-  }>({
-    ...GUIDE_PALETTES[theme][feeling],
-    colA: [...GUIDE_PALETTES[theme][feeling].colA],
-    colB: [...GUIDE_PALETTES[theme][feeling].colB],
-    colC: [...GUIDE_PALETTES[theme][feeling].colC],
-  })
+  const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
 
   useEffect(() => {
-    targetOrbRef.current = mode === 'sphere' ? 1.0 : 0.0
+    targetOrbRef.current = mode === 'sphere' ? 1 : 0
   }, [mode])
 
   useEffect(() => {
@@ -346,30 +390,27 @@ export function ArchivalGuideCanvas({
     feelingRef.current = feeling
   }, [feeling])
 
-  // Gentle cursor tracking toward the user's pointer relative to the guide canvas
   useEffect(() => {
-    if (!interactivePointer || typeof window === 'undefined') return
-    const onPointerMove = (e: PointerEvent) => {
+    if (!interactivePointer) return
+    const onMove = (e: PointerEvent) => {
       const el = canvasRef.current
       if (!el) return
       const rect = el.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) return
       const cx = rect.left + rect.width * 0.5
-      const cy = rect.top + rect.height * 0.42
-      const dx = (e.clientX - cx) / Math.max(window.innerWidth * 0.35, 220)
-      const dy = (cy - e.clientY) / Math.max(window.innerHeight * 0.35, 200)
-      targetPtrRef.current = {
-        x: Math.max(-1, Math.min(1, dx)),
-        y: Math.max(-1, Math.min(1, dy)),
-      }
+      const cy = rect.top + rect.height * 0.5
+      const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / 360))
+      const ny = Math.max(-1, Math.min(1, -(e.clientY - cy) / 320))
+      pointerTargetRef.current = { x: nx, y: ny }
     }
-    const onPointerLeave = () => {
-      targetPtrRef.current = { x: 0, y: 0 }
+    const onLeave = () => {
+      pointerTargetRef.current = { x: 0, y: 0 }
     }
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-    window.addEventListener('pointerleave', onPointerLeave, { passive: true })
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerleave', onLeave)
     return () => {
-      window.removeEventListener('pointermove', onPointerMove)
-      window.removeEventListener('pointerleave', onPointerLeave)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerleave', onLeave)
     }
   }, [interactivePointer])
 
@@ -381,173 +422,180 @@ export function ArchivalGuideCanvas({
     canvas.width = Math.round(width * dpr)
     canvas.height = Math.round(height * dpr)
 
-    let gl: WebGLRenderingContext | null = null
-    try {
-      gl = canvas.getContext('webgl', {
-        alpha: true,
-        antialias: true,
-        premultipliedAlpha: true,
-        preserveDrawingBuffer: false,
-      })
-    } catch {
-      gl = null
-    }
-
-    if (!gl) {
-      drawFallback2D(
-        canvas,
-        targetOrbRef.current,
-        themeRef.current,
-        feelingRef.current,
-        curPtrRef.current.x,
-        curPtrRef.current.y,
-      )
-      return
-    }
-
-    const compileShader = (type: number, source: string): WebGLShader | null => {
-      if (!gl) return null
-      const sh = gl.createShader(type)
-      if (!sh) return null
-      gl.shaderSource(sh, source)
-      gl.compileShader(sh)
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        gl.deleteShader(sh)
-        return null
-      }
-      return sh
-    }
-
-    const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER_SRC)
-    const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC)
-    if (!vs || !fs) {
-      drawFallback2D(
-        canvas,
-        targetOrbRef.current,
-        themeRef.current,
-        feelingRef.current,
-        0,
-        0,
-      )
-      return
-    }
-
-    const program = gl.createProgram()
-    if (!program) return
-    gl.attachShader(program, vs)
-    gl.attachShader(program, fs)
-    gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      gl.deleteProgram(program)
-      drawFallback2D(
-        canvas,
-        targetOrbRef.current,
-        themeRef.current,
-        feelingRef.current,
-        0,
-        0,
-      )
-      return
-    }
-
-    gl.useProgram(program)
-    const buffer = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW,
-    )
-
-    const posLoc = gl.getAttribLocation(program, 'a_position')
-    gl.enableVertexAttribArray(posLoc)
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0)
-
-    const uRes = gl.getUniformLocation(program, 'u_resolution')
-    const uTime = gl.getUniformLocation(program, 'u_time')
-    const uOrbMix = gl.getUniformLocation(program, 'u_orbMix')
-    const uPointer = gl.getUniformLocation(program, 'u_pointer')
-    const uBlink = gl.getUniformLocation(program, 'u_blink')
-    const uEyeOpen = gl.getUniformLocation(program, 'u_eyeOpen')
-    const uEyeTilt = gl.getUniformLocation(program, 'u_eyeTilt')
-    const uFringeAmp = gl.getUniformLocation(program, 'u_fringeAmp')
-    const uFlowSpeed = gl.getUniformLocation(program, 'u_flowSpeed')
-    const uBg = gl.getUniformLocation(program, 'u_bg')
-    const uColA = gl.getUniformLocation(program, 'u_colA')
-    const uColB = gl.getUniformLocation(program, 'u_colB')
-    const uColC = gl.getUniformLocation(program, 'u_colC')
-
     const prefersReduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    let rafId = 0
-    const startTs = performance.now()
+    let gl: WebGLRenderingContext | null = null
+    try {
+      gl = canvas.getContext('webgl', {
+        antialias: true,
+        alpha: true,
+        premultipliedAlpha: true,
+        powerPreference: 'low-power',
+      })
+    } catch {
+      gl = null
+    }
 
-    const lerp = (a: number, b: number, k: number) => a + (b - a) * k
-
-    const renderFrame = (now: number) => {
-      if (!gl) return
-      const damp = prefersReduced ? 1.0 : 0.1
-      const elapsed = prefersReduced ? 0.0 : (now - startTs) * 0.001
-
-      currentOrbRef.current = lerp(
-        currentOrbRef.current,
-        targetOrbRef.current,
-        prefersReduced ? 1.0 : 0.11,
-      )
-      curPtrRef.current.x = lerp(
-        curPtrRef.current.x,
-        prefersReduced ? 0 : targetPtrRef.current.x,
-        0.09,
-      )
-      curPtrRef.current.y = lerp(
-        curPtrRef.current.y,
-        prefersReduced ? 0 : targetPtrRef.current.y,
-        0.09,
-      )
-
-      const targetPal = GUIDE_PALETTES[themeRef.current][feelingRef.current]
-      const cur = curColorsRef.current
-      for (let i = 0; i < 3; i += 1) {
-        cur.colA[i] = lerp(cur.colA[i], targetPal.colA[i], damp)
-        cur.colB[i] = lerp(cur.colB[i], targetPal.colB[i], damp)
-        cur.colC[i] = lerp(cur.colC[i], targetPal.colC[i], damp)
+    let ctx2d: CanvasRenderingContext2D | null = null
+    if (!gl) {
+      try {
+        ctx2d = canvas.getContext('2d')
+      } catch {
+        ctx2d = null
       }
-      cur.eyeOpen = lerp(cur.eyeOpen, targetPal.eyeOpen, damp)
-      cur.eyeTilt = lerp(cur.eyeTilt, targetPal.eyeTilt, damp)
-      cur.fringeAmp = lerp(cur.fringeAmp, targetPal.fringeAmp, damp)
-      cur.flowSpeed = lerp(cur.flowSpeed, targetPal.flowSpeed, damp)
+    }
 
-      // Natural subtle blink every ~4.6 seconds (suppressed under reduced motion)
-      let blink = 0
-      if (!prefersReduced) {
-        const cycle = elapsed % 4.6
-        if (cycle > 4.42) {
-          const u = (cycle - 4.42) / 0.18
-          blink = Math.sin(u * Math.PI)
+    let program: WebGLProgram | null = null
+    let buffer: WebGLBuffer | null = null
+    let uniforms: Record<string, WebGLUniformLocation | null> = {}
+
+    if (gl) {
+      const compile = (type: number, src: string): WebGLShader | null => {
+        if (!gl) return null
+        const shader = gl.createShader(type)
+        if (!shader) return null
+        gl.shaderSource(shader, src)
+        gl.compileShader(shader)
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          gl.deleteShader(shader)
+          return null
+        }
+        return shader
+      }
+      const vs = compile(gl.VERTEX_SHADER, VERTEX_SHADER_SRC)
+      const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC)
+      if (vs && fs) {
+        program = gl.createProgram()
+        if (program) {
+          gl.attachShader(program, vs)
+          gl.attachShader(program, fs)
+          gl.linkProgram(program)
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            gl.deleteProgram(program)
+            program = null
+          }
+        }
+        gl.deleteShader(vs)
+        gl.deleteShader(fs)
+      }
+
+      if (program) {
+        buffer = gl.createBuffer()
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+          gl.STATIC_DRAW,
+        )
+        const posLoc = gl.getAttribLocation(program, 'a_position')
+        gl.enableVertexAttribArray(posLoc)
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0)
+
+        uniforms = {
+          u_resolution: gl.getUniformLocation(program, 'u_resolution'),
+          u_time: gl.getUniformLocation(program, 'u_time'),
+          u_orbMix: gl.getUniformLocation(program, 'u_orbMix'),
+          u_pointer: gl.getUniformLocation(program, 'u_pointer'),
+          u_blink: gl.getUniformLocation(program, 'u_blink'),
+          u_eyeOpen: gl.getUniformLocation(program, 'u_eyeOpen'),
+          u_eyeTilt: gl.getUniformLocation(program, 'u_eyeTilt'),
+          u_eyeSmile: gl.getUniformLocation(program, 'u_eyeSmile'),
+          u_fringeAmp: gl.getUniformLocation(program, 'u_fringeAmp'),
+          u_flowSpeed: gl.getUniformLocation(program, 'u_flowSpeed'),
+          u_colA: gl.getUniformLocation(program, 'u_colA'),
+          u_colB: gl.getUniformLocation(program, 'u_colB'),
+          u_colC: gl.getUniformLocation(program, 'u_colC'),
+          u_isDark: gl.getUniformLocation(program, 'u_isDark'),
         }
       }
+    }
 
-      const bg = themeBgRgb(themeRef.current)
-      gl.viewport(0, 0, canvas.width, canvas.height)
-      gl.clearColor(0, 0, 0, 0)
-      gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.uniform2f(uRes, canvas.width, canvas.height)
-      gl.uniform1f(uTime, elapsed)
-      gl.uniform1f(uOrbMix, currentOrbRef.current)
-      gl.uniform2f(uPointer, curPtrRef.current.x, curPtrRef.current.y)
-      gl.uniform1f(uBlink, blink)
-      gl.uniform1f(uEyeOpen, cur.eyeOpen)
-      gl.uniform1f(uEyeTilt, cur.eyeTilt)
-      gl.uniform1f(uFringeAmp, cur.fringeAmp)
-      gl.uniform1f(uFlowSpeed, cur.flowSpeed)
-      if (uBg) gl.uniform3fv(uBg, bg.rgb)
-      gl.uniform3fv(uColA, cur.colA)
-      gl.uniform3fv(uColB, cur.colB)
-      gl.uniform3fv(uColC, cur.colC)
-      gl.drawArrays(gl.TRIANGLES, 0, 6)
+    const startTime = performance.now()
+    const initPal = GUIDE_PALETTES[themeRef.current][feelingRef.current]
+    let currentOrb = targetOrbRef.current
+    let curPtrX = 0
+    let curPtrY = 0
+    const curColA: [number, number, number] = [...initPal.colA]
+    const curColB: [number, number, number] = [...initPal.colB]
+    const curColC: [number, number, number] = [...initPal.colC]
+    let curEyeOpen = initPal.eyeOpen
+    let curEyeTilt = initPal.eyeTilt
+    let curEyeSmile = initPal.eyeSmile
+    let curFringe = initPal.fringeAmp
+    let curFlow = initPal.flowSpeed
+    let curIsDark = themeRef.current === 'dark' ? 1 : 0
+    let rafId = 0
+    let disposed = false
+
+    const renderFrame = (now: number) => {
+      if (disposed) return
+      const tSec = prefersReduced ? 0.8 : (now - startTime) * 0.001
+      const k = prefersReduced ? 1 : 0.095
+      const pal = GUIDE_PALETTES[themeRef.current][feelingRef.current]
+
+      currentOrb = lerp(currentOrb, targetOrbRef.current, k)
+      curPtrX = lerp(curPtrX, pointerTargetRef.current.x, prefersReduced ? 1 : 0.12)
+      curPtrY = lerp(curPtrY, pointerTargetRef.current.y, prefersReduced ? 1 : 0.12)
+      curEyeOpen = lerp(curEyeOpen, pal.eyeOpen, k)
+      curEyeTilt = lerp(curEyeTilt, pal.eyeTilt, k)
+      curEyeSmile = lerp(curEyeSmile, pal.eyeSmile, k)
+      curFringe = lerp(curFringe, pal.fringeAmp, k)
+      curFlow = lerp(curFlow, pal.flowSpeed, k)
+      curIsDark = lerp(curIsDark, themeRef.current === 'dark' ? 1 : 0, k)
+
+      for (let i = 0; i < 3; i += 1) {
+        curColA[i] = lerp(curColA[i], pal.colA[i], k)
+        curColB[i] = lerp(curColB[i], pal.colB[i], k)
+        curColC[i] = lerp(curColC[i], pal.colC[i], k)
+      }
+
+      // Natural calm blink every ~4.6 seconds
+      const blinkCycle = tSec % 4.6
+      const blink =
+        !prefersReduced && blinkCycle > 4.44
+          ? Math.sin(((blinkCycle - 4.44) / 0.16) * Math.PI)
+          : 0
+
+      if (gl && program) {
+        gl.viewport(0, 0, canvas.width, canvas.height)
+        gl.clearColor(0, 0, 0, 0)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        gl.useProgram(program)
+        gl.uniform2f(uniforms.u_resolution, canvas.width, canvas.height)
+        gl.uniform1f(uniforms.u_time, tSec)
+        gl.uniform1f(uniforms.u_orbMix, currentOrb)
+        gl.uniform2f(uniforms.u_pointer, curPtrX, curPtrY)
+        gl.uniform1f(uniforms.u_blink, blink)
+        gl.uniform1f(uniforms.u_eyeOpen, curEyeOpen)
+        gl.uniform1f(uniforms.u_eyeTilt, curEyeTilt)
+        gl.uniform1f(uniforms.u_eyeSmile, curEyeSmile)
+        gl.uniform1f(uniforms.u_fringeAmp, curFringe)
+        gl.uniform1f(uniforms.u_flowSpeed, curFlow)
+        gl.uniform3f(uniforms.u_colA, curColA[0], curColA[1], curColA[2])
+        gl.uniform3f(uniforms.u_colB, curColB[0], curColB[1], curColB[2])
+        gl.uniform3f(uniforms.u_colC, curColC[0], curColC[1], curColC[2])
+        gl.uniform1f(uniforms.u_isDark, curIsDark)
+        gl.drawArrays(gl.TRIANGLES, 0, 6)
+      } else if (ctx2d) {
+        ctx2d.save()
+        ctx2d.scale(dpr, dpr)
+        drawSculpted2DFallback(
+          ctx2d,
+          width,
+          height,
+          currentOrb,
+          curPtrX,
+          curPtrY,
+          blink,
+          themeRef.current,
+          feelingRef.current,
+          tSec,
+        )
+        ctx2d.restore()
+      }
 
       if (!prefersReduced) {
         rafId = window.requestAnimationFrame(renderFrame)
@@ -557,60 +605,24 @@ export function ArchivalGuideCanvas({
     rafId = window.requestAnimationFrame(renderFrame)
 
     return () => {
-      window.cancelAnimationFrame(rafId)
-      gl?.deleteBuffer(buffer)
-      gl?.deleteProgram(program)
-      gl?.deleteShader(vs)
-      gl?.deleteShader(fs)
+      disposed = true
+      if (rafId) window.cancelAnimationFrame(rafId)
+      if (gl && program) gl.deleteProgram(program)
+      if (gl && buffer) gl.deleteBuffer(buffer)
     }
   }, [width, height])
-
-  // Keep 2D fallback / reduced-motion static render in sync on prop changes
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    let hasWebgl: boolean
-    try {
-      hasWebgl = Boolean(canvas.getContext('webgl'))
-    } catch {
-      hasWebgl = false
-    }
-    if (!hasWebgl) {
-      drawFallback2D(
-        canvas,
-        mode === 'sphere' ? 1.0 : 0.0,
-        theme,
-        feeling,
-        curPtrRef.current.x,
-        curPtrRef.current.y,
-      )
-    }
-  }, [mode, theme, feeling])
-
-  const paletteMeta = GUIDE_PALETTES[theme][feeling]
 
   return (
     <canvas
       ref={canvasRef}
       width={width}
       height={height}
-      className={className}
+      aria-hidden="true"
       data-testid={testId}
       data-sentinel-mode={mode}
-      data-sentinel-theme={theme}
       data-guide-feeling={feeling}
-      aria-label={
-        mode === 'sphere'
-          ? `Archival Guide companion in harmonic bounds orb form (${paletteMeta.label})`
-          : `Archival Guide companion in luminous witness bust form (${paletteMeta.label})`
-      }
-      role="img"
-      style={{
-        width: `${width}px`,
-        height: `${height}px`,
-        display: 'block',
-        borderRadius: '50%',
-      }}
+      className={`archival-guide-canvas ${className}`.trim()}
+      style={{ width, height, display: 'block' }}
     />
   )
 }

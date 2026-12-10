@@ -251,45 +251,36 @@ export function CustodyLimitsOverlay({
 
             <div className="frosted-notes-list">
               <div className="frosted-note-row">
-                <span className="mono frosted-note-num">01</span>
-                <div>
-                  <div className="frosted-note-title">
-                    No central point line in partial identification
-                  </div>
-                  <p className="frosted-note-body">
-                    Both Manski reporting-sensitivity brackets and
-                    Rambachan–Roth HonestDiD breakdown fans prohibit central
-                    midpoint lines because every value inside an identification
-                    set is observationally equivalent.
-                  </p>
+                <div className="frosted-note-title">
+                  No central point line in partial identification
                 </div>
+                <p className="frosted-note-body">
+                  Both Manski reporting-sensitivity brackets and
+                  Rambachan–Roth HonestDiD breakdown fans prohibit central
+                  midpoint lines because every value inside an identification
+                  set is observationally equivalent.
+                </p>
               </div>
               <div className="frosted-note-row">
-                <span className="mono frosted-note-num">02</span>
-                <div>
-                  <div className="frosted-note-title">
-                    P06 minor &amp; living-person redaction + presumption of innocence
-                  </div>
-                  <p className="frosted-note-body">
-                    All 17 R3 dossiers strictly separate documented harm,
-                    pending charges, community context, and adjudicated legal
-                    findings while redacting juvenile and private living
-                    identities.
-                  </p>
+                <div className="frosted-note-title">
+                  P06 minor &amp; living-person redaction + presumption of innocence
                 </div>
+                <p className="frosted-note-body">
+                  All 17 R3 dossiers strictly separate documented harm,
+                  pending charges, community context, and adjudicated legal
+                  findings while redacting juvenile and private living
+                  identities.
+                </p>
               </div>
               <div className="frosted-note-row">
-                <span className="mono frosted-note-num">03</span>
-                <div>
-                  <div className="frosted-note-title">
-                    Ecological anti-stigma &amp; prohibited estimands
-                  </div>
-                  <p className="frosted-note-body">
-                    Predictive policing, individual risk scoring, and
-                    sub-municipal LISA neighborhood targeting are blocked at
-                    compile time.
-                  </p>
+                <div className="frosted-note-title">
+                  Ecological anti-stigma &amp; prohibited estimands
                 </div>
+                <p className="frosted-note-body">
+                  Predictive policing, individual risk scoring, and
+                  sub-municipal LISA neighborhood targeting are blocked at
+                  compile time.
+                </p>
               </div>
             </div>
           </div>

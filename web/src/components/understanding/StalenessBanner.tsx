@@ -15,9 +15,9 @@ interface StalenessBannerProps {
 }
 
 /**
- * Serene single-line lineage verification strip when FRESH (eliminating developer-console
- * noise above the fold) that expands cleanly into a prominent editorial warning ONLY when
- * an upstream assertion, dataset, or run changes (STALE_DEPENDENCY).
+ * Ultra-quiet borderless lineage note when FRESH (zero pulsing status dots,
+ * zero bordered box clutter), expanding calmly into a clear warning rule ONLY
+ * when an upstream assertion, dataset, or run changes (STALE_DEPENDENCY).
  */
 export function StalenessBanner({
   freshnessBanner,
@@ -39,22 +39,15 @@ export function StalenessBanner({
   if (!isStale) {
     return (
       <div
-        className="freshness-strip is-fresh"
+        className="lineage-quiet-line is-fresh"
         data-testid="staleness-banner"
         role="status"
       >
-        <div className="freshness-strip-left">
-          <span className="freshness-dot is-fresh" aria-hidden="true" />
-          <span className="freshness-status-text">
+        <div className="lineage-quiet-meta">
+          <span className="lineage-status-label">
             Lineage DAG: {freshnessBanner.status}
           </span>
-          <span className="freshness-divider" aria-hidden="true">
-            ·
-          </span>
-          <span className="freshness-quiet-note">
-            Every citation &amp; Parquet slice matches its compile-time SHA-256 commitment
-          </span>
-          <span className="freshness-hash mono">
+          <span className="lineage-hash mono">
             {shortenHash(lineageManifest.merkle_lineage_sha256, 10)}
           </span>
         </div>
@@ -62,14 +55,12 @@ export function StalenessBanner({
         {canSimulateUpstreamRevision && (
           <button
             type="button"
-            className="freshness-audit-link"
+            className="lineage-subtle-link"
             id="simulate-upstream-revision-btn"
             disabled={simulatingRevision}
             onClick={onSimulateUpstreamRevision}
           >
-            {simulatingRevision
-              ? 'Propagating revision…'
-              : 'Test lineage staleness'}
+            {simulatingRevision ? 'Updating record…' : 'Simulate record update'}
           </button>
         )}
       </div>
@@ -78,70 +69,52 @@ export function StalenessBanner({
 
   return (
     <div
-      className="freshness-banner is-stale"
+      className="lineage-stale-notice"
       data-testid="staleness-banner"
       role="status"
     >
-      <div style={{ flex: 1, minWidth: '240px' }}>
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: '0.5rem',
-          }}
-        >
-          <span className="epistemic-tag status-stale">
+      <div className="lineage-stale-copy">
+        <div className="lineage-stale-head">
+          <span className="lineage-stale-tag">
             Lineage DAG: {freshnessBanner.status}
           </span>
-          <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--grey)' }}>
-            merkle_lineage: {shortenHash(lineageManifest.merkle_lineage_sha256, 12)}
+          <span className="mono lineage-hash">
+            {shortenHash(lineageManifest.merkle_lineage_sha256, 12)}
           </span>
         </div>
 
-        <div style={{ marginTop: '0.4rem' }}>
+        <p className="lineage-stale-msg">
           <strong>Stale Upstream Dependency Warning:</strong>{' '}
           {freshnessBanner.banner_message ??
-            'An upstream assertion, dataset, or analytical run was revised after plan compilation.'}
-          {staleArks.length > 0 && (
-            <div
-              style={{
-                marginTop: '0.35rem',
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '0.3rem',
-                alignItems: 'center',
-              }}
-            >
-              <span style={{ fontSize: '0.77rem', fontWeight: 500 }}>
-                Triggering Upstream ARKs:
-              </span>
-              {staleArks.map((ark) => (
-                <button
-                  key={ark}
-                  type="button"
-                  className="citation-badge witness-span"
-                  data-testid="citation-badge"
-                  onClick={() => onInspectArk(ark)}
-                >
-                  {shortenArk(ark)}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+            'An upstream archival record or data frame changed after this page was compiled.'}
+        </p>
+
+        {staleArks.length > 0 && (
+          <div className="lineage-stale-arks">
+            <span>Changed records:</span>
+            {staleArks.map((ark) => (
+              <button
+                key={ark}
+                type="button"
+                className="source-ref-link witness-span"
+                data-testid="citation-badge"
+                onClick={() => onInspectArk(ark)}
+              >
+                {shortenArk(ark)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-        <button
-          type="button"
-          className="btn btn-oxblood btn-compact"
-          id="recompile-fresh-plan-btn"
-          onClick={onRecompileFresh}
-        >
-          Recompile Fresh Plan
-        </button>
-      </div>
+      <button
+        type="button"
+        className="btn-editorial-accent"
+        id="recompile-fresh-plan-btn"
+        onClick={onRecompileFresh}
+      >
+        Recompile Fresh Plan
+      </button>
     </div>
   )
 }

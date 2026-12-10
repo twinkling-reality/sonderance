@@ -41,59 +41,40 @@ export function AtlasFocalCard({
   onOpenInquiry,
   onSelectInquiryPreview,
   onInspectArk,
-  onClose,
 }: AtlasFocalCardProps) {
   if (!selection) return null
 
   if (selection.kind === 'treaty' && selection.treaty) {
     const t = selection.treaty
     return (
-      <aside
-        className="atlas-focal-card"
+      <div
+        className="atlas-focal-body"
         data-testid="atlas-focal-card"
         aria-label={`Inspecting treaty territory ${t.label}`}
       >
-        <div className="atlas-focal-head">
-          <div>
-            <div className="atlas-focal-kicker">
-              Diachronic Treaty Polygon · {t.statuteRef}
-            </div>
-            <h3 className="atlas-focal-title">{t.label}</h3>
-          </div>
-          {onClose && (
-            <button
-              type="button"
-              className="atlas-focal-close"
-              onClick={onClose}
-              aria-label="Close focal inspector"
-            >
-              ×
-            </button>
-          )}
-        </div>
+        <div className="atlas-focal-context">Treaty territory · {t.statuteRef}</div>
+        <h2 className="atlas-focal-title">{t.label}</h2>
 
-        <div className="atlas-focal-metrics">
+        <dl className="atlas-stat-strip">
           <div>
-            <span className="atlas-metric-val">{t.edtf.slice(0, 4)}</span>
-            <span className="atlas-metric-lbl">Treaty Year</span>
+            <dt>Signed</dt>
+            <dd className="mono">{t.edtf.slice(0, 4)}</dd>
           </div>
           <div>
-            <span className="atlas-metric-val">Polygon</span>
-            <span className="atlas-metric-lbl">Never Exact Pin</span>
+            <dt>Geometry</dt>
+            <dd>Territory area</dd>
           </div>
           <div>
-            <span className="atlas-metric-val">
-              {connectedInquiries.length}
-            </span>
-            <span className="atlas-metric-lbl">Linked Inquiries</span>
+            <dt>Stories</dt>
+            <dd className="mono">{connectedInquiries.length}</dd>
           </div>
-        </div>
+        </dl>
 
         <p className="atlas-focal-summary">{t.description}</p>
 
         {connectedInquiries.length > 0 && (
           <div className="atlas-focal-links">
-            <div className="atlas-focal-subhead">Connected archival dossiers</div>
+            <div className="atlas-focal-subhead">Connected stories</div>
             {connectedInquiries.slice(0, 3).map((inq) => (
               <button
                 key={inq.id}
@@ -101,259 +82,205 @@ export function AtlasFocalCard({
                 className="atlas-linked-row"
                 onClick={() => onOpenInquiry(inq)}
               >
-                <span>{inq.question}</span>
-                <span className="mono atlas-linked-meta">{inq.shortMeta}</span>
+                <span className="atlas-linked-q">{inq.question}</span>
+                <span className="atlas-linked-meta mono">{inq.shortMeta}</span>
               </button>
             ))}
           </div>
         )}
-      </aside>
+      </div>
     )
   }
 
   if (selection.kind === 'state' && selection.stateAbbr) {
     const cov21 = selection.coverage?.nibrs_2021_coverage_share
     const cov24 = selection.coverage?.nibrs_2024_coverage_share
-    const rate = selection.lisa?.value ?? selection.coverage?.reported_rate_per_100k
+    const rate =
+      selection.lisa?.value ?? selection.coverage?.reported_rate_per_100k
     const inquiries = selection.stateInquiries ?? []
 
     return (
-      <aside
-        className="atlas-focal-card"
+      <div
+        className="atlas-focal-body"
         data-testid="atlas-focal-card"
-        aria-label={`Inspecting jurisdiction ${selection.stateName ?? selection.stateAbbr}`}
+        aria-label={`Inspecting ${selection.stateName ?? selection.stateAbbr}`}
       >
-        <div className="atlas-focal-head">
-          <div>
-            <div className="atlas-focal-kicker">
-              State Jurisdiction · FIPS {selection.stateFips ?? '—'}
-              {selection.stateAbbr === 'CT' ? ' · CT-2022 Guard' : ''}
-            </div>
-            <h3 className="atlas-focal-title">
-              {selection.stateName ?? selection.stateAbbr} ({selection.stateAbbr})
-            </h3>
-          </div>
-          {onClose && (
-            <button
-              type="button"
-              className="atlas-focal-close"
-              onClick={onClose}
-              aria-label="Close focal inspector"
-            >
-              ×
-            </button>
-          )}
+        <div className="atlas-focal-context">
+          {selection.stateAbbr}
+          {selection.stateFips ? ` · FIPS ${selection.stateFips}` : ''}
         </div>
+        <h2 className="atlas-focal-title">
+          {selection.stateName ?? selection.stateAbbr}
+        </h2>
 
-        <div className="atlas-focal-metrics">
+        <dl className="atlas-stat-strip">
           <div>
-            <span className="atlas-metric-val">
-              {typeof cov21 === 'number' ? `${Math.round(cov21 * 100)}%` : '—'}
-            </span>
-            <span className="atlas-metric-lbl">2021 NIBRS Cov</span>
+            <dt>2021 coverage</dt>
+            <dd className="mono">
+              {cov21 !== undefined ? `${(cov21 * 100).toFixed(0)}%` : '—'}
+            </dd>
           </div>
           <div>
-            <span className="atlas-metric-val">
-              {typeof cov24 === 'number' ? `${Math.round(cov24 * 100)}%` : '—'}
-            </span>
-            <span className="atlas-metric-lbl">2024 NIBRS Cov</span>
+            <dt>2024 coverage</dt>
+            <dd className="mono">
+              {cov24 !== undefined ? `${(cov24 * 100).toFixed(0)}%` : '—'}
+            </dd>
           </div>
           <div>
-            <span className="atlas-metric-val">
-              {typeof rate === 'number' ? formatNumber(rate, 2) : '—'}
-            </span>
-            <span className="atlas-metric-lbl">Rate / 100k</span>
+            <dt>Per 100k</dt>
+            <dd className="mono">
+              {rate !== undefined ? formatNumber(rate, 2) : '—'}
+            </dd>
           </div>
-        </div>
+        </dl>
 
         {selection.lisa && (
           <p className="atlas-focal-summary">
-            BH-FDR Anselin LISA status:{' '}
-            <strong>{selection.lisa.cluster.replace(/_/g, ' ')}</strong> (Local{' '}
-            I = {formatNumber(selection.lisa.local_i, 3)}, p ={' '}
-            {formatNumber(selection.lisa.p_value_fdr_bh, 3)}). Aggregate
-            ecological reporting measure only — sub-municipal targeting is
-            prohibited.
+            Spatial cluster:{' '}
+            <strong>{selection.lisa.cluster.replace(/_/g, ' ')}</strong>
+            {selection.lisa.p_value_fdr_bh <= 0.05
+              ? ' (holds after false-discovery adjustment)'
+              : ' (not statistically distinct from neighbors)'}
+            .
           </p>
         )}
 
         {selection.stateAbbr === 'CT' && (
-          <div className="atlas-focal-notice">
-            CT-2022 FIPS crosswalk active: 8 legacy counties (09001–09015)
-            harmonized to 9 planning regions (09110–09190) with mass
-            conservation.
-          </div>
+          <p className="atlas-focal-note">
+            Connecticut replaced its 8 counties with 9 planning regions in 2022;
+            historical comparisons use a population-preserving bridge.
+          </p>
         )}
 
         {inquiries.length > 0 ? (
           <div className="atlas-focal-links">
             <div className="atlas-focal-subhead">
-              Verified dossiers anchored in {selection.stateAbbr}
+              Stories anchored in {selection.stateName ?? selection.stateAbbr}
             </div>
-            {inquiries.slice(0, 3).map((inq) => (
+            {inquiries.slice(0, 4).map((inq) => (
               <button
                 key={inq.id}
                 type="button"
                 className="atlas-linked-row"
                 onClick={() => onOpenInquiry(inq)}
               >
-                <span>{inq.question}</span>
-                <span className="mono atlas-linked-meta">{inq.shortMeta}</span>
+                <span className="atlas-linked-q">{inq.question}</span>
+                <span className="atlas-linked-meta mono">{inq.shortMeta}</span>
               </button>
             ))}
           </div>
         ) : (
           <p className="atlas-focal-summary">
-            Click any luminous archival halo on the globe or switch to the
-            Quantitative workbench to inspect state-level NIBRS reporting bounds.
+            State-level reporting data is included in the national coverage and
+            cluster panels. Switch to Flat Equal-Area to inspect side by side.
           </p>
         )}
-      </aside>
+      </div>
     )
   }
 
   if (selection.kind === 'place' && selection.place) {
-    const pl = selection.place
-    const tier = spatialPrecisionRankAndLabel(pl.spatialPrecision)
-    const witnessArk = pl.assertionArk ?? pl.placeArk
+    const place = selection.place
+    const tier = spatialPrecisionRankAndLabel(place.spatialPrecision)
+    const ark = place.assertionArk ?? place.placeArk
     return (
-      <aside
-        className="atlas-focal-card"
+      <div
+        className="atlas-focal-body"
         data-testid="atlas-focal-card"
-        aria-label={`Inspecting historical gazetteer halo ${pl.placeName}`}
+        aria-label={`Inspecting place ${place.placeName}`}
       >
-        <div className="atlas-focal-head">
-          <div>
-            <div className="atlas-focal-kicker">
-              Gazetteer Uncertainty Halo · {tier.tier}
-            </div>
-            <h3 className="atlas-focal-title">{pl.placeName}</h3>
-          </div>
-          {onClose && (
-            <button
-              type="button"
-              className="atlas-focal-close"
-              onClick={onClose}
-              aria-label="Close focal inspector"
-            >
-              ×
-            </button>
-          )}
+        <div className="atlas-focal-context">
+          Historical gazetteer · {tier.tier} ({tier.label})
         </div>
+        <h2 className="atlas-focal-title">{place.placeName}</h2>
 
-        <div className="atlas-focal-metrics">
+        <dl className="atlas-stat-strip">
           <div>
-            <span className="atlas-metric-val">
-              {pl.uncertaintyRadiusMeters
-                ? `${Math.round(pl.uncertaintyRadiusMeters / 1000)} km`
-                : 'Region'}
-            </span>
-            <span className="atlas-metric-lbl">Halo Radius</span>
+            <dt>Latitude</dt>
+            <dd className="mono">
+              {place.latitude !== null ? `${place.latitude.toFixed(2)}°` : '—'}
+            </dd>
           </div>
           <div>
-            <span className="atlas-metric-val">{pl.validEdtf ?? '—'}</span>
-            <span className="atlas-metric-lbl">EDTF Span</span>
+            <dt>Longitude</dt>
+            <dd className="mono">
+              {place.longitude !== null ? `${place.longitude.toFixed(2)}°` : '—'}
+            </dd>
           </div>
           <div>
-            <span className="atlas-metric-val">No Pin</span>
-            <span className="atlas-metric-lbl">Honest Extent</span>
+            <dt>Precision</dt>
+            <dd>{tier.label}</dd>
           </div>
-        </div>
+        </dl>
 
         <p className="atlas-focal-summary">
-          Spatial precision tier: <strong>{tier.label}</strong>. Historical
-          locations are always drawn as honest uncertainty halos so approximate
-          archival provenance is never mistaken for exact GPS precision.
+          Drawn with a dashed uncertainty halo rather than an exact pushpin so
+          approximate historical locations stay visually honest.
         </p>
 
-        {witnessArk && onInspectArk && (
+        {ark && onInspectArk && (
           <button
             type="button"
-            className="atlas-primary-cta"
-            onClick={() => onInspectArk(witnessArk)}
+            className="atlas-primary-action"
+            onClick={() => onInspectArk(ark)}
           >
-            <kbd className="keycap keycap-accent">↵</kbd>
-            <span>Inspect Primary Witness ({shortenArk(witnessArk)})</span>
+            <span>Inspect primary record ({shortenArk(ark)})</span>
           </button>
         )}
-      </aside>
+      </div>
     )
   }
 
-  // Default: Inquiry selection card
+  // Default: Focused archival story
   const inq = selection.inquiry
   const anchor = selection.anchor
   if (!inq || !anchor) return null
-
-  const isR3 = inq.visualKind === 'r3_firewall'
+  const precisionMeta = spatialPrecisionRankAndLabel(anchor.precisionTier)
 
   return (
-    <aside
-      className={`atlas-focal-card ${isR3 ? 'is-r3' : ''}`}
+    <div
+      className="atlas-focal-body"
       data-testid="atlas-focal-card"
-      aria-label={`Inspecting archival inquiry ${inq.question}`}
+      aria-label={`Selected story: ${anchor.regionLabel}`}
     >
-      <div className="atlas-focal-head">
-        <div>
-          <div className="atlas-focal-kicker">
-            {anchor.regionLabel} · {anchor.eraLabel}
-          </div>
-          <h3 className="atlas-focal-title">{inq.question}</h3>
-        </div>
-        {onClose && (
-          <button
-            type="button"
-            className="atlas-focal-close"
-            onClick={onClose}
-            aria-label="Close focal inspector"
-          >
-            ×
-          </button>
-        )}
+      <div className="atlas-focal-context">
+        {anchor.regionLabel} · <span className="mono">{anchor.eraLabel}</span>
       </div>
+      <h2 className="atlas-focal-title">{inq.question}</h2>
 
-      <div className="atlas-focal-metrics">
+      <dl className="atlas-stat-strip">
         <div>
-          <span className="atlas-metric-val">{anchor.stateAbbr}</span>
-          <span className="atlas-metric-lbl">Jurisdiction</span>
+          <dt>Location</dt>
+          <dd className="mono">
+            {anchor.lat.toFixed(1)}°, {anchor.lon.toFixed(1)}°
+          </dd>
         </div>
         <div>
-          <span className="atlas-metric-val">
-            {Math.round(anchor.uncertaintyRadiusMeters / 1000)} km
-          </span>
-          <span className="atlas-metric-lbl">Halo Extent</span>
+          <dt>Spatial accuracy</dt>
+          <dd>{precisionMeta.label}</dd>
         </div>
-        <div>
-          <span className="atlas-metric-val">{connectedInquiries.length}</span>
-          <span className="atlas-metric-lbl">Lineage Links</span>
-        </div>
-      </div>
+      </dl>
 
       <p className="atlas-focal-summary">{anchor.plainSummary}</p>
 
-      {isR3 && (
-        <div className="atlas-focal-notice">
-          R3 Legal Firewall &amp; P06 Redaction active: separates documented
-          harm, pending charges under presumption of innocence, and statutory
-          findings.
-        </div>
-      )}
-
-      <button
-        type="button"
-        className="atlas-primary-cta"
-        data-testid="atlas-open-dossier-btn"
-        onClick={() => onOpenInquiry(inq)}
-      >
-        <kbd className="keycap keycap-accent">↵</kbd>
-        <span>Open Verified Dossier</span>
-      </button>
+      <div className="atlas-focal-actions">
+        <button
+          type="button"
+          className="atlas-primary-action"
+          data-testid="atlas-open-dossier-btn"
+          aria-keyshortcuts="Enter"
+          onClick={() => onOpenInquiry(inq)}
+        >
+          <kbd className="keycap keycap-accent" aria-hidden="true">
+            ↵
+          </kbd>
+          <span>Open story</span>
+        </button>
+      </div>
 
       {connectedInquiries.length > 0 && (
         <div className="atlas-focal-links">
-          <div className="atlas-focal-subhead">
-            Connected across space &amp; law
-          </div>
+          <div className="atlas-focal-subhead">Connected along this lineage</div>
           {connectedInquiries.slice(0, 3).map((rel) => (
             <button
               key={rel.id}
@@ -361,12 +288,12 @@ export function AtlasFocalCard({
               className="atlas-linked-row"
               onClick={() => onSelectInquiryPreview(rel)}
             >
-              <span>{rel.question}</span>
-              <span className="mono atlas-linked-meta">{rel.shortMeta}</span>
+              <span className="atlas-linked-q">{rel.question}</span>
+              <span className="atlas-linked-meta mono">{rel.shortMeta}</span>
             </button>
           ))}
         </div>
       )}
-    </aside>
+    </div>
   )
 }
