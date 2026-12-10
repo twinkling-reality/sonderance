@@ -975,6 +975,14 @@
       "additionalProperties": false,
       "description": "Interpolated factual narrative segment filtered to the active DisclosureDepth.",
       "properties": {
+        "artifact_arks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Artifact Arks",
+          "type": "array"
+        },
         "assertion_arks": {
           "default": [],
           "items": {

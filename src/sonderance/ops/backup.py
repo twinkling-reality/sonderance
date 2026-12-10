@@ -276,7 +276,12 @@ def _backup_postgresql_database(
                 metadata = MetaData()
                 metadata.reflect(bind=sa_engine)
                 table_row_counts: dict[str, int] = {}
-                with sa_engine.connect() as conn:
+                pg_conn_ctx = (
+                    sa_engine.connect().execution_options(isolation_level="REPEATABLE READ")
+                    if sa_engine.dialect.name == "postgresql"
+                    else sa_engine.connect()
+                )
+                with pg_conn_ctx as conn:
                     for table_name in sorted(metadata.tables.keys()):
                         table = metadata.tables[table_name]
                         cnt = conn.execute(select(func.count()).select_from(table)).scalar_one()
@@ -289,8 +294,13 @@ def _backup_postgresql_database(
         metadata = MetaData()
         metadata.reflect(bind=sa_engine)
         table_row_counts = {}
+        snap_conn_ctx = (
+            sa_engine.connect().execution_options(isolation_level="REPEATABLE READ")
+            if sa_engine.dialect.name == "postgresql"
+            else sa_engine.connect()
+        )
         with (
-            sa_engine.connect() as conn,
+            snap_conn_ctx as conn,
             snapshot_path.open("wb") as raw_fp,
             gzip.GzipFile(filename="", mode="wb", fileobj=raw_fp, mtime=0) as gz_fp,
         ):
@@ -340,6 +350,9 @@ def _archive_cas_directory(cas_dir: Path, archive_path: Path) -> dict[str, str]:
                     f"Refusing to traverse symlinked directory inside CAS: {rel_dir!r}"
                 )
         for fname in filenames:
+            # Skip ephemeral readiness probe / atomic-write temporary files
+            if fname.startswith(".ready_probe_") or fname.endswith(".tmp"):
+                continue
             fpath = root_path / fname
             rel_posix = fpath.relative_to(cas_dir).as_posix()
             if fpath.is_symlink():
@@ -633,92 +646,13 @@ def verify_backup_bundle(backup_dir: Path) -> BackupVerificationReport:
     )
 
 
-def restore_verified_backup(
-    backup_dir: Path,
-    *,
-    target_sqlite_path: Path,
-    target_cas_dir: Path,
-    overwrite: bool = False,
-) -> BackupRestoreReport:
-    """Verify a backup bundle and atomically restore its SQLite database and CAS blobs."""
-    bundle_dir = Path(backup_dir)
-    report = verify_backup_bundle(bundle_dir)
-    if not report.is_valid:
-        raise BackupIntegrityError(
-            f"Refusing to restore invalid backup bundle {bundle_dir}: {'; '.join(report.errors)}",
-            report=report,
-        )
-
-    manifest_path = bundle_dir / BACKUP_MANIFEST_FILENAME
-    manifest = BackupManifest.model_validate(json.loads(manifest_path.read_text(encoding="utf-8")))
-
-    if manifest.dump_format == "pg_dump_custom":
-        dump_file = bundle_dir / manifest.database_dump_filename
-        raise BackupIntegrityError(
-            "Cannot restore a PostgreSQL custom dump (`pg_dump_custom`) into a SQLite target. "
-            f"Restore with: pg_restore --clean --if-exists --no-owner -d <DATABASE_URL> {dump_file}",
-            report=report,
-        )
-    if manifest.database_dialect != "sqlite" or manifest.dump_format != "sqlite_online_backup":
-        raise BackupIntegrityError(
-            f"Unsupported backup dump format for SQLite restore: "
-            f"dialect={manifest.database_dialect!r}, dump_format={manifest.dump_format!r}",
-            report=report,
-        )
-
-    dst_sqlite = Path(target_sqlite_path)
-    dst_cas = Path(target_cas_dir)
-
-    if dst_sqlite.exists() and not overwrite:
-        raise FileExistsError(
-            f"Refusing to overwrite existing SQLite database (pass overwrite=True): {dst_sqlite}"
-        )
-    if dst_sqlite.exists() and dst_sqlite.is_dir():
-        raise IsADirectoryError(f"Target SQLite path is a directory: {dst_sqlite}")
-    if dst_cas.exists() and not dst_cas.is_dir():
-        raise FileExistsError(f"Target CAS path exists and is not a directory: {dst_cas}")
-
-    # 1. Atomic SQLite database restore via temp file + fsync + os.replace
-    dst_sqlite.parent.mkdir(parents=True, exist_ok=True)
-    src_dump = bundle_dir / manifest.database_dump_filename
-    tmp_db_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            dir=dst_sqlite.parent,
-            prefix=".sonderance-restore-",
-            suffix=".sqlite.tmp",
-            delete=False,
-        ) as tmp_fp:
-            tmp_db_path = Path(tmp_fp.name)
-            hasher = hashlib.sha256()
-            with src_dump.open("rb") as src_fp:
-                while True:
-                    chunk = src_fp.read(_STREAM_CHUNK_BYTES)
-                    if not chunk:
-                        break
-                    tmp_fp.write(chunk)
-                    hasher.update(chunk)
-            tmp_fp.flush()
-            os.fsync(tmp_fp.fileno())
-
-        if hasher.hexdigest() != manifest.database_dump_sha256:
-            raise BackupIntegrityError(
-                "SQLite dump digest changed during restore copy.",
-                report=report,
-            )
-
-        if overwrite:
-            # Remove any stale SQLite WAL/SHM sidecars so they cannot corrupt the restored DB
-            Path(f"{dst_sqlite}-wal").unlink(missing_ok=True)
-            Path(f"{dst_sqlite}-shm").unlink(missing_ok=True)
-
-        os.replace(tmp_db_path, dst_sqlite)
-        tmp_db_path = None
-    finally:
-        if tmp_db_path is not None:
-            tmp_db_path.unlink(missing_ok=True)
-
-    # 2. Safe, verified CAS archive extraction
+def _extract_verified_cas_archive(
+    bundle_dir: Path,
+    manifest: BackupManifest,
+    dst_cas: Path,
+    report: BackupVerificationReport,
+) -> int:
+    """Safely extract and SHA-256 verify all CAS blobs from `manifest.cas_archive_filename`."""
     dst_cas.mkdir(parents=True, exist_ok=True)
     resolved_cas_root = dst_cas.resolve()
     cas_archive_path = bundle_dir / manifest.cas_archive_filename
@@ -801,6 +735,98 @@ def restore_verified_backup(
                 if tmp_blob_path is not None:
                     tmp_blob_path.unlink(missing_ok=True)
 
+    return restored_cas_blobs
+
+
+def restore_verified_backup(
+    backup_dir: Path,
+    *,
+    target_sqlite_path: Path,
+    target_cas_dir: Path,
+    overwrite: bool = False,
+) -> BackupRestoreReport:
+    """Verify a backup bundle and atomically restore its SQLite database and CAS blobs."""
+    bundle_dir = Path(backup_dir)
+    report = verify_backup_bundle(bundle_dir)
+    if not report.is_valid:
+        raise BackupIntegrityError(
+            f"Refusing to restore invalid backup bundle {bundle_dir}: {'; '.join(report.errors)}",
+            report=report,
+        )
+
+    manifest_path = bundle_dir / BACKUP_MANIFEST_FILENAME
+    manifest = BackupManifest.model_validate(json.loads(manifest_path.read_text(encoding="utf-8")))
+
+    if manifest.dump_format == "pg_dump_custom":
+        dump_file = bundle_dir / manifest.database_dump_filename
+        raise BackupIntegrityError(
+            "Cannot restore a PostgreSQL custom dump (`pg_dump_custom`) into a SQLite target. "
+            "Use `restore_verified_postgresql_backup` or: "
+            f"pg_restore --clean --if-exists --no-owner -d <DATABASE_URL> {dump_file}",
+            report=report,
+        )
+    if manifest.database_dialect != "sqlite" or manifest.dump_format != "sqlite_online_backup":
+        raise BackupIntegrityError(
+            f"Unsupported backup dump format for SQLite restore: "
+            f"dialect={manifest.database_dialect!r}, dump_format={manifest.dump_format!r}",
+            report=report,
+        )
+
+    dst_sqlite = Path(target_sqlite_path)
+    dst_cas = Path(target_cas_dir)
+
+    if dst_sqlite.exists() and not overwrite:
+        raise FileExistsError(
+            f"Refusing to overwrite existing SQLite database (pass overwrite=True): {dst_sqlite}"
+        )
+    if dst_sqlite.exists() and dst_sqlite.is_dir():
+        raise IsADirectoryError(f"Target SQLite path is a directory: {dst_sqlite}")
+    if dst_cas.exists() and not dst_cas.is_dir():
+        raise FileExistsError(f"Target CAS path exists and is not a directory: {dst_cas}")
+
+    # 1. Atomic SQLite database restore via temp file + fsync + os.replace
+    dst_sqlite.parent.mkdir(parents=True, exist_ok=True)
+    src_dump = bundle_dir / manifest.database_dump_filename
+    tmp_db_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=dst_sqlite.parent,
+            prefix=".sonderance-restore-",
+            suffix=".sqlite.tmp",
+            delete=False,
+        ) as tmp_fp:
+            tmp_db_path = Path(tmp_fp.name)
+            hasher = hashlib.sha256()
+            with src_dump.open("rb") as src_fp:
+                while True:
+                    chunk = src_fp.read(_STREAM_CHUNK_BYTES)
+                    if not chunk:
+                        break
+                    tmp_fp.write(chunk)
+                    hasher.update(chunk)
+            tmp_fp.flush()
+            os.fsync(tmp_fp.fileno())
+
+        if hasher.hexdigest() != manifest.database_dump_sha256:
+            raise BackupIntegrityError(
+                "SQLite dump digest changed during restore copy.",
+                report=report,
+            )
+
+        if overwrite:
+            # Remove any stale SQLite WAL/SHM sidecars so they cannot corrupt the restored DB
+            Path(f"{dst_sqlite}-wal").unlink(missing_ok=True)
+            Path(f"{dst_sqlite}-shm").unlink(missing_ok=True)
+
+        os.replace(tmp_db_path, dst_sqlite)
+        tmp_db_path = None
+    finally:
+        if tmp_db_path is not None:
+            tmp_db_path.unlink(missing_ok=True)
+
+    # 2. Safe, verified CAS archive extraction
+    restored_cas_blobs = _extract_verified_cas_archive(bundle_dir, manifest, dst_cas, report)
+
     # 3. Verify restored SQLite table row counts match manifest exactly
     verify_conn: sqlite3.Connection | None = None
     try:
@@ -825,6 +851,106 @@ def restore_verified_backup(
     )
 
 
+def restore_verified_postgresql_backup(
+    backup_dir: Path,
+    *,
+    target_database_url: str,
+    target_cas_dir: Path,
+) -> BackupRestoreReport:
+    """Verify a PostgreSQL backup bundle, restore via `pg_restore`, restore CAS, and verify counts."""
+    bundle_dir = Path(backup_dir)
+    report = verify_backup_bundle(bundle_dir)
+    if not report.is_valid:
+        raise BackupIntegrityError(
+            f"Refusing to restore invalid backup bundle {bundle_dir}: {'; '.join(report.errors)}",
+            report=report,
+        )
+
+    manifest_path = bundle_dir / BACKUP_MANIFEST_FILENAME
+    manifest = BackupManifest.model_validate(json.loads(manifest_path.read_text(encoding="utf-8")))
+
+    if manifest.database_dialect != "postgresql" or manifest.dump_format != "pg_dump_custom":
+        raise BackupIntegrityError(
+            "PostgreSQL restore requires a verified `pg_dump_custom` PostgreSQL backup bundle "
+            f"(got dialect={manifest.database_dialect!r}, dump_format={manifest.dump_format!r}).",
+            report=report,
+        )
+
+    parsed_target = make_url(target_database_url)
+    if parsed_target.get_backend_name() not in {"postgresql", "postgres"}:
+        raise ValueError(
+            f"target_database_url must use PostgreSQL dialect, got {parsed_target.get_backend_name()!r}"
+        )
+
+    dst_cas = Path(target_cas_dir)
+    if dst_cas.exists() and not dst_cas.is_dir():
+        raise FileExistsError(f"Target CAS path exists and is not a directory: {dst_cas}")
+
+    pg_restore_bin = shutil.which("pg_restore")
+    if pg_restore_bin is None:
+        raise BackupIntegrityError(
+            "Cannot restore PostgreSQL custom dump: `pg_restore` executable was not found on PATH.",
+            report=report,
+        )
+
+    src_dump = bundle_dir / manifest.database_dump_filename
+    if _sha256_file(src_dump) != manifest.database_dump_sha256:
+        raise BackupIntegrityError(
+            "PostgreSQL dump digest changed before pg_restore execution.",
+            report=report,
+        )
+
+    libpq_url = _strip_sqlalchemy_driver_for_libpq(target_database_url)
+    proc = subprocess.run(
+        [
+            pg_restore_bin,
+            "--clean",
+            "--if-exists",
+            "--no-owner",
+            "--no-privileges",
+            f"--dbname={libpq_url}",
+            str(src_dump),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise BackupIntegrityError(
+            f"pg_restore failed with exit code {proc.returncode}: {proc.stderr.strip() or proc.stdout.strip()}",
+            report=report,
+        )
+
+    restored_cas_blobs = _extract_verified_cas_archive(bundle_dir, manifest, dst_cas, report)
+
+    sa_engine = create_engine(target_database_url, future=True)
+    try:
+        metadata = MetaData()
+        metadata.reflect(bind=sa_engine)
+        verified_table_row_counts: dict[str, int] = {}
+        with sa_engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
+            for table_name in sorted(metadata.tables.keys()):
+                table = metadata.tables[table_name]
+                cnt = conn.execute(select(func.count()).select_from(table)).scalar_one()
+                verified_table_row_counts[table_name] = int(cnt)
+    finally:
+        sa_engine.dispose()
+
+    if verified_table_row_counts != manifest.table_row_counts:
+        raise BackupIntegrityError(
+            "Restored PostgreSQL table row counts do not match backup manifest: "
+            f"expected {manifest.table_row_counts}, got {verified_table_row_counts}",
+            report=report,
+        )
+
+    return BackupRestoreReport(
+        restored_database_path=parsed_target.render_as_string(hide_password=True),
+        restored_cas_dir=str(dst_cas),
+        restored_cas_blobs=restored_cas_blobs,
+        verified_table_row_counts=verified_table_row_counts,
+    )
+
+
 __all__ = [
     "BACKUP_MANIFEST_FILENAME",
     "DEFAULT_CAS_ARCHIVE_FILENAME",
@@ -837,5 +963,6 @@ __all__ = [
     "BackupVerificationReport",
     "create_verified_backup",
     "restore_verified_backup",
+    "restore_verified_postgresql_backup",
     "verify_backup_bundle",
 ]

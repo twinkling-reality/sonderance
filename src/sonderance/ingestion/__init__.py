@@ -86,6 +86,11 @@ from sonderance.ingestion.extraction import (
     classify_epistemic_relation,
     ingest_extracted_candidates,
 )
+from sonderance.ingestion.full_catalog import (
+    FullCatalogSeedReport,
+    collect_catalog_table_counts,
+    seed_full_catalog,
+)
 from sonderance.ingestion.harvester import (
     CAP_STATIC_BASE_URL,
     CENSUS_2010_SF1_URL,
@@ -194,6 +199,7 @@ __all__ = [
     "FbiCdeValidationError",
     "FederalStatutoryAdapter",
     "FellegiSunterScore",
+    "FullCatalogSeedReport",
     "GeoJsonFeatureSpec",
     "HISTORICAL_CENSUS_RACIAL_TAXONOMY_BREAKS",
     "HarvestReceipt",
@@ -257,6 +263,7 @@ __all__ = [
     "build_span_spec_from_offsets",
     "classify_census_racial_taxonomy_regime",
     "classify_epistemic_relation",
+    "collect_catalog_table_counts",
     "compute_weighted_nonreporting_summary",
     "create_synthetic_test_source",
     "detect_living_person_pii",
@@ -299,6 +306,7 @@ __all__ = [
     "resolve_persona_clusters",
     "score_entity_pair",
     "score_ocr_degradation",
+    "seed_full_catalog",
     "select_applicable_census_taxonomy_breaks",
     "write_harvested_manifest_yaml",
     "write_parquet_sidecar",
