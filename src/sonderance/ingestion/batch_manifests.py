@@ -1504,6 +1504,32 @@ def _persist_or_get_entity(
         )
     )
     if existing is not None:
+        if existing.wikidata_qid is None and spec.wikidata_qid:
+            existing.wikidata_qid = spec.wikidata_qid
+        if spec.aliases:
+            existing_aliases = {
+                (a.name_variant, a.language_code)
+                for a in session.scalars(
+                    select(EntityAlias).where(EntityAlias.entity_id == existing.id)
+                ).all()
+            }
+            added_alias = False
+            for alias in spec.aliases:
+                pair = (alias.name_variant, alias.language_code)
+                if pair not in existing_aliases:
+                    session.add(
+                        EntityAlias(
+                            entity_id=existing.id,
+                            name_variant=alias.name_variant,
+                            language_code=alias.language_code,
+                            alias_kind=alias.alias_kind,
+                            valid_edtf=alias.valid_edtf,
+                        )
+                    )
+                    existing_aliases.add(pair)
+                    added_alias = True
+            if added_alias:
+                session.flush()
         return existing
 
     entity = Entity(
