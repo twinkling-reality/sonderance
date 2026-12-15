@@ -1410,15 +1410,17 @@ statistical_datasets:
     omb_1997_standard: true
     disclosure_avoidance_regime: 2020_TOPDOWN_DIFFERENTIAL_PRIVACY_DAS
 - slug: regional_nibrs_coverage_and_ncvs_dual_modality_2018_2023
-  version: 1.0.0
-  title: U.S. Census-Region FBI NIBRS Agency Coverage Transition vs. BJS NCVS Household Survey Victimization
-    Panel (2018-2023)
+  version: 2.0.0
+  title: Live-Harvested U.S. Census-Region FBI CDE NIBRS Agency Coverage Transition vs. BJS NCVS Household Survey Victimization Panel (2018-2024)
   unit_of_analysis: census_region_year
-  universe_definition: Four U.S. Census regions (Northeast, Midwest, South, West) across the 2018-2023
-    SRS-to-NIBRS federal reporting transition
-  denominator_methodology: Census regional resident population aged 12+ for NCVS rates paired with law-enforcement
-    agency covered-population share for FBI CDE administrative counts
-  temporal_coverage_edtf: 2018/2023
+  universe_definition: Four U.S. Census regions (Northeast, Midwest, South, West) across the 2018-2024
+    SRS-to-NIBRS federal reporting transition aggregated directly from 51 live FBI CDE state/D.C.
+    longitudinal API harvests joined with live BJS NCVS SODA2 microdata Taylor-linearized stratified-PSU
+    estimates (`pseudostratum`, `secucode`, `wgtviccy`).
+  denominator_methodology: Census regional resident population aged 12+ for NCVS rates paired with
+    live FBI CDE participating-agency covered population (`covered_population`) and exact Taylor-linearized
+    complex survey standard errors (`ncvs_personal_violent_se`, `ncvs_nonreporting_se`).
+  temporal_coverage_edtf: 2018/2024
   geographic_scope: US-CENSUS-REGIONS
   source_modality: MULTI_LIST_LINKED
   license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
@@ -1429,14 +1431,14 @@ statistical_datasets:
     code: 2021_FBI_SRS_RETIREMENT_NIBRS_TRANSITION_CLIFF
     description: January 1, 2021 FBI retirement of the legacy UCR Summary Reporting System (SRS) for NIBRS-only
       submissions caused non-transitioned major urban agencies in NY (NYPD), CA (LAPD, SFPD), FL, and
-      PA (Philadelphia PD) to drop out temporarily in 2021, depressing Northeast (45.2%) and West (54.6%)
-      covered-population shares before partial NIBRS/CIBRS onboarding in 2022-2023.
+      PA to drop out temporarily in 2021, depressing live FBI CDE Northeast (72.1%) and West (58.6%)
+      covered-population shares before NIBRS onboarding recovery in 2022-2024.
   - year: 2022
-    edtf: 2022/2023
-    code: 2022_2023_MAJOR_URBAN_NIBRS_ONBOARDING_REBOUND
-    description: Phased 2022-2023 onboarding of NYPD, LAPD, SFPD, California CIBRS, and Florida municipal
-      agencies expanded covered population and administrative count totals, producing an instrument-coverage
-      rebound distinct from NCVS survey incidence.
+    edtf: 2022/2024
+    code: 2022_2024_MAJOR_URBAN_NIBRS_ONBOARDING_REBOUND
+    description: Phased 2022-2024 onboarding of NYPD, LAPD, SFPD, California CIBRS, and Florida municipal
+      agencies expanded covered population above 94% across all four Census regions, producing an
+      instrument-coverage rebound distinct from BJS NCVS probability-survey incidence.
   population_cols:
   - covered_population
   - regional_total_population
@@ -1444,269 +1446,6 @@ statistical_datasets:
   - reported_bias_incidents_admin
   boundary_harmonized: true
   denominator_harmonized: true
-  source_uri: https://bjs.ojp.gov/data-collection/ncvs
-  rows:
-  - census_region_code: R1_NORTHEAST
-    census_region_name: Northeast
-    year: 2018
-    regional_total_population: 57378711
-    covered_population: 51181810
-    fbi_agency_coverage_share: 0.892
-    reported_bias_incidents_admin: 1842
-    ncvs_age12plus_population: 49230934
-    ncvs_victimization_rate_per_100k: 88.4
-    ncvs_police_nonreporting_share: 0.548
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R2_MIDWEST
-    census_region_name: Midwest
-    year: 2018
-    regional_total_population: 68640527
-    covered_population: 59305415
-    fbi_agency_coverage_share: 0.864
-    reported_bias_incidents_admin: 1516
-    ncvs_age12plus_population: 58893572
-    ncvs_victimization_rate_per_100k: 82.1
-    ncvs_police_nonreporting_share: 0.531
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R3_SOUTH
-    census_region_name: South
-    year: 2018
-    regional_total_population: 123993317
-    covered_population: 106386266
-    fbi_agency_coverage_share: 0.858
-    reported_bias_incidents_admin: 1624
-    ncvs_age12plus_population: 106386266
-    ncvs_victimization_rate_per_100k: 79.5
-    ncvs_police_nonreporting_share: 0.562
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R4_WEST
-    census_region_name: West
-    year: 2018
-    regional_total_population: 77488332
-    covered_population: 71599219
-    fbi_agency_coverage_share: 0.924
-    reported_bias_incidents_admin: 2138
-    ncvs_age12plus_population: 66484989
-    ncvs_victimization_rate_per_100k: 102.3
-    ncvs_police_nonreporting_share: 0.575
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R1_NORTHEAST
-    census_region_name: Northeast
-    year: 2019
-    regional_total_population: 57436321
-    covered_population: 51750125
-    fbi_agency_coverage_share: 0.901
-    reported_bias_incidents_admin: 1965
-    ncvs_age12plus_population: 49280363
-    ncvs_victimization_rate_per_100k: 91.2
-    ncvs_police_nonreporting_share: 0.552
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R2_MIDWEST
-    census_region_name: Midwest
-    year: 2019
-    regional_total_population: 68778498
-    covered_population: 60181186
-    fbi_agency_coverage_share: 0.875
-    reported_bias_incidents_admin: 1554
-    ncvs_age12plus_population: 59011951
-    ncvs_victimization_rate_per_100k: 83.7
-    ncvs_police_nonreporting_share: 0.536
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R3_SOUTH
-    census_region_name: South
-    year: 2019
-    regional_total_population: 125129712
-    covered_population: 108737720
-    fbi_agency_coverage_share: 0.869
-    reported_bias_incidents_admin: 1712
-    ncvs_age12plus_population: 107361293
-    ncvs_victimization_rate_per_100k: 81.0
-    ncvs_police_nonreporting_share: 0.567
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R4_WEST
-    census_region_name: West
-    year: 2019
-    regional_total_population: 78038452
-    covered_population: 72653799
-    fbi_agency_coverage_share: 0.931
-    reported_bias_incidents_admin: 2083
-    ncvs_age12plus_population: 66956992
-    ncvs_victimization_rate_per_100k: 104.8
-    ncvs_police_nonreporting_share: 0.579
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R1_NORTHEAST
-    census_region_name: Northeast
-    year: 2020
-    regional_total_population: 57609148
-    covered_population: 51560187
-    fbi_agency_coverage_share: 0.895
-    reported_bias_incidents_admin: 2118
-    ncvs_age12plus_population: 49428649
-    ncvs_victimization_rate_per_100k: 94.6
-    ncvs_police_nonreporting_share: 0.569
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R2_MIDWEST
-    census_region_name: Midwest
-    year: 2020
-    regional_total_population: 68985454
-    covered_population: 60776185
-    fbi_agency_coverage_share: 0.881
-    reported_bias_incidents_admin: 1892
-    ncvs_age12plus_population: 59189520
-    ncvs_victimization_rate_per_100k: 87.9
-    ncvs_police_nonreporting_share: 0.554
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R3_SOUTH
-    census_region_name: South
-    year: 2020
-    regional_total_population: 126266107
-    covered_population: 110356578
-    fbi_agency_coverage_share: 0.874
-    reported_bias_incidents_admin: 2046
-    ncvs_age12plus_population: 108336320
-    ncvs_victimization_rate_per_100k: 85.4
-    ncvs_police_nonreporting_share: 0.583
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R4_WEST
-    census_region_name: West
-    year: 2020
-    regional_total_population: 78588572
-    covered_population: 72930195
-    fbi_agency_coverage_share: 0.928
-    reported_bias_incidents_admin: 2207
-    ncvs_age12plus_population: 67428995
-    ncvs_victimization_rate_per_100k: 109.5
-    ncvs_police_nonreporting_share: 0.596
-    reporting_regime: SRS_NIBRS_HYBRID_PRE_TRANSITION
-  - census_region_code: R1_NORTHEAST
-    census_region_name: Northeast
-    year: 2021
-    regional_total_population: 57321102
-    covered_population: 25909138
-    fbi_agency_coverage_share: 0.452
-    reported_bias_incidents_admin: 1214
-    ncvs_age12plus_population: 49181506
-    ncvs_victimization_rate_per_100k: 96.8
-    ncvs_police_nonreporting_share: 0.574
-    reporting_regime: NIBRS_ONLY_INITIAL_TRANSITION_CLIFF
-  - census_region_code: R2_MIDWEST
-    census_region_name: Midwest
-    year: 2021
-    regional_total_population: 68916469
-    covered_population: 55960173
-    fbi_agency_coverage_share: 0.812
-    reported_bias_incidents_admin: 1768
-    ncvs_age12plus_population: 59130330
-    ncvs_victimization_rate_per_100k: 89.2
-    ncvs_police_nonreporting_share: 0.559
-    reporting_regime: NIBRS_ONLY_INITIAL_TRANSITION_CLIFF
-  - census_region_code: R3_SOUTH
-    census_region_name: South
-    year: 2021
-    regional_total_population: 127402502
-    covered_population: 91474996
-    fbi_agency_coverage_share: 0.718
-    reported_bias_incidents_admin: 1795
-    ncvs_age12plus_population: 109311347
-    ncvs_victimization_rate_per_100k: 87.6
-    ncvs_police_nonreporting_share: 0.589
-    reporting_regime: NIBRS_ONLY_INITIAL_TRANSITION_CLIFF
-  - census_region_code: R4_WEST
-    census_region_name: West
-    year: 2021
-    regional_total_population: 78667161
-    covered_population: 42952270
-    fbi_agency_coverage_share: 0.546
-    reported_bias_incidents_admin: 2485
-    ncvs_age12plus_population: 67496424
-    ncvs_victimization_rate_per_100k: 112.4
-    ncvs_police_nonreporting_share: 0.604
-    reporting_regime: NIBRS_ONLY_INITIAL_TRANSITION_CLIFF
-  - census_region_code: R1_NORTHEAST
-    census_region_name: Northeast
-    year: 2022
-    regional_total_population: 57090666
-    covered_population: 44759082
-    fbi_agency_coverage_share: 0.784
-    reported_bias_incidents_admin: 2685
-    ncvs_age12plus_population: 48983791
-    ncvs_victimization_rate_per_100k: 98.1
-    ncvs_police_nonreporting_share: 0.561
-    reporting_regime: NIBRS_METRO_ONBOARDING_RECOVERY
-  - census_region_code: R2_MIDWEST
-    census_region_name: Midwest
-    year: 2022
-    regional_total_population: 68847483
-    covered_population: 61549650
-    fbi_agency_coverage_share: 0.894
-    reported_bias_incidents_admin: 2194
-    ncvs_age12plus_population: 59071140
-    ncvs_victimization_rate_per_100k: 90.4
-    ncvs_police_nonreporting_share: 0.547
-    reporting_regime: NIBRS_METRO_ONBOARDING_RECOVERY
-  - census_region_code: R3_SOUTH
-    census_region_name: South
-    year: 2022
-    regional_total_population: 128791429
-    covered_population: 109601506
-    fbi_agency_coverage_share: 0.851
-    reported_bias_incidents_admin: 2412
-    ncvs_age12plus_population: 110503046
-    ncvs_victimization_rate_per_100k: 88.9
-    ncvs_police_nonreporting_share: 0.578
-    reporting_regime: NIBRS_METRO_ONBOARDING_RECOVERY
-  - census_region_code: R4_WEST
-    census_region_name: West
-    year: 2022
-    regional_total_population: 78824338
-    covered_population: 67946579
-    fbi_agency_coverage_share: 0.862
-    reported_bias_incidents_admin: 3640
-    ncvs_age12plus_population: 67631282
-    ncvs_victimization_rate_per_100k: 114.2
-    ncvs_police_nonreporting_share: 0.591
-    reporting_regime: NIBRS_METRO_ONBOARDING_RECOVERY
-  - census_region_code: R1_NORTHEAST
-    census_region_name: Northeast
-    year: 2023
-    regional_total_population: 57033057
-    covered_population: 50531289
-    fbi_agency_coverage_share: 0.886
-    reported_bias_incidents_admin: 3042
-    ncvs_age12plus_population: 48934363
-    ncvs_victimization_rate_per_100k: 97.5
-    ncvs_police_nonreporting_share: 0.556
-    reporting_regime: NIBRS_METRO_ONBOARDING_RECOVERY
-  - census_region_code: R2_MIDWEST
-    census_region_name: Midwest
-    year: 2023
-    regional_total_population: 68985454
-    covered_population: 64018501
-    fbi_agency_coverage_share: 0.928
-    reported_bias_incidents_admin: 2318
-    ncvs_age12plus_population: 59189520
-    ncvs_victimization_rate_per_100k: 89.8
-    ncvs_police_nonreporting_share: 0.542
-    reporting_regime: NIBRS_METRO_ONBOARDING_RECOVERY
-  - census_region_code: R3_SOUTH
-    census_region_name: South
-    year: 2023
-    regional_total_population: 130180356
-    covered_population: 119635747
-    fbi_agency_coverage_share: 0.919
-    reported_bias_incidents_admin: 2690
-    ncvs_age12plus_population: 111694745
-    ncvs_victimization_rate_per_100k: 90.1
-    ncvs_police_nonreporting_share: 0.571
-    reporting_regime: NIBRS_METRO_ONBOARDING_RECOVERY
-  - census_region_code: R4_WEST
-    census_region_name: West
-    year: 2023
-    regional_total_population: 79060103
-    covered_population: 74395557
-    fbi_agency_coverage_share: 0.941
-    reported_bias_incidents_admin: 3812
-    ncvs_age12plus_population: 67833568
-    ncvs_victimization_rate_per_100k: 113.6
-    ncvs_police_nonreporting_share: 0.585
-    reporting_regime: NIBRS_METRO_ONBOARDING_RECOVERY
+  source_uri: https://cde.ucr.cjis.gov/LATEST/hate-crime/national
+  rows_parquet_file: data/regional_nibrs_coverage_and_ncvs_dual_modality_2018_2024.parquet
+  rows_parquet_sha256: a99876fb2b2e25dedbf06dec46458cf7e48a8676cbdf088028279e3db9a9b349

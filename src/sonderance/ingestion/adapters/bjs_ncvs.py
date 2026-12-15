@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+from collections import defaultdict
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import httpx
@@ -34,6 +36,7 @@ __all__ = [
     "NCVS_PARQUET_SCHEMA",
     "NcvsValidationError",
     "build_dual_modality_fbi_ncvs_comparison_dataset",
+    "compute_ncvs_complex_survey_estimates",
     "compute_weighted_nonreporting_summary",
     "parse_ncvs_notify",
     "validate_and_normalize_ncvs_row",
@@ -210,6 +213,165 @@ def compute_weighted_nonreporting_summary(normalized_rows: list[dict[str, Any]])
         "unreported_weighted_fraction": (
             round(unreported_w / known_notify_w, 6) if known_notify_w > 0 else 0.0
         ),
+    }
+
+
+def _taylor_stratified_psu_variance(
+    psu_totals_by_stratum: Mapping[str, Mapping[str, float]],
+) -> tuple[float, int, int, int]:
+    """Compute ultimate-cluster (Woodruff 1971) stratified-PSU variance with centered lonely-PSU adjustment.
+
+    Returns `(variance, strata_count, total_psu_count, single_psu_strata_count)`.
+    """
+    strata_count = len(psu_totals_by_stratum)
+    if strata_count == 0:
+        return 0.0, 0, 0, 0
+
+    all_psu_vals: list[float] = []
+    for psu_map in psu_totals_by_stratum.values():
+        all_psu_vals.extend(psu_map.values())
+    total_psus = len(all_psu_vals)
+    grand_psu_mean = sum(all_psu_vals) / max(1, total_psus)
+
+    variance = 0.0
+    single_psu_strata = 0
+    for psu_map in psu_totals_by_stratum.values():
+        vals = list(psu_map.values())
+        n_h = len(vals)
+        if n_h >= 2:
+            mean_h = sum(vals) / n_h
+            sq_sum = sum((v - mean_h) ** 2 for v in vals)
+            variance += (n_h / (n_h - 1)) * sq_sum
+        elif n_h == 1:
+            # Standard Stata `singleunit(centered)` / R `survey.lonely.psu="adjust"`
+            single_psu_strata += 1
+            variance += (vals[0] - grand_psu_mean) ** 2
+    return max(0.0, variance), strata_count, total_psus, single_psu_strata
+
+
+def compute_ncvs_complex_survey_estimates(
+    normalized_rows: Sequence[Mapping[str, Any]],
+    *,
+    weight_col: str = "wgtviccy",
+    z_critical: float = 1.959963984540054,
+) -> dict[str, Any]:
+    """Compute design-consistent Taylor-linearized stratified-PSU estimates and 95% CIs
+    for BJS NCVS victimization totals and police non-reporting proportions using
+    `pseudostratum` (stratum) and `secucode` (PSU / SECU).
+
+    Follows BJS NCVS direct variance estimation methodology (`svyset secucode [pweight=wgtviccy],
+    strata(pseudostratum) singleunit(centered)`).
+    """
+    if not normalized_rows:
+        return {
+            "row_count": 0,
+            "weight_column": weight_col,
+            "total_weighted_victimizations": 0.0,
+            "total_weighted_se": 0.0,
+            "total_weighted_ci95_lower": 0.0,
+            "total_weighted_ci95_upper": 0.0,
+            "total_weighted_rse_pct": 0.0,
+            "unreported_weighted_fraction": 0.0,
+            "unreported_se": 0.0,
+            "unreported_ci95_lower": 0.0,
+            "unreported_ci95_upper": 0.0,
+            "reported_weighted_fraction": 0.0,
+            "strata_count": 0,
+            "psu_count": 0,
+            "single_psu_strata_count": 0,
+            "degrees_of_freedom": 0,
+            "design_variables_present": False,
+        }
+
+    total_w = 0.0
+    known_notify_w = 0.0
+    unreported_w = 0.0
+    reported_w = 0.0
+
+    # Aggregate total weights by (stratum, psu)
+    total_by_stratum_psu: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    has_design_vars = False
+
+    parsed_records: list[tuple[str, str, float, bool | None]] = []
+    for idx, row in enumerate(normalized_rows):
+        raw_w = row.get(weight_col)
+        if raw_w is None:
+            raw_w = row.get("newwgt", row.get("wgtviccy", 0.0))
+        w = float(raw_w)
+        if not math.isfinite(w) or w <= 0.0:
+            continue
+
+        stratum_raw = row.get("pseudostratum")
+        psu_raw = row.get("secucode")
+        if stratum_raw is not None and str(stratum_raw).strip() and psu_raw is not None and str(psu_raw).strip():
+            has_design_vars = True
+            stratum_key = str(stratum_raw).strip()
+            psu_key = str(psu_raw).strip()
+        else:
+            # Graceful fallback when test fixtures omit design columns: treat each row as a PSU in 1 stratum
+            stratum_key = "__SINGLE_STRATUM_FALLBACK__"
+            psu_key = f"row_{idx}"
+
+        rep = row.get("reported_to_police")
+        rep_bool: bool | None = rep if isinstance(rep, bool) else None
+        total_w += w
+        if rep_bool is True:
+            known_notify_w += w
+            reported_w += w
+        elif rep_bool is False:
+            known_notify_w += w
+            unreported_w += w
+
+        total_by_stratum_psu[stratum_key][psu_key] += w
+        parsed_records.append((stratum_key, psu_key, w, rep_bool))
+
+    var_total, strata_count, psu_count, single_psu_strata = _taylor_stratified_psu_variance(
+        total_by_stratum_psu
+    )
+    se_total = math.sqrt(var_total)
+    ci_total_lo = max(0.0, total_w - z_critical * se_total)
+    ci_total_hi = total_w + z_critical * se_total
+    rse_pct = (se_total / total_w * 100.0) if total_w > 0.0 else 0.0
+
+    # Taylor-linearized ratio variance for p_hat = U_hat / D_hat (unreported fraction)
+    p_unrep = (unreported_w / known_notify_w) if known_notify_w > 0.0 else 0.0
+    p_rep = (reported_w / known_notify_w) if known_notify_w > 0.0 else 0.0
+    if known_notify_w > 0.0:
+        z_by_stratum_psu: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+        for stratum_key, psu_key, w, rep_bool in parsed_records:
+            if rep_bool is None:
+                continue
+            u_i = w if rep_bool is False else 0.0
+            d_i = w
+            z_i = (u_i - p_unrep * d_i) / known_notify_w
+            z_by_stratum_psu[stratum_key][psu_key] += z_i
+        var_p, _, _, _ = _taylor_stratified_psu_variance(z_by_stratum_psu)
+        se_p = math.sqrt(var_p)
+    else:
+        se_p = 0.0
+
+    ci_p_lo = max(0.0, p_unrep - z_critical * se_p)
+    ci_p_hi = min(1.0, p_unrep + z_critical * se_p)
+    df = max(1, psu_count - strata_count)
+
+    return {
+        "row_count": len(parsed_records),
+        "weight_column": weight_col,
+        "total_weighted_victimizations": round(total_w, 2),
+        "total_weighted_se": round(se_total, 2),
+        "total_weighted_ci95_lower": round(ci_total_lo, 2),
+        "total_weighted_ci95_upper": round(ci_total_hi, 2),
+        "total_weighted_rse_pct": round(rse_pct, 4),
+        "unreported_weighted_fraction": round(p_unrep, 6),
+        "unreported_se": round(se_p, 6),
+        "unreported_ci95_lower": round(ci_p_lo, 6),
+        "unreported_ci95_upper": round(ci_p_hi, 6),
+        "reported_weighted_fraction": round(p_rep, 6),
+        "strata_count": strata_count,
+        "psu_count": psu_count,
+        "single_psu_strata_count": single_psu_strata,
+        "degrees_of_freedom": df,
+        "design_variables_present": has_design_vars,
     }
 
 

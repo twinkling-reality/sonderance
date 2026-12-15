@@ -46,6 +46,7 @@ from sonderance.ingestion.adapters import (
     persist_source_artifact,
     select_applicable_census_taxonomy_breaks,
 )
+from sonderance.ingestion.adapters.bjs_ncvs import compute_ncvs_complex_survey_estimates
 from sonderance.ingestion.batch_manifests import (
     BatchCollectionManifest,
     BatchIngestionReport,
@@ -59,6 +60,23 @@ from sonderance.ingestion.batch_manifests import (
     load_bundled_manifest,
     load_manifest_file,
     resolve_manifest_dataset_rows,
+)
+from sonderance.ingestion.empirical_harvesters import (
+    BJS_NCJ300954_HATE_CRIME_TABLE_2005_2019,
+    BJS_NCVS_SODA2_URL,
+    CA_DOJ_HATE_CRIMES_CSV_URL,
+    CA_DOJ_PROSECUTION_SURVEY_CSV_URL,
+    DC_MPD_BIAS_CRIMES_ARCGIS_URL,
+    FBI_CDE_HATE_CRIME_BASE_URL,
+    LAPD_NIBRS_SODA_URL,
+    OSF_SUNDOWN_TOWNS_CSV_URL,
+    STATE_HATE_CRIME_REPORTING_STATUTES_REGISTRY,
+    US_51_STATE_METADATA,
+    harvest_bjs_ncvs_annual_complex_survey_panel,
+    harvest_ca_doj_openjustice_hate_crimes,
+    harvest_fbi_cde_hate_crime_longitudinal,
+    harvest_lapd_and_dc_mpd_bias_panels,
+    harvest_osf_historical_sundown_towns,
 )
 from sonderance.ingestion.entity_resolution import (
     AMBIGUOUS_CANDIDATE,
@@ -308,6 +326,22 @@ __all__ = [
     "score_ocr_degradation",
     "seed_full_catalog",
     "select_applicable_census_taxonomy_breaks",
+    "BJS_NCJ300954_HATE_CRIME_TABLE_2005_2019",
+    "BJS_NCVS_SODA2_URL",
+    "CA_DOJ_HATE_CRIMES_CSV_URL",
+    "CA_DOJ_PROSECUTION_SURVEY_CSV_URL",
+    "DC_MPD_BIAS_CRIMES_ARCGIS_URL",
+    "FBI_CDE_HATE_CRIME_BASE_URL",
+    "LAPD_NIBRS_SODA_URL",
+    "OSF_SUNDOWN_TOWNS_CSV_URL",
+    "STATE_HATE_CRIME_REPORTING_STATUTES_REGISTRY",
+    "US_51_STATE_METADATA",
+    "compute_ncvs_complex_survey_estimates",
+    "harvest_bjs_ncvs_annual_complex_survey_panel",
+    "harvest_ca_doj_openjustice_hate_crimes",
+    "harvest_fbi_cde_hate_crime_longitudinal",
+    "harvest_lapd_and_dc_mpd_bias_panels",
+    "harvest_osf_historical_sundown_towns",
     "write_harvested_manifest_yaml",
     "write_parquet_sidecar",
 ]
