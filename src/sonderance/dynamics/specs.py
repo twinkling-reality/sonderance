@@ -109,12 +109,12 @@ class EBShrinkageConfig(FrozenSpecModel):
 
 
 class MSECaptureRecaptureConfig(FrozenSpecModel):
-    """HRDAG Multiple Systems Estimation (Chapman K=2 & Poisson Log-Linear K=3)."""
+    """HRDAG Multiple Systems Estimation (Chapman K=2 & Poisson Log-Linear / BMA K=3..5)."""
 
     method: Literal["mse_capture_recapture"] = "mse_capture_recapture"
-    list_columns: tuple[str, ...] = Field(min_length=2, max_length=3)
+    list_columns: tuple[str, ...] = Field(min_length=2, max_length=5)
     cell_count_col: str | None = None
-    selection_criterion: Literal["aicc", "bic"] = "aicc"
+    selection_criterion: Literal["aicc", "bic", "bma"] = "aicc"
     confidence_level: float = Field(default=0.95, gt=0.0, lt=1.0)
 
 
@@ -234,6 +234,27 @@ class SpatialMoranConfig(FrozenSpecModel):
     fdr_alpha: float = Field(default=0.05, gt=0.0, lt=1.0)
 
 
+class Bym2SpatialEbConfig(FrozenSpecModel):
+    """Riebler et al. (2016) BYM2 Spatial Empirical Bayes (ICAR + unstructured pooling)."""
+
+    method: Literal["bym2_spatial_eb"] = "bym2_spatial_eb"
+    unit_col: str = "unit_id"
+    count_col: str = "count"
+    population_col: str = "population"
+    neighbors_col: str = "neighbors"
+    rate_multiplier: float = Field(default=100_000.0, gt=0.0)
+    credible_level: float = Field(default=0.95, gt=0.0, lt=1.0)
+
+
+class DuncanDavisBoundsConfig(FrozenSpecModel):
+    """Duncan & Davis (1953) deterministic 2x2 ecological bounds preventing Robinson (1950) fallacy."""
+
+    method: Literal["duncan_davis_ecological_bounds"] = "duncan_davis_ecological_bounds"
+    group_share_col: str = "group_share"
+    outcome_rate_col: str = "outcome_rate"
+    population_col: str | None = "population"
+
+
 MethodSpec = Annotated[
     EBShrinkageConfig
     | MSECaptureRecaptureConfig
@@ -242,7 +263,9 @@ MethodSpec = Annotated[
     | HawkesContagionConfig
     | CallawaySantAnnaDidConfig
     | SyntheticDidConfig
-    | SpatialMoranConfig,
+    | SpatialMoranConfig
+    | Bym2SpatialEbConfig
+    | DuncanDavisBoundsConfig,
     Field(discriminator="method"),
 ]
 
@@ -476,17 +499,24 @@ def validate_analytical_spec(
     if (
         spec.epistemic_rung == AnalyticalEpistemicRung.RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL
         and spec.method_config.method
-        in {"eb_shrinkage", "mse_capture_recapture", "pelt_breaks", "spatial_moran"}
+        in {
+            "eb_shrinkage",
+            "bym2_spatial_eb",
+            "duncan_davis_ecological_bounds",
+            "mse_capture_recapture",
+            "pelt_breaks",
+            "spatial_moran",
+        }
     ):
         raise ProhibitedEstimandError(
             f"EPISTEMIC_LADDER_VIOLATION: Descriptive/measurement method "
             f"{spec.method_config.method!r} cannot claim RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL."
         )
 
-    # 7. Spatial Moran / LISA Anti-Stigma Granularity Guard (Lum & Isaac 2016):
-    # Spatial cluster diagnostics run strictly at county, state, or regional aggregate ecological
-    # jurisdictions for residual dependence testing, never sub-municipal neighborhood targeting.
-    if isinstance(spec.method_config, SpatialMoranConfig):
+    # 7. Spatial Moran / LISA / BYM2 Anti-Stigma Granularity Guard (Lum & Isaac 2016):
+    # Spatial cluster & smoothing diagnostics run strictly at county, state, or regional aggregate
+    # ecological jurisdictions, never sub-municipal neighborhood targeting.
+    if isinstance(spec.method_config, SpatialMoranConfig | Bym2SpatialEbConfig):
         from sonderance.dynamics.spatial_diagnostics import assert_aggregate_spatial_scope
 
         assert_aggregate_spatial_scope(effective_unit, spec.target_inferential_level)

@@ -101,7 +101,9 @@
           "method_config": {
             "discriminator": {
               "mapping": {
+                "bym2_spatial_eb": "#/components/schemas/Bym2SpatialEbConfig",
                 "callaway_santanna_did": "#/components/schemas/CallawaySantAnnaDidConfig",
+                "duncan_davis_ecological_bounds": "#/components/schemas/DuncanDavisBoundsConfig",
                 "eb_shrinkage": "#/components/schemas/EBShrinkageConfig",
                 "hawkes_contagion": "#/components/schemas/HawkesContagionConfig",
                 "manski_bounds": "#/components/schemas/ManskiBoundsConfig",
@@ -136,6 +138,12 @@
               },
               {
                 "$ref": "#/components/schemas/SpatialMoranConfig"
+              },
+              {
+                "$ref": "#/components/schemas/Bym2SpatialEbConfig"
+              },
+              {
+                "$ref": "#/components/schemas/DuncanDavisBoundsConfig"
               }
             ],
             "title": "Method Config"
@@ -183,6 +191,53 @@
           "method_config"
         ],
         "title": "AnalyticalSpec",
+        "type": "object"
+      },
+      "Bym2SpatialEbConfig": {
+        "additionalProperties": false,
+        "description": "Riebler et al. (2016) BYM2 Spatial Empirical Bayes (ICAR + unstructured pooling).",
+        "properties": {
+          "count_col": {
+            "default": "count",
+            "title": "Count Col",
+            "type": "string"
+          },
+          "credible_level": {
+            "default": 0.95,
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Credible Level",
+            "type": "number"
+          },
+          "method": {
+            "const": "bym2_spatial_eb",
+            "default": "bym2_spatial_eb",
+            "title": "Method",
+            "type": "string"
+          },
+          "neighbors_col": {
+            "default": "neighbors",
+            "title": "Neighbors Col",
+            "type": "string"
+          },
+          "population_col": {
+            "default": "population",
+            "title": "Population Col",
+            "type": "string"
+          },
+          "rate_multiplier": {
+            "default": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Rate Multiplier",
+            "type": "number"
+          },
+          "unit_col": {
+            "default": "unit_id",
+            "title": "Unit Col",
+            "type": "string"
+          }
+        },
+        "title": "Bym2SpatialEbConfig",
         "type": "object"
       },
       "CallawaySantAnnaDidConfig": {
@@ -701,6 +756,42 @@
         "title": "DisclosureDepth",
         "type": "string"
       },
+      "DuncanDavisBoundsConfig": {
+        "additionalProperties": false,
+        "description": "Duncan & Davis (1953) deterministic 2x2 ecological bounds preventing Robinson (1950) fallacy.",
+        "properties": {
+          "group_share_col": {
+            "default": "group_share",
+            "title": "Group Share Col",
+            "type": "string"
+          },
+          "method": {
+            "const": "duncan_davis_ecological_bounds",
+            "default": "duncan_davis_ecological_bounds",
+            "title": "Method",
+            "type": "string"
+          },
+          "outcome_rate_col": {
+            "default": "outcome_rate",
+            "title": "Outcome Rate Col",
+            "type": "string"
+          },
+          "population_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "population",
+            "title": "Population Col"
+          }
+        },
+        "title": "DuncanDavisBoundsConfig",
+        "type": "object"
+      },
       "EBShrinkageConfig": {
         "additionalProperties": false,
         "description": "Clayton & Kaldor (1987) Poisson-Gamma Empirical Bayes small-area rate stabilization.",
@@ -1142,7 +1233,7 @@
       },
       "MSECaptureRecaptureConfig": {
         "additionalProperties": false,
-        "description": "HRDAG Multiple Systems Estimation (Chapman K=2 & Poisson Log-Linear K=3).",
+        "description": "HRDAG Multiple Systems Estimation (Chapman K=2 & Poisson Log-Linear / BMA K=3..5).",
         "properties": {
           "cell_count_col": {
             "anyOf": [
@@ -1166,7 +1257,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 3,
+            "maxItems": 5,
             "minItems": 2,
             "title": "List Columns",
             "type": "array"
@@ -1181,7 +1272,8 @@
             "default": "aicc",
             "enum": [
               "aicc",
-              "bic"
+              "bic",
+              "bma"
             ],
             "title": "Selection Criterion",
             "type": "string"

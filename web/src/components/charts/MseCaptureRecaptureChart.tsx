@@ -7,6 +7,10 @@ interface MseCaptureRecaptureChartProps {
   title?: string
   episodes: MseEpisodeBracket[]
   selectedModel?: string | null
+  selectionCriterion?: string | null
+  bmaWeights?: Record<string, number> | null
+  bmaInclusionProbabilities?: Record<string, number> | null
+  betweenModelVarianceShare?: number | null
   runArk?: string | null
   datasetArk?: string | null
   onInspectArk?: (arkId: string) => void
@@ -16,11 +20,31 @@ export function MseCaptureRecaptureChart({
   title = 'HRDAG Capture-Recapture (MSE) Observed vs. Bounded Dark-Figure Casualty Intervals',
   episodes,
   selectedModel,
+  selectionCriterion,
+  bmaWeights,
+  bmaInclusionProbabilities,
+  betweenModelVarianceShare,
   runArk,
   datasetArk,
   onInspectArk,
 }: MseCaptureRecaptureChartProps) {
   const [selectedIdx, setSelectedIdx] = useState<number>(Math.max(0, episodes.length - 1))
+
+  const topBmaWeights = useMemo(() => {
+    if (!bmaWeights) return []
+    return Object.entries(bmaWeights)
+      .filter(([, w]) => typeof w === 'number' && w > 0.005)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+  }, [bmaWeights])
+
+  const topPips = useMemo(() => {
+    if (!bmaInclusionProbabilities) return []
+    return Object.entries(bmaInclusionProbabilities)
+      .filter(([, p]) => typeof p === 'number' && p >= 0.15)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+  }, [bmaInclusionProbabilities])
 
   const maxX = useMemo(() => {
     let hi = 20
@@ -62,7 +86,7 @@ export function MseCaptureRecaptureChart({
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
           {selectedModel && (
             <span className="epistemic-tag status-prussian">
-              AICc Model: {selectedModel}
+              {selectionCriterion === 'bma' ? 'BMA Ensemble' : 'Model'}: {selectedModel}
             </span>
           )}
           {runArk && onInspectArk && (
@@ -90,8 +114,8 @@ export function MseCaptureRecaptureChart({
 
       <ChartReadingCue
         tone="oxblood"
-        lead="Green bars show people named across surviving lists; crimson brackets bound how many were missed by all three."
-        detail="Like wildlife capture-recapture, smaller overlap across press, commission, and registry lists signals a larger undocumented dark figure."
+        lead="Green bars show people named across surviving lists; crimson brackets bound how many were missed by all lists."
+        detail="Bayesian Model Averaging (BMA) averages across identifiable pairwise log-linear graphs so model-selection uncertainty is included directly inside the 95% credible interval."
       />
 
       <div className="chart-svg-wrap">
@@ -256,10 +280,39 @@ export function MseCaptureRecaptureChart({
         </div>
       )}
 
+      {topBmaWeights.length > 0 && (
+        <div
+          className="folio-panel-subtle"
+          data-testid="mse-bma-posterior-summary"
+          style={{ marginTop: '0.55rem', fontSize: '0.78rem', color: 'var(--ink-secondary)' }}
+        >
+          <strong>BMA Posterior Model Weights:</strong>{' '}
+          <span className="mono">
+            {topBmaWeights.map(([m, w]) => `${m} (${(w * 100).toFixed(1)}%)`).join(' · ')}
+          </span>
+          {topPips.length > 0 && (
+            <>
+              {' '}
+              | <strong>Interaction PIPs:</strong>{' '}
+              <span className="mono">
+                {topPips.map(([k, p]) => `${k}=${(p * 100).toFixed(0)}%`).join(', ')}
+              </span>
+            </>
+          )}
+          {typeof betweenModelVarianceShare === 'number' && (
+            <>
+              {' '}
+              | <strong>Model-Selection Variance Share:</strong>{' '}
+              <span className="mono">{(betweenModelVarianceShare * 100).toFixed(1)}%</span>
+            </>
+          )}
+        </div>
+      )}
+
       <figcaption className="chart-footnote">
         HRDAG Multiple Systems Estimation (Lum, Price, &amp; Banks 2013) models archival
-        under-enumeration from overlap across independent lists without equating single-list
-        counts to true total casualties.
+        under-enumeration from overlap across independent lists via Bayesian Model Averaging
+        without equating single-list counts to true total casualties.
       </figcaption>
     </figure>
   )

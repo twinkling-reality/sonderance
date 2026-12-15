@@ -10,6 +10,11 @@ export interface DualModalityYearRow {
   ncvs_estimated_hate_victimizations: number
   ncvs_police_nonreporting_share?: number
   police_to_survey_capture_ratio?: number
+  ncvs_se?: number | null
+  ncvs_ci95_lower?: number | null
+  ncvs_ci95_upper?: number | null
+  ncvs_nonreporting_se?: number | null
+  ncvs_variance_method?: string | null
 }
 
 export interface CensusTaxonomyBreakItem {
@@ -62,6 +67,17 @@ export function DualModalityReportingChart({
     return ratios.length > 0 ? ratios.reduce((a, b) => a + b, 0) / ratios.length : 0
   }, [sortedRows])
 
+  const hasNcvsSurveyCi = useMemo(
+    () =>
+      sortedRows.some(
+        (r) =>
+          typeof r.ncvs_ci95_lower === 'number' &&
+          typeof r.ncvs_ci95_upper === 'number' &&
+          r.ncvs_ci95_upper > r.ncvs_ci95_lower,
+      ),
+    [sortedRows],
+  )
+
   const width = 760
   const topHeight = 274
   const padLeft = 74
@@ -77,6 +93,7 @@ export function DualModalityReportingChart({
       hi = Math.max(
         hi,
         r.ncvs_estimated_hate_victimizations,
+        r.ncvs_ci95_upper ?? 0,
         r.fbi_initial_release_incidents,
         r.fbi_supplemental_backfill_incidents ?? 0,
       )
@@ -99,6 +116,47 @@ export function DualModalityReportingChart({
   const fbiPath = sortedRows
     .map((r, i) => `${i === 0 ? 'M' : 'L'}${xForYearIdx(i).toFixed(1)},${yToPx(r.fbi_initial_release_incidents).toFixed(1)}`)
     .join(' ')
+
+  // Contiguous polygon segments for 95% BJS NCVS complex-survey confidence ribbon
+  const ncvsCiRibbonPaths = useMemo(() => {
+    const segments: Array<Array<{ idx: number; lo: number; hi: number }>> = []
+    let cur: Array<{ idx: number; lo: number; hi: number }> = []
+    for (let i = 0; i < sortedRows.length; i++) {
+      const r = sortedRows[i]
+      if (
+        typeof r.ncvs_ci95_lower === 'number' &&
+        typeof r.ncvs_ci95_upper === 'number' &&
+        Number.isFinite(r.ncvs_ci95_lower) &&
+        Number.isFinite(r.ncvs_ci95_upper) &&
+        r.ncvs_ci95_upper > r.ncvs_ci95_lower
+      ) {
+        cur.push({ idx: i, lo: r.ncvs_ci95_lower, hi: r.ncvs_ci95_upper })
+      } else if (cur.length > 0) {
+        segments.push(cur)
+        cur = []
+      }
+    }
+    if (cur.length > 0) segments.push(cur)
+
+    return segments
+      .filter((seg) => seg.length >= 2)
+      .map((seg) => {
+        const upper = seg
+          .map(
+            (pt, j) =>
+              `${j === 0 ? 'M' : 'L'}${xForYearIdx(pt.idx).toFixed(1)},${yToPx(pt.hi).toFixed(1)}`,
+          )
+          .join(' ')
+        const lower = [...seg]
+          .reverse()
+          .map(
+            (pt) =>
+              `L${xForYearIdx(pt.idx).toFixed(1)},${yToPx(pt.lo).toFixed(1)}`,
+          )
+          .join(' ')
+        return `${upper} ${lower} Z`
+      })
+  }, [sortedRows, maxY])
 
   // Shaded reporting-gap polygon between BJS NCVS survey prevalence and FBI police-recorded counts
   const gapAreaPath =
@@ -157,14 +215,20 @@ export function DualModalityReportingChart({
         <div>
           <h3 style={{ margin: 0 }}>{title}</h3>
           <div className="chart-subtitle">
-            BJS NCVS probability-sampled household victimizations versus voluntary FBI UCR/NIBRS
-            police-recorded counts, paired with 1870–2022 U.S. Census racial-taxonomy discontinuities
+            BJS NCVS probability-sampled household victimizations (with complex-survey 95% CI
+            bands) versus voluntary FBI UCR/NIBRS police-recorded counts, paired with 1870–2022
+            U.S. Census racial-taxonomy discontinuities
           </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
           <span className="epistemic-tag status-bounds">
             Mean Survey-to-Police Gap: ~{avgGapRatio.toFixed(1)}×
           </span>
+          {hasNcvsSurveyCi && (
+            <span className="epistemic-tag status-published">
+              95% Taylor Survey CI
+            </span>
+          )}
           <span className="epistemic-tag status-stale">
             {sortedBreaks.length} Census Taxonomy Breaks (1870–2022)
           </span>
@@ -184,7 +248,7 @@ export function DualModalityReportingChart({
       <ChartReadingCue
         tone="amber"
         lead="The shaded amber expanse is the unreported dark figure between household surveys and police logs."
-        detail="Glide across any year to compare BJS NCVS survey estimates against voluntary FBI counts, then inspect the Census taxonomy breaks below to see why historical decades cannot be stitched blindly."
+        detail="The sage envelope around the BJS NCVS line shows design-consistent 95% Taylor-linearized survey uncertainty (pseudostratum/PSU); glide across any year to inspect sampling error alongside FBI police counts."
       />
 
       {/* Panel 1: Dual-Modality ~30x Reporting Gap SVG */}
@@ -198,8 +262,8 @@ export function DualModalityReportingChart({
           <title>Dual-Modality BJS NCVS vs FBI UCR/NIBRS Reporting Gap</title>
           <desc>
             Compares annual BJS National Crime Victimization Survey household hate victimizations
-            against police-recorded FBI UCR/NIBRS incidents, highlighting the shaded unreported
-            gap and 2021 NIBRS participation drop.
+            and complex-survey 95% confidence bands against police-recorded FBI UCR/NIBRS
+            incidents, highlighting the shaded unreported gap and 2021 NIBRS participation drop.
           </desc>
 
           {yTicks.map((tv, idx) => {
@@ -231,6 +295,16 @@ export function DualModalityReportingChart({
             <path d={gapAreaPath} fill="var(--signal-amber)" fillOpacity="0.11" />
           )}
 
+          {ncvsCiRibbonPaths.map((ribbonD, segIdx) => (
+            <path
+              key={`ncvs-ci-ribbon-${segIdx}`}
+              d={ribbonD}
+              fill="var(--signal-sage)"
+              fillOpacity="0.18"
+              data-testid="ncvs-survey-ci-ribbon"
+            />
+          ))}
+
           {ncvsPath && (
             <path
               d={ncvsPath}
@@ -255,7 +329,7 @@ export function DualModalityReportingChart({
           {sortedRows.length > 2 && (
             <text
               x={padLeft + plotW * 0.45}
-              y={padTop + plotH * 0.45}
+              y={padTop + plotH * 0.56}
               textAnchor="middle"
               fontSize="11"
               fill="var(--signal-amber)"
@@ -459,11 +533,22 @@ export function DualModalityReportingChart({
           <div style={{ fontSize: '0.8rem' }}>
             <strong className="mono">{activeRow.year}</strong> — BJS NCVS:{' '}
             <span className="mono" style={{ color: 'var(--signal-sage)' }}>
-              {activeRow.ncvs_estimated_hate_victimizations.toLocaleString('en-US')}
-            </span>{' '}
+              {Math.round(activeRow.ncvs_estimated_hate_victimizations).toLocaleString('en-US')}
+            </span>
+            {typeof activeRow.ncvs_se === 'number' &&
+              activeRow.ncvs_se > 0 &&
+              typeof activeRow.ncvs_ci95_lower === 'number' &&
+              typeof activeRow.ncvs_ci95_upper === 'number' && (
+                <span className="mono" style={{ color: 'var(--grey)' }}>
+                  {' '}
+                  (±{Math.round(activeRow.ncvs_se).toLocaleString('en-US')}; 95% CI [
+                  {Math.round(activeRow.ncvs_ci95_lower).toLocaleString('en-US')}–
+                  {Math.round(activeRow.ncvs_ci95_upper).toLocaleString('en-US')}])
+                </span>
+              )}{' '}
             vs. FBI UCR/NIBRS:{' '}
             <span className="mono" style={{ color: 'var(--signal-oxblood)' }}>
-              {activeRow.fbi_initial_release_incidents.toLocaleString('en-US')}
+              {Math.round(activeRow.fbi_initial_release_incidents).toLocaleString('en-US')}
             </span>{' '}
             (Ratio:{' '}
             <span className="mono">
@@ -475,7 +560,12 @@ export function DualModalityReportingChart({
               ×
             </span>
             {typeof activeRow.ncvs_police_nonreporting_share === 'number' &&
-              `, Unreported to Police: ${Math.round(activeRow.ncvs_police_nonreporting_share * 100)}%`}
+              `, Unreported to Police: ${Math.round(activeRow.ncvs_police_nonreporting_share * 100)}%${
+                typeof activeRow.ncvs_nonreporting_se === 'number' &&
+                activeRow.ncvs_nonreporting_se > 0
+                  ? ` ±${(activeRow.ncvs_nonreporting_se * 100).toFixed(1)}pp`
+                  : ''
+              }`}
             )
           </div>
         )}

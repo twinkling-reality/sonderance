@@ -949,9 +949,14 @@ export function DynamicsWorkbench({
     }))
   }, [spatial50StateObj, datasetRowsById])
 
-  // --- 4. Dual-Modality, DiD, Empirical Bayes & MSE ---
+  // --- 4. Dual-Modality, DiD, Empirical Bayes (Unstructured & BYM2), MSE (BMA) & Extended Runs ---
   const ebRuns = useMemo(
-    () => runs.filter((r) => r.method_family === 'EB_SHRINKAGE'),
+    () =>
+      runs.filter(
+        (r) =>
+          r.method_family === 'EB_SHRINKAGE' ||
+          r.method_family === 'BYM2_SPATIAL_EB',
+      ),
     [runs],
   )
   const activeEbRun = useMemo(
@@ -963,8 +968,27 @@ export function DynamicsWorkbench({
     () => runs.find((r) => r.method_family === 'CALLAWAY_SANTANNA_DID') ?? null,
     [runs],
   )
+  const sdidRun = useMemo(
+    () => runs.find((r) => r.method_family === 'SYNTHETIC_DID') ?? null,
+    [runs],
+  )
+  const hawkesRun = useMemo(
+    () => runs.find((r) => r.method_family === 'HAWKES_CONTAGION') ?? null,
+    [runs],
+  )
+  const duncanDavisRun = useMemo(
+    () =>
+      runs.find((r) => r.method_family === 'DUNCAN_DAVIS_ECOLOGICAL_BOUNDS') ??
+      null,
+    [runs],
+  )
   const mseRun = useMemo(
     () =>
+      runs.find(
+        (r) =>
+          r.method_family === 'MSE_CAPTURE_RECAPTURE' &&
+          r.diagnostics?.selection_criterion === 'bma',
+      ) ??
       (mseDatasetObj
         ? runs.find(
             (r) =>
@@ -992,7 +1016,9 @@ export function DynamicsWorkbench({
       count: Number(u.count ?? 0),
       population: Number(u.population ?? 0),
       crude_rate: Number(u.crude_rate ?? 0),
-      shrunk_rate: Number(u.shrunk_rate ?? u.shrunk_posterior_mean_rate ?? 0),
+      shrunk_rate: Number(
+        u.bym2_shrunk_rate ?? u.shrunk_rate ?? u.shrunk_posterior_mean_rate ?? 0,
+      ),
       shrinkage_weight: Number(u.shrinkage_weight ?? 0),
       credible_lower:
         typeof u.credible_lower === 'number'
@@ -1046,6 +1072,19 @@ export function DynamicsWorkbench({
           typeof r.police_to_survey_capture_ratio === 'number'
             ? r.police_to_survey_capture_ratio
             : undefined,
+        ncvs_se: typeof r.ncvs_se === 'number' ? r.ncvs_se : null,
+        ncvs_ci95_lower:
+          typeof r.ncvs_ci95_lower === 'number' ? r.ncvs_ci95_lower : null,
+        ncvs_ci95_upper:
+          typeof r.ncvs_ci95_upper === 'number' ? r.ncvs_ci95_upper : null,
+        ncvs_nonreporting_se:
+          typeof r.ncvs_nonreporting_se === 'number'
+            ? r.ncvs_nonreporting_se
+            : null,
+        ncvs_variance_method:
+          typeof r.ncvs_variance_method === 'string'
+            ? r.ncvs_variance_method
+            : null,
       }))
   }, [dualDatasetObj, datasetRowsById])
 
@@ -1073,13 +1112,17 @@ export function DynamicsWorkbench({
               ? mseRun.estimates.total_prevalence_estimate
               : undefined,
           ci_lower:
-            typeof mseRun.estimates?.ci_lower === 'number'
-              ? mseRun.estimates.ci_lower
-              : undefined,
+            typeof mseRun.uncertainty?.ci_lower === 'number'
+              ? mseRun.uncertainty.ci_lower
+              : typeof mseRun.estimates?.ci_lower === 'number'
+                ? mseRun.estimates.ci_lower
+                : undefined,
           ci_upper:
-            typeof mseRun.estimates?.ci_upper === 'number'
-              ? mseRun.estimates.ci_upper
-              : undefined,
+            typeof mseRun.uncertainty?.ci_upper === 'number'
+              ? mseRun.uncertainty.ci_upper
+              : typeof mseRun.estimates?.ci_upper === 'number'
+                ? mseRun.estimates.ci_upper
+                : undefined,
           completeness_estimate:
             typeof mseRun.estimates?.completeness_estimate === 'number'
               ? mseRun.estimates.completeness_estimate
@@ -1251,7 +1294,7 @@ export function DynamicsWorkbench({
           style={{ margin: 0 }}
         >
           <span className="tone-ink">
-            Honest statistical ranges across eleven public datasets.
+            Honest statistical ranges across {datasets.length > 0 ? datasets.length : 'live'} public datasets.
           </span>{' '}
           <span className="tone-grey">
             Reporting drops are separated from real shifts, central trend lines
@@ -1763,7 +1806,7 @@ export function DynamicsWorkbench({
               )}
           </div>
 
-          {/* 6. Small-Area Empirical Bayes Shrinkage (with Regional Selector) & HRDAG K=3 Multi-List Massacre Capture-Recapture */}
+          {/* 6. Small-Area Empirical Bayes (Clayton-Kaldor & BYM2 Spatial) & 4-List HRDAG BMA Capture-Recapture */}
           <div className="two-col-grid">
             {activeEbRun && ebUnits.length > 0 && (
               <div>
@@ -1773,7 +1816,7 @@ export function DynamicsWorkbench({
                     style={{ marginBottom: '0.6rem' }}
                   >
                     <label className="field-label" htmlFor="eb-dataset-selector">
-                      <span>Empirical Bayes Panel</span>
+                      <span>Small-Area Empirical Bayes Estimator (Unstructured &amp; BYM2 Spatial)</span>
                       <select
                         id="eb-dataset-selector"
                         data-testid="eb-dataset-selector"
@@ -1782,9 +1825,16 @@ export function DynamicsWorkbench({
                       >
                         {ebRuns.map((run) => {
                           const ds = datasets.find((d) => d.id === run.dataset_id)
+                          const isBym2 = run.method_family === 'BYM2_SPATIAL_EB'
+                          const rhoVal =
+                            typeof run.estimates?.spatial_mixing_rho === 'number'
+                              ? ` (BYM2 ICAR ρ=${run.estimates.spatial_mixing_rho.toFixed(2)})`
+                              : ''
                           return (
                             <option key={run.id} value={run.id}>
-                              {ds ? friendlyDatasetSelectorLabel(ds) : run.ark_id}
+                              {isBym2
+                                ? `BYM2 Spatial EB: ${ds ? friendlyDatasetSelectorLabel(ds) : run.ark_id}${rhoVal}`
+                                : `Clayton–Kaldor EB: ${ds ? friendlyDatasetSelectorLabel(ds) : run.ark_id}`}
                             </option>
                           )
                         })}
@@ -1794,11 +1844,17 @@ export function DynamicsWorkbench({
                 )}
                 <EmpiricalBayesShrinkageChart
                   title={
-                    datasets
-                      .find((d) => d.id === activeEbRun.dataset_id)
-                      ?.slug.includes('ny_state_dcjs')
-                      ? 'NY 62-County 2024 Empirical Bayes Rate Stabilization (per 100,000)'
-                      : 'Small-Area County Empirical Bayes Rate Stabilization (per 100,000)'
+                    activeEbRun.method_family === 'BYM2_SPATIAL_EB'
+                      ? `NY 62-County 2024 BYM2 Spatial Empirical Bayes (ICAR ρ=${
+                          typeof activeEbRun.estimates?.spatial_mixing_rho === 'number'
+                            ? activeEbRun.estimates.spatial_mixing_rho.toFixed(2)
+                            : '—'
+                        })`
+                      : datasets
+                            .find((d) => d.id === activeEbRun.dataset_id)
+                            ?.slug.includes('ny_state_dcjs')
+                        ? 'NY 62-County 2024 Empirical Bayes Rate Stabilization (per 100,000)'
+                        : 'Small-Area County Empirical Bayes Rate Stabilization (per 100,000)'
                   }
                   units={ebUnits.slice(0, 18)}
                   globalReferenceRate={ebGlobalRate}
@@ -1815,6 +1871,39 @@ export function DynamicsWorkbench({
                 selectedModel={
                   typeof mseRun?.estimates?.selected_model === 'string'
                     ? mseRun.estimates.selected_model
+                    : typeof mseRun?.diagnostics?.selected_model === 'string'
+                      ? mseRun.diagnostics.selected_model
+                      : null
+                }
+                selectionCriterion={
+                  typeof mseRun?.diagnostics?.selection_criterion === 'string'
+                    ? mseRun.diagnostics.selection_criterion
+                    : null
+                }
+                bmaWeights={
+                  (mseRun?.diagnostics?.bma_posterior_model_weights as
+                    | Record<string, number>
+                    | undefined) ?? null
+                }
+                bmaInclusionProbabilities={
+                  (mseRun?.diagnostics?.bma_inclusion_probabilities as
+                    | Record<string, number>
+                    | undefined) ?? null
+                }
+                betweenModelVarianceShare={
+                  typeof (
+                    mseRun?.diagnostics?.sparse_overlap_diagnostics as
+                      | Record<string, unknown>
+                      | undefined
+                  )?.between_model_variance_share === 'number'
+                    ? Number(
+                        (
+                          mseRun?.diagnostics?.sparse_overlap_diagnostics as Record<
+                            string,
+                            unknown
+                          >
+                        ).between_model_variance_share,
+                      )
                     : null
                 }
                 runArk={mseRun?.ark_id}
@@ -1823,6 +1912,219 @@ export function DynamicsWorkbench({
               />
             )}
           </div>
+
+          {/* 6B. Extended Live-Harvested Econometric & Falsification Suite (Synthetic DiD, Hawkes Shock Falsification, Duncan-Davis Bounds) */}
+          {(sdidRun || hawkesRun || duncanDavisRun) && (
+            <div
+              className="folio-panel"
+              data-testid="extended-empirical-estimators-panel"
+              style={{ marginTop: '1.5rem', marginBottom: '1.5rem' }}
+            >
+              <div className="folio-header-row" style={{ marginBottom: '0.85rem' }}>
+                <div>
+                  <h3 style={{ margin: 0, fontWeight: 400 }}>
+                    Extended Empirical &amp; Sensitivity Suite
+                  </h3>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--grey)' }}>
+                    Synthetic DiD + E-Value/Rosenbaum sensitivity, CA DOJ 300-month Hawkes
+                    clustering with mandatory reporting-shock falsification, and CA+NY 120-county
+                    deterministic ecological bounds
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ overflowX: 'auto' }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Estimator &amp; Empirical Panel</th>
+                      <th>Primary Estimate / Bounded Range</th>
+                      <th>Formal Sensitivity &amp; Falsification Diagnostics</th>
+                      <th>Citation</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sdidRun && (
+                      <tr data-testid="sdid-summary-row">
+                        <td>
+                          <strong>Synthetic DiD (Arkhangelsky et al. 2021)</strong>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--grey)' }}>
+                            51-Jurisdiction FBI CDE Statutory Cohort (2019 adopters vs. 40
+                            never-treated donors, 2010–2025)
+                          </div>
+                        </td>
+                        <td className="mono" style={{ fontSize: '0.8rem' }}>
+                          ATT ={' '}
+                          {typeof sdidRun.estimates.att === 'number'
+                            ? `${sdidRun.estimates.att >= 0 ? '+' : ''}${sdidRun.estimates.att.toFixed(3)}`
+                            : '—'}{' '}
+                          per 100k
+                          <div style={{ color: 'var(--grey)', fontSize: '0.74rem' }}>
+                            Placebo SE:{' '}
+                            {typeof sdidRun.uncertainty.std_error === 'number'
+                              ? sdidRun.uncertainty.std_error.toFixed(3)
+                              : '—'}{' '}
+                            | 95% CI [
+                            {typeof sdidRun.uncertainty.ci_lower === 'number'
+                              ? sdidRun.uncertainty.ci_lower.toFixed(2)
+                              : '—'}
+                            ,{' '}
+                            {typeof sdidRun.uncertainty.ci_upper === 'number'
+                              ? sdidRun.uncertainty.ci_upper.toFixed(2)
+                              : '—'}
+                            ]
+                          </div>
+                        </td>
+                        <td style={{ fontSize: '0.78rem' }}>
+                          <span className="mono">
+                            E-Value:{' '}
+                            {typeof sdidRun.diagnostics.e_value_point === 'number'
+                              ? sdidRun.diagnostics.e_value_point.toFixed(2)
+                              : '—'}{' '}
+                            (CI:{' '}
+                            {typeof sdidRun.diagnostics.e_value_ci === 'number'
+                              ? sdidRun.diagnostics.e_value_ci.toFixed(2)
+                              : '—'}
+                            ) | Rosenbaum Γ*:{' '}
+                            {typeof sdidRun.diagnostics.rosenbaum_critical_gamma === 'number'
+                              ? sdidRun.diagnostics.rosenbaum_critical_gamma.toFixed(2)
+                              : '—'}
+                          </span>
+                          <div style={{ color: 'var(--grey)', fontSize: '0.74rem' }}>
+                            Reporting-capture expansion conflates statutory compliance (p_it) with
+                            latent incidence.
+                          </div>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="citation-badge"
+                            data-testid="citation-badge"
+                            onClick={() => onInspectArk(sdidRun.ark_id)}
+                          >
+                            {shortenArk(sdidRun.ark_id)}
+                          </button>
+                        </td>
+                      </tr>
+                    )}
+
+                    {hawkesRun && (
+                      <tr data-testid="hawkes-falsification-summary-row">
+                        <td>
+                          <strong>Hawkes Clustering + Reporting-Shock Falsification</strong>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--grey)' }}>
+                            CA DOJ OpenJustice 300-Month Anti-Asian Series (2001–2025;{' '}
+                            {Number(hawkesRun.estimates.n_anti_asian_events_2001_2025 ?? 0).toLocaleString(
+                              'en-US',
+                            )}{' '}
+                            incidents)
+                          </div>
+                        </td>
+                        <td className="mono" style={{ fontSize: '0.8rem' }}>
+                          Unadj. α ={' '}
+                          {typeof hawkesRun.estimates.unadjusted_branching_ratio_alpha === 'number'
+                            ? hawkesRun.estimates.unadjusted_branching_ratio_alpha.toFixed(3)
+                            : '—'}{' '}
+                          → Shock-Adj. α ={' '}
+                          {typeof hawkesRun.estimates.shock_adjusted_branching_ratio_alpha ===
+                          'number'
+                            ? hawkesRun.estimates.shock_adjusted_branching_ratio_alpha.toFixed(3)
+                            : '—'}
+                          <div style={{ color: 'var(--grey)', fontSize: '0.74rem' }}>
+                            Pre-2020 α ={' '}
+                            {typeof hawkesRun.estimates.pre_2020_baseline_alpha === 'number'
+                              ? hawkesRun.estimates.pre_2020_baseline_alpha.toFixed(3)
+                              : '—'}{' '}
+                            | Post-2020 α ={' '}
+                            {typeof hawkesRun.estimates.post_2020_regime_alpha === 'number'
+                              ? hawkesRun.estimates.post_2020_regime_alpha.toFixed(3)
+                              : '—'}
+                          </div>
+                        </td>
+                        <td style={{ fontSize: '0.78rem' }}>
+                          <span className="mono">
+                            Shock Confounding:{' '}
+                            {hawkesRun.estimates.reporting_shock_confounding_detected
+                              ? 'FLAGGED (COVID / AB 485)'
+                              : 'Not Detected'}
+                          </span>
+                          <div style={{ color: 'var(--grey)', fontSize: '0.74rem' }}>
+                            PELT annual breaks:{' '}
+                            {Array.isArray(hawkesRun.diagnostics.pelt_annual_break_years) &&
+                            hawkesRun.diagnostics.pelt_annual_break_years.length > 0
+                              ? hawkesRun.diagnostics.pelt_annual_break_years.join(', ')
+                              : 'None'}
+                            ; administrative reporting surges are never mislabeled as contagion.
+                          </div>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="citation-badge"
+                            data-testid="citation-badge"
+                            onClick={() => onInspectArk(hawkesRun.ark_id)}
+                          >
+                            {shortenArk(hawkesRun.ark_id)}
+                          </button>
+                        </td>
+                      </tr>
+                    )}
+
+                    {duncanDavisRun && (
+                      <tr data-testid="duncan-davis-summary-row">
+                        <td>
+                          <strong>Duncan &amp; Davis (1953) 2×2 Ecological Bounds</strong>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--grey)' }}>
+                            CA DOJ + NY DCJS 120-County 2024 Panel (Robinson 1950 Anti-Stigma Guard)
+                          </div>
+                        </td>
+                        <td className="mono" style={{ fontSize: '0.8rem' }}>
+                          Group Rate ∈ [
+                          {typeof duncanDavisRun.estimates.aggregate_group_lower === 'number'
+                            ? duncanDavisRun.estimates.aggregate_group_lower.toFixed(3)
+                            : '—'}
+                          ,{' '}
+                          {typeof duncanDavisRun.estimates.aggregate_group_upper === 'number'
+                            ? duncanDavisRun.estimates.aggregate_group_upper.toFixed(3)
+                            : '—'}
+                          ]
+                          <div style={{ color: 'var(--grey)', fontSize: '0.74rem' }}>
+                            Complement ∈ [
+                            {typeof duncanDavisRun.estimates.aggregate_complement_lower === 'number'
+                              ? duncanDavisRun.estimates.aggregate_complement_lower.toFixed(3)
+                              : '—'}
+                            ,{' '}
+                            {typeof duncanDavisRun.estimates.aggregate_complement_upper === 'number'
+                              ? duncanDavisRun.estimates.aggregate_complement_upper.toFixed(3)
+                              : '—'}
+                            ]
+                          </div>
+                        </td>
+                        <td style={{ fontSize: '0.78rem' }}>
+                          <span className="mono">forbid_central_point_line = true</span>
+                          <div style={{ color: 'var(--grey)', fontSize: '0.74rem' }}>
+                            Deterministic accounting bounds over{' '}
+                            {String(duncanDavisRun.estimates.counties_with_nonzero_incidents ?? '—')}{' '}
+                            active counties; zero individual-level extrapolation.
+                          </div>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="citation-badge"
+                            data-testid="citation-badge"
+                            onClick={() => onInspectArk(duncanDavisRun.ark_id)}
+                          >
+                            {shortenArk(duncanDavisRun.ark_id)}
+                          </button>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
           {/* 7. Spatial Boundary Crosswalks & Pre-Registered Forecast Proper Scoring Rule Ledger */}
           <CrosswalksAndScoringPanels
