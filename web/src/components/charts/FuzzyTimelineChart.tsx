@@ -4,6 +4,7 @@ import {
   ordinalToIsoDate,
   shortenArk,
 } from '../../utils/formatting'
+import { ChartReadingCue } from './ChartReadingCue'
 
 export interface FuzzyTimelineItem {
   assertionArk: string
@@ -72,15 +73,21 @@ export function FuzzyTimelineChart({
     <figure className="chart-figure" aria-label={title}>
       <div className="chart-caption-header">
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Quad-Temporal Proleptic Gregorian 4-Bound EDTF Chronicle
-          </span>
-          <h3 style={{ margin: 0 }}>{title}</h3>
+          <h3 style={{ margin: 0, fontWeight: 400 }}>{title}</h3>
+          <div className="chart-subtitle">
+            Quad-temporal proleptic Gregorian 4-bound EDTF intervals separating core duration from
+            archival uncertainty
+          </div>
         </div>
         <span className="epistemic-tag status-prussian">
           ISO 8601-2:2019 EDTF (Core vs. Set Uncertainty)
         </span>
       </div>
+
+      <ChartReadingCue
+        lead="Solid bars show dates confirmed by primary witnesses; shaded ramps or brackets show where surviving records leave start or end dates uncertain."
+        detail="Click any row's ARK badge to inspect the verbatim record that dates that event."
+      />
 
       <div className="chart-svg-wrap">
         <svg
@@ -105,7 +112,7 @@ export function FuzzyTimelineChart({
                   y1={padTop}
                   x2={px}
                   y2={height - padBottom}
-                  stroke="hsl(35, 16%, 84%)"
+                  stroke="var(--rule)"
                   strokeWidth="1"
                 />
                 <text
@@ -113,7 +120,7 @@ export function FuzzyTimelineChart({
                   y={height - padBottom + 20}
                   textAnchor="middle"
                   fontSize="11"
-                  fill="hsl(215, 19%, 28%)"
+                  fill="var(--grey)"
                 >
                   {yr}
                 </text>
@@ -142,8 +149,8 @@ export function FuzzyTimelineChart({
               item.evidentiaryStatus === 'SINGLE_SOURCE_UNCORROBORATED' ||
               item.evidentiaryStatus === 'CONTESTED_MULTI_PERSPECTIVE'
             const barColor = isContested
-              ? 'hsl(8, 62%, 30%)'
-              : 'hsl(206, 58%, 24%)'
+              ? 'var(--signal-oxblood)'
+              : 'var(--signal-prussian)'
 
             return (
               <g
@@ -165,8 +172,8 @@ export function FuzzyTimelineChart({
                   y={cy - 2}
                   textAnchor="end"
                   fontSize="10.5"
-                  fontWeight="600"
-                  fill="hsl(215, 28%, 15%)"
+                  fontWeight="500"
+                  fill="var(--ink)"
                 >
                   {item.subjectLabel.length > 26
                     ? `${item.subjectLabel.slice(0, 25)}…`
@@ -177,11 +184,11 @@ export function FuzzyTimelineChart({
                   y={cy + 11}
                   textAnchor="end"
                   fontSize="9.2"
-                  fontFamily="IBM Plex Mono, monospace"
-                  fill="hsl(215, 16%, 36%)"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--grey)"
                 >
                   {item.validEdtf.length > 22 ? `${item.validEdtf.slice(0, 21)}…` : item.validEdtf}
-                  {item.versionNumber && item.versionNumber > 1 ? ` · v${item.versionNumber}` : ''}
+                  {item.versionNumber && item.versionNumber > 1 ? ` (v${item.versionNumber})` : ''}
                 </text>
 
                 {isOneOfSet ? (
@@ -192,7 +199,7 @@ export function FuzzyTimelineChart({
                       y={cy - 6}
                       width={Math.max(8, xMaxE - xMinS)}
                       height={12}
-                      fill="rgba(128, 38, 30, 0.1)"
+                      fill="var(--wash-oxblood)"
                       stroke={barColor}
                       strokeWidth="1.4"
                       strokeDasharray="3 2"
@@ -206,7 +213,7 @@ export function FuzzyTimelineChart({
                       y={cy - 4}
                       width={Math.max(5, xMaxE - xMinS)}
                       height={8}
-                      fill="rgba(27, 65, 95, 0.2)"
+                      fill="var(--wash-prussian)"
                     />
                     {/* Guaranteed active core [max_start, min_end] */}
                     <rect
@@ -233,8 +240,8 @@ export function FuzzyTimelineChart({
                       y={cy + 4}
                       textAnchor={placeLeftOfBar ? 'end' : 'start'}
                       fontSize="9.2"
-                      fontFamily="IBM Plex Mono, monospace"
-                      fill="hsl(215, 18%, 30%)"
+                      fontFamily="var(--font-mono)"
+                      fill="var(--grey)"
                     >
                       {shortenArk(item.assertionArk).slice(-14)}
                     </text>
@@ -247,12 +254,12 @@ export function FuzzyTimelineChart({
       </div>
 
       <figcaption className="chart-footnote">
-        Solid dark bars span the guaranteed continuous core{' '}
+        Solid bars span the guaranteed continuous core{' '}
         <code>
           [{items[0] ? ordinalToIsoDate(items[0].maxStart) : 'max_start'} ..{' '}
           {items[0] ? ordinalToIsoDate(items[0].minEnd) : 'min_end'}]
         </code>
-        ; translucent shoulders depict EDTF onset/offset imprecision; dashed brackets indicate
+        ; washed shoulders depict EDTF onset/offset imprecision; dashed brackets indicate
         Level-2 <code>ONE_OF_SET</code> archival uncertainty. Click any interval to open its
         primary witness in the split-screen drawer.
       </figcaption>

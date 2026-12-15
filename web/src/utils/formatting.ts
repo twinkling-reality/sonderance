@@ -77,28 +77,44 @@ export const DISCLOSURE_TIERS: ReadonlyArray<{
   {
     depth: 'summary',
     code: 'L0',
-    label: 'L0 · Headline Summary',
-    subtitle: 'Core epistemic badge, lead proposition & primary visual',
+    label: 'Summary',
+    subtitle: 'Lead synthesis and primary visual',
   },
   {
     depth: 'contextual',
     code: 'L1',
-    label: 'L1 · Historical & Legal Context',
-    subtitle: 'Scope divergences, coordinated views & Manski brackets',
+    label: 'Historical Context',
+    subtitle: 'Scope divergences and partial bounds',
   },
   {
     depth: 'scholarly',
     code: 'L2',
-    label: 'L2 · Scholarly & Econometric Audit',
-    subtitle: 'Dispute matrices, sensitivity bounds & lineage manifest',
+    label: 'Scholarly Audit',
+    subtitle: 'Sensitivity fans, disputes, and lineage',
   },
   {
     depth: 'raw_evidence',
     code: 'L3',
-    label: 'L3 · Methodological & Raw Witness Spans',
-    subtitle: 'Verbatim W3C quotes, character offsets, IIIF crops & SHA-256',
+    label: 'Raw Witnesses',
+    subtitle: 'Verbatim W3C quotes, IIIF crops, and hashes',
   },
 ]
+
+export function splitSpeakingSentences(text: string): {
+  lead: string
+  continuation: string
+} {
+  const cleaned = text.trim()
+  if (!cleaned) return { lead: '', continuation: '' }
+  const match = cleaned.match(/^(.+?[.!?])(\s+[\s\S]+)$/)
+  if (!match) {
+    return { lead: cleaned, continuation: '' }
+  }
+  return {
+    lead: match[1].trim(),
+    continuation: match[2].trim(),
+  }
+}
 
 export function epistemicBadgeLabel(badge: EpistemicBadge | string): string {
   switch (badge) {
@@ -146,13 +162,13 @@ export function riskTierClass(tier: RiskTier | string): string {
 export function riskTierShortLabel(tier: RiskTier | string): string {
   switch (tier) {
     case 'R0_PUBLIC_ARCHIVAL':
-      return 'R0 · Public Archival'
+      return 'R0 Public Archival'
     case 'R1_HISTORICAL_INTERPRETATION':
-      return 'R1 · Historical Interpretation'
+      return 'R1 Historical Interpretation'
     case 'R2_SENSITIVE_TRAUMA_OR_CULTURAL':
-      return 'R2 · Sensitive Trauma / Cultural'
+      return 'R2 Sensitive Trauma / Cultural'
     case 'R3_LIVING_PERSON_OR_ACTIVE_LEGAL':
-      return 'R3 · Living Person / Active Legal'
+      return 'R3 Living Person / Active Legal'
     default:
       return tier
   }
@@ -186,26 +202,26 @@ export function relationshipStrokeStyle(semantics: RelationshipSemantics | strin
   switch (semantics) {
     case 'DIRECTLY_DOCUMENTED':
       return {
-        stroke: 'hsl(206, 58%, 24%)',
-        strokeWidth: 2.3,
+        stroke: 'var(--signal-prussian)',
+        strokeWidth: 2.2,
         categoryLabel: 'Directly Documented (Solid)',
       }
     case 'DOCUMENTED_HISTORICAL_INFLUENCE':
       return {
-        stroke: 'hsl(152, 46%, 24%)',
-        strokeWidth: 2.1,
+        stroke: 'var(--signal-sage)',
+        strokeWidth: 2.0,
         categoryLabel: 'Documented Historical Influence (Solid)',
       }
     case 'SHARED_ENTITY_PARTICIPATION':
     case 'SHARED_INSTITUTIONAL_CONTEXT':
       return {
-        stroke: 'hsl(215, 24%, 30%)',
+        stroke: 'var(--ink-secondary)',
         strokeWidth: 1.8,
         categoryLabel: 'Shared Actor / Institutional Context',
       }
     case 'THEMATIC_CONSTELLATION_ANALOGY':
       return {
-        stroke: 'hsl(33, 76%, 32%)',
+        stroke: 'var(--signal-amber)',
         dashArray: '6 4',
         strokeWidth: 1.8,
         isDouble: true,
@@ -214,23 +230,24 @@ export function relationshipStrokeStyle(semantics: RelationshipSemantics | strin
     case 'CANDIDATE_CAUSAL_HYPOTHESIS':
     case 'STATISTICAL_ASSOCIATION':
       return {
-        stroke: 'hsl(206, 44%, 38%)',
+        stroke: 'var(--signal-violet)',
         dashArray: '4 3',
         strokeWidth: 1.7,
         categoryLabel: 'Candidate Hypothesis / Statistical Association (Dashed)',
       }
     case 'DISPUTED_RELATIONSHIP':
     case 'REJECTED_RELATIONSHIP':
+    case 'SCOPE_DIVERGENCE':
       return {
-        stroke: 'hsl(8, 62%, 32%)',
+        stroke: 'var(--signal-oxblood)',
         dashArray: '7 3 2 3',
-        strokeWidth: 2.2,
+        strokeWidth: 2.1,
         isDouble: true,
-        categoryLabel: 'Disputed / Contested Relationship (Oxblood Dash-Dot)',
+        categoryLabel: 'Disputed / Scope Divergence (Oxblood Dash-Dot)',
       }
     default:
       return {
-        stroke: 'hsl(215, 18%, 40%)',
+        stroke: 'var(--grey)',
         dashArray: '3 3',
         strokeWidth: 1.5,
         categoryLabel: semantics.replace(/_/g, ' '),

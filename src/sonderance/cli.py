@@ -60,10 +60,15 @@ def run_api() -> None:
         action="store_true",
         help="Idempotently execute all bundled YAML manifests, catalog analytical runs, cross-community hypotheses, and FTS5 sync at startup",
     )
+    parser.add_argument(
+        "--seed-full-catalog",
+        action="store_true",
+        help="Idempotently seed the curated corpus + all 11 bundled manifests + catalog analyses/forecasts + cross-community hypotheses + FTS5 + verified Merkle snapshot in offline mode",
+    )
     args = parser.parse_args()
 
     settings = get_settings()
-    if args.seed_curated or args.seed_bundled_manifests:
+    if args.seed_curated or args.seed_bundled_manifests or args.seed_full_catalog:
         engine = build_engine(settings.database_url)
         Base.metadata.create_all(engine)
         init_fts5_if_sqlite(engine)
@@ -71,20 +76,25 @@ def run_api() -> None:
         session_factory = build_session_factory(engine)
         cas = ContentAddressedStore(settings.cas_dir)
         with session_factory() as session:
-            if args.seed_curated:
-                load_foundational_public_domain_corpus(session, cas)
-            if args.seed_bundled_manifests:
-                for m_path in list_bundled_manifests():
-                    execute_batch_manifest(
-                        session,
-                        cas,
-                        load_manifest_file(m_path),
-                        resume=True,
-                        allow_synthetic=settings.allow_synthetic_records,
-                    )
-                materialize_catalog_analytical_runs(session, cas)
-                materialize_cross_community_hypotheses(session)
-                sync_fts5_knowledge_index(session)
+            if args.seed_full_catalog:
+                from sonderance.ingestion.full_catalog import seed_full_catalog
+
+                seed_full_catalog(session, cas, settings=settings)
+            else:
+                if args.seed_curated:
+                    load_foundational_public_domain_corpus(session, cas)
+                if args.seed_bundled_manifests:
+                    for m_path in list_bundled_manifests():
+                        execute_batch_manifest(
+                            session,
+                            cas,
+                            load_manifest_file(m_path),
+                            resume=True,
+                            allow_synthetic=settings.allow_synthetic_records,
+                        )
+                    materialize_catalog_analytical_runs(session, cas)
+                    materialize_cross_community_hypotheses(session)
+                    sync_fts5_knowledge_index(session)
             session.commit()
 
     uvicorn.run("sonderance.api.app:create_app", factory=True, host=args.host, port=args.port)
@@ -109,6 +119,11 @@ def run_ingest() -> None:
         "--list-bundled",
         action="store_true",
         help="List all bundled verifiable Public Domain YAML manifests and exit",
+    )
+    parser.add_argument(
+        "--seed-full-catalog",
+        action="store_true",
+        help="Idempotently execute curated corpus + all 11 bundled manifests + catalog analyses/hypotheses + verified Merkle snapshot in offline mode",
     )
     parser.add_argument(
         "--bundled",
@@ -154,8 +169,26 @@ def run_ingest() -> None:
         print(json.dumps({"bundled_manifests": catalog, "count": len(catalog)}, indent=2))
         return
 
+    if args.seed_full_catalog:
+        from sonderance.ingestion.full_catalog import seed_full_catalog
+
+        settings = get_settings()
+        engine = build_engine(settings.database_url)
+        Base.metadata.create_all(engine)
+        init_fts5_if_sqlite(engine)
+        init_postgres_search_if_postgresql(engine)
+        session_factory = build_session_factory(engine)
+        cas = ContentAddressedStore(settings.cas_dir)
+        with session_factory() as session:
+            full_rep = seed_full_catalog(session, cas, settings=settings)
+            session.commit()
+        print(json.dumps(full_rep.to_dict(), indent=2))
+        return
+
     if not args.bundled and args.manifest_file is None:
-        parser.error("Provide --list-bundled, --bundled <slug|all>, or --manifest-file <path>.")
+        parser.error(
+            "Provide --list-bundled, --seed-full-catalog, --bundled <slug|all>, or --manifest-file <path>."
+        )
 
     manifests_to_run: list[BatchCollectionManifest] = []
     if args.bundled:
@@ -440,6 +473,7 @@ def run_backup() -> None:
         BackupIntegrityError,
         create_verified_backup,
         restore_verified_backup,
+        restore_verified_postgresql_backup,
         verify_backup_bundle,
     )
 
@@ -477,7 +511,7 @@ def run_backup() -> None:
 
     p_restore = sub.add_parser(
         "restore",
-        help="Verify and atomically restore a SQLite + CAS backup bundle",
+        help="Verify and atomically restore a SQLite or PostgreSQL + CAS backup bundle",
     )
     p_restore.add_argument(
         "--backup-dir",
@@ -485,11 +519,18 @@ def run_backup() -> None:
         required=True,
         help="Path to the verified backup bundle directory",
     )
-    p_restore.add_argument(
+    target_group = p_restore.add_mutually_exclusive_group(required=True)
+    target_group.add_argument(
         "--target-sqlite",
         type=Path,
-        required=True,
+        default=None,
         help="Target SQLite database path to restore into",
+    )
+    target_group.add_argument(
+        "--target-database-url",
+        type=str,
+        default=None,
+        help="Target PostgreSQL SQLAlchemy/libpq database URL to restore into via pg_restore",
     )
     p_restore.add_argument(
         "--target-cas",
@@ -535,12 +576,19 @@ def run_backup() -> None:
         return
 
     try:
-        restore_report = restore_verified_backup(
-            args.backup_dir,
-            target_sqlite_path=args.target_sqlite,
-            target_cas_dir=args.target_cas,
-            overwrite=bool(args.overwrite),
-        )
+        if args.target_database_url:
+            restore_report = restore_verified_postgresql_backup(
+                args.backup_dir,
+                target_database_url=args.target_database_url,
+                target_cas_dir=args.target_cas,
+            )
+        else:
+            restore_report = restore_verified_backup(
+                args.backup_dir,
+                target_sqlite_path=args.target_sqlite,
+                target_cas_dir=args.target_cas,
+                overwrite=bool(args.overwrite),
+            )
     except BackupIntegrityError as exc:
         print(
             json.dumps(

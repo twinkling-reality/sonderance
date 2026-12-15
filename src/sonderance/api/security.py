@@ -114,6 +114,7 @@ _PUBLIC_POST_EXACT: frozenset[str] = frozenset(
         "/api/v1/understand",
         "/api/v1/connections/discover",
         "/api/v1/auth/logout",
+        "/api/v1/auth/dev-session",
     }
 )
 
@@ -128,6 +129,7 @@ _ADMIN_POST_EXACT: frozenset[str] = frozenset(
     {
         "/api/v1/sources/seed-curated",
         "/api/v1/ingestion/manifests/execute",
+        "/api/v1/ingestion/seed-full-catalog",
         "/api/v1/snapshots",
         "/api/v1/community/stewardship-policies",
         "/api/v1/community/stewards",
@@ -469,6 +471,7 @@ def extract_request_principal(
     settings: Settings,
     *,
     now_epoch: int | None = None,
+    fallback_dev_secret: str | None = None,
 ) -> AuthenticatedPrincipal | None:
     """Extract an authenticated principal from `Authorization: Bearer` or `sonderance_session` cookie."""
     auth_header = request.headers.get("authorization")
@@ -479,10 +482,18 @@ def extract_request_principal(
         return None
 
     cookie_token = request.cookies.get(SESSION_COOKIE_NAME)
-    if cookie_token and settings.session_signing_secret:
+    signing_secret = (settings.session_signing_secret or "").strip()
+    if (
+        not signing_secret
+        and fallback_dev_secret
+        and settings.env in {"development", "testing"}
+        and settings.effective_auth_mode == "open_local"
+    ):
+        signing_secret = fallback_dev_secret
+    if cookie_token and signing_secret:
         return verify_signed_session_token(
             cookie_token,
-            secret=settings.session_signing_secret,
+            secret=signing_secret,
             now_epoch=now_epoch,
         )
 
@@ -490,16 +501,97 @@ def extract_request_principal(
 
 
 # ===========================================================================
-# 3. ORCID Web OAuth 2.0 Authorize & Callback Session Flow
+# 3. ORCID Web OAuth 2.0 Authorize & Callback Session Flow (with PKCE S256)
 # ===========================================================================
 
+OAUTH_PKCE_COOKIE_NAME = "sonderance_oauth_pkce"
+_OAUTH_PKCE_DOMAIN = b"sonderance_oauth_pkce_v1"
 
-def build_orcid_authorize_url(
+
+def generate_pkce_s256_pair() -> tuple[str, str]:
+    """Generate RFC 7636 PKCE (code_verifier, S256 code_challenge) pair."""
+    verifier = secrets.token_urlsafe(48)
+    digest = hashlib.sha256(verifier.encode("ascii")).digest()
+    challenge = _b64url_encode(digest)
+    return verifier, challenge
+
+
+def mint_oauth_pkce_cookie_token(
+    *,
+    state: str,
+    code_verifier: str,
+    secret: str,
+    ttl_seconds: int = 600,
+    now_epoch: int | None = None,
+) -> str:
+    """Mint a signed HttpOnly cookie binding the browser's OAuth CSRF state and PKCE verifier."""
+    if not secret:
+        raise ValueError("session_signing_secret must be configured to mint PKCE cookie tokens.")
+    now = int(time.time()) if now_epoch is None else int(now_epoch)
+    payload = {
+        "v": 1,
+        "state": state,
+        "code_verifier": code_verifier,
+        "iat": now,
+        "exp": now + max(60, int(ttl_seconds)),
+    }
+    payload_bytes = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    payload_b64 = _b64url_encode(payload_bytes)
+    sig = hmac.new(
+        secret.encode("utf-8"),
+        _OAUTH_PKCE_DOMAIN + b"\x00" + payload_b64.encode("ascii"),
+        hashlib.sha256,
+    ).digest()
+    return f"{payload_b64}.{_b64url_encode(sig)}"
+
+
+def verify_oauth_pkce_cookie_token(
+    token: str,
+    *,
+    secret: str,
+    now_epoch: int | None = None,
+) -> tuple[str, str] | None:
+    """Verify a signed PKCE cookie token and return `(state, code_verifier)` or None."""
+    if not token or not secret or "." not in token:
+        return None
+    parts = token.split(".")
+    if len(parts) != 2:
+        return None
+    payload_b64, sig_b64 = parts
+    expected_sig = hmac.new(
+        secret.encode("utf-8"),
+        _OAUTH_PKCE_DOMAIN + b"\x00" + payload_b64.encode("ascii"),
+        hashlib.sha256,
+    ).digest()
+    try:
+        provided_sig = _b64url_decode(sig_b64)
+    except ValueError:
+        return None
+    if not hmac.compare_digest(expected_sig, provided_sig):
+        return None
+    try:
+        payload = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(payload, dict) or payload.get("v") != 1:
+        return None
+    now = int(time.time()) if now_epoch is None else int(now_epoch)
+    exp = payload.get("exp")
+    if not isinstance(exp, int) or now > exp:
+        return None
+    state = payload.get("state")
+    verifier = payload.get("code_verifier")
+    if not isinstance(state, str) or not isinstance(verifier, str) or not state or not verifier:
+        return None
+    return state, verifier
+
+
+def build_orcid_authorize_url_with_pkce(
     settings: Settings,
     *,
     now_epoch: int | None = None,
-) -> tuple[str, str]:
-    """Construct an ORCID OAuth 2.0 authorization redirect URL and signed CSRF state token."""
+) -> tuple[str, str, str]:
+    """Construct an ORCID OAuth 2.0 PKCE (S256) authorization URL, signed CSRF state, and verifier."""
     client_id = (settings.orcid_client_id or "").strip()
     redirect_uri = (settings.orcid_redirect_uri or "").strip()
     signing_secret = (settings.session_signing_secret or "").strip()
@@ -514,6 +606,7 @@ def build_orcid_authorize_url(
         )
 
     state = mint_oauth_state_token(secret=signing_secret, now_epoch=now_epoch)
+    code_verifier, code_challenge = generate_pkce_s256_pair()
     query = urlencode(
         {
             "client_id": client_id,
@@ -521,11 +614,23 @@ def build_orcid_authorize_url(
             "scope": "/authenticate",
             "redirect_uri": redirect_uri,
             "state": state,
+            "code_challenge": code_challenge,
+            "code_challenge_method": "S256",
         }
     )
     base_url = settings.orcid_oauth_authorize_url.strip()
     separator = "&" if "?" in base_url else "?"
-    return f"{base_url}{separator}{query}", state
+    return f"{base_url}{separator}{query}", state, code_verifier
+
+
+def build_orcid_authorize_url(
+    settings: Settings,
+    *,
+    now_epoch: int | None = None,
+) -> tuple[str, str]:
+    """Construct an ORCID OAuth 2.0 PKCE authorization redirect URL and signed CSRF state token."""
+    url, state, _verifier = build_orcid_authorize_url_with_pkce(settings, now_epoch=now_epoch)
+    return url, state
 
 
 def exchange_orcid_callback_code(
@@ -534,11 +639,13 @@ def exchange_orcid_callback_code(
     *,
     code: str,
     state: str,
+    code_verifier: str | None = None,
+    expected_state: str | None = None,
     http_client: httpx.Client | None = None,
     now_epoch: int | None = None,
 ) -> tuple[AuthenticatedPrincipal, str]:
-    """Verify OAuth state, exchange ORCID code via `OrcidOAuthVerifier`, resolve steward RBAC,
-    and mint a signed stateless session token.
+    """Verify OAuth state + optional cookie-bound PKCE verifier, exchange ORCID code via
+    `OrcidOAuthVerifier`, resolve steward RBAC, and mint a signed stateless session token.
 
     Unregistered ORCID holders are strictly scoped to `AccessRole.PUBLIC_READER` and never
     auto-escalated to write privileges. Revoked stewards are rejected with `PermissionError`.
@@ -554,6 +661,9 @@ def exchange_orcid_callback_code(
             "SONDERANCE_ORCID_REDIRECT_URI must be configured for ORCID OAuth callback exchange."
         )
 
+    if expected_state is not None and not hmac.compare_digest(expected_state, state):
+        raise PermissionError("ORCID OAuth state mismatch against browser PKCE session cookie.")
+
     if not verify_oauth_state_token(state, secret=signing_secret, now_epoch=now_epoch):
         raise PermissionError("Invalid or expired ORCID OAuth state token.")
 
@@ -561,6 +671,7 @@ def exchange_orcid_callback_code(
     verified_profile = verifier.exchange_authorization_code(
         code=code,
         redirect_uri=redirect_uri,
+        code_verifier=code_verifier,
     )
 
     steward = session.scalar(
@@ -594,10 +705,55 @@ def exchange_orcid_callback_code(
     return principal, signed_token
 
 
-def set_session_cookie(response: Response, token: str, settings: Settings) -> None:
-    """Attach an HttpOnly, SameSite=Lax signed session cookie to an HTTP response."""
+def set_oauth_pkce_cookie(
+    response: Response,
+    *,
+    state: str,
+    code_verifier: str,
+    settings: Settings,
+) -> None:
+    """Attach a short-lived HttpOnly cookie binding OAuth CSRF state and PKCE verifier."""
+    signing_secret = (settings.session_signing_secret or "").strip()
+    if not signing_secret:
+        return
+    token = mint_oauth_pkce_cookie_token(
+        state=state,
+        code_verifier=code_verifier,
+        secret=signing_secret,
+    )
     secure_cookie = settings.effective_enable_hsts or settings.public_base_url.lower().startswith(
         "https://"
+    )
+    response.set_cookie(
+        key=OAUTH_PKCE_COOKIE_NAME,
+        value=token,
+        max_age=600,
+        path="/api/v1/auth/orcid",
+        httponly=True,
+        samesite="lax",
+        secure=secure_cookie,
+    )
+
+
+def clear_oauth_pkce_cookie(response: Response, settings: Settings) -> None:
+    """Clear the temporary PKCE/state cookie after ORCID callback processing."""
+    secure_cookie = settings.effective_enable_hsts or settings.public_base_url.lower().startswith(
+        "https://"
+    )
+    response.delete_cookie(
+        key=OAUTH_PKCE_COOKIE_NAME,
+        path="/api/v1/auth/orcid",
+        httponly=True,
+        samesite="lax",
+        secure=secure_cookie,
+    )
+
+
+def set_session_cookie(response: Response, token: str, settings: Settings) -> None:
+    """Attach an HttpOnly, SameSite=Lax signed session cookie to an HTTP response."""
+    secure_cookie = settings.effective_enable_hsts or (
+        settings.effective_auth_mode != "open_local"
+        and settings.public_base_url.lower().startswith("https://")
     )
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
@@ -612,8 +768,9 @@ def set_session_cookie(response: Response, token: str, settings: Settings) -> No
 
 def clear_session_cookie(response: Response, settings: Settings) -> None:
     """Clear the signed session cookie on logout."""
-    secure_cookie = settings.effective_enable_hsts or settings.public_base_url.lower().startswith(
-        "https://"
+    secure_cookie = settings.effective_enable_hsts or (
+        settings.effective_auth_mode != "open_local"
+        and settings.public_base_url.lower().startswith("https://")
     )
     response.delete_cookie(
         key=SESSION_COOKIE_NAME,
@@ -896,7 +1053,36 @@ class ProductionSecurityMiddleware(BaseHTTPMiddleware):
         request.state.client_ip = client_ip
 
         effective_mode = self._settings.effective_auth_mode
-        extracted = extract_request_principal(request, self._settings)
+        container = getattr(request.app.state, "container", None)
+        fallback_dev_secret = (
+            getattr(container, "dev_ephemeral_session_secret", None)
+            if (
+                container is not None
+                and effective_mode == "open_local"
+                and self._settings.env in {"development", "testing"}
+            )
+            else None
+        )
+        extracted = extract_request_principal(
+            request,
+            self._settings,
+            fallback_dev_secret=fallback_dev_secret,
+        )
+        if (
+            extracted is not None
+            and extracted.auth_method == "orcid_oauth_session"
+            and extracted.orcid_id
+            and container is not None
+            and hasattr(container, "session_factory")
+        ):
+            with container.session_factory() as rev_session:
+                steward_row = rev_session.scalar(
+                    select(StewardIdentity).where(
+                        StewardIdentity.orcid_id == extracted.orcid_id
+                    )
+                )
+                if steward_row is not None and steward_row.revoked_at is not None:
+                    extracted = None
         if extracted is not None:
             principal = extracted
         elif effective_mode == "open_local":
@@ -977,6 +1163,7 @@ class ProductionSecurityMiddleware(BaseHTTPMiddleware):
 
 __all__ = [
     "DEFAULT_CONTENT_SECURITY_POLICY",
+    "OAUTH_PKCE_COOKIE_NAME",
     "OAUTH_STATE_TOKEN_TYPE",
     "RATE_LIMIT_EXEMPT_PATHS",
     "ROLE_ORDER",
@@ -992,16 +1179,22 @@ __all__ = [
     "apply_security_headers",
     "authenticate_bearer_token",
     "build_orcid_authorize_url",
+    "build_orcid_authorize_url_with_pkce",
     "classify_rate_limit_bucket",
     "classify_route_required_role",
+    "clear_oauth_pkce_cookie",
     "clear_session_cookie",
     "exchange_orcid_callback_code",
     "extract_request_principal",
+    "generate_pkce_s256_pair",
+    "mint_oauth_pkce_cookie_token",
     "mint_oauth_state_token",
     "mint_signed_session_token",
     "resolve_client_ip",
     "role_satisfies",
+    "set_oauth_pkce_cookie",
     "set_session_cookie",
+    "verify_oauth_pkce_cookie_token",
     "verify_oauth_state_token",
     "verify_signed_session_token",
 ]

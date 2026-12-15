@@ -127,6 +127,9 @@ class MetricsRegistry:
         self._request_histograms: dict[tuple[str, str], _HistogramSeries] = {}
         self._auth_rejections: dict[tuple[str, str], int] = {}
         self._rate_limit_rejections: dict[str, int] = {}
+        self._llm_planner_calls: dict[tuple[str, str, str], int] = {}
+        self._llm_planner_histograms: dict[tuple[str, str], _HistogramSeries] = {}
+        self._llm_planner_rejections: dict[tuple[str, str, str], int] = {}
 
     @staticmethod
     def normalize_path_label(path: str) -> str:
@@ -175,6 +178,70 @@ class MetricsRegistry:
                 self._rate_limit_rejections.get(clean_bucket, 0) + 1
             )
 
+    def record_llm_planner_call(
+        self,
+        *,
+        provider: str,
+        model: str,
+        outcome: str,
+        duration_seconds: float,
+    ) -> None:
+        """Record an LLM planner invocation outcome (`verified`, `fallback`, `failed`) and latency."""
+        clean_provider = provider.strip() or "unknown"
+        clean_model = model.strip() or "unknown"
+        clean_outcome = outcome.strip() or "unknown"
+        duration = max(0.0, float(duration_seconds))
+        call_key = (clean_provider, clean_model, clean_outcome)
+        hist_key = (clean_provider, clean_model)
+        with self._lock:
+            self._llm_planner_calls[call_key] = self._llm_planner_calls.get(call_key, 0) + 1
+            series = self._llm_planner_histograms.get(hist_key)
+            if series is None:
+                series = _HistogramSeries(bucket_counts=[0] * len(self._buckets))
+                self._llm_planner_histograms[hist_key] = series
+            series.total_count += 1
+            series.total_sum += duration
+            for idx, upper_bound in enumerate(self._buckets):
+                if duration <= upper_bound:
+                    series.bucket_counts[idx] += 1
+
+    def record_llm_planner_rejection(
+        self,
+        *,
+        provider: str,
+        stage: str,
+        reason: str,
+    ) -> None:
+        """Record a structured validation/security rejection reason from an LLM planner attempt."""
+        key = (
+            provider.strip() or "unknown",
+            stage.strip() or "unknown",
+            reason.strip() or "unknown",
+        )
+        with self._lock:
+            self._llm_planner_rejections[key] = self._llm_planner_rejections.get(key, 0) + 1
+
+    def get_llm_planner_summary(self) -> dict[str, Any]:
+        """Return a thread-safe snapshot of LLM planner call counts, fallback rate, and rejection reasons."""
+        with self._lock:
+            calls = dict(self._llm_planner_calls)
+            rejections = dict(self._llm_planner_rejections)
+        total = sum(calls.values())
+        fallbacks = sum(cnt for (_p, _m, out), cnt in calls.items() if out == "fallback")
+        verified = sum(cnt for (_p, _m, out), cnt in calls.items() if out == "verified")
+        failed = sum(cnt for (_p, _m, out), cnt in calls.items() if out == "failed")
+        by_reason: dict[str, int] = {}
+        for (_p, _s, reason), cnt in rejections.items():
+            by_reason[reason] = by_reason.get(reason, 0) + cnt
+        return {
+            "total_calls": total,
+            "verified_calls": verified,
+            "fallback_calls": fallbacks,
+            "failed_calls": failed,
+            "fallback_rate": (fallbacks / total) if total > 0 else 0.0,
+            "rejections_by_reason": by_reason,
+        }
+
     def render_prometheus_text(self) -> str:
         """Render all collected metrics in valid Prometheus text exposition `0.0.4` format."""
         with self._lock:
@@ -190,6 +257,17 @@ class MetricsRegistry:
             ]
             auth_rejections = sorted(self._auth_rejections.items())
             rate_rejections = sorted(self._rate_limit_rejections.items())
+            llm_calls = sorted(self._llm_planner_calls.items())
+            llm_histograms = [
+                (
+                    k,
+                    list(v.bucket_counts),
+                    v.total_sum,
+                    v.total_count,
+                )
+                for k, v in sorted(self._llm_planner_histograms.items())
+            ]
+            llm_rejections = sorted(self._llm_planner_rejections.items())
 
         lines: list[str] = [
             "# HELP sonderance_http_requests_total Total HTTP requests handled by Sonderance API.",
@@ -236,6 +314,50 @@ class MetricsRegistry:
         for bucket, count in rate_rejections:
             lbls = _format_prom_labels((("bucket", bucket),))
             lines.append(f"sonderance_rate_limit_rejections_total{lbls} {count}")
+
+        lines.extend(
+            [
+                "# HELP sonderance_llm_planner_calls_total Total Ring-2 LLM planner invocations by outcome.",
+                "# TYPE sonderance_llm_planner_calls_total counter",
+            ]
+        )
+        for (provider, model, outcome), count in llm_calls:
+            lbls = _format_prom_labels(
+                (("provider", provider), ("model", model), ("outcome", outcome))
+            )
+            lines.append(f"sonderance_llm_planner_calls_total{lbls} {count}")
+
+        lines.extend(
+            [
+                "# HELP sonderance_llm_planner_duration_seconds Ring-2 LLM planner invocation latency in seconds.",
+                "# TYPE sonderance_llm_planner_duration_seconds histogram",
+            ]
+        )
+        for (provider, model), bucket_counts, total_sum, total_count in llm_histograms:
+            for upper_bound, bucket_count in zip(self._buckets, bucket_counts, strict=True):
+                lbls = _format_prom_labels(
+                    (("provider", provider), ("model", model), ("le", str(upper_bound)))
+                )
+                lines.append(f"sonderance_llm_planner_duration_seconds_bucket{lbls} {bucket_count}")
+            inf_lbls = _format_prom_labels(
+                (("provider", provider), ("model", model), ("le", "+Inf"))
+            )
+            lines.append(f"sonderance_llm_planner_duration_seconds_bucket{inf_lbls} {total_count}")
+            base_lbls = _format_prom_labels((("provider", provider), ("model", model)))
+            lines.append(f"sonderance_llm_planner_duration_seconds_sum{base_lbls} {total_sum:.6f}")
+            lines.append(f"sonderance_llm_planner_duration_seconds_count{base_lbls} {total_count}")
+
+        lines.extend(
+            [
+                "# HELP sonderance_llm_planner_rejections_total Ring-2 LLM planner validation and safety rejections by reason.",
+                "# TYPE sonderance_llm_planner_rejections_total counter",
+            ]
+        )
+        for (provider, stage, reason), count in llm_rejections:
+            lbls = _format_prom_labels(
+                (("provider", provider), ("stage", stage), ("reason", reason))
+            )
+            lines.append(f"sonderance_llm_planner_rejections_total{lbls} {count}")
 
         return "\n".join(lines) + "\n"
 

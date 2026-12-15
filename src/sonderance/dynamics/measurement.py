@@ -4,17 +4,15 @@ Partial-Identification Bounds, and Duncan-Davis (1953) Ecological Bounds.
 
 from __future__ import annotations
 
+import itertools
 import math
-import warnings
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 
 import numpy as np
-import statsmodels.api as sm
 from numpy.typing import NDArray
-from pydantic import BaseModel, ConfigDict
-from scipy import stats
-from statsmodels.tools.sm_exceptions import PerfectSeparationWarning
+from pydantic import BaseModel, ConfigDict, Field
+from scipy import optimize, special, stats
 
 
 class MSEUnidentifiableSparsityError(ValueError):
@@ -29,17 +27,17 @@ class FrozenMeasurementModel(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# 1. HRDAG Multiple Systems Estimation (Chapman K=2 & Poisson Log-Linear K=3)
+# 1. HRDAG Multiple Systems Estimation (Chapman K=2 & Log-Linear / BMA K=3..5)
 # ---------------------------------------------------------------------------
 
 
 class MSEResult(FrozenMeasurementModel):
     """Structured result of Multiple Systems Estimation for undocumented dark-figure prevalence."""
 
-    num_lists: Literal[2, 3]
+    num_lists: Literal[2, 3, 4, 5]
     estimator_name: str
     selected_model: str
-    selection_criterion: Literal["aicc", "bic", "fixed"]
+    selection_criterion: Literal["aicc", "bic", "bma", "fixed"]
     n_observed: float
     dark_figure_estimate: float
     total_prevalence_estimate: float
@@ -51,6 +49,9 @@ class MSEResult(FrozenMeasurementModel):
     interaction_terms: dict[str, float]
     candidate_models_summary: tuple[dict[str, float | int | str], ...]
     warnings: tuple[str, ...]
+    bma_posterior_model_weights: dict[str, float] = Field(default_factory=dict)
+    bma_inclusion_probabilities: dict[str, float] = Field(default_factory=dict)
+    sparse_overlap_diagnostics: dict[str, Any] = Field(default_factory=dict)
 
 
 _K3_HISTORIES: tuple[tuple[int, int, int], ...] = (
@@ -92,8 +93,8 @@ def _normalize_capture_table(
 
     if incident_matrix is not None:
         mat = np.asarray(incident_matrix, dtype=int)
-        if mat.ndim != 2 or mat.shape[1] not in (2, 3):
-            raise ValueError("incident_matrix must have shape (N_obs, K) with K in {2, 3}.")
+        if mat.ndim != 2 or mat.shape[1] not in (2, 3, 4, 5):
+            raise ValueError("incident_matrix must have shape (N_obs, K) with K in {2, 3, 4, 5}.")
         if not np.all((mat == 0) | (mat == 1)):
             raise ValueError("incident_matrix entries must be binary indicators in {0, 1}.")
         k = int(mat.shape[1])
@@ -127,8 +128,10 @@ def _normalize_capture_table(
         if any(key_tuple):
             parsed[key_tuple] = parsed.get(key_tuple, 0.0) + val
 
-    if inferred_k not in (2, 3):
-        raise ValueError(f"estimate_mse_dark_figure supports K=2 or K=3 lists; got K={inferred_k}.")
+    if inferred_k not in (2, 3, 4, 5):
+        raise ValueError(
+            f"estimate_mse_dark_figure supports K in {{2, 3, 4, 5}} lists; got K={inferred_k}."
+        )
     return inferred_k, parsed
 
 
@@ -203,110 +206,306 @@ def _estimate_chapman_two_list(
                 "k_params": 3,
                 "n_hat": n_hat,
                 "n0_hat": n00_hat,
+                "posterior_weight": 1.0,
             },
         ),
         warnings=tuple(warnings_list),
+        bma_posterior_model_weights={"chapman_independent": 1.0},
+        bma_inclusion_probabilities={},
+        sparse_overlap_diagnostics={
+            "list_marginals": {"list_1": float(n1_plus), "list_2": float(n_plus_1)},
+            "pairwise_overlaps": {"pair_12": float(n11)},
+            "zero_cell_count": int(sum(1 for v in (n10, n01, n11) if v <= 0.0)),
+            "total_observable_cells": 3,
+        },
     )
 
 
-def _build_k3_design_matrix(
+def _build_k_histories(k: int) -> tuple[tuple[int, ...], ...]:
+    if k == 3:
+        return _K3_HISTORIES
+    histories = [
+        tuple(int(bit) for bit in bits)
+        for bits in itertools.product((0, 1), repeat=k)
+        if any(bits)
+    ]
+    histories.sort(key=lambda h: (sum(h), tuple(-v for v in h)))
+    return tuple(histories)
+
+
+def _format_interaction_model_name(
+    k: int,
+    interactions: tuple[tuple[int, int], ...],
+) -> str:
+    if not interactions:
+        return "independent"
+    total_pairs = k * (k - 1) // 2
+    if len(interactions) == total_pairs:
+        return "all_pairwise"
+    if len(interactions) == 1:
+        i, j = interactions[0]
+        return f"interaction_{i + 1}{j + 1}"
+    suffix = "_".join(f"{i + 1}{j + 1}" for i, j in interactions)
+    return f"interactions_{suffix}"
+
+
+def _build_k_candidate_models(
+    k: int,
+    *,
+    eligible_pairs: tuple[tuple[int, int], ...],
+) -> list[tuple[str, tuple[tuple[int, int], ...]]]:
+    if k == 3:
+        return list(_K3_CANDIDATE_MODELS)
+
+    all_pairs = tuple(itertools.combinations(range(k), 2))
+    candidates: list[tuple[str, tuple[tuple[int, int], ...]]] = [("independent", ())]
+    if k == 4:
+        # Exhaustive 2^|eligible_pairs| <= 64 hierarchical pairwise log-linear graphs
+        for r in range(1, len(eligible_pairs) + 1):
+            for comb in itertools.combinations(eligible_pairs, r):
+                candidates.append((_format_interaction_model_name(k, comb), comb))
+    else:
+        # K=5: parsimonious hierarchical/decomposable pairwise graphs up to 3 interactions
+        # plus full-eligible-pairwise graph (up to 177 models) for tractable exact BMA
+        max_r = min(3, len(eligible_pairs))
+        for r in range(1, max_r + 1):
+            for comb in itertools.combinations(eligible_pairs, r):
+                candidates.append((_format_interaction_model_name(k, comb), comb))
+        if len(eligible_pairs) > max_r:
+            full_name = (
+                "all_pairwise"
+                if len(eligible_pairs) == len(all_pairs)
+                else _format_interaction_model_name(k, eligible_pairs)
+            )
+            candidates.append((full_name, eligible_pairs))
+    return candidates
+
+
+def _build_k_design_matrix(
+    histories: tuple[tuple[int, ...], ...],
+    k: int,
     interactions: tuple[tuple[int, int], ...],
 ) -> NDArray[np.float64]:
     rows: list[list[float]] = []
-    for w1, w2, w3 in _K3_HISTORIES:
-        w = (w1, w2, w3)
-        feat = [1.0, float(w1), float(w2), float(w3)]
+    for w in histories:
+        feat = [1.0, *(float(w[idx]) for idx in range(k))]
         for i, j in interactions:
             feat.append(float(w[i] * w[j]))
         rows.append(feat)
     return np.asarray(rows, dtype=np.float64)
 
 
-def _estimate_k3_loglinear_glm(
+def _poisson_loglike_exact(y: NDArray[np.float64], mu: NDArray[np.float64]) -> float:
+    safe_mu = np.maximum(mu, 1e-300)
+    return float(np.sum(y * np.log(safe_mu) - safe_mu - special.gammaln(y + 1.0)))
+
+
+def _fit_poisson_loglinear_glm(
+    x_mat: NDArray[np.float64],
+    y: NDArray[np.float64],
+) -> tuple[NDArray[np.float64], NDArray[np.float64], float, bool]:
+    """Exact damped Fisher-scoring / Newton-Raphson MLE for canonical log-link Poisson GLM."""
+    n_cells, k_params = x_mat.shape
+    if k_params == n_cells:
+        if np.any(y <= 0.0):
+            return np.zeros(k_params), np.full((k_params, k_params), np.nan), -np.inf, False
+        params = np.linalg.solve(x_mat, np.log(y))
+        fisher = (x_mat.T * y) @ x_mat
+        if np.linalg.cond(fisher) > 1e11:
+            return params, np.full((k_params, k_params), np.nan), -np.inf, False
+        cov = np.linalg.inv(fisher)
+        return params, cov, _poisson_loglike_exact(y, y), True
+
+    beta = np.zeros(k_params, dtype=np.float64)
+    beta[0] = math.log(max(float(np.mean(y)), 0.25))
+    eta = x_mat @ beta
+    mu = np.exp(np.clip(eta, -25.0, 25.0))
+    ll_curr = _poisson_loglike_exact(y, mu)
+
+    converged = False
+    for _ in range(120):
+        fisher = (x_mat.T * mu) @ x_mat
+        grad = x_mat.T @ (y - mu)
+        if not (np.all(np.isfinite(fisher)) and np.all(np.isfinite(grad))):
+            return beta, np.full((k_params, k_params), np.nan), -np.inf, False
+        try:
+            cond = float(np.linalg.cond(fisher))
+            if not math.isfinite(cond) or cond > 1e11:
+                return beta, np.full((k_params, k_params), np.nan), -np.inf, False
+            step = np.linalg.solve(fisher, grad)
+        except np.linalg.LinAlgError:
+            return beta, np.full((k_params, k_params), np.nan), -np.inf, False
+
+        if not np.all(np.isfinite(step)):
+            return beta, np.full((k_params, k_params), np.nan), -np.inf, False
+
+        # Damped step-halving line search guaranteeing monotone log-likelihood ascent
+        step_scale = 1.0
+        accepted = False
+        while step_scale >= 1e-8:
+            cand_beta = beta + step_scale * step
+            cand_eta = x_mat @ cand_beta
+            if float(np.max(np.abs(cand_eta))) <= 30.0:
+                cand_mu = np.exp(cand_eta)
+                cand_ll = _poisson_loglike_exact(y, cand_mu)
+                if math.isfinite(cand_ll) and cand_ll >= ll_curr - 1e-12:
+                    beta = cand_beta
+                    mu = cand_mu
+                    ll_curr = cand_ll
+                    accepted = True
+                    break
+            step_scale *= 0.5
+
+        if not accepted:
+            break
+        if float(np.max(np.abs(step_scale * step))) < 1e-11 and float(np.max(np.abs(grad))) < 1e-8:
+            converged = True
+            break
+        if float(np.max(np.abs(beta))) > 16.0:
+            return beta, np.full((k_params, k_params), np.nan), -np.inf, False
+
+    fisher_final = (x_mat.T * mu) @ x_mat
+    if not np.all(np.isfinite(fisher_final)) or float(np.linalg.cond(fisher_final)) > 1e11:
+        return beta, np.full((k_params, k_params), np.nan), ll_curr, False
+    try:
+        cov = np.linalg.inv(fisher_final)
+    except np.linalg.LinAlgError:
+        return beta, np.full((k_params, k_params), np.nan), ll_curr, False
+    return beta, cov, ll_curr, converged
+
+
+def _overlap_graph_is_connected(k: int, pairwise_overlaps: dict[tuple[int, int], float]) -> bool:
+    visited: set[int] = {0}
+    frontier = [0]
+    while frontier:
+        cur = frontier.pop()
+        for nxt in range(k):
+            if nxt in visited or nxt == cur:
+                continue
+            edge = (min(cur, nxt), max(cur, nxt))
+            if pairwise_overlaps.get(edge, 0.0) > 0.0:
+                visited.add(nxt)
+                frontier.append(nxt)
+    return len(visited) == k
+
+
+def _bma_lognormal_mixture_quantile(
+    weights: Sequence[float],
+    log_means: Sequence[float],
+    log_stds: Sequence[float],
+    prob: float,
+) -> float:
+    """Invert exact log-normal mixture CDF sum_m w_m Phi((u - mu_m)/sigma_m) = prob."""
+    w_arr = np.asarray(weights, dtype=np.float64)
+    mu_arr = np.asarray(log_means, dtype=np.float64)
+    sd_arr = np.maximum(np.asarray(log_stds, dtype=np.float64), 1e-9)
+
+    def cdf_diff(u: float) -> float:
+        return float(np.dot(w_arr, stats.norm.cdf((u - mu_arr) / sd_arr))) - prob
+
+    lo = float(np.min(mu_arr - 7.0 * sd_arr))
+    hi = float(np.max(mu_arr + 7.0 * sd_arr))
+    while cdf_diff(lo) > 0.0:
+        lo -= 5.0
+    while cdf_diff(hi) < 0.0:
+        hi += 5.0
+    u_star = float(optimize.brentq(cdf_diff, lo, hi, xtol=1e-10, maxiter=200))
+    return math.exp(u_star)
+
+
+def _estimate_k_loglinear_glm(
+    k: int,
     counts: dict[tuple[int, ...], float],
     *,
-    selection_criterion: Literal["aicc", "bic"],
+    selection_criterion: Literal["aicc", "bic", "bma"],
     confidence_level: float,
     fixed_model: str | None,
     suspected_referral_dependence: bool,
 ) -> MSEResult:
-    y = np.asarray([counts.get(h, 0.0) for h in _K3_HISTORIES], dtype=np.float64)
+    histories = _build_k_histories(k)
+    y = np.asarray([counts.get(h, 0.0) for h in histories], dtype=np.float64)
     n_obs = float(np.sum(y))
 
-    # Marginal list totals & pairwise overlaps
-    m1 = y[0] + y[3] + y[4] + y[6]
-    m2 = y[1] + y[3] + y[5] + y[6]
-    m3 = y[2] + y[4] + y[5] + y[6]
-    if m1 <= 0.0 or m2 <= 0.0 or m3 <= 0.0:
+    # Marginal list totals & pairwise overlaps across all K lists
+    marginals: list[float] = [
+        float(np.sum(y[[idx for idx, h in enumerate(histories) if h[j] == 1]]))
+        for j in range(k)
+    ]
+    if any(m <= 0.0 for m in marginals):
         raise MSEUnidentifiableSparsityError(
-            "Three-list MSE is unidentifiable: at least one list has zero observed captures."
+            f"{k}-list MSE is unidentifiable: at least one list has zero observed captures."
         )
 
-    o12 = y[3] + y[6]  # n_110 + n_111
-    o13 = y[4] + y[6]  # n_101 + n_111
-    o23 = y[5] + y[6]  # n_011 + n_111
-    if o12 <= 0.0 or o13 <= 0.0 or o23 <= 0.0:
+    all_pairs = tuple(itertools.combinations(range(k), 2))
+    pairwise_overlaps: dict[tuple[int, int], float] = {}
+    for i, j in all_pairs:
+        ov = float(
+            np.sum(y[[idx for idx, h in enumerate(histories) if h[i] == 1 and h[j] == 1]])
+        )
+        pairwise_overlaps[(i, j)] = ov
+
+    if k == 3 and any(ov <= 0.0 for ov in pairwise_overlaps.values()):
         raise MSEUnidentifiableSparsityError(
             f"Three-list MSE unidentifiable due to zero pairwise list overlap "
-            f"(O_12={o12}, O_13={o13}, O_23={o23}); contingency polytope MLE diverges."
+            f"(O_12={pairwise_overlaps[(0, 1)]}, O_13={pairwise_overlaps[(0, 2)]}, "
+            f"O_23={pairwise_overlaps[(1, 2)]}); contingency polytope MLE diverges."
+        )
+    if k > 3 and not _overlap_graph_is_connected(k, pairwise_overlaps):
+        raise MSEUnidentifiableSparsityError(
+            f"{k}-list MSE unidentifiable: pairwise list overlap graph is disconnected."
         )
 
+    eligible_pairs = tuple(p for p in all_pairs if pairwise_overlaps[p] > 0.0)
+    zero_overlap_pairs = [f"pair_{i + 1}{j + 1}" for (i, j) in all_pairs if pairwise_overlaps[(i, j)] <= 0.0]
+
+    all_candidates = _build_k_candidate_models(k, eligible_pairs=eligible_pairs)
     candidates = (
-        [(name, inter) for name, inter in _K3_CANDIDATE_MODELS if name == fixed_model]
+        [(name, inter) for name, inter in all_candidates if name == fixed_model]
         if fixed_model is not None
-        else list(_K3_CANDIDATE_MODELS)
+        else all_candidates
     )
     if not candidates:
-        raise ValueError(f"Unknown K=3 MSE model name: {fixed_model!r}")
+        raise ValueError(f"Unknown K={k} MSE model name: {fixed_model!r}")
 
     warnings_list: list[str] = []
+    excluded_models: list[dict[str, str]] = []
     fitted_records: list[dict[str, Any]] = []
+    has_zero_cell = bool(np.any(y <= 0.0))
+
+    if zero_overlap_pairs:
+        warnings_list.append(
+            f"SPARSE_PAIRWISE_OVERLAP: Zero overlap observed on {zero_overlap_pairs}; "
+            "corresponding pairwise interactions were excluded from candidate model space."
+        )
 
     for model_name, interactions in candidates:
-        # Saturated 7-parameter all_pairwise model requires strictly positive 7-cell interior
-        if model_name == "all_pairwise" and np.any(y <= 0.0):
-            if fixed_model == "all_pairwise":
+        x_mat = _build_k_design_matrix(histories, k, interactions)
+        k_params = int(x_mat.shape[1])
+
+        # Saturated model requires strictly positive observable cells
+        if k_params >= len(y) and has_zero_cell:
+            if fixed_model is not None:
                 raise MSEUnidentifiableSparsityError(
-                    "Saturated pairwise K=3 MSE model ('all_pairwise') diverges when any "
+                    f"Saturated K={k} MSE model ({model_name!r}) diverges when any "
                     "capture-history cell count is zero."
                 )
-            warnings_list.append(
-                "ZERO_CELL_BOUNDARY_EXCLUSION: Excluded 'all_pairwise' model due to zero count "
-                "in at least one 3-list capture cell (Fienberg & Rinaldo 2012)."
-            )
+            excluded_models.append({"model": model_name, "reason": "zero_cell_saturated"})
+            if k == 3 and model_name == "all_pairwise":
+                warnings_list.append(
+                    "ZERO_CELL_BOUNDARY_EXCLUSION: Excluded 'all_pairwise' model due to zero count "
+                    "in at least one 3-list capture cell (Fienberg & Rinaldo 2012)."
+                )
             continue
 
-        x_mat = _build_k3_design_matrix(interactions)
-        k_params = int(x_mat.shape[1])
         if n_obs <= k_params + 1:
             if fixed_model is not None:
                 raise MSEUnidentifiableSparsityError(
                     f"Insufficient observed sample size (n_obs={n_obs}) for k={k_params} parameters."
                 )
+            excluded_models.append({"model": model_name, "reason": "insufficient_n_obs"})
             continue
 
-        if k_params == len(y):
-            # Exact saturated 7x7 Poisson log-linear MLE (avoids statsmodels df_resid=0 warning)
-            params = np.linalg.solve(x_mat, np.log(y))
-            cov = np.linalg.inv((x_mat.T * y) @ x_mat)
-            converged = True
-            llf = float(sm.families.Poisson().loglike(y, y))
-        else:
-            try:
-                glm = sm.GLM(y, x_mat, family=sm.families.Poisson())
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore", PerfectSeparationWarning)
-                    res = glm.fit(maxiter=250, tol=1e-12)
-            except Exception as exc:
-                if fixed_model is not None:
-                    raise MSEUnidentifiableSparsityError(
-                        f"Poisson log-linear GLM failed to converge for {model_name!r}: {exc}"
-                    ) from exc
-                continue
-            params = np.asarray(res.params, dtype=np.float64)
-            cov = np.asarray(res.cov_params(), dtype=np.float64)
-            converged = bool(res.converged)
-            llf = float(res.llf)
+        params, cov, llf, converged = _fit_poisson_loglinear_glm(x_mat, y)
 
         if (
             not converged
@@ -320,34 +519,42 @@ def _estimate_k3_loglinear_glm(
                 raise MSEUnidentifiableSparsityError(
                     f"Poisson log-linear MLE diverged on boundary for {model_name!r}."
                 )
-            warnings_list.append(
-                f"MLE_BOUNDARY_DIVERGENCE: Candidate model {model_name!r} exhibited boundary "
-                f"instability and was excluded."
-            )
+            excluded_models.append({"model": model_name, "reason": "mle_boundary_divergence"})
+            if k == 3:
+                warnings_list.append(
+                    f"MLE_BOUNDARY_DIVERGENCE: Candidate model {model_name!r} exhibited boundary "
+                    f"instability and was excluded."
+                )
             continue
+
         aicc = -2.0 * llf + 2.0 * k_params + (2.0 * k_params * (k_params + 1.0)) / max(
             1.0, n_obs - k_params - 1.0
         )
         bic = -2.0 * llf + k_params * math.log(max(n_obs, 2.0))
         lambda_0 = float(params[0])
-        n000_hat = math.exp(lambda_0)
+        n0_hat = math.exp(lambda_0)
 
-        if not math.isfinite(n000_hat) or n000_hat > 1e5 * n_obs:
+        if not math.isfinite(n0_hat) or n0_hat > 1e5 * n_obs:
             if fixed_model is not None:
                 raise MSEUnidentifiableSparsityError(
-                    f"Unbounded dark-figure explosion in {model_name!r} (n000_hat={n000_hat})."
+                    f"Unbounded dark-figure explosion in {model_name!r} (n0_hat={n0_hat})."
                 )
+            excluded_models.append({"model": model_name, "reason": "unbounded_dark_figure"})
             continue
 
         inter_dict: dict[str, float] = {}
         inter_z: dict[str, float] = {}
         for idx, (i, j) in enumerate(interactions):
-            col_idx = 4 + idx
+            col_idx = (1 + k) + idx
             key = f"lambda_{i + 1}{j + 1}"
             val = float(params[col_idx])
             se_ij = math.sqrt(max(float(cov[col_idx, col_idx]), 1e-18))
             inter_dict[key] = val
             inter_z[key] = val / se_ij
+
+        var_lam0 = float(cov[0, 0])
+        var_n_model = (n0_hat**2) * var_lam0 + n0_hat
+        sigma_log_n0 = math.sqrt(var_lam0 + (1.0 / max(n0_hat, 1e-9)))
 
         fitted_records.append(
             {
@@ -357,9 +564,11 @@ def _estimate_k3_loglinear_glm(
                 "aicc": aicc,
                 "bic": bic,
                 "lambda_0": lambda_0,
-                "var_lambda_0": float(cov[0, 0]),
-                "n000_hat": n000_hat,
-                "n_hat": n_obs + n000_hat,
+                "var_lambda_0": var_lam0,
+                "sigma_log_n0": sigma_log_n0,
+                "var_n_model": var_n_model,
+                "n0_hat": n0_hat,
+                "n_hat": n_obs + n0_hat,
                 "interactions": inter_dict,
                 "interaction_z": inter_z,
             }
@@ -367,26 +576,175 @@ def _estimate_k3_loglinear_glm(
 
     if not fitted_records:
         raise MSEUnidentifiableSparsityError(
-            "All candidate K=3 Poisson log-linear capture-recapture models failed identifiability "
+            f"All candidate K={k} Poisson log-linear capture-recapture models failed identifiability "
             "or diverged due to cell sparsity."
         )
 
+    # Always compute BIC-Laplace BMA posterior model weights across all identifiable models
+    min_bic = min(float(r["bic"]) for r in fitted_records)
+    raw_weights = [math.exp(-0.5 * (float(r["bic"]) - min_bic)) for r in fitted_records]
+    sum_w = sum(raw_weights)
+    for rec, rw in zip(fitted_records, raw_weights, strict=True):
+        rec["posterior_weight"] = rw / sum_w if sum_w > 0.0 else (1.0 / len(fitted_records))
+
+    bma_weights_all = {str(r["model"]): float(r["posterior_weight"]) for r in fitted_records}
+    bma_pip: dict[str, float] = {}
+    for i, j in all_pairs:
+        key = f"lambda_{i + 1}{j + 1}"
+        bma_pip[key] = float(
+            sum(
+                float(r["posterior_weight"])
+                for r in fitted_records
+                if key in r["interactions"]
+            )
+        )
+
+    sparse_diag: dict[str, Any] = {
+        "num_lists": k,
+        "list_marginals": {f"list_{j + 1}": marginals[j] for j in range(k)},
+        "pairwise_overlaps": {
+            f"pair_{i + 1}{j + 1}": pairwise_overlaps[(i, j)] for (i, j) in all_pairs
+        },
+        "zero_overlap_pairs": zero_overlap_pairs,
+        "zero_cell_count": int(np.sum(y <= 0.0)),
+        "total_observable_cells": int(len(y)),
+        "identifiable_models_count": len(fitted_records),
+        "excluded_models_count": len(excluded_models),
+        "excluded_models_sample": excluded_models[:12],
+    }
+
+    alpha_tail = (1.0 - confidence_level) / 2.0
+    z_crit = float(stats.norm.ppf(1.0 - alpha_tail))
+    num_lists_lit: Literal[2, 3, 4, 5] = 3 if k == 3 else (4 if k == 4 else 5)
+
+    if fixed_model is None and selection_criterion == "bma":
+        # HRDAG Bayesian Model Averaging across identifiable decomposable/log-linear graphs
+        fitted_records.sort(key=lambda r: (-float(r["posterior_weight"]), int(r["k_params"])))
+        weights_vec = [float(r["posterior_weight"]) for r in fitted_records]
+        n0_vec = [float(r["n0_hat"]) for r in fitted_records]
+        var_vec = [float(r["var_n_model"]) for r in fitted_records]
+        log_mu_vec = [math.log(max(v, 1e-12)) for v in n0_vec]
+        log_sd_vec = [float(r["sigma_log_n0"]) for r in fitted_records]
+
+        n0_bma = float(sum(w * n0 for w, n0 in zip(weights_vec, n0_vec, strict=True)))
+        n_bma = n_obs + n0_bma
+        # Law of Total Variance: E[Var(N|M)] + Var(E[N|M])
+        within_var = float(sum(w * vm for w, vm in zip(weights_vec, var_vec, strict=True)))
+        between_var = float(
+            sum(w * ((n0 - n0_bma) ** 2) for w, n0 in zip(weights_vec, n0_vec, strict=True))
+        )
+        total_var = max(0.0, within_var + between_var)
+        se_bma = math.sqrt(total_var)
+
+        ci_low = n_obs + _bma_lognormal_mixture_quantile(
+            weights_vec, log_mu_vec, log_sd_vec, alpha_tail
+        )
+        ci_high = n_obs + _bma_lognormal_mixture_quantile(
+            weights_vec, log_mu_vec, log_sd_vec, 1.0 - alpha_tail
+        )
+
+        # Posterior-averaged interaction terms across models
+        bma_interactions: dict[str, float] = {}
+        for i, j in all_pairs:
+            key = f"lambda_{i + 1}{j + 1}"
+            avg_val = float(
+                sum(
+                    float(r["posterior_weight"]) * float(r["interactions"].get(key, 0.0))
+                    for r in fitted_records
+                )
+            )
+            if abs(avg_val) > 1e-9 or bma_pip.get(key, 0.0) >= 0.05:
+                bma_interactions[key] = avg_val
+
+        for key, pip in sorted(bma_pip.items()):
+            if pip >= 0.50:
+                val = bma_interactions.get(key, 0.0)
+                direction = (
+                    "positive referral/wire dependence"
+                    if val >= 0.0
+                    else "negative list repulsion/substitution"
+                )
+                warnings_list.append(
+                    f"LIST_DEPENDENCE_DETECTED: {key}={val:.4f} (PIP={pip:.2f}, {direction}) "
+                    "receives >=50% posterior inclusion weight under BMA."
+                )
+
+        if len(excluded_models) > 0:
+            warnings_list.append(
+                f"BMA_BOUNDARY_EXCLUSION: Excluded {len(excluded_models)} sparse/divergent "
+                f"candidate graph(s) out of {len(candidates)} prior to BIC-Laplace averaging "
+                "(Fienberg & Rinaldo 2012)."
+            )
+        sparse_diag["between_model_variance_share"] = (
+            between_var / total_var if total_var > 0.0 else 0.0
+        )
+
+        top_model = fitted_records[0]
+        warnings_list.append(
+            f"BMA_MODEL_AVERAGING_SCOPE: K={k} HRDAG Bayesian Model Averaging combines "
+            f"{len(fitted_records)} identifiable pairwise log-linear graphs (top MAP model "
+            f"{top_model['model']!r} weight={float(top_model['posterior_weight']):.3f}; "
+            "higher-order >=3-way interactions fixed to 0)."
+        )
+        if suspected_referral_dependence:
+            warnings_list.append(
+                f"SUSPECTED_MULTIWAY_REFERRAL_RISK: Caller flagged shared referral channels; "
+                f"K={k} pairwise BMA accounts for pairwise dependence but cannot identify "
+                "unobserved >=3-way referral cliques."
+            )
+
+        summary_list: list[dict[str, float | int | str]] = [
+            {
+                "model": str(r["model"]),
+                "k_params": int(r["k_params"]),
+                "aicc": float(r["aicc"]),
+                "bic": float(r["bic"]),
+                "posterior_weight": float(r["posterior_weight"]),
+                "n_hat": float(r["n_hat"]),
+                "n0_hat": float(r["n0_hat"]),
+            }
+            for r in fitted_records[:20]
+        ]
+        top_weights = {
+            str(r["model"]): float(r["posterior_weight"]) for r in fitted_records[:20]
+        }
+
+        return MSEResult(
+            num_lists=num_lists_lit,
+            estimator_name=f"hrdag_bma_poisson_loglinear_k{k}",
+            selected_model=f"bma_ensemble({len(fitted_records)}_models;map={top_model['model']})",
+            selection_criterion="bma",
+            n_observed=n_obs,
+            dark_figure_estimate=n0_bma,
+            total_prevalence_estimate=n_bma,
+            std_error=se_bma,
+            ci_lower=ci_low,
+            ci_upper=ci_high,
+            confidence_level=confidence_level,
+            completeness_estimate=n_obs / n_bma if n_bma > 0.0 else 1.0,
+            interaction_terms=bma_interactions,
+            candidate_models_summary=tuple(summary_list),
+            warnings=tuple(warnings_list),
+            bma_posterior_model_weights=top_weights,
+            bma_inclusion_probabilities=bma_pip,
+            sparse_overlap_diagnostics=sparse_diag,
+        )
+
+    # Single-model selection (AICc, BIC, or fixed_model)
     sort_key = "aicc" if selection_criterion == "aicc" else "bic"
     fitted_records.sort(key=lambda r: (float(r[sort_key]), int(r["k_params"])))
     best = fitted_records[0]
 
-    n000_hat = float(best["n000_hat"])
+    n0_hat = float(best["n0_hat"])
     n_hat = float(best["n_hat"])
     var_lam0 = float(best["var_lambda_0"])
 
-    # Cormack (1992) superpopulation variance: Var(N_hat - N) = n000^2 * Var(lambda_0) + n000
-    var_n = (n000_hat**2) * var_lam0 + n000_hat
+    # Cormack (1992) superpopulation variance: Var(N_hat - N) = n0^2 * Var(lambda_0) + n0
+    var_n = float(best["var_n_model"])
     se_n = math.sqrt(max(0.0, var_n))
-
-    z_crit = float(stats.norm.ppf(1.0 - (1.0 - confidence_level) / 2.0))
-    sigma_log_n0 = math.sqrt(var_lam0 + (1.0 / max(n000_hat, 1e-9)))
-    ci_low = n_obs + n000_hat * math.exp(-z_crit * sigma_log_n0)
-    ci_high = n_obs + n000_hat * math.exp(z_crit * sigma_log_n0)
+    sigma_log_n0 = float(best["sigma_log_n0"])
+    ci_low = n_obs + n0_hat * math.exp(-z_crit * sigma_log_n0)
+    ci_high = n_obs + n0_hat * math.exp(z_crit * sigma_log_n0)
 
     best_interactions: dict[str, float] = dict(best["interactions"])
     best_z: dict[str, float] = dict(best["interaction_z"])
@@ -404,35 +762,36 @@ def _estimate_k3_loglinear_glm(
 
     if suspected_referral_dependence:
         warnings_list.append(
-            "SUSPECTED_THREE_WAY_REFERRAL_RISK: Caller flagged shared referral channels; note "
-            "K=3 log-linear MSE requires zero 3-way interaction (lambda_123 = 0) and only "
-            "estimates the catchable subpopulation (theta_k > 0)."
+            f"SUSPECTED_THREE_WAY_REFERRAL_RISK: Caller flagged shared referral channels; note "
+            f"K={k} log-linear MSE requires zero >=3-way interaction and only estimates the "
+            "catchable subpopulation (theta_k > 0)."
         )
     else:
         warnings_list.append(
-            "IDENTIFIABILITY_SCOPE_NOTE: K=3 MSE assumes zero 3-way interaction (lambda_123 = 0) "
-            "and estimates prevalence strictly within the catchable universe."
+            f"IDENTIFIABILITY_SCOPE_NOTE: K={k} MSE assumes zero >=3-way interaction and "
+            "estimates prevalence strictly within the catchable universe."
         )
 
-    summary_list: list[dict[str, float | int | str]] = [
+    summary_list = [
         {
             "model": str(r["model"]),
             "k_params": int(r["k_params"]),
             "aicc": float(r["aicc"]),
             "bic": float(r["bic"]),
+            "posterior_weight": float(r["posterior_weight"]),
             "n_hat": float(r["n_hat"]),
-            "n0_hat": float(r["n000_hat"]),
+            "n0_hat": float(r["n0_hat"]),
         }
-        for r in fitted_records
+        for r in fitted_records[:20]
     ]
 
     return MSEResult(
-        num_lists=3,
-        estimator_name="fienberg_cormack_poisson_glm_k3",
+        num_lists=num_lists_lit,
+        estimator_name=f"fienberg_cormack_poisson_glm_k{k}",
         selected_model=str(best["model"]),
         selection_criterion="fixed" if fixed_model is not None else selection_criterion,
         n_observed=n_obs,
-        dark_figure_estimate=n000_hat,
+        dark_figure_estimate=n0_hat,
         total_prevalence_estimate=n_hat,
         std_error=se_n,
         ci_lower=ci_low,
@@ -442,6 +801,11 @@ def _estimate_k3_loglinear_glm(
         interaction_terms=best_interactions,
         candidate_models_summary=tuple(summary_list),
         warnings=tuple(warnings_list),
+        bma_posterior_model_weights={
+            k_m: v_m for k_m, v_m in list(bma_weights_all.items())[:20]
+        },
+        bma_inclusion_probabilities=bma_pip,
+        sparse_overlap_diagnostics=sparse_diag,
     )
 
 
@@ -449,13 +813,13 @@ def estimate_mse_dark_figure(
     capture_counts: CaptureCountsMap | None = None,
     *,
     incident_matrix: Sequence[Sequence[int]] | NDArray[Any] | None = None,
-    selection_criterion: Literal["aicc", "bic"] = "aicc",
+    selection_criterion: Literal["aicc", "bic", "bma"] = "aicc",
     confidence_level: float = 0.95,
     fixed_model: str | None = None,
     suspected_referral_dependence: bool = False,
 ) -> MSEResult:
     """Estimate undocumented dark-figure incidence via Chapman (1951) 2-list estimator or
-    K=3 hierarchical Poisson log-linear capture-recapture GLM (Fienberg 1972; Cormack 1989).
+    K=3..5 hierarchical Poisson log-linear / HRDAG Bayesian Model Averaging (BMA) capture-recapture.
     """
     if not (0.0 < confidence_level < 1.0):
         raise ValueError(f"confidence_level must lie in (0, 1), got {confidence_level}.")
@@ -467,7 +831,8 @@ def estimate_mse_dark_figure(
             confidence_level=confidence_level,
             suspected_referral_dependence=suspected_referral_dependence,
         )
-    return _estimate_k3_loglinear_glm(
+    return _estimate_k_loglinear_glm(
+        k,
         table,
         selection_criterion=selection_criterion,
         confidence_level=confidence_level,

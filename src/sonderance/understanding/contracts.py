@@ -531,6 +531,7 @@ class ResolvedNarrativeSegment(StrictContractModel):
     resolved_metrics: dict[str, float | int | str] = Field(default_factory=dict)
     assertion_arks: tuple[str, ...] = ()
     evidence_span_arks: tuple[str, ...] = ()
+    artifact_arks: tuple[str, ...] = ()
     epistemic_status: EpistemicBadge
 
 

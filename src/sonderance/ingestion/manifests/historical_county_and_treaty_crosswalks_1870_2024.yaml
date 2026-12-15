@@ -626,3 +626,234 @@ spatial_crosswalks:
           type: Polygon
           coordinates:
             - [[-112.75, 42.72], [-112.05, 42.72], [-112.05, 43.24], [-112.75, 43.24], [-112.75, 42.72]]
+
+  - slug: california-southern-county-splits-1889-1907
+    version: "1907.1"
+    title: "1889-1907 Southern California County Splits (Los Angeles->Orange, San Diego->Riverside & Imperial)"
+    source_geography_regime: US_CENSUS_CA_COUNTY_1880
+    target_geography_regime: US_CENSUS_CA_COUNTY_MODERN_FIPS
+    valid_edtf: "1889/1907"
+    weighting_method: AREAL_INTERPOLATION
+    methodology_note: >-
+      Mass-conserving areal crosswalk harmonizing pre-1889 Southern California county denominators
+      across the 1889 split of Orange County (06059) from Los Angeles County (06037), the 1893
+      creation of Riverside County (06065) from San Diego and San Bernardino counties, and the
+      1907 split of Imperial County (06025) from San Diego County (06073), essential for comparing
+      1871 Los Angeles Chinese Massacre and 1946 Mendez v. Westminster Orange County series.
+    source_uri: "https://www.census.gov/geographies/reference-files/time-series/geo/tallies.html"
+    license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    weights:
+      - source_unit_code: CA_LOS_ANGELES_1880
+        source_unit_label: "Los Angeles County, CA (Pre-1889 Boundaries)"
+        target_unit_code: "06037"
+        target_unit_label: "Los Angeles County, California"
+        allocation_weight: 0.836917
+        overlap_area_sq_km: 10510.0
+      - source_unit_code: CA_LOS_ANGELES_1880
+        source_unit_label: "Los Angeles County, CA (Pre-1889 Boundaries)"
+        target_unit_code: "06059"
+        target_unit_label: "Orange County, California (split March 11, 1889)"
+        allocation_weight: 0.163083
+        overlap_area_sq_km: 2048.0
+      - source_unit_code: CA_SAN_DIEGO_1890
+        source_unit_label: "San Diego County, CA (Pre-1893 Boundaries)"
+        target_unit_code: "06073"
+        target_unit_label: "San Diego County, California"
+        allocation_weight: 0.292530
+        overlap_area_sq_km: 10895.0
+      - source_unit_code: CA_SAN_DIEGO_1890
+        source_unit_label: "San Diego County, CA (Pre-1893 Boundaries)"
+        target_unit_code: "06025"
+        target_unit_label: "Imperial County, California (split Aug. 15, 1907)"
+        allocation_weight: 0.290436
+        overlap_area_sq_km: 10817.0
+      - source_unit_code: CA_SAN_DIEGO_1890
+        source_unit_label: "San Diego County, CA (Pre-1893 Boundaries)"
+        target_unit_code: "06065"
+        target_unit_label: "Riverside County, California (southern portion, split May 9, 1893)"
+        allocation_weight: 0.417034
+        overlap_area_sq_km: 15532.0
+      - source_unit_code: CA_SAN_BERNARDINO_1890
+        source_unit_label: "San Bernardino County, CA (Pre-1893 Boundaries)"
+        target_unit_code: "06071"
+        target_unit_label: "San Bernardino County, California"
+        allocation_weight: 0.943051
+        overlap_area_sq_km: 51947.0
+      - source_unit_code: CA_SAN_BERNARDINO_1890
+        source_unit_label: "San Bernardino County, CA (Pre-1893 Boundaries)"
+        target_unit_code: "06065"
+        target_unit_label: "Riverside County, California (northern portion, split May 9, 1893)"
+        allocation_weight: 0.056949
+        overlap_area_sq_km: 3137.0
+    geojson_features:
+      - type: Feature
+        properties:
+          unit_code: "06037"
+          unit_label: "Los Angeles County, California"
+          regime: US_CENSUS_CA_COUNTY_MODERN_FIPS
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-118.95, 33.70], [-117.65, 33.70], [-117.65, 34.82], [-118.95, 34.82], [-118.95, 33.70]]
+      - type: Feature
+        properties:
+          unit_code: "06059"
+          unit_label: "Orange County, California"
+          regime: US_CENSUS_CA_COUNTY_MODERN_FIPS
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-118.12, 33.38], [-117.41, 33.38], [-117.41, 33.95], [-118.12, 33.95], [-118.12, 33.38]]
+
+  - slug: new-york-five-borough-consolidation-and-bronx-split-1898-1914
+    version: "1914.1"
+    title: "1898-1914 New York Five-Borough Consolidation, Nassau (1899) & Bronx County (1914) Split Crosswalk"
+    source_geography_regime: US_CENSUS_NY_COUNTY_PRE_1914
+    target_geography_regime: US_CENSUS_NY_62COUNTY_MODERN_FIPS
+    valid_edtf: "1898/1914"
+    weighting_method: POPULATION_WEIGHTED
+    methodology_note: >-
+      Exact 1900 and 1910 U.S. Decennial Census population-weighted crosswalk harmonizing New York
+      County (36061) prior to the January 1, 1914 creation of Bronx County (36005; 1910 Census
+      Bronx borough 430,980 vs. Manhattan 2,331,542) and Queens County (36081) prior to the
+      January 1, 1899 split of Nassau County (36059; 1900 Census 55,448 vs. 152,999).
+    source_uri: "https://www.census.gov/library/publications/1913/dec/vol-1-population.html"
+    license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    weights:
+      - source_unit_code: NY_NEW_YORK_COUNTY_1900
+        source_unit_label: "New York County, NY (Pre-1914 Manhattan + Bronx)"
+        target_unit_code: "36061"
+        target_unit_label: "New York County (Manhattan), NY"
+        allocation_weight: 0.843990
+        overlap_area_sq_km: 59.1
+      - source_unit_code: NY_NEW_YORK_COUNTY_1900
+        source_unit_label: "New York County, NY (Pre-1914 Manhattan + Bronx)"
+        target_unit_code: "36005"
+        target_unit_label: "Bronx County, NY (created Jan. 1, 1914)"
+        allocation_weight: 0.156010
+        overlap_area_sq_km: 109.0
+      - source_unit_code: NY_QUEENS_COUNTY_1898
+        source_unit_label: "Queens County, NY (Pre-1899 Consolidated + Eastern Towns)"
+        target_unit_code: "36081"
+        target_unit_label: "Queens County, NY"
+        allocation_weight: 0.733995
+        overlap_area_sq_km: 281.6
+      - source_unit_code: NY_QUEENS_COUNTY_1898
+        source_unit_label: "Queens County, NY (Pre-1899 Consolidated + Eastern Towns)"
+        target_unit_code: "36059"
+        target_unit_label: "Nassau County, NY (split Jan. 1, 1899)"
+        allocation_weight: 0.266005
+        overlap_area_sq_km: 737.4
+    geojson_features:
+      - type: Feature
+        properties:
+          unit_code: "36061"
+          unit_label: "New York County (Manhattan), NY"
+          regime: US_CENSUS_NY_62COUNTY_MODERN_FIPS
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-74.02, 40.70], [-73.91, 40.70], [-73.91, 40.88], [-74.02, 40.88], [-74.02, 40.70]]
+      - type: Feature
+        properties:
+          unit_code: "36005"
+          unit_label: "Bronx County, NY"
+          regime: US_CENSUS_NY_62COUNTY_MODERN_FIPS
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-73.93, 40.79], [-73.76, 40.79], [-73.76, 40.92], [-73.93, 40.92], [-73.93, 40.79]]
+
+  - slug: us-sundown-towns-1940-2020-fips-boundary-harmonization
+    version: "2020.1"
+    title: "1940-2020 U.S. Sundown Towns & Modern FIPS Boundary Harmonization (Broomfield CO 2001 & County Renames)"
+    source_geography_regime: US_CENSUS_COUNTY_PRE_2001_HISTORICAL
+    target_geography_regime: US_CENSUS_COUNTY_2020_FIPS
+    valid_edtf: "1940/2020"
+    weighting_method: POPULATION_WEIGHTED
+    methodology_note: >-
+      Population-weighted harmonization aligning historical county FIPS codes in the 2025 OSF
+      Historical U.S. Sundown Towns Census Linkage (CC0, 2,347 places) and longitudinal DOJ/Census
+      panels across the November 15, 2001 creation of Broomfield County, CO (08014) from Adams,
+      Boulder, Jefferson, and Weld counties, plus 1-to-1 county FIPS reassignments (Dade 12025->12086,
+      Shannon 46113->Oglala Lakota 46102, Bedford City 51515->51019).
+    source_uri: "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes.html"
+    license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    weights:
+      - source_unit_code: "08001_PRE2001"
+        source_unit_label: "Adams County, CO (Pre-2001)"
+        target_unit_code: "08001"
+        target_unit_label: "Adams County, Colorado (Post-2001)"
+        allocation_weight: 0.955400
+        overlap_area_sq_km: 3024.0
+      - source_unit_code: "08001_PRE2001"
+        source_unit_label: "Adams County, CO (Pre-2001)"
+        target_unit_code: "08014"
+        target_unit_label: "Broomfield County, Colorado (from Adams)"
+        allocation_weight: 0.044600
+        overlap_area_sq_km: 27.6
+      - source_unit_code: "08013_PRE2001"
+        source_unit_label: "Boulder County, CO (Pre-2001)"
+        target_unit_code: "08013"
+        target_unit_label: "Boulder County, Colorado (Post-2001)"
+        allocation_weight: 0.927800
+        overlap_area_sq_km: 1881.0
+      - source_unit_code: "08013_PRE2001"
+        source_unit_label: "Boulder County, CO (Pre-2001)"
+        target_unit_code: "08014"
+        target_unit_label: "Broomfield County, Colorado (from Boulder)"
+        allocation_weight: 0.072200
+        overlap_area_sq_km: 37.9
+      - source_unit_code: "08059_PRE2001"
+        source_unit_label: "Jefferson County, CO (Pre-2001)"
+        target_unit_code: "08059"
+        target_unit_label: "Jefferson County, Colorado (Post-2001)"
+        allocation_weight: 0.996300
+        overlap_area_sq_km: 1979.0
+      - source_unit_code: "08059_PRE2001"
+        source_unit_label: "Jefferson County, CO (Pre-2001)"
+        target_unit_code: "08014"
+        target_unit_label: "Broomfield County, Colorado (from Jefferson)"
+        allocation_weight: 0.003700
+        overlap_area_sq_km: 15.6
+      - source_unit_code: "08123_PRE2001"
+        source_unit_label: "Weld County, CO (Pre-2001)"
+        target_unit_code: "08123"
+        target_unit_label: "Weld County, Colorado (Post-2001)"
+        allocation_weight: 0.999400
+        overlap_area_sq_km: 10326.0
+      - source_unit_code: "08123_PRE2001"
+        source_unit_label: "Weld County, CO (Pre-2001)"
+        target_unit_code: "08014"
+        target_unit_label: "Broomfield County, Colorado (from Weld)"
+        allocation_weight: 0.000600
+        overlap_area_sq_km: 5.5
+      - source_unit_code: "12025"
+        source_unit_label: "Dade County, FL (Pre-1997)"
+        target_unit_code: "12086"
+        target_unit_label: "Miami-Dade County, Florida"
+        allocation_weight: 1.000000
+        overlap_area_sq_km: 4915.0
+      - source_unit_code: "46113"
+        source_unit_label: "Shannon County, SD (Pre-2015)"
+        target_unit_code: "46102"
+        target_unit_label: "Oglala Lakota County, South Dakota"
+        allocation_weight: 1.000000
+        overlap_area_sq_km: 5423.0
+      - source_unit_code: "51515"
+        source_unit_label: "Bedford Independent City, VA (Pre-2013)"
+        target_unit_code: "51019"
+        target_unit_label: "Bedford County, Virginia"
+        allocation_weight: 1.000000
+        overlap_area_sq_km: 17.8
+    geojson_features:
+      - type: Feature
+        properties:
+          unit_code: "08014"
+          unit_label: "Broomfield County, Colorado"
+          regime: US_CENSUS_COUNTY_2020_FIPS
+        geometry:
+          type: Polygon
+          coordinates:
+            - [[-105.17, 39.90], [-104.96, 39.90], [-104.96, 40.03], [-105.17, 40.03], [-105.17, 39.90]]
+

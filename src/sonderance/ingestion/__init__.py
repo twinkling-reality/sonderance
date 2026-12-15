@@ -46,6 +46,7 @@ from sonderance.ingestion.adapters import (
     persist_source_artifact,
     select_applicable_census_taxonomy_breaks,
 )
+from sonderance.ingestion.adapters.bjs_ncvs import compute_ncvs_complex_survey_estimates
 from sonderance.ingestion.batch_manifests import (
     BatchCollectionManifest,
     BatchIngestionReport,
@@ -59,6 +60,23 @@ from sonderance.ingestion.batch_manifests import (
     load_bundled_manifest,
     load_manifest_file,
     resolve_manifest_dataset_rows,
+)
+from sonderance.ingestion.empirical_harvesters import (
+    BJS_NCJ300954_HATE_CRIME_TABLE_2005_2019,
+    BJS_NCVS_SODA2_URL,
+    CA_DOJ_HATE_CRIMES_CSV_URL,
+    CA_DOJ_PROSECUTION_SURVEY_CSV_URL,
+    DC_MPD_BIAS_CRIMES_ARCGIS_URL,
+    FBI_CDE_HATE_CRIME_BASE_URL,
+    LAPD_NIBRS_SODA_URL,
+    OSF_SUNDOWN_TOWNS_CSV_URL,
+    STATE_HATE_CRIME_REPORTING_STATUTES_REGISTRY,
+    US_51_STATE_METADATA,
+    harvest_bjs_ncvs_annual_complex_survey_panel,
+    harvest_ca_doj_openjustice_hate_crimes,
+    harvest_fbi_cde_hate_crime_longitudinal,
+    harvest_lapd_and_dc_mpd_bias_panels,
+    harvest_osf_historical_sundown_towns,
 )
 from sonderance.ingestion.entity_resolution import (
     AMBIGUOUS_CANDIDATE,
@@ -85,6 +103,11 @@ from sonderance.ingestion.extraction import (
     build_span_spec_from_offsets,
     classify_epistemic_relation,
     ingest_extracted_candidates,
+)
+from sonderance.ingestion.full_catalog import (
+    FullCatalogSeedReport,
+    collect_catalog_table_counts,
+    seed_full_catalog,
 )
 from sonderance.ingestion.harvester import (
     CAP_STATIC_BASE_URL,
@@ -194,6 +217,7 @@ __all__ = [
     "FbiCdeValidationError",
     "FederalStatutoryAdapter",
     "FellegiSunterScore",
+    "FullCatalogSeedReport",
     "GeoJsonFeatureSpec",
     "HISTORICAL_CENSUS_RACIAL_TAXONOMY_BREAKS",
     "HarvestReceipt",
@@ -257,6 +281,7 @@ __all__ = [
     "build_span_spec_from_offsets",
     "classify_census_racial_taxonomy_regime",
     "classify_epistemic_relation",
+    "collect_catalog_table_counts",
     "compute_weighted_nonreporting_summary",
     "create_synthetic_test_source",
     "detect_living_person_pii",
@@ -299,7 +324,24 @@ __all__ = [
     "resolve_persona_clusters",
     "score_entity_pair",
     "score_ocr_degradation",
+    "seed_full_catalog",
     "select_applicable_census_taxonomy_breaks",
+    "BJS_NCJ300954_HATE_CRIME_TABLE_2005_2019",
+    "BJS_NCVS_SODA2_URL",
+    "CA_DOJ_HATE_CRIMES_CSV_URL",
+    "CA_DOJ_PROSECUTION_SURVEY_CSV_URL",
+    "DC_MPD_BIAS_CRIMES_ARCGIS_URL",
+    "FBI_CDE_HATE_CRIME_BASE_URL",
+    "LAPD_NIBRS_SODA_URL",
+    "OSF_SUNDOWN_TOWNS_CSV_URL",
+    "STATE_HATE_CRIME_REPORTING_STATUTES_REGISTRY",
+    "US_51_STATE_METADATA",
+    "compute_ncvs_complex_survey_estimates",
+    "harvest_bjs_ncvs_annual_complex_survey_panel",
+    "harvest_ca_doj_openjustice_hate_crimes",
+    "harvest_fbi_cde_hate_crime_longitudinal",
+    "harvest_lapd_and_dc_mpd_bias_panels",
+    "harvest_osf_historical_sundown_towns",
     "write_harvested_manifest_yaml",
     "write_parquet_sidecar",
 ]

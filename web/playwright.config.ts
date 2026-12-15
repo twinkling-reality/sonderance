@@ -32,7 +32,7 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'npx vite --host 127.0.0.1 --port 4173 --strictPort',
+      command: 'npx vite --host 127.0.0.1 --port 4173 --strictPort --bypass-lock',
       url: 'http://127.0.0.1:4173',
       env: {
         SONDERANCE_API_ORIGIN: 'http://127.0.0.1:8123',

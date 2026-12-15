@@ -170,6 +170,7 @@ class OrcidOAuthVerifier:
         *,
         code: str,
         redirect_uri: str,
+        code_verifier: str | None = None,
     ) -> VerifiedOrcidProfile:
         """Exchange an OAuth authorization code at `{orcid_oauth_token_url}`, validate the returned
         ORCID iD checksum, and hash the bearer token with SHA-256 so raw secrets are never persisted.
@@ -195,6 +196,8 @@ class OrcidOAuthVerifier:
             "code": clean_code,
             "redirect_uri": clean_redirect,
         }
+        if code_verifier and code_verifier.strip():
+            form_data["code_verifier"] = code_verifier.strip()
         headers = {
             "Accept": "application/json",
             "User-Agent": self._settings.user_agent,

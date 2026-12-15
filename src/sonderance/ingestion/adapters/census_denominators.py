@@ -261,7 +261,7 @@ def validate_and_normalize_census_denominator_row(
     }
 
     # Preserve optional non-negative incident count or subgroup denominator columns
-    for count_key in ("count", "incident_count"):
+    for count_key in ("count", "incident_count", "anti_asian_incidents"):
         if row.get(count_key) is not None:
             c_val = float(str(row[count_key]).replace(",", "").strip())
             if not math.isfinite(c_val) or c_val < 0.0:
@@ -270,9 +270,14 @@ def validate_and_normalize_census_denominator_row(
                 )
             normalized[count_key] = c_val
 
+    for str_key in ("state_abbr", "source_system"):
+        if row.get(str_key) is not None and str(row[str_key]).strip():
+            normalized[str_key] = str(row[str_key]).strip()
+
     for sub_key in (
         "race_concept",
         "pop_asian_alone",
+        "asian_alone_pop_2020",
         "pop_black_alone",
         "pop_indigenous_alone",
         "pop_hispanic_latino",

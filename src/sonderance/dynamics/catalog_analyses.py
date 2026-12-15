@@ -51,6 +51,12 @@ from sqlalchemy.orm import Session
 
 import sonderance
 from sonderance.config import get_settings
+from sonderance.dynamics.causal import (
+    cinelli_hazlett_ovb_bounds,
+    rosenbaum_gamma_sensitivity,
+    synthetic_did,
+    vanderweele_ding_evalue,
+)
 from sonderance.dynamics.forecasting import (
     FailedForecastGateCode,
     ForecastGateDecision,
@@ -59,9 +65,11 @@ from sonderance.dynamics.forecasting import (
 from sonderance.dynamics.longitudinal import (
     detect_and_attribute_structural_breaks,
     empirical_bayes_rate_shrinkage,
+    fit_hawkes_contagion_process,
 )
 from sonderance.dynamics.measurement import (
     MSEUnidentifiableSparsityError,
+    duncan_davis_ecological_bounds,
     estimate_mse_dark_figure,
     manski_missing_data_bounds,
 )
@@ -70,14 +78,19 @@ from sonderance.dynamics.spatial_diagnostics import (
     audit_denominator_consistency,
     build_spatial_weights,
     spatial_autocorrelation_diagnostics,
+    spatial_bym2_eb_shrinkage,
 )
 from sonderance.dynamics.specs import (
     AnalyticalSpec,
+    Bym2SpatialEbConfig,
+    DuncanDavisBoundsConfig,
     EBShrinkageConfig,
+    HawkesContagionConfig,
     ManskiBoundsConfig,
     MSECaptureRecaptureConfig,
     PeltBreaksConfig,
     SpatialMoranConfig,
+    SyntheticDidConfig,
     TargetInferentialLevel,
     validate_analytical_spec,
 )
@@ -108,12 +121,21 @@ NYC_NYPD_DATASET_SLUG = "nyc_nypd_hate_crimes_borough_panel_2019_2026"
 US_COUNTY_CENSUS_DATASET_SLUG = "us_county_decennial_denominators_2010_2020"
 US_STATE_CENSUS_DATASET_SLUG = "us_state_decennial_census_denominators_2010_2020"
 DUAL_MODALITY_NATIONAL_DATASET_SLUG = "dual-modality-fbi-cde-bjs-ncvs-national"
+STATE_POLICY_PANEL_DATASET_SLUG = "state-civil-rights-reporting-policy-panel"
+CA_DOJ_MONTHLY_DATASET_SLUG = "ca_doj_monthly_timeseries_2001_2025"
+CA_NY_120COUNTY_PANEL_DATASET_SLUG = "multi-decade-county-census-denominator-panel"
+MASSACRE_4LIST_MSE_DATASET_SLUG = "historical-massacre-multilist-mse-panel"
 
 ANALYSIS_KEY_NY_EB_2024 = "ny_62_county_clayton_kaldor_eb_shrinkage_2024"
 ANALYSIS_KEY_NY_MORAN_2024 = "ny_62_county_morans_i_spatial_clustering_2024"
 ANALYSIS_KEY_NYC_PELT_2019_2025 = "nyc_nypd_borough_pelt_breaks_2019_2025"
 ANALYSIS_KEY_NYC_MANSKI_2019_2024 = "nyc_nypd_vs_ny_dcjs_manski_partial_id_2019_2024"
 ANALYSIS_KEY_CATALOG_HRDAG_MSE = "catalog_multi_scale_hrdag_mse_completeness"
+ANALYSIS_KEY_STATE_SDID_2010_2025 = "state_51_synthetic_did_reporting_statutes"
+ANALYSIS_KEY_CA_HAWKES_SHOCK_FALSIFICATION = "ca_doj_300month_hawkes_with_shock_falsification"
+ANALYSIS_KEY_CA_NY_DUNCAN_DAVIS_2024 = "ca_ny_120county_duncan_davis_ecological_bounds"
+ANALYSIS_KEY_NY_BYM2_2024 = "ny_62_county_bym2_spatial_eb_2024"
+ANALYSIS_KEY_MASSACRE_4LIST_BMA_MSE = "historical_massacre_4list_bma_mse"
 
 CATALOG_ANALYSIS_KEYS: tuple[str, ...] = (
     ANALYSIS_KEY_NY_EB_2024,
@@ -121,6 +143,11 @@ CATALOG_ANALYSIS_KEYS: tuple[str, ...] = (
     ANALYSIS_KEY_NYC_PELT_2019_2025,
     ANALYSIS_KEY_NYC_MANSKI_2019_2024,
     ANALYSIS_KEY_CATALOG_HRDAG_MSE,
+    ANALYSIS_KEY_STATE_SDID_2010_2025,
+    ANALYSIS_KEY_CA_HAWKES_SHOCK_FALSIFICATION,
+    ANALYSIS_KEY_CA_NY_DUNCAN_DAVIS_2024,
+    ANALYSIS_KEY_NY_BYM2_2024,
+    ANALYSIS_KEY_MASSACRE_4LIST_BMA_MSE,
 )
 
 FORECAST_KEY_NYC_NYPD_ABSTENTION = "nyc_nypd_borough_hate_crime_forecast_abstention"
@@ -1540,6 +1567,903 @@ def _materialize_catalog_hrdag_mse(
 
 
 # ---------------------------------------------------------------------------
+# Analysis 6: 51-Jurisdiction Synthetic DiD + E-Value & Rosenbaum Gamma (2010-2025)
+# ---------------------------------------------------------------------------
+
+
+def _materialize_state_51_synthetic_did_2010_2025(
+    session: Session,
+    cas: ContentAddressedStore,
+    *,
+    policy_ds: StatisticalDataset,
+) -> tuple[AnalyticalRun, bool]:
+    research_question = (
+        "Using Arkhangelsky et al. (2021) Synthetic Difference-in-Differences on the live-harvested "
+        "FBI CDE 50-state + D.C. panel (2010-2025), how did 2019 state hate-crime reporting & "
+        "bias-response statutes (NJ, OR, UT, WA) affect reported incident rates per 100,000 "
+        "compared to the 40 never-treated donor jurisdictions, and how robust is the estimate "
+        "under VanderWeele-Ding E-values, Rosenbaum Gamma, and Cinelli-Hazlett OVB bounds?"
+    )
+    validated_spec = validate_analytical_spec(
+        AnalyticalSpec(
+            dataset_id=policy_ds.id,
+            research_question=research_question,
+            epistemic_rung=AnalyticalEpistemicRung.RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL,
+            unit_of_analysis="state-year",
+            target_inferential_level=TargetInferentialLevel.INSTITUTIONAL_POLICY,
+            estimand_label="Synthetic DiD ATT of 2019 State Hate-Crime Reporting Statutes (2010-2025)",
+            treatment_variable="mandatory_reporting_audit_statute",
+            institutional_mechanism=(
+                "2019 statutory bias-reporting hotlines, multilingual intake mandates, and "
+                "law-enforcement NIBRS audit provisions (NJ, OR, UT, WA vs. 40 never-treated states)"
+            ),
+            method_config=SyntheticDidConfig(
+                unit_col="unit_id",
+                time_col="year",
+                outcome_col="outcome",
+                treatment_col="mandatory_reporting_audit_statute",
+                se_method="placebo",
+                max_placebo_draws=120,
+                institutional_mechanism=(
+                    "State statutory bias-reporting and NIBRS compliance reform (2019 cohort)"
+                ),
+            ),
+            random_seed=42,
+            boundary_harmonized=True,
+            denominator_harmonized=True,
+        ),
+        dataset_unit_of_analysis="state-year",
+    )
+
+    spec_ast: dict[str, Any] = {
+        **validated_spec.model_dump(mode="json"),
+        "analysis_key": ANALYSIS_KEY_STATE_SDID_2010_2025,
+        "estimator_name": "arkhangelsky_2021_synthetic_did_with_formal_sensitivity",
+        "dataset_slug": policy_ds.slug,
+        "dataset_parquet_sha256": policy_ds.parquet_sha256,
+        "treated_cohort_year": 2019,
+    }
+    spec_digest = canonical_sha256(_sanitize_jcs(spec_ast))
+    existing = _find_existing_run(session, dataset_id=policy_ds.id, spec_sha256=spec_digest)
+    if existing is not None:
+        return existing, False
+
+    rows = cas.read_parquet_table(policy_ds.parquet_sha256).to_pylist()
+    # Build balanced block-adoption panel: 2019 adopters (NJ, OR, UT, WA) vs. 40 never-treated donors
+    sdid_rows: list[dict[str, Any]] = []
+    treated_units_2019: set[str] = set()
+    control_units: set[str] = set()
+    all_treated_by_unit: dict[str, list[dict[str, Any]]] = {}
+    control_by_region_year: dict[tuple[str, int], list[float]] = {}
+
+    for r in rows:
+        ft = int(r.get("first_treat", 0))
+        uid = str(r["unit_id"])
+        yr = int(r["year"])
+        out_val = float(r["outcome"])
+        reg = str(r.get("census_region_code", "ALL"))
+        if ft == 0:
+            control_units.add(uid)
+            control_by_region_year.setdefault((reg, yr), []).append(out_val)
+            sdid_rows.append(
+                {
+                    "unit_id": uid,
+                    "year": yr,
+                    "outcome": out_val,
+                    "mandatory_reporting_audit_statute": 0,
+                }
+            )
+        else:
+            all_treated_by_unit.setdefault(uid, []).append(r)
+            if ft == 2019:
+                treated_units_2019.add(uid)
+                sdid_rows.append(
+                    {
+                        "unit_id": uid,
+                        "year": yr,
+                        "outcome": out_val,
+                        "mandatory_reporting_audit_statute": 1 if yr >= 2019 else 0,
+                    }
+                )
+
+    sd = synthetic_did(
+        sdid_rows,
+        unit_col="unit_id",
+        time_col="year",
+        outcome_col="outcome",
+        treatment_col="mandatory_reporting_audit_statute",
+        se_method="placebo",
+        max_placebo_draws=120,
+        random_seed=42,
+    )
+
+    df_sd = max(2, sd.n_control_units + sd.n_treated_units - 2)
+    ovb = cinelli_hazlett_ovb_bounds(sd.t_stat, df_sd)
+
+    # Risk ratio relative to SDID synthetic counterfactual post-period rate for VanderWeele-Ding E-value
+    treated_post_vals = [
+        float(r["outcome"])
+        for r in sdid_rows
+        if r["unit_id"] in treated_units_2019 and int(r["year"]) >= 2019
+    ]
+    tr_post_mean = float(np.mean(treated_post_vals)) if treated_post_vals else 1.0
+    counterfactual_mean = max(0.25, tr_post_mean - sd.att)
+    rr_point = max(0.1, tr_post_mean / counterfactual_mean)
+    rr_low = max(0.1, (counterfactual_mean + sd.ci_lower) / counterfactual_mean)
+    rr_high = max(rr_low, (counterfactual_mean + sd.ci_upper) / counterfactual_mean)
+    e_val = vanderweele_ding_evalue(rr_point, ci_lower=rr_low, ci_upper=rr_high)
+
+    # Rosenbaum (2002) Gamma matched-pair sensitivity across all 11 treated states vs. regional never-treated mean
+    pair_diffs: list[float] = []
+    for _uid, u_rows in sorted(all_treated_by_unit.items()):
+        ft = int(u_rows[0]["first_treat"])
+        reg = str(u_rows[0].get("census_region_code", "ALL"))
+        pre_tr = [float(x["outcome"]) for x in u_rows if int(x["year"]) < ft]
+        post_tr = [float(x["outcome"]) for x in u_rows if int(x["year"]) >= ft]
+        pre_co = [
+            float(np.mean(control_by_region_year[(reg, int(x["year"]))]))
+            for x in u_rows
+            if int(x["year"]) < ft and (reg, int(x["year"])) in control_by_region_year
+        ]
+        post_co = [
+            float(np.mean(control_by_region_year[(reg, int(x["year"]))]))
+            for x in u_rows
+            if int(x["year"]) >= ft and (reg, int(x["year"])) in control_by_region_year
+        ]
+        if pre_tr and post_tr and pre_co and post_co:
+            pair_diffs.append(
+                (float(np.mean(post_tr)) - float(np.mean(pre_tr)))
+                - (float(np.mean(post_co)) - float(np.mean(pre_co)))
+            )
+    rosenbaum = rosenbaum_gamma_sensitivity(pair_diffs)
+
+    top_donors = sorted(sd.unit_weights.items(), key=lambda kv: -kv[1])[:8]
+    estimates: dict[str, Any] = {
+        "estimator_name": "arkhangelsky_2021_synthetic_did",
+        "att": sd.att,
+        "simple_did_estimate": sd.simple_did_estimate,
+        "treated_post_mean_rate": tr_post_mean,
+        "synthetic_counterfactual_rate": counterfactual_mean,
+        "implied_rate_ratio": rr_point,
+        "treated_units": sorted(treated_units_2019),
+        "n_treated_units": sd.n_treated_units,
+        "n_control_units": sd.n_control_units,
+        "n_pre_periods": sd.n_pre_periods,
+        "n_post_periods": sd.n_post_periods,
+        "top_donor_weights": [{"unit_id": k, "weight": v} for k, v in top_donors],
+        "unit_weights": dict(sd.unit_weights),
+        "time_weights": dict(sd.time_weights),
+    }
+    uncertainty: dict[str, Any] = {
+        "std_error": sd.std_error,
+        "t_stat": sd.t_stat,
+        "ci_lower": sd.ci_lower,
+        "ci_upper": sd.ci_upper,
+        "se_method_used": sd.se_method_used,
+    }
+    sensitivity: dict[str, Any] = {
+        "cinelli_hazlett_ovb": ovb.model_dump(mode="json"),
+        "vanderweele_ding_evalue": e_val.model_dump(mode="json"),
+        "rosenbaum_gamma": rosenbaum.model_dump(mode="json"),
+    }
+    diagnostics: dict[str, Any] = {
+        "estimator_name": "arkhangelsky_2021_synthetic_did",
+        "pre_treatment_alignment_rmse": sd.pre_treatment_alignment_rmse,
+        "zeta_unit_reg": sd.zeta_unit_reg,
+        "zeta_time_reg": sd.zeta_time_reg,
+        "rosenbaum_matched_treated_states": len(pair_diffs),
+        "rosenbaum_critical_gamma": rosenbaum.critical_breakdown_gamma,
+        "e_value_point": e_val.e_value_point,
+        "e_value_ci": e_val.e_value_ci,
+    }
+    limitations: list[str] = [
+        "MEASUREMENT_CONFOUNDING_CAUTION: Observed ATT on FBI CDE police-reported rates conflates "
+        "improved statutory agency/multilingual reporting compliance (p_it increase) with any true "
+        "change in latent victimization (Y*_it); a positive ATT reflects recorded capture expansion "
+        "rather than necessarily higher underlying hate violence.",
+        f"Block-adoption SDID isolates the 2019 statutory cohort ({sorted(treated_units_2019)}) "
+        f"against {sd.n_control_units} never-treated donor jurisdictions; Rosenbaum Gamma tests "
+        f"all {len(pair_diffs)} 2019-2023 treated states matched to regional never-treated averages.",
+        "2021 FBI SRS-to-NIBRS transition depressed national agency coverage; interpret post-2021 "
+        "rate ratios alongside the Callaway-Sant'Anna HonestDiD sensitivity fan.",
+    ]
+
+    run = _persist_analytical_run(
+        session,
+        primary_dataset=policy_ds,
+        research_question=research_question,
+        method_family="SYNTHETIC_DID",
+        epistemic_rung=AnalyticalEpistemicRung.RUNG_4_IDENTIFIED_OR_BOUNDED_CAUSAL,
+        spec_ast=spec_ast,
+        spec_sha256=spec_digest,
+        random_seed=42,
+        estimates=estimates,
+        uncertainty=uncertainty,
+        sensitivity=sensitivity,
+        diagnostics=diagnostics,
+        limitations=limitations,
+    )
+    return run, True
+
+
+# ---------------------------------------------------------------------------
+# Analysis 7: CA DOJ 300-Month Hawkes Clustering + Reporting-Shock Falsification
+# ---------------------------------------------------------------------------
+
+
+def _materialize_ca_doj_hawkes_shock_falsification(
+    session: Session,
+    cas: ContentAddressedStore,
+    *,
+    ca_monthly_ds: StatisticalDataset,
+) -> tuple[AnalyticalRun, bool]:
+    research_question = (
+        "Does the live-harvested 300-month California DOJ OpenJustice anti-Asian hate-crime "
+        "time series (2001-01 to 2025-12) exhibit genuine self-exciting temporal clustering "
+        "(Hawkes branching ratio alpha), or is apparent clustering confounded by exogenous "
+        "2020-2021 pandemic shocks and 2021-2023 CIBRS / AB 485 administrative reporting breaks?"
+    )
+    validated_spec = validate_analytical_spec(
+        AnalyticalSpec(
+            dataset_id=ca_monthly_ds.id,
+            research_question=research_question,
+            epistemic_rung=AnalyticalEpistemicRung.RUNG_2_CONDITIONAL_ASSOCIATION,
+            unit_of_analysis="state_month",
+            target_inferential_level=TargetInferentialLevel.AGGREGATE_ECOLOGICAL,
+            estimand_label="CA DOJ 300-Month Hawkes Clustering & Reporting-Shock Falsification",
+            method_config=HawkesContagionConfig(
+                timestamp_col="month_index",
+                covariate_cols=("covid_2020_2021_shock", "ca_ab485_cibrs_regime"),
+                horizon_start=0.0,
+                horizon_end=300.0,
+            ),
+            random_seed=42,
+            boundary_harmonized=True,
+            denominator_harmonized=True,
+        ),
+        dataset_unit_of_analysis="state_month",
+    )
+
+    spec_ast: dict[str, Any] = {
+        **validated_spec.model_dump(mode="json"),
+        "analysis_key": ANALYSIS_KEY_CA_HAWKES_SHOCK_FALSIFICATION,
+        "estimator_name": "hawkes_ozaki_with_reporting_shock_falsification",
+        "dataset_slug": ca_monthly_ds.slug,
+        "dataset_parquet_sha256": ca_monthly_ds.parquet_sha256,
+        "series_column": "anti_asian",
+    }
+    spec_digest = canonical_sha256(_sanitize_jcs(spec_ast))
+    existing = _find_existing_run(session, dataset_id=ca_monthly_ds.id, spec_sha256=spec_digest)
+    if existing is not None:
+        return existing, False
+
+    rows = sorted(
+        cas.read_parquet_table(ca_monthly_ds.parquet_sha256).to_pylist(),
+        key=lambda r: int(r["month_index"]),
+    )
+    # Deterministic sub-month event times within each month bin [m, m+1)
+    timestamps_all: list[float] = []
+    covs_all: list[list[float]] = []
+    timestamps_pre2020: list[float] = []
+    timestamps_post2020: list[float] = []
+    annual_totals: dict[int, float] = {}
+    covid_months_count = 0.0
+    ab485_months_count = 0.0
+
+    for r in rows:
+        m_idx = int(r["month_index"])
+        yr = int(r["year"])
+        mo = int(r["month"])
+        cnt = int(r.get("anti_asian", 0))
+        annual_totals[yr] = annual_totals.get(yr, 0.0) + float(cnt)
+        is_covid_shock = 1.0 if ((yr == 2020 and mo >= 3) or yr == 2021) else 0.0
+        is_ab485_regime = 1.0 if yr >= 2021 else 0.0
+        covid_months_count += is_covid_shock
+        ab485_months_count += is_ab485_regime
+        for k in range(cnt):
+            t_ev = float(m_idx) + (k + 0.5) / float(cnt)
+            timestamps_all.append(t_ev)
+            covs_all.append([is_covid_shock, is_ab485_regime])
+            if yr < 2020:
+                timestamps_pre2020.append(t_ev)
+            else:
+                timestamps_post2020.append(t_ev)
+
+    horizon_end = float(len(rows))
+    hk_unadj = fit_hawkes_contagion_process(
+        timestamps_all,
+        horizon_start=0.0,
+        horizon_end=horizon_end,
+    )
+    hk_shock_adj = fit_hawkes_contagion_process(
+        timestamps_all,
+        horizon_start=0.0,
+        horizon_end=horizon_end,
+        covariates_at_events=covs_all,
+        covariate_integrals=[covid_months_count, ab485_months_count],
+    )
+    hk_pre2020 = fit_hawkes_contagion_process(
+        timestamps_pre2020,
+        horizon_start=0.0,
+        horizon_end=228.0,  # 2001-01 through 2019-12 (19 * 12 = 228 months)
+    )
+    hk_post2020 = fit_hawkes_contagion_process(
+        timestamps_post2020,
+        horizon_start=228.0,
+        horizon_end=horizon_end,
+    )
+
+    # Mandatory PELT structural break falsification overlay on annual totals (2001-2025)
+    years_sorted = sorted(annual_totals.keys())
+    pelt_overlay = detect_and_attribute_structural_breaks(
+        values=[annual_totals[y] for y in years_sorted],
+        periods=years_sorted,
+        known_admin_breaks=ca_monthly_ds.known_measurement_breaks_json,
+        cost_model="poisson_deviance",
+        min_segment_size=2,
+    )
+
+    alpha_delta = hk_unadj.branching_ratio_alpha - hk_shock_adj.branching_ratio_alpha
+    exogenous_eta_sum = float(sum(hk_shock_adj.exogenous_weights_eta))
+    shock_confounding_detected = (
+        abs(alpha_delta) >= 0.05
+        or exogenous_eta_sum > 0.5
+        or len(pelt_overlay.attributed_breaks) > 0
+    )
+
+    estimates: dict[str, Any] = {
+        "estimator_name": "hawkes_ozaki_with_reporting_shock_falsification",
+        "n_anti_asian_events_2001_2025": len(timestamps_all),
+        "n_months": len(rows),
+        "unadjusted_branching_ratio_alpha": hk_unadj.branching_ratio_alpha,
+        "shock_adjusted_branching_ratio_alpha": hk_shock_adj.branching_ratio_alpha,
+        "alpha_reduction_from_shock_controls": alpha_delta,
+        "shock_adjusted_baseline_mu0": hk_shock_adj.baseline_mu0,
+        "exogenous_shock_weights_eta": {
+            "covid_2020_2021_shock": hk_shock_adj.exogenous_weights_eta[0],
+            "ca_ab485_cibrs_regime": hk_shock_adj.exogenous_weights_eta[1],
+        },
+        "pre_2020_baseline_alpha": hk_pre2020.branching_ratio_alpha,
+        "post_2020_regime_alpha": hk_post2020.branching_ratio_alpha,
+        "shock_adjusted_decay_rate_beta": hk_shock_adj.decay_rate_beta,
+        "shock_adjusted_half_life_months": hk_shock_adj.half_life,
+        "shock_adjusted_cluster_multiplier": hk_shock_adj.cluster_size_multiplier,
+        "reporting_shock_confounding_detected": shock_confounding_detected,
+    }
+    uncertainty: dict[str, Any] = {
+        "unadjusted_aic": hk_unadj.aic,
+        "shock_adjusted_aic": hk_shock_adj.aic,
+        "aic_improvement_with_shock_controls": hk_unadj.aic - hk_shock_adj.aic,
+        "unadjusted_log_likelihood": hk_unadj.log_likelihood,
+        "shock_adjusted_log_likelihood": hk_shock_adj.log_likelihood,
+    }
+    diagnostics: dict[str, Any] = {
+        "estimator_name": "hawkes_ozaki_with_reporting_shock_falsification",
+        "meyer_ks_unadjusted": hk_unadj.meyer_ks_statistic,
+        "meyer_ks_pvalue_unadjusted": hk_unadj.meyer_ks_pvalue,
+        "meyer_ks_shock_adjusted": hk_shock_adj.meyer_ks_statistic,
+        "meyer_ks_pvalue_shock_adjusted": hk_shock_adj.meyer_ks_pvalue,
+        "pre_2020_n_events": hk_pre2020.n_events,
+        "post_2020_n_events": hk_post2020.n_events,
+        "pelt_annual_break_years": [b.break_period for b in pelt_overlay.attributed_breaks],
+        "pelt_attributed_breaks": [b.model_dump(mode="json") for b in pelt_overlay.attributed_breaks],
+        "converged_unadjusted": hk_unadj.converged,
+        "converged_shock_adjusted": hk_shock_adj.converged,
+    }
+    limitations: list[str] = [
+        "MANDATORY_REPORTING_SHOCK_FALSIFICATION: Administrative monthly police totals combine "
+        "true incident clustering with exogenous reporting/outreach shocks (2020-2021 COVID "
+        "visibility + California CIBRS/AB 485 expansion). Unadjusted alpha MUST NEVER be "
+        "interpreted as social contagion without comparing against the shock-adjusted and "
+        "pre-2020 stationary baseline fits.",
+        "Within-month event timestamps are deterministically spaced across each calendar month "
+        "(because CA DOJ public microdata strips exact day-of-month/address PII), so sub-month "
+        "burstiness is smoothed while multi-month clustering remains identifiable.",
+    ]
+
+    run = _persist_analytical_run(
+        session,
+        primary_dataset=ca_monthly_ds,
+        research_question=research_question,
+        method_family="HAWKES_CONTAGION",
+        epistemic_rung=AnalyticalEpistemicRung.RUNG_2_CONDITIONAL_ASSOCIATION,
+        spec_ast=spec_ast,
+        spec_sha256=spec_digest,
+        random_seed=42,
+        estimates=estimates,
+        uncertainty=uncertainty,
+        sensitivity={},
+        diagnostics=diagnostics,
+        limitations=limitations,
+    )
+    return run, True
+
+
+# ---------------------------------------------------------------------------
+# Analysis 8: CA + NY 120-County Duncan & Davis (1953) 2x2 Ecological Bounds
+# ---------------------------------------------------------------------------
+
+
+def _materialize_ca_ny_120county_duncan_davis_2024(
+    session: Session,
+    cas: ContentAddressedStore,
+    *,
+    county_panel_ds: StatisticalDataset,
+) -> tuple[AnalyticalRun, bool]:
+    research_question = (
+        "Across all 120 California and New York counties (2024 CA DOJ + NY State DCJS panel), "
+        "what are the exact deterministic Duncan & Davis (1953) 2x2 ecological bounds bracketing "
+        "anti-Asian reported hate-crime incidence shares without invoking Robinson (1950) "
+        "ecological-fallacy extrapolations?"
+    )
+    validated_spec = validate_analytical_spec(
+        AnalyticalSpec(
+            dataset_id=county_panel_ds.id,
+            research_question=research_question,
+            epistemic_rung=AnalyticalEpistemicRung.RUNG_1_DESCRIPTIVE_OBSERVED,
+            unit_of_analysis="county_year",
+            target_inferential_level=TargetInferentialLevel.AGGREGATE_ECOLOGICAL,
+            estimand_label="CA+NY 120-County Deterministic Duncan-Davis 2x2 Ecological Bounds (2024)",
+            method_config=DuncanDavisBoundsConfig(
+                group_share_col="asian_pop_share",
+                outcome_rate_col="anti_asian_incident_share",
+                population_col="population",
+            ),
+            random_seed=42,
+            boundary_harmonized=True,
+            denominator_harmonized=True,
+        ),
+        dataset_unit_of_analysis="county_year",
+    )
+
+    spec_ast: dict[str, Any] = {
+        **validated_spec.model_dump(mode="json"),
+        "analysis_key": ANALYSIS_KEY_CA_NY_DUNCAN_DAVIS_2024,
+        "estimator_name": "duncan_davis_1953_ecological_bounds",
+        "dataset_slug": county_panel_ds.slug,
+        "dataset_parquet_sha256": county_panel_ds.parquet_sha256,
+    }
+    spec_digest = canonical_sha256(_sanitize_jcs(spec_ast))
+    existing = _find_existing_run(session, dataset_id=county_panel_ds.id, spec_sha256=spec_digest)
+    if existing is not None:
+        return existing, False
+
+    rows = cas.read_parquet_table(county_panel_ds.parquet_sha256).to_pylist()
+    eligible_rows: list[dict[str, Any]] = []
+    group_shares: list[float] = []
+    outcome_rates: list[float] = []
+    pops: list[float] = []
+
+    for r in rows:
+        pop = float(r.get("population", 0.0))
+        asian_pop = float(r.get("asian_alone_pop_2020", 0.0))
+        tot_inc = float(r.get("incident_count", r.get("count", 0.0)))
+        aa_inc = float(r.get("anti_asian_incidents", 0.0))
+        if pop <= 0.0 or asian_pop <= 0.0 or asian_pop >= pop or tot_inc <= 0.0:
+            continue
+        x_share = asian_pop / pop
+        t_rate = min(1.0, max(0.0, aa_inc / tot_inc))
+        eligible_rows.append(r)
+        group_shares.append(x_share)
+        outcome_rates.append(t_rate)
+        pops.append(pop)
+
+    dd = duncan_davis_ecological_bounds(
+        group_shares=group_shares,
+        outcome_rates=outcome_rates,
+        populations=pops,
+    )
+
+    # Top 12 counties by population for inspectable unit-level bounds table
+    paired_units: list[dict[str, Any]] = [
+        {
+            "fips": str(r["fips"]),
+            "geography_name": str(r["geography_name"]),
+            "state_abbr": str(r["state_abbr"]),
+            "population": int(round(float(r["population"]))),
+            "incident_count": int(round(float(r.get("incident_count", r.get("count", 0))))),
+            "anti_asian_incidents": int(round(float(r.get("anti_asian_incidents", 0)))),
+            "group_share_x": ub.group_share_x,
+            "outcome_rate_t": ub.outcome_rate_t,
+            "beta_group_lower": ub.beta_group_lower,
+            "beta_group_upper": ub.beta_group_upper,
+            "beta_complement_lower": ub.beta_complement_lower,
+            "beta_complement_upper": ub.beta_complement_upper,
+        }
+        for r, ub in zip(eligible_rows, dd.unit_bounds, strict=True)
+    ]
+    paired_units.sort(key=lambda u: -int(u["population"]))
+
+    estimates: dict[str, Any] = {
+        "estimator_name": "duncan_davis_1953_ecological_bounds",
+        "total_counties_in_panel": len(rows),
+        "counties_with_nonzero_incidents": len(eligible_rows),
+        "aggregate_group_lower": dd.aggregate_group_lower,
+        "aggregate_group_upper": dd.aggregate_group_upper,
+        "aggregate_complement_lower": dd.aggregate_complement_lower,
+        "aggregate_complement_upper": dd.aggregate_complement_upper,
+        "top_counties_bounds": paired_units[:15],
+    }
+    uncertainty: dict[str, Any] = {
+        "uncertainty_semantics": "PARTIAL_IDENTIFICATION_MANSKI_BOUNDS",
+        "forbid_central_point_line": True,
+        "aggregate_group_bound_width": dd.aggregate_group_upper - dd.aggregate_group_lower,
+        "aggregate_complement_bound_width": (
+            dd.aggregate_complement_upper - dd.aggregate_complement_lower
+        ),
+    }
+    diagnostics: dict[str, Any] = {
+        "estimator_name": "duncan_davis_1953_ecological_bounds",
+        "anti_stigma_robinson_1950_guard": True,
+        "zero_incident_counties_excluded": len(rows) - len(eligible_rows),
+    }
+    limitations: list[str] = [
+        "ECOLOGICAL_FALLACY_GUARD (Robinson 1950; Duncan & Davis 1953): These deterministic 2x2 "
+        "accounting bounds strictly bracket cross-level reporting ratios from aggregate county "
+        "marginals with forbid_central_point_line=True. They cannot be collapsed to a single "
+        "point estimate or extrapolated to individual perpetrator/victim behavior.",
+        "CA DOJ OpenJustice and NY State DCJS operate under distinct state statutory reporting "
+        "frameworks; aggregate bounds summarize observed 2024 county marginals only.",
+    ]
+
+    run = _persist_analytical_run(
+        session,
+        primary_dataset=county_panel_ds,
+        research_question=research_question,
+        method_family="DUNCAN_DAVIS_ECOLOGICAL_BOUNDS",
+        epistemic_rung=AnalyticalEpistemicRung.RUNG_1_DESCRIPTIVE_OBSERVED,
+        spec_ast=spec_ast,
+        spec_sha256=spec_digest,
+        random_seed=42,
+        estimates=estimates,
+        uncertainty=uncertainty,
+        sensitivity={},
+        diagnostics=diagnostics,
+        limitations=limitations,
+    )
+    return run, True
+
+
+# ---------------------------------------------------------------------------
+# Analysis 9: NY 62-County Riebler (2016) BYM2 Spatial Empirical Bayes (2024)
+# ---------------------------------------------------------------------------
+
+
+def _materialize_ny_62_county_bym2_2024(
+    session: Session,
+    cas: ContentAddressedStore,
+    *,
+    dcjs_ds: StatisticalDataset,
+    census_ds: StatisticalDataset | None,
+    eb_run: AnalyticalRun | None,
+) -> tuple[AnalyticalRun, bool]:
+    research_question = (
+        "How does Riebler et al. (2016) BYM2 Spatial Empirical Bayes smoothing (combining "
+        "scaled ICAR Queen-neighbor pooling with unstructured heterogeneity) compare against "
+        "unstructured Clayton-Kaldor Empirical Bayes across all 62 New York counties in 2024?"
+    )
+    validated_spec = validate_analytical_spec(
+        AnalyticalSpec(
+            dataset_id=dcjs_ds.id,
+            research_question=research_question,
+            epistemic_rung=AnalyticalEpistemicRung.RUNG_1_DESCRIPTIVE_OBSERVED,
+            unit_of_analysis="county_year",
+            target_inferential_level=TargetInferentialLevel.AGGREGATE_ECOLOGICAL,
+            estimand_label="NY 62-County 2024 BYM2 Spatial Empirical Bayes (ICAR + Unstructured)",
+            method_config=Bym2SpatialEbConfig(
+                unit_col="county_fips",
+                count_col="total_incidents",
+                population_col="population_2020",
+                rate_multiplier=100_000.0,
+                credible_level=0.95,
+            ),
+            random_seed=42,
+            boundary_harmonized=True,
+            denominator_harmonized=True,
+        ),
+        dataset_unit_of_analysis="county_year",
+    )
+
+    spec_ast: dict[str, Any] = {
+        **validated_spec.model_dump(mode="json"),
+        "analysis_key": ANALYSIS_KEY_NY_BYM2_2024,
+        "estimator_name": "riebler_2016_bym2_spatial_eb_laplace",
+        "dataset_slug": dcjs_ds.slug,
+        "dataset_parquet_sha256": dcjs_ds.parquet_sha256,
+        "target_year": 2024,
+        "county_universe_count": 62,
+        "denominator_dataset_slug": census_ds.slug if census_ds is not None else None,
+        "denominator_dataset_parquet_sha256": (
+            census_ds.parquet_sha256 if census_ds is not None else None
+        ),
+    }
+    spec_digest = canonical_sha256(_sanitize_jcs(spec_ast))
+    existing = _find_existing_run(session, dataset_id=dcjs_ds.id, spec_sha256=spec_digest)
+    if existing is not None:
+        return existing, False
+
+    dcjs_rows = cas.read_parquet_table(dcjs_ds.parquet_sha256).to_pylist()
+    county_fips_sorted = sorted(NY_62_COUNTY_CONTIGUITY_ADJACENCY.keys())
+
+    county_pop: dict[str, float] = {}
+    county_names: dict[str, str] = {}
+    if census_ds is not None:
+        census_rows = cas.read_parquet_table(census_ds.parquet_sha256).to_pylist()
+        for row in census_rows:
+            if str(row.get("state_fips", "")).zfill(2) == "36" and int(row["census_year"]) == 2020:
+                fips = str(row["county_fips"]).zfill(5)
+                county_pop[fips] = float(row["total_population"])
+                county_names[fips] = str(row["county_name"])
+
+    for row in dcjs_rows:
+        fips = str(row["county_fips"]).zfill(5)
+        if fips not in county_names:
+            county_names[fips] = str(row["county_name"])
+        if fips not in county_pop:
+            county_pop[fips] = float(row["county_total_population"])
+
+    counts_2024: dict[str, float] = {fips: 0.0 for fips in county_fips_sorted}
+    for row in dcjs_rows:
+        if int(row["year"]) == 2024:
+            fips = str(row["county_fips"]).zfill(5)
+            if fips in counts_2024:
+                counts_2024[fips] += float(row["total_incidents"])
+
+    weights = build_spatial_weights(
+        unit_ids=county_fips_sorted,
+        neighbors_map=NY_62_COUNTY_CONTIGUITY_ADJACENCY,
+    )
+    bym2 = spatial_bym2_eb_shrinkage(
+        unit_ids=county_fips_sorted,
+        counts=[counts_2024[f] for f in county_fips_sorted],
+        populations=[county_pop[f] for f in county_fips_sorted],
+        weights=weights,
+        rate_multiplier=100_000.0,
+        credible_level=0.95,
+        unit_of_analysis="county_year",
+        target_inferential_level=TargetInferentialLevel.AGGREGATE_ECOLOGICAL,
+    )
+
+    unit_records = [
+        {
+            "unit_id": u.unit_id,
+            "county_fips": u.unit_id,
+            "county_name": county_names.get(u.unit_id, u.unit_id),
+            "count": int(round(u.count)),
+            "population": int(round(u.population)),
+            "crude_rate": u.crude_rate,
+            "unstructured_eb_rate": u.unstructured_eb_rate,
+            "shrunk_rate": u.bym2_shrunk_rate,
+            "bym2_shrunk_rate": u.bym2_shrunk_rate,
+            "structured_spatial_effect": u.structured_spatial_effect,
+            "unstructured_effect": u.unstructured_effect,
+            "neighbor_crude_rate_lag": u.neighbor_crude_rate_lag,
+            "ci_lower": u.ci_lower,
+            "ci_upper": u.ci_upper,
+            "shrinkage_weight": u.effective_shrinkage_weight,
+        }
+        for u in bym2.units
+    ]
+
+    estimates: dict[str, Any] = {
+        "estimator_name": bym2.estimator_name,
+        "global_reference_rate": bym2.global_reference_rate,
+        "spatial_mixing_rho": bym2.spatial_mixing_rho,
+        "total_precision_tau": bym2.total_precision_tau,
+        "intercept_mu": bym2.intercept_mu,
+        "units": unit_records,
+    }
+    uncertainty: dict[str, Any] = {
+        "credible_level": bym2.credible_level,
+        "uncertainty_semantics": "BAYESIAN_CREDIBLE_DISTRIBUTION",
+    }
+    diagnostics: dict[str, Any] = {
+        "estimator_name": bym2.estimator_name,
+        "marginal_log_likelihood": bym2.marginal_log_likelihood,
+        "crude_rate_variance": bym2.crude_rate_variance,
+        "unstructured_eb_rate_variance": bym2.unstructured_eb_rate_variance,
+        "bym2_rate_variance": bym2.bym2_rate_variance,
+        "max_abs_rate_diff_vs_unstructured": bym2.max_abs_rate_diff_vs_unstructured,
+        "island_units": list(bym2.island_units),
+        "anti_stigma_ecological_disclaimer": ANTI_STIGMA_ECOLOGICAL_DISCLAIMER,
+    }
+    extra_datasets: tuple[tuple[StatisticalDataset, str], ...] = (
+        ((census_ds, "POPULATION_DENOMINATOR_DATASET"),) if census_ds is not None else ()
+    )
+    extra_runs: tuple[tuple[AnalyticalRun, str], ...] = (
+        ((eb_run, "UNSTRUCTURED_EB_BENCHMARK"),) if eb_run is not None else ()
+    )
+
+    run = _persist_analytical_run(
+        session,
+        primary_dataset=dcjs_ds,
+        research_question=research_question,
+        method_family="BYM2_SPATIAL_EB",
+        epistemic_rung=AnalyticalEpistemicRung.RUNG_1_DESCRIPTIVE_OBSERVED,
+        spec_ast=spec_ast,
+        spec_sha256=spec_digest,
+        random_seed=42,
+        estimates=estimates,
+        uncertainty=uncertainty,
+        sensitivity={},
+        diagnostics=diagnostics,
+        limitations=list(bym2.warnings),
+        extra_upstream_datasets=extra_datasets,
+        extra_upstream_runs=extra_runs,
+    )
+    return run, True
+
+
+# ---------------------------------------------------------------------------
+# Analysis 10: 4-List HRDAG Bayesian Model Averaging MSE (Historical Massacres)
+# ---------------------------------------------------------------------------
+
+
+def _materialize_massacre_4list_bma_mse(
+    session: Session,
+    cas: ContentAddressedStore,
+    *,
+    massacre_ds: StatisticalDataset,
+) -> tuple[AnalyticalRun, bool]:
+    research_question = (
+        "Using 4-list HRDAG Bayesian Model Averaging (BMA) over decomposable/pairwise log-linear "
+        "graphs across Press, Official Commission, Municipal/Coroner Registry, and Hospital/Red Cross "
+        "primary rosters (1885 Rock Springs, 1919 Elaine, 1921 Tulsa, 1923 Rosewood), what are the "
+        "posterior model weights, interaction inclusion probabilities, and mixture 95% credible "
+        "intervals for undocumented casualties?"
+    )
+    list_cols = (
+        "list_press",
+        "list_commission",
+        "list_municipal_registry",
+        "list_hospital_red_cross",
+    )
+    validated_spec = validate_analytical_spec(
+        AnalyticalSpec(
+            dataset_id=massacre_ds.id,
+            research_question=research_question,
+            epistemic_rung=AnalyticalEpistemicRung.RUNG_1_DESCRIPTIVE_OBSERVED,
+            unit_of_analysis="casualty_record",
+            target_inferential_level=TargetInferentialLevel.AGGREGATE_ECOLOGICAL,
+            estimand_label="4-List HRDAG Bayesian Model Averaging MSE Over Historical Massacre Rosters",
+            method_config=MSECaptureRecaptureConfig(
+                list_columns=list_cols,
+                selection_criterion="bma",
+                confidence_level=0.95,
+            ),
+            random_seed=42,
+            boundary_harmonized=True,
+            denominator_harmonized=True,
+        ),
+        dataset_unit_of_analysis="casualty_record",
+    )
+
+    spec_ast: dict[str, Any] = {
+        **validated_spec.model_dump(mode="json"),
+        "analysis_key": ANALYSIS_KEY_MASSACRE_4LIST_BMA_MSE,
+        "estimator_name": "hrdag_bma_poisson_loglinear_k4",
+        "dataset_slug": massacre_ds.slug,
+        "dataset_parquet_sha256": massacre_ds.parquet_sha256,
+    }
+    spec_digest = canonical_sha256(_sanitize_jcs(spec_ast))
+    existing = _find_existing_run(session, dataset_id=massacre_ds.id, spec_sha256=spec_digest)
+    if existing is not None:
+        return existing, False
+
+    rows = cas.read_parquet_table(massacre_ds.parquet_sha256).to_pylist()
+    mat4 = [[int(r[col]) for col in list_cols] for r in rows]
+    pooled_bma = estimate_mse_dark_figure(
+        incident_matrix=mat4,
+        selection_criterion="bma",
+        confidence_level=0.95,
+        suspected_referral_dependence=True,
+    )
+
+    # Also compute per-episode BMA brackets cleanly (4-list when connected, else 3-list fallback)
+    by_episode: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        ep = str(r.get("episode_label") or r.get("episode_slug") or "Unknown")
+        by_episode.setdefault(ep, []).append(r)
+
+    episode_bma_summaries: list[dict[str, Any]] = []
+    for ep_label, ep_rows in sorted(by_episode.items()):
+        ep_mat4 = [[int(r[col]) for col in list_cols] for r in ep_rows]
+        ep_mat3 = [[int(r[col]) for col in list_cols[:3]] for r in ep_rows]
+        ep_res = None
+        ep_k_used = 4
+        try:
+            ep_res = estimate_mse_dark_figure(
+                incident_matrix=ep_mat4,
+                selection_criterion="bma",
+                confidence_level=0.95,
+            )
+        except MSEUnidentifiableSparsityError:
+            ep_k_used = 3
+            try:
+                ep_res = estimate_mse_dark_figure(
+                    incident_matrix=ep_mat3,
+                    selection_criterion="bma",
+                    confidence_level=0.95,
+                )
+            except MSEUnidentifiableSparsityError:
+                ep_res = None
+
+        if ep_res is not None:
+            episode_bma_summaries.append(
+                {
+                    "episode_label": ep_label,
+                    "num_lists_used": ep_k_used,
+                    "n_observed": ep_res.n_observed,
+                    "dark_figure_estimate": ep_res.dark_figure_estimate,
+                    "total_prevalence_estimate": ep_res.total_prevalence_estimate,
+                    "ci_lower": ep_res.ci_lower,
+                    "ci_upper": ep_res.ci_upper,
+                    "completeness_estimate": ep_res.completeness_estimate,
+                    "top_model": ep_res.selected_model,
+                    "between_model_variance_share": ep_res.sparse_overlap_diagnostics.get(
+                        "between_model_variance_share", 0.0
+                    ),
+                }
+            )
+        else:
+            episode_bma_summaries.append(
+                {
+                    "episode_label": ep_label,
+                    "num_lists_used": 0,
+                    "n_observed": float(len(ep_rows)),
+                    "identifiable": False,
+                }
+            )
+
+    estimates: dict[str, Any] = {
+        "estimator_name": pooled_bma.estimator_name,
+        "selected_model": pooled_bma.selected_model,
+        "num_lists": pooled_bma.num_lists,
+        "n_observed": pooled_bma.n_observed,
+        "dark_figure_estimate": pooled_bma.dark_figure_estimate,
+        "total_prevalence_estimate": pooled_bma.total_prevalence_estimate,
+        "completeness_estimate": pooled_bma.completeness_estimate,
+        "interaction_terms": dict(pooled_bma.interaction_terms),
+        "episode_bma_summaries": episode_bma_summaries,
+    }
+    uncertainty: dict[str, Any] = {
+        "std_error": pooled_bma.std_error,
+        "ci_lower": pooled_bma.ci_lower,
+        "ci_upper": pooled_bma.ci_upper,
+        "ci_95": [pooled_bma.ci_lower, pooled_bma.ci_upper],
+        "confidence_level": pooled_bma.confidence_level,
+        "uncertainty_semantics": "BAYESIAN_MODEL_AVERAGED_CREDIBLE_MIXTURE",
+    }
+    diagnostics: dict[str, Any] = {
+        "estimator_name": pooled_bma.estimator_name,
+        "selection_criterion": pooled_bma.selection_criterion,
+        "selected_model": pooled_bma.selected_model,
+        "list_columns": list(list_cols),
+        "bma_posterior_model_weights": dict(pooled_bma.bma_posterior_model_weights),
+        "bma_inclusion_probabilities": dict(pooled_bma.bma_inclusion_probabilities),
+        "sparse_overlap_diagnostics": dict(pooled_bma.sparse_overlap_diagnostics),
+        "candidate_models": list(pooled_bma.candidate_models_summary),
+    }
+
+    run = _persist_analytical_run(
+        session,
+        primary_dataset=massacre_ds,
+        research_question=research_question,
+        method_family="MSE_CAPTURE_RECAPTURE",
+        epistemic_rung=AnalyticalEpistemicRung.RUNG_1_DESCRIPTIVE_OBSERVED,
+        spec_ast=spec_ast,
+        spec_sha256=spec_digest,
+        random_seed=42,
+        estimates=estimates,
+        uncertainty=uncertainty,
+        sensitivity={},
+        diagnostics=diagnostics,
+        limitations=list(pooled_bma.warnings),
+    )
+    return run, True
+
+
+# ---------------------------------------------------------------------------
 # Forecast Abstention Materialization (5-Stage Gate + Manski Fallback Bounds)
 # ---------------------------------------------------------------------------
 
@@ -2188,7 +3112,75 @@ def materialize_catalog_analytical_runs(
         runs_by_key[ANALYSIS_KEY_CATALOG_HRDAG_MSE] = mse_run
         (created_keys if was_created else reused_keys).append(ANALYSIS_KEY_CATALOG_HRDAG_MSE)
 
-    # 6. Real-World Gate 1 Forecast Abstentions (NYC NYPD & NY State DCJS)
+    # 6. 51-Jurisdiction Synthetic DiD + VanderWeele-Ding E-Value & Rosenbaum Gamma (2010-2025)
+    policy_ds = _latest_dataset_by_slug(session, STATE_POLICY_PANEL_DATASET_SLUG)
+    if policy_ds is None:
+        skipped_keys.append(ANALYSIS_KEY_STATE_SDID_2010_2025)
+    else:
+        sdid_run, was_created = _materialize_state_51_synthetic_did_2010_2025(
+            session,
+            cas,
+            policy_ds=policy_ds,
+        )
+        runs_by_key[ANALYSIS_KEY_STATE_SDID_2010_2025] = sdid_run
+        (created_keys if was_created else reused_keys).append(ANALYSIS_KEY_STATE_SDID_2010_2025)
+
+    # 7. CA DOJ 300-Month Hawkes Clustering + Mandatory Reporting-Shock Falsification
+    ca_monthly_ds = _latest_dataset_by_slug(session, CA_DOJ_MONTHLY_DATASET_SLUG)
+    if ca_monthly_ds is None:
+        skipped_keys.append(ANALYSIS_KEY_CA_HAWKES_SHOCK_FALSIFICATION)
+    else:
+        hawkes_run, was_created = _materialize_ca_doj_hawkes_shock_falsification(
+            session,
+            cas,
+            ca_monthly_ds=ca_monthly_ds,
+        )
+        runs_by_key[ANALYSIS_KEY_CA_HAWKES_SHOCK_FALSIFICATION] = hawkes_run
+        (created_keys if was_created else reused_keys).append(
+            ANALYSIS_KEY_CA_HAWKES_SHOCK_FALSIFICATION
+        )
+
+    # 8. CA + NY 120-County Deterministic Duncan & Davis (1953) Ecological Bounds
+    county_panel_ds = _latest_dataset_by_slug(session, CA_NY_120COUNTY_PANEL_DATASET_SLUG)
+    if county_panel_ds is None:
+        skipped_keys.append(ANALYSIS_KEY_CA_NY_DUNCAN_DAVIS_2024)
+    else:
+        dd_run, was_created = _materialize_ca_ny_120county_duncan_davis_2024(
+            session,
+            cas,
+            county_panel_ds=county_panel_ds,
+        )
+        runs_by_key[ANALYSIS_KEY_CA_NY_DUNCAN_DAVIS_2024] = dd_run
+        (created_keys if was_created else reused_keys).append(ANALYSIS_KEY_CA_NY_DUNCAN_DAVIS_2024)
+
+    # 9. NY 62-County Riebler (2016) BYM2 Spatial Empirical Bayes (ICAR + Unstructured)
+    if dcjs_ds is None:
+        skipped_keys.append(ANALYSIS_KEY_NY_BYM2_2024)
+    else:
+        bym2_run, was_created = _materialize_ny_62_county_bym2_2024(
+            session,
+            cas,
+            dcjs_ds=dcjs_ds,
+            census_ds=census_county_ds,
+            eb_run=eb_run,
+        )
+        runs_by_key[ANALYSIS_KEY_NY_BYM2_2024] = bym2_run
+        (created_keys if was_created else reused_keys).append(ANALYSIS_KEY_NY_BYM2_2024)
+
+    # 10. 4-List HRDAG Bayesian Model Averaging MSE (Historical Massacre Primary Rosters)
+    massacre_ds = _latest_dataset_by_slug(session, MASSACRE_4LIST_MSE_DATASET_SLUG)
+    if massacre_ds is None:
+        skipped_keys.append(ANALYSIS_KEY_MASSACRE_4LIST_BMA_MSE)
+    else:
+        bma_mse_run, was_created = _materialize_massacre_4list_bma_mse(
+            session,
+            cas,
+            massacre_ds=massacre_ds,
+        )
+        runs_by_key[ANALYSIS_KEY_MASSACRE_4LIST_BMA_MSE] = bma_mse_run
+        (created_keys if was_created else reused_keys).append(ANALYSIS_KEY_MASSACRE_4LIST_BMA_MSE)
+
+    # 11. Real-World Gate 1 Forecast Abstentions (NYC NYPD & NY State DCJS)
     forecast_report = materialize_catalog_forecasts(session, cas)
 
     return CatalogAnalysisMaterializationReport(
@@ -2205,10 +3197,15 @@ def materialize_catalog_analytical_runs(
 
 __all__ = [
     "ANALYSIS_KEY_CATALOG_HRDAG_MSE",
+    "ANALYSIS_KEY_CA_HAWKES_SHOCK_FALSIFICATION",
+    "ANALYSIS_KEY_CA_NY_DUNCAN_DAVIS_2024",
+    "ANALYSIS_KEY_MASSACRE_4LIST_BMA_MSE",
     "ANALYSIS_KEY_NYC_MANSKI_2019_2024",
     "ANALYSIS_KEY_NYC_PELT_2019_2025",
+    "ANALYSIS_KEY_NY_BYM2_2024",
     "ANALYSIS_KEY_NY_EB_2024",
     "ANALYSIS_KEY_NY_MORAN_2024",
+    "ANALYSIS_KEY_STATE_SDID_2010_2025",
     "CATALOG_ANALYSIS_KEYS",
     "CATALOG_FORECAST_KEYS",
     "CatalogAnalysisMaterializationReport",

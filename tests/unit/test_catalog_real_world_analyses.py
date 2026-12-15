@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from sonderance.dynamics import (
     ANALYSIS_KEY_CATALOG_HRDAG_MSE,
+    ANALYSIS_KEY_NY_BYM2_2024,
     ANALYSIS_KEY_NY_EB_2024,
     ANALYSIS_KEY_NY_MORAN_2024,
     ANALYSIS_KEY_NYC_MANSKI_2019_2024,
@@ -219,12 +220,21 @@ def test_materialize_ny_eb_and_moran_fallback_without_census_county_dataset(
         report = materialize_catalog_analytical_runs(session, cas)
         session.commit()
 
-        assert report.created_keys == (ANALYSIS_KEY_NY_EB_2024, ANALYSIS_KEY_NY_MORAN_2024)
+        assert report.created_keys == (
+            ANALYSIS_KEY_NY_EB_2024,
+            ANALYSIS_KEY_NY_MORAN_2024,
+            ANALYSIS_KEY_NY_BYM2_2024,
+        )
         assert report.reused_keys == ()
-        assert report.skipped_missing_datasets == (
-            ANALYSIS_KEY_NYC_PELT_2019_2025,
-            ANALYSIS_KEY_NYC_MANSKI_2019_2024,
-            ANALYSIS_KEY_CATALOG_HRDAG_MSE,
+        assert report.skipped_missing_datasets == tuple(
+            k
+            for k in CATALOG_ANALYSIS_KEYS
+            if k
+            not in {
+                ANALYSIS_KEY_NY_EB_2024,
+                ANALYSIS_KEY_NY_MORAN_2024,
+                ANALYSIS_KEY_NY_BYM2_2024,
+            }
         )
         assert report.created_forecast_keys == (FORECAST_KEY_NY_DCJS_ABSTENTION,)
         assert report.reused_forecast_keys == ()
@@ -251,7 +261,7 @@ def test_materialize_catalog_analytical_runs_end_to_end_idempotency_and_lineage(
     session_factory, cas = db_and_cas
 
     with session_factory() as session:
-        # Load foundational corpus + all 10 bundled YAML manifests (with Parquet sidecars)
+        # Load foundational corpus + all bundled YAML manifests (with Parquet sidecars)
         load_foundational_public_domain_corpus(session, cas)
         for manifest_path in list_bundled_manifests():
             execute_batch_manifest(session, cas, manifest_path)
@@ -262,11 +272,11 @@ def test_materialize_catalog_analytical_runs_end_to_end_idempotency_and_lineage(
             session.scalar(select(func.count()).select_from(ForecastRegistration)) or 0
         )
 
-        # Pass 1: Materialize all 5 real-world catalog AnalyticalRuns + 2 Gate 1 ForecastRegistrations
+        # Pass 1: Materialize all 10 real-world catalog AnalyticalRuns + 2 Gate 1 ForecastRegistrations
         report_first = materialize_catalog_analytical_runs(session, cas)
         session.commit()
 
-        assert len(report_first.created_keys) == 5
+        assert len(report_first.created_keys) == len(CATALOG_ANALYSIS_KEYS)
         assert report_first.created_keys == CATALOG_ANALYSIS_KEYS
         assert report_first.reused_keys == ()
         assert report_first.skipped_missing_datasets == ()
@@ -280,7 +290,7 @@ def test_materialize_catalog_analytical_runs_end_to_end_idempotency_and_lineage(
         forecasts_after_first = int(
             session.scalar(select(func.count()).select_from(ForecastRegistration)) or 0
         )
-        assert runs_after_first == runs_before + 5
+        assert runs_after_first == runs_before + len(CATALOG_ANALYSIS_KEYS)
         assert forecasts_after_first == forecasts_before + 2
 
         # Pass 2: Verify 100% deterministic idempotency (zero duplicate rows)

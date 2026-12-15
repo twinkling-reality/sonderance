@@ -1,6 +1,6 @@
 # Sonderance Developer & Operations Guide
 
-This guide covers full-stack local environment setup (`make dev`), database migrations (`34` relational tables across `0001`..`0004`), `sonderance-harvest` live open-data harvesting (`--output-parquet` Zstd sidecars + SHA-256 receipts), `sonderance-ingest` 11-manifest batch corpus ingestion (with `yaml.CSafeLoader` and 4 content-hashed Parquet sidecars), idempotent real-world catalog econometric/spatial synthesis & cross-community hypothesis materialization, `sonderance-contracts` schema synchronization, `sonderance-worker` durable job processing, PostgreSQL 16/17 parity testing, multi-container Docker Compose deployment, Vitest and Playwright E2E verification, `Sonderance-Eval` benchmarking, and exporting 30-year self-contained Archival Editions with a bundled zero-server offline HTML5 reader.
+This guide covers full-stack local environment setup (`make dev`), database migrations (`34` relational tables across `0001`..`0005` including `0005_hot_read_indexes`), modular backend packages (`src/sonderance/api/routers/` and `src/sonderance/understanding/compiler/`), `sonderance-harvest` live open-data harvesting (`--output-parquet` Zstd sidecars + SHA-256 receipts), `sonderance-ingest` 11-manifest batch corpus ingestion (with `yaml.CSafeLoader` and 4 content-hashed Parquet sidecars), idempotent real-world catalog econometric/spatial synthesis & cross-community hypothesis materialization, `sonderance-contracts` schema synchronization, `sonderance-worker` durable job processing, PostgreSQL 16/17 parity testing, repeatable local ops smoke drills (`make ops-smoke`), multi-container Docker Compose deployment, Vitest and Playwright E2E verification, `Sonderance-Eval` benchmarking, and exporting 30-year self-contained Archival Editions with a bundled zero-server offline `v19` HTML5 reader.
 
 ---
 
@@ -16,7 +16,7 @@ This guide covers full-stack local environment setup (`make dev`), database migr
 
 ---
 
-## 2. Full-Stack Local Development (`make dev`)
+## 2. Full-Stack Local Development (`make dev`) & Modular Codebase Layout
 
 Sonderance ships a zero-daemon full-stack development runner ([`scripts/dev.sh`](../scripts/dev.sh)) that runs Alembic migrations over SQLite WAL, starts the seeded FastAPI v1 server on `127.0.0.1:8000`, waits for `/api/v1/health`, and launches the Vite React 19 archival monograph reader on `127.0.0.1:5173`:
 
@@ -34,25 +34,28 @@ make dev
 You can also run the backend and frontend processes separately:
 
 ```bash
-# Run Alembic database schema migrations (0001_initial_kernel -> 0004_case_taxonomy_and_completeness, 34 tables)
+# Run Alembic database schema migrations (0001_initial_kernel -> 0005_hot_read_indexes, 34 tables)
 uv run alembic upgrade head
 
-# Start the FastAPI v1 server seeded with the foundational Public Domain corpus, all 11 bundled YAML manifests
-# (+ 4 Zstd Parquet sidecars), 5 materialized real-world catalog AnalyticalRuns, 2 Gate 1 ForecastRegistrations,
-# and 7 cross-community hypotheses
-# (134 primary sources, 196 IIIF spans, 121 entities, 89 places, 126 published assertions, 89 case profiles,
-#  17 R3 envelopes, 9 Parquet panels / 8,399 rows, 9 AnalyticalRuns, 4 ForecastRegistrations, 10 ConnectionHypothesisRecord dossiers)
+# Start the FastAPI v1 server seeded with the foundational Public Domain corpus + all 11 bundled YAML manifests
+# (+ 4 Zstd Parquet sidecars), materialized catalog AnalyticalRuns, ForecastRegistrations, and cross-community hypotheses
+# (137 primary sources, 122 entities, 129 published assertions, 90 stratified CaseClassificationProfiles,
+#  17 R3 envelopes, 11 Parquet panels, 11 AnalyticalRuns, 4 ForecastRegistrations, 11 ConnectionHypothesisRecord dossiers, 3 SpatialCrosswalks)
 uv run sonderance-api --seed-curated --seed-bundled-manifests --host 127.0.0.1 --port 8000
 
 # In a second terminal, start the Vite archival monograph reader
 cd web && npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
+### Modular Backend Package Boundaries
+- **API Routers ([`src/sonderance/api/routers/`](../src/sonderance/api/routers/)):** [`app.py`](../src/sonderance/api/app.py) composes six focused routers: `health_auth.py` (`/health`, `/ready`, `/metrics`, `/auth/*`, `/edition/summary`), `sources_ingestion.py` (`/sources`, `/sources/{id}/extract-multimodal`, `/ingestion/*`, `/jobs`), `knowledge_graph.py` (`/entities`, `/assertions`, `/subgraphs`, `/search`, `/cases/profiles`, `/cases/stratification`, `/ark:/...`), `dynamics.py` (`/datasets`, `/analyses`, `/forecasts`, `/crosswalks`), `community.py` (`/community/contributions`, `/stewards`, `/stewardship-policies`, `/r3-cases`, `/snapshots`, `/audit-events`), and `understanding.py` (`/understand`, `/understand/{plan_id}`), sharing common serializers in `_shared.py`.
+- **Understanding Compiler ([`src/sonderance/understanding/compiler/`](../src/sonderance/understanding/compiler/)):** Decomposed into `types.py`, `lexicons.py`, `guards.py`, `hashing.py`, `lineage.py`, `metrics.py`, `modalities.py`, `retrieval.py`, `resolver.py`, `enrichment.py`, `quantitative_narrative.py`, `planner.py`, and `verifier.py` (`KernelPlanVerifier`).
+
 Once running, inspect:
-- Interactive Archival Monograph Reader & Workbench: `http://127.0.0.1:5173`
-- Readiness & epistemic configuration: `http://127.0.0.1:8000/api/v1/health`
+- Interactive Archival Monograph Reader & Workbench (URL-deep-linked via `?view=...&inquiry=...&depth=...&entity=...&ark=...`): `http://127.0.0.1:5173`
+- Readiness & epistemic configuration: `http://127.0.0.1:8000/api/v1/health` & `http://127.0.0.1:8000/api/v1/ready`
 - Edition inventory summary: `http://127.0.0.1:8000/api/v1/edition/summary`
-- Multi-factor case profiles & corpus stratification (+ MSE projection): `http://127.0.0.1:8000/api/v1/cases/stratification` & `http://127.0.0.1:8000/api/v1/cases/profiles`
+- Multi-factor case profiles & corpus stratification (+ live 2-/3-channel HRDAG MSE projection): `http://127.0.0.1:8000/api/v1/cases/stratification` & `http://127.0.0.1:8000/api/v1/cases/profiles`
 - Idempotent catalog synthesis & cross-community hypothesis endpoints: `POST http://127.0.0.1:8000/api/v1/dynamics/materialize-catalog-analyses` & `POST http://127.0.0.1:8000/api/v1/connections/materialize-catalog-hypotheses`
 - Content-negotiated persistent ARK folio & FAIR Signposting (18 tables incl. `cp`): `http://127.0.0.1:8000/ark:/99999/sond/...`
 - Interactive OpenAPI 3.1 specification: `http://127.0.0.1:8000/docs`
@@ -112,7 +115,7 @@ Sonderance ships **11 bundled Public Domain YAML manifests (`1854`–`2026`)** i
 10. `federal-register-taxonomy-and-civil-rights-notices-1997-2026` (`federal_register_taxonomy_and_civil_rights_notices_1997_2026.yaml`, `10` live-harvested U.S. Federal Register notices `1997`–`2026`, including OMB 1997 & 2024 Directive No. 15 race/ethnicity + MENA revisions, 2016 ICWA rule, 2021/2026 FBI Hate Crime & NIBRS renewals, 2022 Census DHC DAS Tribal Consultation, 2023 NAGPRA Final Rule, and 2024 Proclamation 10870 Carlisle National Monument)
 11. `us-multi-region-municipal-bias-panels-2016-2026` (`us_multi_region_municipal_bias_panels_2016_2026.yaml`, referencing `data/us_multi_region_municipal_bias_panels_2016_2026.parquet` [`10.8 KB` Zstd, `179` rows, `2,709` deduplicated zero-PII incidents joined to 2020 Census county denominators] across Montgomery County MD MCPD [`data.montgomerycountymd.gov`, `7bhj-887p`, FIPS `24031`, `MCPD_CRIMINAL_AND_NONCRIMINAL_BIAS_INCIDENTS`, `2016`–`2026`, `2,338` unique incidents], Austin TX APD [`datahub.austintexas.gov`, `t99n-5ib4`, Travis County FIPS `48453`, `APD_CRIMINAL_HATE_CRIMES_ONLY`, `2017`–`2026`, `325` unique incidents], and Bloomington IN BPD [`data.bloomington.in.gov`, `vzyb-ttns`, Monroe County FIPS `18105`, `BPD_CRIMINAL_HATE_CRIMES_ONLY`, `2016`–`2025`, `46` unique incidents], enforcing explicit `reporting_scope_regime` non-comparability and `is_partial_year_right_truncated` 2026 guards)
 
-Seeding the foundational multi-community corpus together with all 11 bundled manifests via `sonderance-api --seed-curated --seed-bundled-manifests` automatically invokes [`materialize_catalog_analytical_runs()`](../src/sonderance/dynamics/catalog_analyses.py) (which also invokes [`materialize_catalog_forecasts()`](../src/sonderance/dynamics/catalog_analyses.py)) and [`materialize_cross_community_hypotheses()`](../src/sonderance/discovery/catalog_hypotheses.py), producing **`134` primary sources**, **`196` verbatim IIIF evidence spans**, **`121` entities**, **`89` places**, **`126` published 5D assertions**, **`89` `CaseClassificationProfile` records** ($J_{\text{scale}} = 0.987$, $J_{\text{salience}} = 0.934$, `s3_landmark_share` $= 37.1\%$, `non_lethal_case_share` $= 68.5\%$, `headline_bias_warning = False`, `observed_dimension_ratio` `0.458`–`1.000`), **`17` quadripartite `R3` envelopes**, **`9` versioned Parquet `StatisticalDataset` panels (`8,399` total rows)**, **`9` persisted `AnalyticalRun`s** (4 foundational + **5 materialized real-world econometric/spatial runs**), **`4` `ForecastRegistration`s** (2 foundational + **2 materialized real-world NYC NYPD & NY State DCJS Gate 1 abstentions**), and **`10` published falsifiable `ConnectionHypothesisRecord` dossiers** (3 foundational + **7 materialized cross-community structural hypotheses**). When running `sonderance-ingest --bundled all` standalone, operators can invoke the same idempotent synthesis pipelines via `POST /api/v1/dynamics/materialize-catalog-analyses` and `POST /api/v1/connections/materialize-catalog-hypotheses`.
+Seeding the foundational multi-community corpus together with all 11 bundled manifests via `sonderance-api --seed-curated --seed-bundled-manifests` automatically invokes [`materialize_catalog_analytical_runs()`](../src/sonderance/dynamics/catalog_analyses.py) (which also invokes [`materialize_catalog_forecasts()`](../src/sonderance/dynamics/catalog_analyses.py)) and [`materialize_cross_community_hypotheses()`](../src/sonderance/discovery/catalog_hypotheses.py), producing **`137` primary sources**, **`122` entities**, **`129` published 5D assertions**, **`90` stratified `CaseClassificationProfile` records** (balanced across 6 scale strata, lethal vs. non-lethal coverage, and missingness regimes with live 2-/3-channel HRDAG MSE capture-recapture projection), **`17` quadripartite `R3` envelopes**, **`11` versioned Parquet `StatisticalDataset` panels**, **`11` persisted `AnalyticalRun`s** (including national FBI/NCVS, NYC NYPD 5-borough, NYS DCJS 62-county, and Multi-Region Municipal Bias Panels), **`4` `ForecastRegistration`s** (2 foundational + 2 materialized real-world NYC NYPD & NY State DCJS Gate 1 abstentions), **`3` `SpatialCrosswalk`s**, **`2` Salted Merkle `PublicationSnapshot`s**, and **`11` published falsifiable `ConnectionHypothesisRecord` dossiers**. When running `sonderance-ingest --bundled all` standalone, operators can invoke the same idempotent synthesis pipelines via `POST /api/v1/dynamics/materialize-catalog-analyses` and `POST /api/v1/connections/materialize-catalog-hypotheses` (or through the role-gated Steward Operations panel in `StewardGovernancePanels.tsx`).
 
 ```bash
 # 1. List all 11 bundled verifiable Public Domain YAML manifests and item counts
@@ -199,10 +202,10 @@ SONDERANCE_RUN_LIVE_ADAPTER_TESTS=1 uv run pytest --cov=sonderance -v
 uv run sonderance-eval
 ```
 
-### 4.2 PostgreSQL 16/17 Behavioral Parity Testing (`SONDERANCE_TEST_POSTGRES_URL`)
+### 4.2 PostgreSQL 16/17 Behavioral Parity Testing (`SONDERANCE_TEST_POSTGRES_URL`) & Repeatable Ops Smoke Drill (`make ops-smoke`)
 
 [`tests/integration/test_postgres_sqlite_parity.py`](../tests/integration/test_postgres_sqlite_parity.py) provisions isolated ephemeral schemas (`test_sond_<hex>`) against a live PostgreSQL 16/17 instance to verify 100% behavioral parity with SQLite 3.45+ across:
-1. Alembic `0001_initial_kernel` $\leftrightarrow$ `0004_case_taxonomy_and_completeness` (`34` relational tables) upgrade/downgrade round-trips and the 8 `pg_trgm` + `to_tsvector('english', ...)` GIN indexes (`POSTGRES_SEARCH_INDEX_SPECS`),
+1. Alembic `0001_initial_kernel` $\leftrightarrow$ `0005_hot_read_indexes` (`34` relational tables) upgrade/downgrade round-trips and the 8 `pg_trgm` + `to_tsvector('english', ...)` GIN indexes (`POSTGRES_SEARCH_INDEX_SPECS`),
 2. Concurrent multi-worker `FOR UPDATE SKIP LOCKED` `DurableJob` claiming, lease renewal, `max_attempts` enforcement, and expired-lease crash recovery,
 3. Cycle-safe SQL `WITH RECURSIVE` 1–4 hop subgraph traversal (`_query_reachable_subgraph_cte`) and Two-Lattice stewardship parity, and
 4. Hybrid lexical + trigram + vector search (`hybrid_search`) with Quad-Temporal EDTF Allen filtering and tombstone exclusion.
@@ -210,6 +213,11 @@ uv run sonderance-eval
 ```bash
 export SONDERANCE_TEST_POSTGRES_URL="postgresql+psycopg://sonderance:sonderance@127.0.0.1:5432/sonderance_test"
 uv run pytest tests/integration/test_postgres_sqlite_parity.py -v
+
+# Repeatable end-to-end production operations drill (Alembic upgrade/downgrade/upgrade, full-catalog seed,
+# sonderance-worker --once, live enforced /api/v1/ready + /api/v1/metrics + /api/v1/cases/stratification,
+# sonderance-backup create/verify/restore, and sonderance-export Pet-Rock verification across SQLite + PostgreSQL 16/17)
+SONDERANCE_OPS_POSTGRES_URL="$SONDERANCE_TEST_POSTGRES_URL" make ops-smoke
 ```
 
 ### 4.3 Frontend Unit/Visual-Invariant Tests (Vitest) & Full-Stack E2E (Playwright)
@@ -258,15 +266,15 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
 
 ## 6. Exporting & Browsing 30-Year "Pet Rock" Archival Editions Offline
 
-To produce a self-contained preservation bundle (`archive.sqlite` via `VACUUM INTO` + Zstd `datasets/*.parquet` + zero-server offline HTML5 reader `index.html` & `viewer/*` + LOUD `knowledge_graph.jsonld` + `ro-crate-metadata.json` + cryptographic `MANIFEST.sha256`) that excludes all `SYNTHETIC://`, `DRAFT_QUARANTINE`, tombstoned, living-private-person, and sacred/embargoed records:
+To produce a self-contained preservation bundle (`archive.sqlite` via `VACUUM INTO` + Zstd `datasets/*.parquet` + zero-server offline `v19` HTML5 reader `index.html` & `viewer/*` + LOUD `knowledge_graph.jsonld` + `ro-crate-metadata.json` + cryptographic `MANIFEST.sha256`) that excludes all `SYNTHETIC://`, `DRAFT_QUARANTINE`, tombstoned, living-private-person, and sacred/embargoed records:
 
 ```bash
 uv run sonderance-export --output-dir ./artifacts_out/edition-2026-12 --edition-tag 2026.12
 # or: make export
 ```
 
-- **Cryptographic Self-Verification:** `sonderance-export` automatically runs `verify_archival_edition` ([`src/sonderance/understanding/archival_export.py`](../src/sonderance/understanding/archival_export.py)), checking every SHA-256 digest in `MANIFEST.sha256` and `ro-crate-metadata.json`, SQLite `PRAGMA integrity_check` & `foreign_key_check`, Parquet row/hash parity, zero external CDN URLs, `forbid_central_point_line = true` on all Manski/forecast specs, and zero synthetic/tombstone leakage.
-- **Zero-Server Offline Browsing:** Open `./artifacts_out/edition-2026-12/index.html` directly in any standard browser (`file:///.../artifacts_out/edition-2026-12/index.html`) or host the directory on any static file mirror (USB drive, library kiosk, institutional archive) to search assertions, inspect IIIF `xywh` primary witnesses, verify SHA-256 citation receipts, and explore honest Manski/EB/DiD charts with zero running backend daemons.
+- **Cryptographic Self-Verification:** `sonderance-export` automatically runs `verify_archival_edition` ([`src/sonderance/understanding/archival_export.py`](../src/sonderance/understanding/archival_export.py)), checking every SHA-256 digest in `MANIFEST.sha256` and `ro-crate-metadata.json`, SQLite `PRAGMA integrity_check` & `foreign_key_check`, Parquet row/hash parity, zero external CDN URLs, `forbid_central_point_line = true` on all Manski/forecast specs, and zero synthetic/tombstone leakage across exported assertions and `CaseClassificationProfile` rows.
+- **Zero-Server Offline `v19` Browsing:** Open `./artifacts_out/edition-2026-12/index.html` directly in any standard browser (`file:///.../artifacts_out/edition-2026-12/index.html`) or host the directory on any static file mirror (USB drive, library kiosk, institutional archive) to search assertions, inspect IIIF `xywh` primary witnesses and Provenance Lineage DAGs, verify SHA-256 citation receipts via WebCrypto `SubtleCrypto`, toggle Daylight Porcelain (`#F3F1EC`) / Deep Obsidian (`#0A0E12`), and explore honest offline `v19` renderers (`r3-quadripartite-firewall`, `manski-bounds`, `honest-did`, `dual-modality-gap`, `albers-spatial-map`, `mse-capture-recapture`, and the **Corpus Stratification & Selection-Bias Audit** `corpus-stratification`) with zero running backend daemons.
 
 ---
 
@@ -279,7 +287,7 @@ uv run sonderance-export --output-dir ./artifacts_out/edition-2026-12 --edition-
    - `Settings.enforce_production_safety_invariants()` hard-blocks `SONDERANCE_ENV=production` when `SONDERANCE_ALLOW_SYNTHETIC_RECORDS=true` or `SONDERANCE_AUTH_MODE=open_local`, and requires `SONDERANCE_SESSION_SIGNING_SECRET` $\ge 32$ non-whitespace characters whenever set.
    - Monitor `/api/v1/ready` (verifies DB `SELECT 1` + `alembic_version` + atomic CAS write probe) and scrape `/api/v1/metrics` internally with an `ADMIN` Bearer token from RFC 1918 monitoring networks only.
 2. **Cryptographically Verified Backup & Restore (`sonderance-backup` / [`src/sonderance/ops/backup.py`](../src/sonderance/ops/backup.py)):**
-   - Creates crash-consistent SQLite online WAL backups (`sqlite3.Connection.backup`) or PostgreSQL `pg_dump --format=custom` (with portable gzipped JSONL fallback) paired with deterministic `cas_blobs.tar.gz` and an RFC 8785 self-verifying `backup_manifest.json` (`sonderance.backup.v1`), rejecting tar-slip traversal, symlinks, and single-byte bit-rot prior to atomic restore:
+   - Creates crash-consistent SQLite online WAL backups (`sqlite3.Connection.backup`) or PostgreSQL `pg_dump --format=custom` (with portable gzipped JSONL fallback) paired with deterministic `cas_blobs.tar.gz` and an RFC 8785 self-verifying `backup_manifest.json` (`sonderance.backup.v1`), rejecting tar-slip traversal, symlinks, and single-byte bit-rot prior to atomic restore. On mixed client/server hosts (such as PostgreSQL 17 client binaries restoring onto PostgreSQL 16 servers), `src/sonderance/ops/backup.py` prefers server-major-matched binaries under `/usr/lib/postgresql/<major>/bin/` and automatically falls back to filtered SQL replay stripping PG17-only `SET transaction_timeout` directives:
    ```bash
    # Create and immediately verify a crash-consistent database + CAS backup bundle
    uv run sonderance-backup create --output-dir ./artifacts_out/backup-2026-12 --edition-tag 2026.12
@@ -287,7 +295,7 @@ uv run sonderance-export --output-dir ./artifacts_out/edition-2026-12 --edition-
    # Independently audit a backup bundle (exits non-zero on any digest, manifest, or tar-safety violation)
    uv run sonderance-backup verify --backup-dir ./artifacts_out/backup-2026-12
 
-   # Verify-first atomic restore to target SQLite + CAS paths (for PostgreSQL pg_dump bundles, use pg_restore)
+   # Verify-first atomic restore to target SQLite + CAS paths (for PostgreSQL pg_dump bundles, use restore_verified_postgresql_backup or pg_restore)
    uv run sonderance-backup restore --backup-dir ./artifacts_out/backup-2026-12 \
      --target-sqlite ./var/restored.sqlite --target-cas ./var/restored_cas
    ```

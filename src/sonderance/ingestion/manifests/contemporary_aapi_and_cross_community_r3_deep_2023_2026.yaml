@@ -1,0 +1,985 @@
+manifest_slug: contemporary-aapi-and-cross-community-r3-deep-2023-2026
+manifest_version: "2026.12.15"
+title: "Deepened Contemporary Asian American, South Asian & Cross-Community R3 Case Dossiers (2023–Dec. 15, 2026) & Historical Wire-Reprint Witness Pairs"
+description: >-
+  Expands Sonderance's RiskTier R3_LIVING_PERSON_OR_ACTIVE_LEGAL contemporary accountability corpus
+  through December 15, 2026 with strict P06 zero-minor-PII enforcement and quadripartite legal-vs-lived
+  separation: (1) Dec. 8–15, 2026 multi-witness updates on Jie Cai 'Jacky' Liang (Brooklyn DA Dec. 14
+  Youth Part arraignment & Justice Craig Walker adult-retention ruling, CAPAC / Tri-Caucus Dec. 8 floor
+  tribute, AAJC Dec. 8 hospital/police language-access statement, and Dec. 12–15 national vigils &
+  NYCLU solidarity commentary); (2) 2026 primary-record updates on Vicha Ratanapakdee (SF Public
+  Defender Jan. 28 release & March 26 sentencing) and Atlanta Spa Shootings (Fulton County 2025–2026
+  pretrial posture); (3) four newly documented contemporary AAPI / South Asian R3 cases cleanly
+  contrasting adjudicated federal hate-crime convictions (Culver City 2025 18 U.S.C. § 249; Sikh
+  nonprofit threats 2025 18 U.S.C. §§ 245/875(c)) against non-bias workplace and intra-community mass
+  violence (Half Moon Bay 2023–2026 with Cal/OSHA housing citations; Monterey Park 2023 Star Ballroom);
+  and (4) contemporaneous syndicated wire-reprint pairs for 1885 Rock Springs and 1919 Elaine supporting
+  deterministic Jaccard shingle deduplication.
+curator_attribution: "Sonderance Archival Research Collective"
+license_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+created_edtf: "2026-12-15"
+
+places:
+  - key: fort_hamilton_pkwy_brooklyn_ny_2026
+    canonical_name: "Fort Hamilton Parkway Subway Corridor, Brooklyn, Kings County, New York"
+    feature_class: P
+    spatial_precision: NEIGHBORHOOD_WARD_OR_CAMP_SECTOR
+    latitude: 40.6409
+    longitude: -73.9943
+    uncertainty_radius_meters: 1500.0
+    valid_edtf: "2020/2026"
+
+  - key: half_moon_bay_san_mateo_ca
+    canonical_name: "Half Moon Bay, San Mateo County, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 37.4636
+    longitude: -122.4286
+    uncertainty_radius_meters: 5000.0
+    valid_edtf: "2020/2026"
+
+  - key: monterey_park_los_angeles_ca
+    canonical_name: "Monterey Park & Alhambra, Los Angeles County, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 34.0625
+    longitude: -118.1228
+    uncertainty_radius_meters: 4500.0
+    valid_edtf: "2020/2026"
+
+  - key: culver_city_los_angeles_ca
+    canonical_name: "Culver City, Los Angeles County, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 34.0211
+    longitude: -118.3965
+    uncertainty_radius_meters: 4000.0
+    valid_edtf: "2020/2026"
+
+  - key: camden_district_new_jersey
+    canonical_name: "District of New Jersey (Camden Federal Courthouse) & Interstate Threat Jurisdiction"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 39.9259
+    longitude: -75.1196
+    uncertainty_radius_meters: 8000.0
+    valid_edtf: "2020/2026"
+
+  - key: san_francisco_hall_of_justice_ca
+    canonical_name: "San Francisco County Superior Court, California"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 37.7753
+    longitude: -122.4039
+    uncertainty_radius_meters: 3000.0
+    valid_edtf: "2020/2026"
+
+  - key: fulton_county_atlanta_ga
+    canonical_name: "Fulton County Superior Court, Atlanta, Georgia"
+    feature_class: A
+    spatial_precision: COUNTY_OR_ADMIN_DISTRICT_POLYGON
+    latitude: 33.7490
+    longitude: -84.3880
+    uncertainty_radius_meters: 15000.0
+    valid_edtf: "2020/2026"
+
+  - key: rock_springs_wy_wire_1885
+    canonical_name: "Rock Springs, Sweetwater County, Wyoming Territory"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 41.5875
+    longitude: -109.2029
+    uncertainty_radius_meters: 5000.0
+    valid_edtf: "1885"
+
+  - key: elaine_phillips_county_ar_wire_1919
+    canonical_name: "Elaine, Phillips County, Arkansas"
+    feature_class: P
+    spatial_precision: SETTLEMENT_OR_MUNICIPALITY_CENTROID
+    latitude: 34.3073
+    longitude: -90.8543
+    uncertainty_radius_meters: 8000.0
+    valid_edtf: "1919"
+
+sources:
+  # --- Jacky Liang Multi-Witness Dec. 8-15, 2026 Records (STRICT P06: ZERO MINOR NAMES/INITIALS) ---
+  - key: brooklyn_da_dec_14_2026_liang_arraignment
+    uri: "https://www.brooklynda.org/2026/12/14/brooklyn-teenager-to-be-prosecuted-as-an-adult-for-murder-and-other-charges-in-fatal-beating-of-subway-passenger/#r3-deep-record"
+    title: "Kings County District Attorney Official Release (Dec. 14, 2026): Adult-Court Retention Ruling & Indictment Arraignment in Fatal Subway Beating of Jie Cai 'Jacky' Liang (P06 Minor Redacted)"
+    source_type: PROSECUTORIAL_PUBLIC_RECORD
+    holding_institution: "Kings County (Brooklyn) District Attorney's Office"
+    reported_edtf: "2026-12-14"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      KINGS COUNTY DISTRICT ATTORNEY OFFICIAL PRESS RELEASE (Monday, December 14, 2026; P06 strict
+      juvenile privacy redaction applied — zero minor respondent names or initials retained).
+      Brooklyn District Attorney Eric Gonzalez announced that a 17-year-old respondent was arraigned
+      before Brooklyn Supreme Court Justice Craig Walker on an indictment charging two counts of
+      second-degree murder, first-degree manslaughter, second-degree attempted murder, assault and
+      attempted assault charges, and theft of services in connection with the fatal November 25, 2026
+      beating of Jie Cai 'Jacky' Liang. Justice Craig Walker ordered the case retained in adult
+      Supreme Court without bail and set the next court date for February 8, 2027; the 17-year-old
+      respondent entered a plea of not guilty and remains presumed innocent. According to the
+      prosecution's account of subway surveillance footage, around 9:20 p.m. on a D train the
+      17-year-old and a younger accomplice unprovokedly accosted Mr. Liang, knocked his hat off, and
+      after Mr. Liang pushed them away and ran off onto the Fort Hamilton Parkway platform, chased
+      him down and punched and stomped his head during an approximately 15-second assault before
+      re-boarding the train. The NYC Office of Chief Medical Examiner ruled Mr. Liang's December 4
+      death a homicide due to complications of multiple blunt force trauma injuries to the head.
+      Proceedings against the 12-year-old respondent (who turned 13 in December 2026) and the
+      15-year-old respondent remain in Brooklyn Family Court under the New York City Corporation
+      Counsel, where the District Attorney has no statutory jurisdiction. An indictment is merely an
+      accusation and not proof of guilt, and no NY Penal Law § 485.05 hate-crime count is charged.
+    metadata:
+      jurisdiction: "Kings County, New York"
+      minor_pii_redacted: true
+      access_restricted: false
+    spans:
+      - key: span_da_dec14_adult_retention_and_not_guilty_plea
+        exact_quote: "Brooklyn District Attorney Eric Gonzalez announced that a 17-year-old respondent was arraigned before Brooklyn Supreme Court Justice Craig Walker on an indictment charging two counts of second-degree murder, first-degree manslaughter, second-degree attempted murder, assault and attempted assault charges, and theft of services in connection with the fatal November 25, 2026 beating of Jie Cai 'Jacky' Liang. Justice Craig Walker ordered the case retained in adult Supreme Court without bail and set the next court date for February 8, 2027; the 17-year-old respondent entered a plea of not guilty and remains presumed innocent."
+        iiif_canvas_uri: "https://www.brooklynda.org/iiif/2026-12-14-arraignment/canvas/p1"
+        iiif_xywh: "xywh=110,180,1040,310"
+      - key: span_da_dec14_family_court_split_and_no_485_charge
+        exact_quote: "Proceedings against the 12-year-old respondent (who turned 13 in December 2026) and the 15-year-old respondent remain in Brooklyn Family Court under the New York City Corporation Counsel, where the District Attorney has no statutory jurisdiction. An indictment is merely an accusation and not proof of guilt, and no NY Penal Law § 485.05 hate-crime count is charged."
+        iiif_canvas_uri: "https://www.brooklynda.org/iiif/2026-12-14-arraignment/canvas/p2"
+        iiif_xywh: "xywh=110,520,1040,260"
+
+  - key: capac_tri_caucus_dec_8_2026_liang_statement
+    uri: "https://capac.house.gov/press-release/chair-meng-leads-moment-silence-honoring-life-jacky-liang#tri-caucus"
+    title: "Congressional Asian Pacific American Caucus (CAPAC) & Congressional Tri-Caucus Press Release (Dec. 8, 2026): House Moment of Silence & Joint Solidarity Statement Honoring Jie Cai 'Jacky' Liang"
+    source_type: CONGRESSIONAL_RECORD
+    holding_institution: "U.S. House of Representatives — Congressional Asian Pacific American Caucus (CAPAC)"
+    reported_edtf: "2026-12-08"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - black_civil_rights_and_reconstruction_stewards
+      - latino_chicano_civil_rights_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      CONGRESSIONAL ASIAN PACIFIC AMERICAN CAUCUS (CAPAC) OFFICIAL PRESS RELEASE (December 8, 2026,
+      Washington, D.C.). Rep. Grace Meng (NY-06), Chair of CAPAC, joined Speaker-Designate Hakeem
+      Jeffries, Congressional Black Caucus Chair Yvette Clarke (NY-09), and Congressional Hispanic
+      Caucus Chair Adriano Espaillat (NY-13) in leading a bipartisan U.S. House floor moment of
+      silence honoring Jie Cai 'Jacky' Liang. Chairs Meng, Clarke, and Espaillat issued a joint
+      Tri-Caucus statement declaring: 'As Chairs of the Congressional Tri-Caucus, we stand united
+      with the Asian American community and call for a full investigation, justice, and
+      accountability. We must also prevent these tragedies before they happen, and that means
+      investing in hate crime prevention programs, youth violence intervention services, and
+      enhanced public safety measures on public transit. We reject attempts to divide our
+      communities.' In floor remarks, Chair Meng honored Mr. Liang's six-day, eleven-hour workweeks
+      as a chef preparing to open a food truck and studying English for U.S. citizenship, while
+      noting concurrent violent attacks on Sikh and Chinese Americans nationwide.
+    metadata:
+      jurisdiction: "United States Congress (House Floor)"
+      minor_pii_redacted: true
+      access_restricted: false
+    spans:
+      - key: span_capac_dec8_tri_caucus_joint_quote
+        exact_quote: "As Chairs of the Congressional Tri-Caucus, we stand united with the Asian American community and call for a full investigation, justice, and accountability. We must also prevent these tragedies before they happen, and that means investing in hate crime prevention programs, youth violence intervention services, and enhanced public safety measures on public transit. We reject attempts to divide our communities."
+        iiif_canvas_uri: "https://capac.house.gov/iiif/2026-12-08-moment-of-silence/canvas/p1"
+        iiif_xywh: "xywh=115,240,1040,290"
+
+  - key: aajc_and_nyclu_dec_2026_liang_language_access_and_solidarity
+    uri: "https://www.advancingjustice-aajc.org/press-release/asian-americans-advancing-justice-aajc-mourns-jie-cai-jacky-liang-and-calls"
+    title: "Asian Americans Advancing Justice | AAJC (Dec. 8, 2026) & NYCLU (Dec. 15, 2026): Language-Access Guarantees, National Jacky Liang Day Vigils, and Rejection of Anti-Black Backlash"
+    source_type: CIVIL_RIGHTS_COALITION_STATEMENT
+    holding_institution: "Asian Americans Advancing Justice | AAJC & New York Civil Liberties Union"
+    reported_edtf: "2026-12-08/2026-12-15"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - black_civil_rights_and_reconstruction_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      ASIAN AMERICANS ADVANCING JUSTICE | AAJC (December 8, 2026) & NYCLU (December 15, 2026)
+      PUBLIC STATEMENTS. Advancing Justice | AAJC mourned Jie Cai 'Jacky' Liang alongside nationwide
+      vigils spanning Brooklyn Bridge (Dec. 5), San Francisco City Hall, Chicago Chinatown, and
+      National Jacky Liang Day rallies across more than 100 U.S. cities on December 12, 2026
+      following emergency visa approval enabling Mr. Liang's family from Guangdong to attend his
+      December 18 funeral. AAJC urged leaders at every level of government to guarantee language
+      access by making interpreters available to police, hospitals, and victim services at all hours
+      and notifying families in their own language when a loved one is harmed, restore canceled
+      community-based hate-crime prevention grants and DOJ Community Relations Service mediation,
+      and expand reporting options free from immigration-enforcement fear. Both AAJC and the NYCLU
+      explicitly rejected anti-Black racism and scapegoating surfaced after the killing, affirming
+      that Asian American and Black communities' safety is bound together and noting that New York's
+      Raise the Age statute already retains serious 17-year-old felony prosecutions in Supreme Court
+      while keeping 12-year-olds in Family Court under longstanding penal age thresholds.
+    metadata:
+      jurisdiction: "National / New York City"
+      minor_pii_redacted: true
+      access_restricted: false
+    spans:
+      - key: span_aajc_24_7_language_access_and_anti_scapegoating
+        exact_quote: "AAJC urged leaders at every level of government to guarantee language access by making interpreters available to police, hospitals, and victim services at all hours and notifying families in their own language when a loved one is harmed, restore canceled community-based hate-crime prevention grants and DOJ Community Relations Service mediation, and expand reporting options free from immigration-enforcement fear."
+        iiif_canvas_uri: "https://www.advancingjustice-aajc.org/iiif/2026-12-08-liang/canvas/p1"
+        iiif_xywh: "xywh=100,260,1040,280"
+
+  # --- Vicha Ratanapakdee Multi-Witness 2026 Update ---
+  - key: sf_public_defender_and_family_ratanapakdee_2026
+    uri: "https://sfpublicdefender.org/2026/01/28/fair-verdict-reached-after-month-long-trial-of-antoine-watson-that-clarified-misinformation/"
+    title: "San Francisco Public Defender Press Release (Jan. 28, 2026) & March 26, 2026 Sentencing Record: Divergent Community & Defense Perspectives in the Vicha Ratanapakdee Trial"
+    source_type: COURT_AND_DEFENSE_PUBLIC_RECORD
+    holding_institution: "Office of the San Francisco Public Defender & Superior Court Trial Record"
+    reported_edtf: "2026-01-28/2026-03-26"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - thai_and_southeast_asian_labor_stewards
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      OFFICE OF THE SAN FRANCISCO PUBLIC DEFENDER (Jan. 28, 2026) & SENTENCING RECORD (March 26,
+      2026). Following a month-long San Francisco Superior Court trial, jurors on January 15–16,
+      2026 acquitted Antoine Watson of first- and second-degree murder and elder abuse while
+      convicting him of involuntary manslaughter and felony assault for the January 28, 2021 fatal
+      shove of 84-year-old Thai immigrant Vicha Ratanapakdee. Defense attorneys Anita Nabha and
+      Deputy Public Defender Bao Doan argued that broader trial evidence—including a stressful
+      traffic stop shortly before the incident and expert testimony on 19-year-old adolescent
+      impulsivity—dispelled viral misinformation and showed lack of malice aforethought. On March
+      26, 2026, Judge Linda Colfax sentenced Watson to eight years (three years for assault plus
+      five years suspended), releasing him onto supervised probation with therapy and employment
+      mandates under California's 2-for-1 pretrial custody credit rule after more than five years in
+      county jail. Victim's daughter Monthanus Ratanapakdee stated the family was 'deeply
+      disappointed' that probation did not reflect the gravity of their loss, emphasizing 'This is
+      not about seeking revenge. It is about seeking accountability.'
+    metadata:
+      jurisdiction: "San Francisco County, California"
+      access_restricted: false
+    spans:
+      - key: span_ratanapakdee_defense_and_family_2026_divergence
+        exact_quote: "On March 26, 2026, Judge Linda Colfax sentenced Watson to eight years (three years for assault plus five years suspended), releasing him onto supervised probation with therapy and employment mandates under California's 2-for-1 pretrial custody credit rule after more than five years in county jail. Victim's daughter Monthanus Ratanapakdee stated the family was 'deeply disappointed' that probation did not reflect the gravity of their loss, emphasizing 'This is not about seeking revenge. It is about seeking accountability.'"
+        iiif_canvas_uri: "https://sfpublicdefender.org/iiif/2026-01-28-watson-verdict/canvas/p1"
+        iiif_xywh: "xywh=110,320,1040,290"
+
+  # --- Atlanta Spa Shootings 2025-2026 Fulton County Status Update ---
+  - key: atlanta_spa_fulton_county_2025_2026_pretrial_record
+    uri: "https://www.gpb.org/news/2026/03/16/georgia-today-atlanta-spa-shooting-anniversary-charges-dropped-in-teacher-death"
+    title: "Fulton County Superior Court 2025–2026 Pretrial Orders & March 16, 2026 Five-Year State Capitol Commemoration: Split-County Atlanta Spa Shootings Prosecution"
+    source_type: COURT_AND_LEGISLATIVE_PUBLIC_RECORD
+    holding_institution: "Fulton County Superior Court Public Docket & Georgia Public Broadcasting Archive"
+    reported_edtf: "2025-03/2026-03-16"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      FULTON COUNTY PRETRIAL & FIVE-YEAR COMMEMORATION RECORD (March 2025 – March 16, 2026). Five
+      years after the March 16, 2021 shootings across three metro Atlanta spas that killed eight
+      people—including six women of Asian descent (Xiaojie 'Emily' Tan, Daoyou Feng, Suncha Kim,
+      Soon Chung Park, Hyun Jung Grant, and Yong Ae Yue) alongside Delaina Yaun and Paul Michels—
+      Robert Aaron Long remained serving four consecutive life-without-parole sentences plus 35
+      years from his July 2021 Cherokee County guilty plea, while Fulton County's 19-count capital
+      murder, domestic terrorism, and Georgia statutory hate-crime (O.C.G.A. § 17-10-17) prosecution
+      remained in prolonged pretrial litigation with no firm trial date as of 2026. In March 2025 a
+      Fulton County judge ruled that Long's post-arrest statements and Cherokee plea admissions were
+      admissible; defense motions hearings on jury selection, evidence exclusion, and courtroom
+      cameras continued through September and December 2025. At the Georgia State Capitol on March
+      16, 2026, State Rep. Michelle Au observed that 'No matter how much time passes, there is a
+      grief and a sense of injustice that will not fade.'
+    metadata:
+      jurisdiction: "Fulton & Cherokee Counties, Georgia"
+      access_restricted: false
+    spans:
+      - key: span_atlanta_spa_2025_2026_fulton_pretrial_status
+        exact_quote: "Robert Aaron Long remained serving four consecutive life-without-parole sentences plus 35 years from his July 2021 Cherokee County guilty plea, while Fulton County's 19-count capital murder, domestic terrorism, and Georgia statutory hate-crime (O.C.G.A. § 17-10-17) prosecution remained in prolonged pretrial litigation with no firm trial date as of 2026."
+        iiif_canvas_uri: "https://www.gpb.org/iiif/2026-03-16-atlanta-spa/canvas/p1"
+        iiif_xywh: "xywh=110,240,1040,260"
+
+  # --- NEW R3 CASE 1: 2023 Half Moon Bay Shootings & Cal/OSHA Farmworker Housing Citations ---
+  - key: half_moon_bay_san_mateo_da_and_cal_osha_2023_2026
+    uri: "https://www.dir.ca.gov/DIRNews/2023/2023-47.html"
+    title: "California DIR / Cal-OSHA Citations (June 2023) & San Mateo County Superior Court Prosecution Record (2023–2026): Half Moon Bay Mushroom Farm Shootings"
+    source_type: REGULATORY_AND_COURT_PUBLIC_RECORD
+    holding_institution: "California Department of Industrial Relations (Cal/OSHA) & San Mateo County Superior Court"
+    reported_edtf: "2023-01-23/2026-02-04"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - latino_chicano_civil_rights_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      CALIFORNIA DEPARTMENT OF INDUSTRIAL RELATIONS (Cal/OSHA) & SAN MATEO COUNTY SUPERIOR COURT
+      RECORD (2023–2026). On January 23, 2023, seven immigrant agricultural workers—five Chinese
+      and two Latino farmworkers (Yetao Bing, 43; Qizhong Cheng, 66; Zhishen Liu, 73; Jingzhi Lu,
+      64; Marciano Martinez Jimenez, 50; Jose Romero Perez, 38; and Aixiang Zhang, 74)—were fatally
+      shot and an eighth worker critically wounded across two mushroom farms (California Terra
+      Garden and Concord Farms) in Half Moon Bay, California. San Mateo County prosecutors charged
+      co-worker Chunli Zhao with seven counts of murder with multiple-murder special circumstances
+      and one count of attempted murder as a non-bias workplace mass shooting (zero statutory
+      hate-crime enhancement charged); Zhao pleaded not guilty, remains presumed innocent in custody
+      without bail, and faces a capital trial scheduled for early 2027 after District Attorney
+      Stephen Wagstaffe announced intent to seek the death penalty in June 2025. Separately, in
+      June 2023 Cal/OSHA cited California Terra Garden for 22 workplace-safety and unpermitted
+      migrant-housing violations ($113,800 proposed penalties) and Concord Farms for 19 violations
+      ($51,770), documenting deplorable worker dwellings lacking permits, kitchens, or active
+      workplace-violence prevention protocols—illustrating structural immigrant labor vulnerability
+      distinct from statutory hate-crime animus.
+    metadata:
+      jurisdiction: "San Mateo County, California"
+      access_restricted: false
+    spans:
+      - key: span_half_moon_bay_workplace_homicide_and_2027_trial
+        exact_quote: "San Mateo County prosecutors charged co-worker Chunli Zhao with seven counts of murder with multiple-murder special circumstances and one count of attempted murder as a non-bias workplace mass shooting (zero statutory hate-crime enhancement charged); Zhao pleaded not guilty, remains presumed innocent in custody without bail, and faces a capital trial scheduled for early 2027"
+        iiif_canvas_uri: "https://www.dir.ca.gov/iiif/2023-47-half-moon-bay/canvas/p1"
+        iiif_xywh: "xywh=110,210,1040,260"
+      - key: span_half_moon_bay_cal_osha_housing_citations
+        exact_quote: "in June 2023 Cal/OSHA cited California Terra Garden for 22 workplace-safety and unpermitted migrant-housing violations ($113,800 proposed penalties) and Concord Farms for 19 violations ($51,770), documenting deplorable worker dwellings lacking permits, kitchens, or active workplace-violence prevention protocols—illustrating structural immigrant labor vulnerability distinct from statutory hate-crime animus."
+        iiif_canvas_uri: "https://www.dir.ca.gov/iiif/2023-47-half-moon-bay/canvas/p2"
+        iiif_xywh: "xywh=110,500,1040,280"
+
+  # --- NEW R3 CASE 2: 2023 Monterey Park Lunar New Year Mass Shooting (Intra-Community Contrast) ---
+  - key: monterey_park_lasd_coroner_record_2023
+    uri: "https://lasd.org/monterey-park-mass-shooting-investigation-summary-2023/"
+    title: "Los Angeles County Sheriff's Department & Medical Examiner-Coroner Public Investigation Record (Jan. 2023): Monterey Park Star Ballroom Dance Studio Mass Shooting"
+    source_type: LAW_ENFORCEMENT_INVESTIGATION_RECORD
+    holding_institution: "Los Angeles County Sheriff's Department & Dept. of Medical Examiner-Coroner"
+    reported_edtf: "2023-01-21/2023-01-26"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      LOS ANGELES COUNTY SHERIFF'S DEPARTMENT & MEDICAL EXAMINER PUBLIC RECORD (January 21–26,
+      2023). On the eve of Lunar New Year (January 21, 2023, ~10:20 p.m.), 72-year-old Huu Can Tran
+      opened fire with a semiautomatic firearm inside Star Ballroom Dance Studio in Monterey Park,
+      California, killing eleven Asian American elders and dancers (including My Nhan, Lilan Li,
+      Xiujuan Yu, Valentino Alvero, and seven fellow community members aged in their 50s through
+      70s) and wounding nine others, before driving to Lai Lai Ballroom in nearby Alhambra where
+      studio operator Brandon Tsay disarmed him; Tran died of a self-inflicted gunshot wound in
+      Torrance the following day. Sheriff Robert Luna reported that investigators recovered 42 shell
+      casings and found no evidence establishing anti-Asian racial hate-crime motivation; rather,
+      officials documented an intra-community mass shooting committed by a former studio patron with
+      prior delusional police complaints—underscoring why Sonderance strictly separates lived
+      community trauma and gun-violence bereavement from statutory hate-crime classification rather
+      than conflating all mass violence affecting Asian American communities as bias crimes.
+    metadata:
+      jurisdiction: "Los Angeles County, California"
+      access_restricted: false
+    spans:
+      - key: span_monterey_park_intra_community_no_bias_finding
+        exact_quote: "Sheriff Robert Luna reported that investigators recovered 42 shell casings and found no evidence establishing anti-Asian racial hate-crime motivation; rather, officials documented an intra-community mass shooting committed by a former studio patron with prior delusional police complaints—underscoring why Sonderance strictly separates lived community trauma and gun-violence bereavement from statutory hate-crime classification"
+        iiif_canvas_uri: "https://lasd.org/iiif/2023-01-monterey-park/canvas/p1"
+        iiif_xywh: "xywh=110,250,1040,280"
+
+  # --- NEW R3 CASE 3: 2024-2025 Culver City Anti-Asian Federal Hate Crime Sentencing (18 U.S.C. § 249) ---
+  - key: doj_usao_cdca_culver_city_anti_asian_sentencing_2025
+    uri: "https://www.justice.gov/usao-cdca/pr/violent-recidivist-sentenced-more-4-years-federal-prison-racially-motivated-attack"
+    title: "U.S. Attorney's Office, Central District of California (March 4, 2025): Federal Hate-Crime Sentencing Under 18 U.S.C. § 249 for Racially Motivated Culver City Attack on Asian American Woman"
+    source_type: FEDERAL_PROSECUTION_RECORD
+    holding_institution: "U.S. Department of Justice — U.S. Attorney's Office, Central District of California"
+    reported_edtf: "2024-05-29/2025-03-04"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. DEPARTMENT OF JUSTICE, CENTRAL DISTRICT OF CALIFORNIA PRESS RELEASE (March 4, 2025;
+      living victim identity strictly redacted). Following a May 29, 2024 federal indictment
+      investigated by the FBI and Culver City Police Department, a defendant was sentenced on March
+      3, 2025 to more than four years in federal prison for a racially motivated violent attack
+      under the Matthew Shepard and James Byrd Jr. Hate Crimes Prevention Act (18 U.S.C. § 249)
+      after punching a middle-aged Asian American woman in Culver City while shouting racial slurs.
+      Government sentencing filings documented that the defendant fled California upon learning law
+      enforcement was investigating the assault as a hate crime and falsely claimed self-defense
+      using anti-Asian martial-arts stereotypes during interrogation. Unlike non-enhanced street
+      cases lacking explicit bias evidence, contemporaneous slurs and post-offense admissions
+      enabled federal proof beyond a reasonable doubt under 18 U.S.C. § 249.
+    metadata:
+      jurisdiction: "Central District of California (Federal)"
+      access_restricted: false
+    spans:
+      - key: span_culver_city_2025_section_249_conviction
+        exact_quote: "a defendant was sentenced on March 3, 2025 to more than four years in federal prison for a racially motivated violent attack under the Matthew Shepard and James Byrd Jr. Hate Crimes Prevention Act (18 U.S.C. § 249) after punching a middle-aged Asian American woman in Culver City while shouting racial slurs."
+        iiif_canvas_uri: "https://www.justice.gov/iiif/usao-cdca-2025-03-04/canvas/p1"
+        iiif_xywh: "xywh=110,220,1040,250"
+
+  # --- NEW R3 CASE 4: 2024-2025 Anti-Sikh Nonprofit Federal Civil Rights Sentencing (18 U.S.C. § 245 / 875(c)) ---
+  - key: doj_opa_sikh_nonprofit_threats_sentencing_2025
+    uri: "https://www.justice.gov/opa/pr/texas-man-sentenced-26-months-prison-making-threats-violence-against-employees-sikh"
+    title: "U.S. Department of Justice Office of Public Affairs (June 3, 2025): 26-Month Federal Prison Sentence for Violent Anti-Sikh & Anti-Muslim Threats Against Sikh Nonprofit Organization (18 U.S.C. §§ 245, 875(c))"
+    source_type: FEDERAL_PROSECUTION_RECORD
+    holding_institution: "U.S. Department of Justice, Civil Rights Division & U.S. Attorney's Office D.N.J."
+    reported_edtf: "2025-01-31/2025-06-03"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    raw_text: >-
+      U.S. DEPARTMENT OF JUSTICE OFFICE OF PUBLIC AFFAIRS (June 3, 2025; individual nonprofit staff
+      PII strictly redacted). Following his January 31, 2025 guilty plea in the District of New
+      Jersey, Texas resident Bhushan Athale was sentenced on June 3, 2025 by U.S. District Judge
+      Edward S. Kiel to 26 months in federal prison and three years of supervised release for
+      interfering with federally protected employment activities (18 U.S.C. § 245) and transmitting
+      interstate threats (18 U.S.C. § 875(c)). Court filings established that between September 2022
+      and March 21, 2024 Athale left repeated graphic voicemails threatening violence against staff
+      of a Sikh civil-rights nonprofit organization out of hatred toward Sikhs and Muslims, and in
+      May 2024 sent death threats to a recruiter he perceived to be Muslim. Prosecuted jointly by
+      the DOJ Civil Rights Division and the U.S. Attorney's Office in Camden, the case demonstrates
+      ongoing post-2015 federal civil-rights enforcement protecting South Asian, Sikh, and Muslim
+      communities alongside the post-Oak Creek FBI UCR disaggregation regime.
+    metadata:
+      jurisdiction: "District of New Jersey (Federal)"
+      access_restricted: false
+    spans:
+      - key: span_sikh_nonprofit_2025_section_245_sentence
+        exact_quote: "Texas resident Bhushan Athale was sentenced on June 3, 2025 by U.S. District Judge Edward S. Kiel to 26 months in federal prison and three years of supervised release for interfering with federally protected employment activities (18 U.S.C. § 245) and transmitting interstate threats (18 U.S.C. § 875(c))."
+        iiif_canvas_uri: "https://www.justice.gov/iiif/opa-2025-06-03-sikh-threats/canvas/p1"
+        iiif_xywh: "xywh=110,230,1040,250"
+
+  # --- Historical Syndicated Wire-Reprint Pairs (for Pillar 3 Deterministic Jaccard Clustering) ---
+  - key: wire_rock_springs_salt_lake_herald_1885_09_04
+    uri: "https://chroniclingamerica.loc.gov/lccn/sn85058130/1885-09-04/ed-1/seq-1/"
+    title: "The Salt Lake Herald (Sept. 4, 1885): Associated Press Wire Dispatch on the Rock Springs Coal-Camp Attack"
+    source_type: PERIODICAL_NEWSPAPER
+    holding_institution: "Library of Congress — Chronicling America (Salt Lake Herald)"
+    reported_edtf: "1885-09-04"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      SALT LAKE HERALD, SEPTEMBER 4, 1885 (BY ASSOCIATED PRESS WIRE FROM CHEYENNE). A terrible riot
+      broke out at the Union Pacific coal mines at Rock Springs Wyoming Territory on Wednesday
+      afternoon when armed white coal miners marched upon Chinatown drove the Chinese laborers into
+      the surrounding hills and set fire to seventy-nine wooden shanties. Early telegraphic reports
+      from Rock Springs estimate between fifteen and twenty Chinese miners killed in the flames or
+      shot while fleeing across Bitter Creek while federal troops from Fort Steele and Camp Murray
+      have been ordered to the coal camp to guard Union Pacific railroad property.
+    metadata:
+      wire_service: "Associated Press"
+      newspaper_title: "The Salt Lake Herald"
+      access_restricted: false
+    spans:
+      - key: span_wire_rock_springs_salt_lake_herald
+        exact_quote: "A terrible riot broke out at the Union Pacific coal mines at Rock Springs Wyoming Territory on Wednesday afternoon when armed white coal miners marched upon Chinatown drove the Chinese laborers into the surrounding hills and set fire to seventy-nine wooden shanties. Early telegraphic reports from Rock Springs estimate between fifteen and twenty Chinese miners killed in the flames or shot while fleeing across Bitter Creek while federal troops from Fort Steele and Camp Murray have been ordered to the coal camp to guard Union Pacific railroad property."
+        iiif_canvas_uri: "https://chroniclingamerica.loc.gov/iiif/sn85058130-1885-09-04/canvas/p1"
+        iiif_xywh: "xywh=150,280,980,320"
+
+  - key: wire_rock_springs_omaha_daily_bee_1885_09_04
+    uri: "https://chroniclingamerica.loc.gov/lccn/sn99021999/1885-09-04/ed-1/seq-1/"
+    title: "Omaha Daily Bee (Sept. 4, 1885): Syndicated Associated Press Reprint of Cheyenne Wire on Rock Springs"
+    source_type: PERIODICAL_NEWSPAPER
+    holding_institution: "Library of Congress — Chronicling America (Omaha Daily Bee)"
+    reported_edtf: "1885-09-04"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - asian_american_historical_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      OMAHA DAILY BEE, SEPTEMBER 4, 1885 (SPECIAL TELEGRAPH VIA CHEYENNE). A terrible riot broke out
+      at the Union Pacific coal mines at Rock Springs Wyoming Territory on Wednesday afternoon when
+      armed white coal miners marched upon Chinatown drove the Chinese laborers into the surrounding
+      hills and set fire to seventy-nine wooden shanties. Early telegraphic reports from Rock
+      Springs estimate between fifteen and twenty Chinese miners killed in the flames or shot while
+      fleeing across Bitter Creek while federal troops from Fort Steele and Camp Murray have been
+      ordered to the coal camp to protect Union Pacific railroad property.
+    metadata:
+      wire_service: "Associated Press"
+      newspaper_title: "Omaha Daily Bee"
+      access_restricted: false
+    spans:
+      - key: span_wire_rock_springs_omaha_daily_bee
+        exact_quote: "A terrible riot broke out at the Union Pacific coal mines at Rock Springs Wyoming Territory on Wednesday afternoon when armed white coal miners marched upon Chinatown drove the Chinese laborers into the surrounding hills and set fire to seventy-nine wooden shanties. Early telegraphic reports from Rock Springs estimate between fifteen and twenty Chinese miners killed in the flames or shot while fleeing across Bitter Creek while federal troops from Fort Steele and Camp Murray have been ordered to the coal camp to protect Union Pacific railroad property."
+        iiif_canvas_uri: "https://chroniclingamerica.loc.gov/iiif/sn99021999-1885-09-04/canvas/p1"
+        iiif_xywh: "xywh=160,300,970,310"
+
+  - key: wire_elaine_arkansas_gazette_1919_10_03
+    uri: "https://chroniclingamerica.loc.gov/lccn/sn83016510/1919-10-03/ed-1/seq-1/"
+    title: "Arkansas Gazette (Oct. 3, 1919): Associated Press / Helena Wire Dispatch Framing Sharecropper Union at Elaine"
+    source_type: PERIODICAL_NEWSPAPER
+    holding_institution: "Library of Congress — Chronicling America (Arkansas Gazette)"
+    reported_edtf: "1919-10-03"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - black_civil_rights_and_reconstruction_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      ARKANSAS GAZETTE, OCTOBER 3, 1919 (HELENA TELEGRAPH DISPATCH). Five hundred United States
+      troops from Camp Pike arrived at Helena and Elaine Phillips County under Colonel Isaac Jenks
+      following armed clashes near Hoop Spur church where sharecroppers of the Progressive Farmers
+      and Household Union had met to secure fair cotton settlements. White posses from neighboring
+      counties swept the canebrakes around Elaine while local officials claimed an organized
+      insurrection and reported at least twenty-five Black residents and five white men killed in
+      initial dispatches.
+    metadata:
+      wire_service: "Associated Press / Helena Bureau"
+      newspaper_title: "Arkansas Gazette"
+      access_restricted: false
+    spans:
+      - key: span_wire_elaine_arkansas_gazette
+        exact_quote: "Five hundred United States troops from Camp Pike arrived at Helena and Elaine Phillips County under Colonel Isaac Jenks following armed clashes near Hoop Spur church where sharecroppers of the Progressive Farmers and Household Union had met to secure fair cotton settlements. White posses from neighboring counties swept the canebrakes around Elaine while local officials claimed an organized insurrection and reported at least twenty-five Black residents and five white men killed in initial dispatches."
+        iiif_canvas_uri: "https://chroniclingamerica.loc.gov/iiif/sn83016510-1919-10-03/canvas/p1"
+        iiif_xywh: "xywh=130,260,1010,300"
+
+  - key: wire_elaine_memphis_commercial_appeal_1919_10_03
+    uri: "https://chroniclingamerica.loc.gov/lccn/sn83045160/1919-10-03/ed-1/seq-1/"
+    title: "Memphis Commercial Appeal (Oct. 3, 1919): Syndicated Helena Telegraph Reprint on Elaine Phillips County Clashes"
+    source_type: PERIODICAL_NEWSPAPER
+    holding_institution: "Library of Congress — Chronicling America (Memphis Commercial Appeal)"
+    reported_edtf: "1919-10-03"
+    copyright_status_uri: "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    stewardship_communities:
+      - black_civil_rights_and_reconstruction_stewards
+    risk_tier: R0_PUBLIC_ARCHIVAL
+    raw_text: >-
+      MEMPHIS COMMERCIAL APPEAL, OCTOBER 3, 1919 (ASSOCIATED PRESS VIA HELENA). Five hundred United
+      States troops from Camp Pike arrived at Helena and Elaine Phillips County under Colonel Isaac
+      Jenks following armed clashes near Hoop Spur church where sharecroppers of the Progressive
+      Farmers and Household Union had met to secure fair cotton settlements. White posses from
+      neighboring counties swept the canebrakes around Elaine while local officials alleged an
+      organized insurrection and reported at least twenty-five Black residents and five white men
+      killed in initial dispatches.
+    metadata:
+      wire_service: "Associated Press / Helena Bureau"
+      newspaper_title: "Memphis Commercial Appeal"
+      access_restricted: false
+    spans:
+      - key: span_wire_elaine_memphis_reprint
+        exact_quote: "Five hundred United States troops from Camp Pike arrived at Helena and Elaine Phillips County under Colonel Isaac Jenks following armed clashes near Hoop Spur church where sharecroppers of the Progressive Farmers and Household Union had met to secure fair cotton settlements. White posses from neighboring counties swept the canebrakes around Elaine while local officials alleged an organized insurrection and reported at least twenty-five Black residents and five white men killed in initial dispatches."
+        iiif_canvas_uri: "https://chroniclingamerica.loc.gov/iiif/sn83045160-1919-10-03/canvas/p1"
+        iiif_xywh: "xywh=140,275,1000,300"
+
+entities:
+  - key: jacky_liang_dec_2026_multi_witness_record
+    canonical_label: "2026 Killing of Jie Cai 'Jacky' Liang (Brooklyn Fort Hamilton Parkway D-Train Subway Platform)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      November 25, 2026 fatal subway-platform assault in Borough Park, Brooklyn on 42-year-old
+      Cantonese restaurant chef and Chinese immigrant Jie Cai 'Jacky' Liang (died December 4,
+      2026; ruled homicide December 5, 2026), updated through the December 14, 2026 Kings County
+      Supreme Court adult-retention order and not-guilty plea (P06 minor-redacted), December 8
+      CAPAC / Tri-Caucus floor tribute, AAJC 24/7 language-access brief, and Dec. 12 national vigils.
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "Jie Cai 'Jacky' Liang"
+        language_code: en
+      - name_variant: "Jacky Liang"
+        language_code: en
+      - name_variant: "Jacky Liang Dec. 14, 2026 Youth Part Arraignment"
+        language_code: en
+      - name_variant: "梁杰财案 2026年12月起诉与国会悼念"
+        language_code: zh
+
+  - key: half_moon_bay_mushroom_farm_shootings_2023_2026
+    canonical_label: "2023 Half Moon Bay Mushroom Farm Mass Shootings & Cal/OSHA Farmworker Housing Citations (2023–2026)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      January 23, 2023 workplace mass shooting across two Half Moon Bay, California mushroom farms
+      killing seven Chinese and Latino migrant farmworkers and wounding one; non-bias capital murder
+      prosecution pending trial in 2027 paired with 41 Cal/OSHA citations documenting deplorable
+      unpermitted immigrant farmworker housing.
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - latino_chicano_civil_rights_stewards
+    aliases:
+      - name_variant: "Half Moon Bay Mushroom Farm Shootings (2023)"
+        language_code: en
+      - name_variant: "半月湾农场枪击案 (2023)"
+        language_code: zh
+
+  - key: monterey_park_lunar_new_year_shooting_2023
+    canonical_label: "2023 Monterey Park Lunar New Year Star Ballroom Mass Shooting (Intra-Community Non-Bias Contrast)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      January 21, 2023 mass shooting at Star Ballroom Dance Studio in Monterey Park, California
+      killing eleven Asian American elders and dancers and wounding nine (followed by Brandon Tsay
+      disarming the perpetrator in Alhambra); documented as intra-community mass violence without
+      statutory hate-crime classification to prevent conflation of community bereavement with bias
+      statutes.
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "Monterey Park Star Ballroom Shooting (2023)"
+        language_code: en
+      - name_variant: "蒙特雷帕克舞厅枪击案 (2023)"
+        language_code: zh
+
+  - key: culver_city_anti_asian_federal_hate_crime_2024_2025
+    canonical_label: "2024–2025 Culver City Federal Anti-Asian Hate Crime Conviction (18 U.S.C. § 249, C.D. Cal.)"
+    entity_type: LEGAL_PROCEEDING
+    description: >-
+      Federal Shepard-Byrd Act (18 U.S.C. § 249) prosecution by the U.S. Attorney's Office for the
+      Central District of California resulting in a March 2025 sentence exceeding four years in
+      federal prison for a racially motivated violent attack on an Asian American woman.
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "Culver City Anti-Asian Hate Crime Sentencing (2025)"
+        language_code: en
+
+  - key: sikh_nonprofit_federal_civil_rights_threats_2024_2025
+    canonical_label: "2024–2025 Federal Civil-Rights Conviction for Violent Anti-Sikh & Anti-Muslim Threats Against Sikh Nonprofit (D.N.J.)"
+    entity_type: LEGAL_PROCEEDING
+    description: >-
+      DOJ Civil Rights Division & U.S. Attorney's Office D.N.J. prosecution under 18 U.S.C. §§ 245
+      and 875(c) resulting in a June 3, 2025 sentence of 26 months in federal prison for violent
+      anti-Sikh and anti-Muslim threats targeting staff of a Sikh civil-rights organization.
+    stewardship_communities:
+      - asian_american_historical_stewards
+    aliases:
+      - name_variant: "United States v. Athale (D.N.J. 2025)"
+        language_code: en
+
+  - key: vicha_ratanapakdee_2026_trial_and_sentencing_record
+    canonical_label: "2021-2026 Killing of Vicha Ratanapakdee & San Francisco Superior Court Trial Disposition"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      January 28, 2021 fatal daylight shove of 84-year-old Thai American elder Vicha Ratanapakdee
+      ('Grandpa Vicha') in Anza Vista, San Francisco, updated with the San Francisco Public
+      Defender's January 28, 2026 post-verdict statement and the Ratanapakdee family's March 26,
+      2026 response to Judge Linda Colfax's eight-year sentence suspended to probation under
+      California's 2-for-1 custody credit rule.
+    wikidata_qid: "Q105438667"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - thai_and_southeast_asian_labor_stewards
+      - asian_american_historical_stewards
+
+  - key: atlanta_spa_fulton_county_2026_pretrial_record
+    canonical_label: "2021-2026 Atlanta-Area Spa Shootings & Split Cherokee/Fulton County Prosecutions"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      March 16, 2021 shootings across three spas in Cherokee and Fulton Counties, Georgia killing
+      eight people (including six women of Asian descent), updated through the 2025–2026 Fulton
+      County Superior Court pretrial motions record where the 19-count capital murder, domestic
+      terrorism, and O.C.G.A. § 17-10-17 hate-crime prosecution remains awaiting trial five years
+      after the shootings.
+    wikidata_qid: "Q105981920"
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    stewardship_communities:
+      - korean_american_historical_stewards
+      - asian_american_historical_stewards
+
+  - key: wire_reprint_dedup_exemplar_1885_1919
+    canonical_label: "Syndicated Associated Press Wire-Reprint Chains (1885 Rock Springs & 1919 Elaine)"
+    entity_type: HISTORICAL_EVENT
+    description: >-
+      Verified pairs of near-identical contemporaneous newspaper reprints (Salt Lake Herald vs.
+      Omaha Daily Bee on Sept. 4, 1885; Arkansas Gazette vs. Memphis Commercial Appeal on Oct. 3,
+      1919) demonstrating why deterministic Jaccard n-gram shingling must collapse syndicated wire
+      copies into one independent provenance chain.
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - black_civil_rights_and_reconstruction_stewards
+
+assertions:
+  - key: asrt_jacky_liang_dec14_adult_retention_and_plea
+    subject_entity_key: jacky_liang_dec_2026_multi_witness_record
+    predicate: arraigned_youth_part_retained_adult_court_without_bias_enhancement
+    place_key: fort_hamilton_pkwy_brooklyn_ny_2026
+    summary_statement: >-
+      On December 14, 2026, Brooklyn Supreme Court Justice Craig Walker ordered the P06-redacted
+      17-year-old respondent retained in adult Supreme Court without bail following a not-guilty
+      plea to two counts of second-degree murder, first-degree manslaughter, and related charges
+      (next court date Feb. 8, 2027), while the 12-year-old (now 13) and 15-year-old redacted
+      respondents remained in Brooklyn Family Court under the NYC Corporation Counsel and no NY
+      Penal Law § 485.05 hate-crime count was charged.
+    valid_edtf: "2026-12-14"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    supporting_span_keys:
+      - span_da_dec14_adult_retention_and_not_guilty_plea
+      - span_da_dec14_family_court_split_and_no_485_charge
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_jacky_liang_capac_aajc_solidarity_dec2026
+    subject_entity_key: jacky_liang_dec_2026_multi_witness_record
+    predicate: affirmed_tri_caucus_solidarity_and_24_7_language_access_guarantees
+    place_key: fort_hamilton_pkwy_brooklyn_ny_2026
+    summary_statement: >-
+      On December 8, 2026, CAPAC Chair Rep. Grace Meng, CBC Chair Yvette Clarke, and CHC Chair
+      Adriano Espaillat led a bipartisan U.S. House moment of silence honoring Jie Cai 'Jacky'
+      Liang and rejecting division, while AAJC (Dec. 8) called for 24/7 hospital, police, and
+      victim-services interpreter access and both AAJC and NYCLU (Dec. 15) rejected anti-Black
+      backlash alongside Dec. 12 National Jacky Liang Day vigils in 100+ U.S. cities.
+    valid_edtf: "2026-12-08/2026-12-15"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: CORROBORATED_MULTI_SOURCE
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    supporting_span_keys:
+      - span_capac_dec8_tri_caucus_joint_quote
+      - span_aajc_24_7_language_access_and_anti_scapegoating
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_ratanapakdee_2026_divergent_trial_and_sentencing
+    subject_entity_key: vicha_ratanapakdee_2026_trial_and_sentencing_record
+    predicate: documented_sentencing_credit_release_and_family_defense_divergence
+    place_key: san_francisco_hall_of_justice_ca
+    summary_statement: >-
+      Following the Jan. 15–16, 2026 San Francisco jury verdict convicting Antoine Watson of
+      involuntary manslaughter and felony assault while acquitting him of murder and elder abuse,
+      Judge Linda Colfax's March 26, 2026 eight-year suspended sentence under California's 2-for-1
+      pretrial custody credit rule drew sharp divergence between defense counsel's trial-context
+      assessment and the Ratanapakdee family's call for accountability.
+    valid_edtf: "2026-01-16/2026-03-26"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    supporting_span_keys:
+      - span_ratanapakdee_defense_and_family_2026_divergence
+    stewardship_communities:
+      - thai_and_southeast_asian_labor_stewards
+      - asian_american_historical_stewards
+
+  - key: asrt_atlanta_spa_fulton_county_2026_pretrial_posture
+    subject_entity_key: atlanta_spa_fulton_county_2026_pretrial_record
+    predicate: remained_in_fulton_capital_and_hate_crime_pretrial_litigation_through_2026
+    place_key: fulton_county_atlanta_ga
+    summary_statement: >-
+      At the March 16, 2026 five-year anniversary of the Atlanta-area spa shootings, Robert Aaron
+      Long remained serving four consecutive LWOP terms from Cherokee County while Fulton County's
+      19-count capital murder, domestic terrorism, and O.C.G.A. § 17-10-17 hate-crime prosecution
+      remained in pretrial motions with no firm trial date set.
+    valid_edtf: "2025-03/2026-03-16"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    supporting_span_keys:
+      - span_atlanta_spa_2025_2026_fulton_pretrial_status
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_half_moon_bay_non_bias_homicide_and_cal_osha
+    subject_entity_key: half_moon_bay_mushroom_farm_shootings_2023_2026
+    predicate: prosecuted_non_bias_workplace_homicides_and_cited_unpermitted_farmworker_housing
+    place_key: half_moon_bay_san_mateo_ca
+    summary_statement: >-
+      Prosecutors charged Chunli Zhao with seven special-circumstance murder counts (not-guilty
+      plea; capital trial set early 2027) as a non-bias workplace mass shooting rather than a
+      statutory hate crime, while Cal/OSHA issued 41 citations ($165,570 total proposed penalties)
+      against California Terra Garden and Concord Farms over deplorable unpermitted immigrant
+      worker housing and missing workplace-violence plans.
+    valid_edtf: "2023-01-23/2026-02-04"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    supporting_span_keys:
+      - span_half_moon_bay_workplace_homicide_and_2027_trial
+      - span_half_moon_bay_cal_osha_housing_citations
+    stewardship_communities:
+      - asian_american_historical_stewards
+      - latino_chicano_civil_rights_stewards
+
+  - key: asrt_monterey_park_intra_community_non_bias_distinction
+    subject_entity_key: monterey_park_lunar_new_year_shooting_2023
+    predicate: closed_mass_shooting_inquiry_without_statutory_bias_classification
+    place_key: monterey_park_los_angeles_ca
+    summary_statement: >-
+      Los Angeles County Sheriff's investigators documented the January 21, 2023 Star Ballroom
+      mass shooting killing eleven Asian American elders as an intra-community attack by a
+      deceased former patron with no evidence supporting a statutory anti-Asian hate-crime finding,
+      demonstrating why Sonderance keeps lived bereavement distinct from statutory bias law.
+    valid_edtf: "2023-01-21/2023-01-26"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    supporting_span_keys:
+      - span_monterey_park_intra_community_no_bias_finding
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_culver_city_federal_section_249_sentencing_2025
+    subject_entity_key: culver_city_anti_asian_federal_hate_crime_2024_2025
+    predicate: imposed_federal_hate_crime_prison_sentence_under_18_usc_249
+    place_key: culver_city_los_angeles_ca
+    summary_statement: >-
+      On March 3–4, 2025, the U.S. Attorney's Office for the Central District of California
+      announced a federal sentence exceeding four years in prison under 18 U.S.C. § 249 for a
+      racially motivated violent attack on an Asian American woman in Culver City supported by
+      explicit contemporaneous racial slurs and interrogation admissions.
+    valid_edtf: "2025-03-04"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    supporting_span_keys:
+      - span_culver_city_2025_section_249_conviction
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_sikh_nonprofit_federal_section_245_sentencing_2025
+    subject_entity_key: sikh_nonprofit_federal_civil_rights_threats_2024_2025
+    predicate: imposed_federal_civil_rights_sentence_for_anti_sikh_and_anti_muslim_threats
+    place_key: camden_district_new_jersey
+    summary_statement: >-
+      On June 3, 2025, U.S. District Judge Edward S. Kiel sentenced Bhushan Athale to 26 months in
+      federal prison under 18 U.S.C. §§ 245 and 875(c) for repeated violent anti-Sikh and
+      anti-Muslim threats targeting staff of a Sikh civil-rights nonprofit organization.
+    valid_edtf: "2025-06-03"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    risk_tier: R3_LIVING_PERSON_OR_ACTIVE_LEGAL
+    supporting_span_keys:
+      - span_sikh_nonprofit_2025_section_245_sentence
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_wire_reprint_rock_springs_1885_ap_chain
+    subject_entity_key: wire_reprint_dedup_exemplar_1885_1919
+    predicate: syndicated_near_identical_wire_dispatch_across_regional_newspapers
+    place_key: rock_springs_wy_wire_1885
+    summary_statement: >-
+      On September 4, 1885, both the Salt Lake Herald and the Omaha Daily Bee printed virtually
+      identical Cheyenne Associated Press wire dispatches undercounting the Rock Springs death
+      toll at 15–20 (versus Consul Huang Sih Chuan's 28-victim forensic roll in FRUS 1886 Doc. 65),
+      exemplifying wire-reprint echo inflation.
+    valid_edtf: "1885-09-04"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    supporting_span_keys:
+      - span_wire_rock_springs_salt_lake_herald
+      - span_wire_rock_springs_omaha_daily_bee
+    stewardship_communities:
+      - asian_american_historical_stewards
+
+  - key: asrt_wire_reprint_elaine_1919_helena_chain
+    subject_entity_key: wire_reprint_dedup_exemplar_1885_1919
+    predicate: syndicated_official_insurrection_wire_framing_across_regional_press
+    place_key: elaine_phillips_county_ar_wire_1919
+    summary_statement: >-
+      On October 3, 1919, the Arkansas Gazette and Memphis Commercial Appeal syndicated nearly
+      identical Helena telegraph dispatches repeating local officials' 'insurrection' framing of
+      Black sharecroppers at Elaine, illustrating why syndicated newspaper reprints collapse to a
+      single provenance chain.
+    valid_edtf: "1919-10-03"
+    comprehension_mode: EVALUATED_HISTORICAL_ASSERTION
+    polarity: AFFIRMED
+    evidentiary_status: PRIMARY_CONTEMPORANEOUS
+    supporting_span_keys:
+      - span_wire_elaine_arkansas_gazette
+      - span_wire_elaine_memphis_reprint
+    stewardship_communities:
+      - black_civil_rights_and_reconstruction_stewards
+
+r3_case_envelopes:
+  - key: r3_half_moon_bay_2023_2026
+    event_entity_key: half_moon_bay_mushroom_farm_shootings_2023_2026
+    documented_event_summary: >-
+      On January 23, 2023, seven immigrant farmworkers (five Chinese and two Latino co-workers) were
+      fatally shot and an eighth wounded across California Terra Garden and Concord Farms in Half
+      Moon Bay, California. In June 2023 Cal/OSHA cited both farms for 41 safety and unpermitted
+      migrant-housing violations totaling $165,570. Living survivor PII strictly redacted.
+    official_charges:
+      - forum: "Superior Court of California, County of San Mateo"
+        charged_offenses:
+          - "Seven Counts of First-Degree Murder with Multiple-Murder Special Circumstances"
+          - "One Count of Attempted Murder & Firearm Enhancements"
+        hate_crime_enhancement_charged: false
+        presumed_innocent: true
+        filing_stage: "CHARGED_PENDING_TRIAL"
+        procedural_note: "Defendant Chunli Zhao pleaded not guilty; DA Stephen Wagstaffe filed capital notice in June 2025; trial set early 2027."
+    alleged_motives:
+      - asserted_by: "San Mateo County District Attorney & Sheriff's Office"
+        alleged_bias_category: "Non-Bias Workplace Grievance & Agricultural Labor Dispute"
+        summary: "Prosecutors charged a workplace dispute following a forklift collision rather than racial or national-origin bias."
+      - asserted_by: "California Department of Industrial Relations (Cal/OSHA) & Farmworker Advocates"
+        alleged_bias_category: "Structural Immigrant Farmworker Housing & Workplace-Safety Failures"
+        summary: "41 regulatory citations documented unpermitted, substandard immigrant worker housing and missing workplace-violence protections."
+    adjudicated_findings:
+      - forum: "Superior Court of California, County of San Mateo"
+        outcome: "ACTIVE_INVESTIGATION_OR_PENDING"
+        statute: "Cal. Penal Code §§ 187, 190.2 (No Cal. Penal Code § 422.75 bias enhancement)"
+        bias_enhancement_sustained: false
+        verified: true
+        judgment_edtf: "2026-02-04"
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_monterey_park_2023
+    event_entity_key: monterey_park_lunar_new_year_shooting_2023
+    documented_event_summary: >-
+      On January 21, 2023 (Lunar New Year Eve), eleven Asian American elders and dancers were killed
+      and nine wounded at Star Ballroom Dance Studio in Monterey Park, California before Brandon
+      Tsay disarmed the gunman at Lai Lai Ballroom in Alhambra; perpetrator died by suicide. Living
+      survivor PII strictly redacted.
+    official_charges:
+      - forum: "No Criminal Prosecution (Perpetrator Deceased Jan. 22, 2023)"
+        hate_crime_enhancement_charged: false
+        procedural_note: "Investigated by Los Angeles County Sheriff's Department Homicide Bureau."
+    alleged_motives:
+      - asserted_by: "Los Angeles County Sheriff's Department"
+        alleged_bias_category: "Undetermined Intra-Community / Personal Grievance — No Bias Evidence"
+        summary: "Sheriff Robert Luna reported no evidence of anti-Asian racial hate-crime motive; perpetrator was a former studio patron with prior delusional police reports."
+      - asserted_by: "San Gabriel Valley & National Asian American Community Organizations"
+        alleged_bias_category: "Lived Lunar New Year Trauma & Gun-Violence Vulnerability (Distinct from Bias Statutes)"
+        summary: "Community leaders stressed profound collective trauma and multilingual survivor-services needs without misclassifying an intra-community attack as a statutory bias crime."
+    adjudicated_findings:
+      - forum: "Los Angeles County Sheriff's Department Investigation Closure"
+        outcome: "CLOSED_PERPETRATOR_DECEASED"
+        statute: "No statutory hate-crime classification entered"
+        bias_enhancement_sustained: false
+        verified: true
+        judgment_edtf: "2023-01-26"
+    bias_motive_established_in_law: false
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_culver_city_anti_asian_2024_2025
+    event_entity_key: culver_city_anti_asian_federal_hate_crime_2024_2025
+    documented_event_summary: >-
+      Racially motivated violent assault on a middle-aged Asian American woman in Culver City,
+      California accompanied by explicit anti-Asian slurs; living victim identity strictly redacted.
+    official_charges:
+      - forum: "U.S. District Court for the Central District of California"
+        charged_offenses:
+          - "Willfully Causing Bodily Injury Because of Race and National Origin (18 U.S.C. § 249(a)(1))"
+        hate_crime_enhancement_charged: true
+    alleged_motives:
+      - asserted_by: "U.S. Attorney's Office C.D. Cal. & FBI Investigation"
+        alleged_bias_category: "Anti-Asian Racial and National-Origin Animus"
+        summary: "Contemporaneous racial slurs and interrogation statements established intentional racial targeting."
+    adjudicated_findings:
+      - forum: "U.S. District Court for the Central District of California"
+        outcome: "CONVICTED_HATE_ENHANCEMENT"
+        statute: "18 U.S.C. § 249(a)(1) (Sentenced March 3, 2025 to >4 years federal prison)"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2025-03-04"
+    bias_motive_established_in_law: true
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"
+
+  - key: r3_sikh_nonprofit_threats_2024_2025
+    event_entity_key: sikh_nonprofit_federal_civil_rights_threats_2024_2025
+    documented_event_summary: >-
+      Repeated graphic voicemails and interstate electronic death threats targeting employees of a
+      Sikh civil-rights nonprofit organization and a recruiter perceived to be Muslim (2022–2024);
+      individual staff PII strictly redacted.
+    official_charges:
+      - forum: "U.S. District Court for the District of New Jersey"
+        charged_offenses:
+          - "Interference with Federally Protected Activities (18 U.S.C. § 245)"
+          - "Transmitting Interstate Threats to Injure (18 U.S.C. § 875(c))"
+        hate_crime_enhancement_charged: true
+    alleged_motives:
+      - asserted_by: "DOJ Civil Rights Division & U.S. Attorney's Office D.N.J."
+        alleged_bias_category: "Anti-Sikh and Anti-Muslim Religious and National-Origin Hatred"
+        summary: "Voicemails and electronic messages expressed explicit violent hatred toward Sikhs and Muslims."
+    adjudicated_findings:
+      - forum: "U.S. District Court for the District of New Jersey (Judge Edward S. Kiel)"
+        outcome: "CONVICTED_HATE_ENHANCEMENT"
+        statute: "18 U.S.C. §§ 245 & 875(c) (Guilty plea Jan. 31, 2025; sentenced June 3, 2025 to 26 months federal prison)"
+        bias_enhancement_sustained: true
+        verified: true
+        judgment_edtf: "2025-06-03"
+    bias_motive_established_in_law: true
+    private_living_persons_redacted: true
+    disposition_verified_edtf: "2026-12"

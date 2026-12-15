@@ -722,15 +722,29 @@ def test_bundled_census_and_dual_modality_yaml_integrity() -> None:
     assert ds_dual["slug"] == "regional_nibrs_coverage_and_ncvs_dual_modality_2018_2023"
     assert ds_dual["unit_of_analysis"] == "census_region_year"
     assert ds_dual["missingness_regime"] == "MNAR"
-    assert len(ds_dual["rows"]) == 24
+    assert ds_dual["rows_parquet_file"] == "data/regional_nibrs_coverage_and_ncvs_dual_modality_2018_2024.parquet"
+    assert len(ds_dual["rows_parquet_sha256"]) == 64
+
+    from sonderance.ingestion.batch_manifests import (
+        load_manifest_file,
+        resolve_manifest_dataset_rows,
+    )
+
+    loaded_manifest = load_manifest_file(CENSUS_MANIFEST_PATH)
+    dual_rows = resolve_manifest_dataset_rows(
+        loaded_manifest.statistical_datasets[1],
+        base_dir=CENSUS_MANIFEST_PATH.parent,
+    )
+    assert len(dual_rows) == 28
 
     ne_2020 = next(
-        r for r in ds_dual["rows"] if r["census_region_name"] == "Northeast" and r["year"] == 2020
+        r for r in dual_rows if r["census_region_name"] == "Northeast" and r["year"] == 2020
     )
     ne_2021 = next(
-        r for r in ds_dual["rows"] if r["census_region_name"] == "Northeast" and r["year"] == 2021
+        r for r in dual_rows if r["census_region_name"] == "Northeast" and r["year"] == 2021
     )
     assert ne_2021["fbi_agency_coverage_share"] < ne_2020["fbi_agency_coverage_share"]
+    assert float(ne_2021["ncvs_nonreporting_se"]) > 0.0
 
 
 def test_bundled_loc_nara_archival_traces_yaml_integrity() -> None:

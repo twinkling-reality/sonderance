@@ -35,14 +35,14 @@ export function LegalScopeBanner({
       >
         <div className="folio-header-row" style={{ marginBottom: '0.6rem' }}>
           <div>
-            <span className="section-kicker" style={{ marginBottom: '0.15rem' }}>
-              Quadripartite Contemporary Case Firewall (R3 Epistemic Separation)
-            </span>
-            <h3 style={{ margin: 0 }}>{r3Case.event_label}</h3>
+            <h3 style={{ margin: 0, fontWeight: 400 }}>{r3Case.event_label}</h3>
+            <div className="chart-subtitle">
+              Quadripartite contemporary case firewall (R3 epistemic separation)
+            </div>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
             <span className={riskTierClass('R3_LIVING_PERSON_OR_ACTIVE_LEGAL')}>
-              R3 · Contemporary Legal Firewall
+              R3 Contemporary Legal Firewall
             </span>
             <span
               className={
@@ -175,7 +175,7 @@ export function LegalScopeBanner({
                     <strong className="mono">
                       {String(fnd.outcome ?? fnd.disposition ?? 'RECORDED')}
                     </strong>
-                    {fnd.proceeding ? ` · ${String(fnd.proceeding)}` : ''}
+                    {fnd.proceeding ? ` — ${String(fnd.proceeding)}` : ''}
                     {fnd.divergence_note ? (
                       <div className="legal-divergence-callout" style={{ marginTop: '0.35rem' }}>
                         <strong>Legal vs. Historical Scope Divergence:</strong>{' '}
@@ -227,13 +227,13 @@ export function LegalScopeBanner({
         }}
       >
         <div>
-          <span className="section-kicker" style={{ marginBottom: '0.1rem' }}>
-            Scoped Legal Determination (Never Conflated with Empirical Occurrence)
-          </span>
-          <strong style={{ fontFamily: 'var(--font-sans)', fontSize: '0.9rem' }}>
-            {legalDetermination.proceeding_type ?? 'PROCEEDING'} ·{' '}
+          <strong style={{ fontFamily: 'var(--font-sans)', fontSize: '0.9rem', fontWeight: 500 }}>
+            {legalDetermination.proceeding_type ?? 'PROCEEDING'}:{' '}
             <span className="mono">{outcome}</span>
           </strong>
+          <div className="chart-subtitle">
+            Scoped legal determination (never conflated with empirical historical occurrence)
+          </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
           {legalDetermination.burden_of_proof &&

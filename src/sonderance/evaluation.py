@@ -55,6 +55,7 @@ from sonderance.discovery import (
     scan_knowledge_gaps_and_prioritize_tasks,
 )
 from sonderance.dynamics import (
+    CATALOG_ANALYSIS_KEYS,
     BreakClassification,
     DenominatorIssueKind,
     HonestDidRestrictionKind,
@@ -633,7 +634,7 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
                 for p in bundled_paths
             ]
             batch_manifests_verified = (
-                len(bundled_paths) == 11
+                len(bundled_paths) == 14
                 and all(
                     rep.ingested_count > 0 and rep.quarantined_count == 0
                     for rep in first_pass_reports
@@ -850,9 +851,9 @@ def run_sonderance_eval_suite() -> dict[str, Any]:
             catalog_runs_first = materialize_catalog_analytical_runs(session, cas)
             catalog_runs_second = materialize_catalog_analytical_runs(session, cas)
             catalog_runs_verified = (
-                len(catalog_runs_first.created_keys) == 5
+                len(catalog_runs_first.created_keys) == len(CATALOG_ANALYSIS_KEYS)
                 and len(catalog_runs_second.created_keys) == 0
-                and len(catalog_runs_second.reused_keys) == 5
+                and len(catalog_runs_second.reused_keys) == len(CATALOG_ANALYSIS_KEYS)
                 and len(catalog_runs_first.created_forecast_keys) == 2
                 and len(catalog_runs_second.created_forecast_keys) == 0
                 and len(catalog_runs_second.reused_forecast_keys) == 2

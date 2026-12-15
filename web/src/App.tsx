@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 import {
   DEFAULT_STEWARDSHIP_HEADERS,
@@ -10,51 +10,137 @@ import type {
   HealthResponse,
   StewardshipHeaders,
 } from './api/types'
-import { CommunityWorkbench } from './components/community/CommunityWorkbench'
-import { DynamicsWorkbench } from './components/dynamics/DynamicsWorkbench'
+import type { SonderanceTheme } from './components/canvas/SentinelCanvas'
+import { AskVeilOverlay } from './components/chrome/AskVeilOverlay'
+import {
+  CustodyLimitsOverlay,
+  type CustodyLimitsTab,
+} from './components/chrome/CustodyLimitsOverlay'
+import {
+  ContextualKeyLegend,
+  SlashBreadcrumb,
+} from './components/chrome/SonderanceChrome'
 import { EvidenceDrawer } from './components/evidence/EvidenceDrawer'
-import { ChronicleExplorer } from './components/explorer/ChronicleExplorer'
+import { OrientationStage } from './components/journey/OrientationStage'
 import { UnderstandingReader } from './components/understanding/UnderstandingReader'
+import { useUnderstandingCatalog } from './components/understanding/useUnderstandingCatalog'
+import { CASE_INQUIRIES, type CaseInquiryItem } from './data/caseInquiries'
+import type { DisclosureDepth } from './generated/contracts'
+import {
+  readUrlState,
+  syncUrlHistory,
+  type MonographSection,
+} from './utils/urlSync'
 
-export type MonographSection =
-  | 'understanding'
-  | 'dynamics'
-  | 'explorer'
-  | 'community'
+export type { MonographSection }
+
+const LazySpatialAtlasExplorer = lazy(() =>
+  import('./components/atlas/SpatialAtlasExplorer').then((m) => ({
+    default: m.SpatialAtlasExplorer,
+  })),
+)
+const LazyDynamicsWorkbench = lazy(() =>
+  import('./components/dynamics/DynamicsWorkbench').then((m) => ({
+    default: m.DynamicsWorkbench,
+  })),
+)
+const LazyChronicleExplorer = lazy(() =>
+  import('./components/explorer/ChronicleExplorer').then((m) => ({
+    default: m.ChronicleExplorer,
+  })),
+)
+const LazyCommunityWorkbench = lazy(() =>
+  import('./components/community/CommunityWorkbench').then((m) => ({
+    default: m.CommunityWorkbench,
+  })),
+)
 
 const SECTION_TITLES: Record<MonographSection, string> = {
+  atlas: 'Sonderance — Interactive Globe & Equal-Area Spatial Archive Atlas',
   understanding:
-    'Sonderance — Evidence-Chained Historical & Quantitative Synthesis',
+    'Sonderance — Evidence-Chained Historical and Quantitative Synthesis',
   dynamics:
-    'Sonderance — Honest Quantitative & Partial-Identification Uncertainty Grammar',
+    'Sonderance — Honest Quantitative and Partial-Identification Uncertainty Grammar',
   explorer:
-    'Sonderance — Quad-Temporal Chronicle, Gazetteer & Provenance Subgraph',
+    'Sonderance — Quad-Temporal Chronicle, Stratification Observatory & Provenance',
   community:
-    'Sonderance — Dignity, Legal-Scope Firewalls & Collective Intelligence',
+    'Sonderance — Dignity, Legal-Scope Firewalls, and Polycentric Stewardship',
+}
+
+const SECTION_LABELS: Record<MonographSection, string> = {
+  atlas: 'Spatial Atlas',
+  understanding: 'Stories',
+  dynamics: 'Data',
+  explorer: 'Chronicle',
+  community: 'Stewardship',
+}
+
+function readInitialTheme(urlTheme?: SonderanceTheme): SonderanceTheme {
+  if (urlTheme === 'dark' || urlTheme === 'light') return urlTheme
+  if (typeof document !== 'undefined') {
+    const attr = document.documentElement.getAttribute('data-theme')
+    if (attr === 'dark' || attr === 'light') return attr
+  }
+  try {
+    const saved = window.localStorage.getItem('sonderance-theme')
+    if (saved === 'dark' || saved === 'light') return saved
+  } catch {
+    // Fallback cleanly in restricted storage contexts
+  }
+  return 'light'
 }
 
 interface AppProps {
   initialSection?: MonographSection
+  initialStage?: 'orientation' | 'workspace'
   disableAutoBootstrap?: boolean
 }
 
 export function App({
-  initialSection = 'understanding',
+  initialSection,
+  initialStage,
   disableAutoBootstrap = false,
 }: AppProps) {
-  const [activeSection, setActiveSection] =
-    useState<MonographSection>(initialSection)
+  const [initialUrl] = useState(() => readUrlState())
+  const hasExplicitDeepLink = Boolean(
+    initialUrl.section ||
+      initialUrl.inquiryId ||
+      initialUrl.ark ||
+      initialSection,
+  )
+
+  const [inOrientation, setInOrientation] = useState<boolean>(() => {
+    if (initialStage === 'orientation') return true
+    if (initialStage === 'workspace') return false
+    return !hasExplicitDeepLink
+  })
+
+  const [activeSection, setActiveSection] = useState<MonographSection>(
+    () => initialUrl.section ?? initialSection ?? 'understanding',
+  )
+  const [activeInquiryId, setActiveInquiryId] = useState<string | undefined>(
+    () => initialUrl.inquiryId,
+  )
+  const [activeDepth, setActiveDepth] = useState<DisclosureDepth | undefined>(
+    () => initialUrl.depth,
+  )
+  const [theme, setTheme] = useState<SonderanceTheme>(() =>
+    readInitialTheme(initialUrl.theme),
+  )
   const [stewardship, setStewardship] = useState<StewardshipHeaders>(
     DEFAULT_STEWARDSHIP_HEADERS,
   )
-  const [showStewardshipConfig, setShowStewardshipConfig] =
-    useState<boolean>(false)
-  const [communitiesInput, setCommunitiesInput] = useState<string>('')
-  const [rolesInput, setRolesInput] = useState<string>('')
-  const [directArkInput, setDirectArkInput] = useState<string>('')
+
+  // Keyboard overlays: "/" Ask veil, "S"/"W" frosted Custody & Limits sheet
+  const [askOpen, setAskOpen] = useState<boolean>(false)
+  const [custodyTab, setCustodyTab] = useState<CustodyLimitsTab | null>(null)
+  const [externalQueryTrigger, setExternalQueryTrigger] = useState<{
+    id: number
+    text: string
+  } | null>(null)
 
   const [activeEvidenceArk, setActiveEvidenceArk] = useState<string | null>(
-    null,
+    () => initialUrl.ark ?? null,
   )
   const [health, setHealth] = useState<HealthResponse | null>(null)
   const [editionSummary, setEditionSummary] =
@@ -62,9 +148,204 @@ export function App({
   const [editionReadyVersion, setEditionReadyVersion] = useState<number>(0)
   const [bootstrapping, setBootstrapping] = useState<boolean>(false)
 
+  // Hydrate spatial catalog only when in the Stage 2 Globe/Flat Atlas view
+  const atlasCatalog = useUnderstandingCatalog({
+    stewardship,
+    editionReadyVersion,
+    enabled: !inOrientation && activeSection === 'atlas',
+  })
+  const {
+    spatialDataset: atlasSpatialDataset,
+    ensureDatasetRowsLoaded: ensureAtlasRowsLoaded,
+  } = atlasCatalog
+
   useEffect(() => {
-    document.title = SECTION_TITLES[activeSection]
-  }, [activeSection])
+    if (!inOrientation && activeSection === 'atlas' && atlasSpatialDataset) {
+      void ensureAtlasRowsLoaded(atlasSpatialDataset.id)
+    }
+  }, [
+    inOrientation,
+    activeSection,
+    atlasSpatialDataset,
+    ensureAtlasRowsLoaded,
+  ])
+
+  useEffect(() => {
+    document.title = inOrientation
+      ? 'Sonderance — Public Historical Intelligence & Uncertainty Atlas'
+      : SECTION_TITLES[activeSection]
+  }, [activeSection, inOrientation])
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    try {
+      window.localStorage.setItem('sonderance-theme', theme)
+    } catch {
+      // Ignore storage failures
+    }
+  }, [theme])
+
+  // Browser Back / Forward history synchronization without layout shift
+  useEffect(() => {
+    const onPopState = () => {
+      const next = readUrlState()
+      const hasParams = Boolean(next.section || next.inquiryId || next.ark)
+      setInOrientation(!hasParams && !initialSection && initialStage !== 'workspace')
+      setActiveSection(next.section ?? initialSection ?? 'understanding')
+      setActiveInquiryId(next.inquiryId)
+      setActiveDepth(next.depth)
+      setActiveEvidenceArk(next.ark ?? null)
+      if (next.theme) {
+        setTheme(next.theme)
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [initialSection, initialStage])
+
+  const handleSelectSection = useCallback(
+    (nextSection: MonographSection) => {
+      setInOrientation(false)
+      setActiveSection(nextSection)
+      syncUrlHistory(
+        {
+          section: nextSection,
+          inquiryId: activeInquiryId,
+          depth: activeDepth,
+          ark: activeEvidenceArk,
+          theme,
+        },
+        'push',
+      )
+    },
+    [activeDepth, activeEvidenceArk, activeInquiryId, theme],
+  )
+
+  const handleOpenInquiryFromExternal = useCallback(
+    (inq: CaseInquiryItem) => {
+      setInOrientation(false)
+      setActiveSection('understanding')
+      setActiveInquiryId(inq.id)
+      setActiveDepth(inq.defaultDepth)
+      syncUrlHistory(
+        {
+          section: 'understanding',
+          inquiryId: inq.id,
+          depth: inq.defaultDepth,
+          ark: activeEvidenceArk,
+          theme,
+        },
+        'push',
+      )
+    },
+    [activeEvidenceArk, theme],
+  )
+
+  const handleRunCustomQuery = useCallback(
+    (queryText: string) => {
+      setInOrientation(false)
+      setActiveSection('understanding')
+      setExternalQueryTrigger({ id: Date.now(), text: queryText })
+      syncUrlHistory(
+        {
+          section: 'understanding',
+          inquiryId: 'custom',
+          depth: activeDepth,
+          ark: activeEvidenceArk,
+          theme,
+        },
+        'push',
+      )
+    },
+    [activeDepth, activeEvidenceArk, theme],
+  )
+
+  const handleInquiryStateChange = useCallback(
+    (
+      nextInquiryId: string,
+      nextDepth: DisclosureDepth,
+      mode: 'push' | 'replace' = 'push',
+    ) => {
+      setActiveInquiryId(nextInquiryId)
+      setActiveDepth(nextDepth)
+      syncUrlHistory(
+        {
+          section: activeSection,
+          inquiryId: nextInquiryId,
+          depth: nextDepth,
+          ark: activeEvidenceArk,
+          theme,
+        },
+        mode,
+      )
+    },
+    [activeEvidenceArk, activeSection, theme],
+  )
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next: SonderanceTheme = prev === 'light' ? 'dark' : 'light'
+      if (!inOrientation) {
+        syncUrlHistory(
+          {
+            section: activeSection,
+            inquiryId: activeInquiryId,
+            depth: activeDepth,
+            ark: activeEvidenceArk,
+            theme: next,
+          },
+          'replace',
+        )
+      }
+      return next
+    })
+  }, [activeDepth, activeEvidenceArk, activeInquiryId, activeSection, inOrientation])
+
+  // Global keyboard-first ergonomics: T theme, / Ask, G Atlas, S Sources, W Limits
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName ?? ''
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target?.isContentEditable
+      ) {
+        return
+      }
+
+      if (e.key === 't' || e.key === 'T') {
+        e.preventDefault()
+        handleToggleTheme()
+        return
+      }
+
+      if (inOrientation) return
+
+      if (e.key === '/') {
+        e.preventDefault()
+        setCustodyTab(null)
+        setAskOpen((v) => !v)
+      } else if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault()
+        setAskOpen(false)
+        setCustodyTab(null)
+        handleSelectSection(activeSection === 'atlas' ? 'understanding' : 'atlas')
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault()
+        setAskOpen(false)
+        setCustodyTab((prev) => (prev === 'sources' ? null : 'sources'))
+      } else if (e.key === 'w' || e.key === 'W') {
+        e.preventDefault()
+        setAskOpen(false)
+        setCustodyTab((prev) => (prev === 'limits' ? null : 'limits'))
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeSection, handleSelectSection, handleToggleTheme, inOrientation])
 
   const fetchBootstrapData = useCallback(async () => {
     const [h, summary] = await Promise.all([
@@ -106,12 +387,12 @@ export function App({
     }
   }, [disableAutoBootstrap, fetchBootstrapData])
 
-  const handleToggleTraumaGate = () => {
+  const handleToggleTraumaGate = useCallback(() => {
     setStewardship((prev) => ({
       ...prev,
       acknowledgeTraumaGate: !prev.acknowledgeTraumaGate,
     }))
-  }
+  }, [])
 
   const handleSetTraumaGate = useCallback((acknowledged: boolean) => {
     setStewardship((prev) => ({
@@ -120,189 +401,144 @@ export function App({
     }))
   }, [])
 
-  const handleInspectArk = useCallback((arkId: string) => {
-    if (!arkId) return
-    setActiveEvidenceArk(arkId)
-  }, [])
+  const handleInspectArk = useCallback(
+    (arkId: string) => {
+      if (!arkId) return
+      setActiveEvidenceArk(arkId)
+      if (!inOrientation) {
+        syncUrlHistory(
+          {
+            section: activeSection,
+            inquiryId: activeInquiryId,
+            depth: activeDepth,
+            ark: arkId,
+            theme,
+          },
+          'push',
+        )
+      }
+    },
+    [activeDepth, activeInquiryId, activeSection, inOrientation, theme],
+  )
 
-  const handleApplyStewardshipCredentials = (e: React.FormEvent) => {
-    e.preventDefault()
-    setStewardship((prev) => ({
-      ...prev,
-      communities: communitiesInput
-        .split(',')
-        .map((c) => c.trim())
-        .filter(Boolean),
-      roles: rolesInput
-        .split(',')
-        .map((r) => r.trim().toUpperCase())
-        .filter(Boolean),
-    }))
+  const handleCloseEvidenceDrawer = useCallback(() => {
+    setActiveEvidenceArk(null)
+    if (!inOrientation) {
+      syncUrlHistory(
+        {
+          section: activeSection,
+          inquiryId: activeInquiryId,
+          depth: activeDepth,
+          ark: null,
+          theme,
+        },
+        'replace',
+      )
+    }
+  }, [activeDepth, activeInquiryId, activeSection, inOrientation, theme])
+
+  const handleApplyStewardshipCredentials = useCallback(
+    (communities: string[], roles: string[]) => {
+      setStewardship((prev) => ({
+        ...prev,
+        communities,
+        roles,
+      }))
+    },
+    [],
+  )
+
+  const activeInquiryObj = useMemo(
+    () => CASE_INQUIRIES.find((c) => c.id === activeInquiryId) ?? null,
+    [activeInquiryId],
+  )
+
+  const editionTag =
+    editionSummary?.edition_tag ?? health?.edition_tag ?? '2026.12'
+
+  // Stage 1: Calm Editorial Orientation over Rising Luminous Globe Horizon + Archival Guide
+  if (inOrientation) {
+    return (
+      <OrientationStage
+        theme={theme}
+        editionTag={editionTag}
+        counts={
+          editionSummary
+            ? {
+                sources: editionSummary.counts.sources,
+                entities: editionSummary.counts.entities,
+                assertions: editionSummary.counts.published_assertions,
+                datasets: editionSummary.counts.statistical_datasets,
+              }
+            : null
+        }
+        onEnterAtlas={() => handleSelectSection('atlas')}
+        onEnterReading={() => handleSelectSection('understanding')}
+        onSelectWorkbench={(sec) => handleSelectSection(sec)}
+        onToggleTheme={handleToggleTheme}
+      />
+    )
   }
 
+  const breadcrumbs = [
+    {
+      label: 'Sonderance',
+      onSelect: () => {
+        setInOrientation(true)
+        try {
+          window.history.pushState({}, '', window.location.pathname)
+        } catch {
+          // Ignore in opaque origins
+        }
+      },
+    },
+    {
+      label: SECTION_LABELS[activeSection],
+      onSelect:
+        activeSection === 'understanding' && activeInquiryObj
+          ? () => handleSelectSection('atlas')
+          : undefined,
+    },
+    ...(activeSection === 'understanding' && activeInquiryObj
+      ? [{ label: activeInquiryObj.shortMeta }]
+      : []),
+  ]
+
   return (
-    <div className="sonderance-shell">
+    <div
+      className={`sonderance-shell ${activeSection === 'atlas' ? 'is-atlas-stage' : ''}`}
+      data-theme-active={theme}
+    >
       <header className="masthead">
-        {/* Running Archival Folio Utility Bar */}
-        <div className="masthead-utility-bar">
-          <div className="masthead-edition-meta">
-            <span className="mono" style={{ fontWeight: 600 }}>
-              Edition {editionSummary?.edition_tag ?? health?.edition_tag ?? '2026.12'}
-            </span>
-            <span>·</span>
-            <span>
-              Zero-LLM Read Path (
-              <code style={{ fontSize: '0.74rem' }}>
-                {health?.llm_provider ?? editionSummary?.llm_provider ?? 'none'}
-              </code>
-              )
-            </span>
-            {editionSummary && (
-              <>
-                <span>·</span>
-                <span className="mono" style={{ fontSize: '0.74rem' }}>
-                  {editionSummary.counts.sources} Sources ·{' '}
-                  {editionSummary.counts.published_assertions} Assertions ·{' '}
-                  {editionSummary.counts.statistical_datasets} Parquet Panels
-                </span>
-              </>
-            )}
-          </div>
-
-          <div className="masthead-controls">
-            {/* Rolling-Agency R2/R3 Trauma Content Gate Toggle */}
-            <button
-              type="button"
-              id="trauma-gate-toggle-btn"
-              data-testid="trauma-gate-toggle"
-              className="trauma-toggle-btn"
-              aria-pressed={stewardship.acknowledgeTraumaGate}
-              onClick={handleToggleTraumaGate}
-              title="Control rolling agency over R2/R3 distressing archival testimony and primary witnesses"
-            >
-              <span>
-                R2/R3 Trauma Gate:{' '}
-                {stewardship.acknowledgeTraumaGate
-                  ? 'Opted In (Acknowledged)'
-                  : 'Gated (Opt-In Required)'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              id="toggle-stewardship-drawer-btn"
-              className="btn btn-compact"
-              aria-expanded={showStewardshipConfig}
-              onClick={() => setShowStewardshipConfig((v) => !v)}
-            >
-              Stewardship &amp; ARK Lookup
-            </button>
-
-            {bootstrapping && (
-              <span className="mono" style={{ fontSize: '0.73rem' }}>
-                Syncing Archival Corpus…
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Expandable Stewardship Context & Direct ARK Resolver Strip */}
-        {showStewardshipConfig && (
-          <div className="stewardship-strip">
-            <div className="stewardship-strip-inner">
-              <form
-                onSubmit={handleApplyStewardshipCredentials}
-                style={{ display: 'contents' }}
-              >
-                <label className="field-label" htmlFor="steward-communities-input">
-                  <span>Stewardship Communities (`X-Steward-Communities`)</span>
-                  <input
-                    id="steward-communities-input"
-                    type="text"
-                    value={communitiesInput}
-                    onChange={(e) => setCommunitiesInput(e.target.value)}
-                    placeholder="e.g. chinese-american-delta-history"
-                  />
-                </label>
-
-                <label className="field-label" htmlFor="steward-roles-input">
-                  <span>Caller Roles (`X-Steward-Roles`)</span>
-                  <input
-                    id="steward-roles-input"
-                    type="text"
-                    value={rolesInput}
-                    onChange={(e) => setRolesInput(e.target.value)}
-                    placeholder="e.g. SCHOLAR_REVIEWER"
-                  />
-                </label>
-
-                <div>
-                  <button
-                    type="submit"
-                    id="apply-stewardship-context-btn"
-                    className="btn btn-primary btn-compact"
-                  >
-                    Apply Stewardship Headers
-                  </button>
-                </div>
-              </form>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  if (directArkInput.trim()) {
-                    handleInspectArk(directArkInput.trim())
-                  }
-                }}
-                style={{ display: 'flex', gap: '0.4rem', alignItems: 'end' }}
-              >
-                <label
-                  className="field-label"
-                  htmlFor="direct-ark-lookup-input"
-                  style={{ flex: 1 }}
-                >
-                  <span>Resolve Persistent ARK in Evidence Folio</span>
-                  <input
-                    id="direct-ark-lookup-input"
-                    type="text"
-                    value={directArkInput}
-                    onChange={(e) => setDirectArkInput(e.target.value)}
-                    placeholder="ark:/99999/s4..."
-                  />
-                </label>
-                <button
-                  type="submit"
-                  id="resolve-ark-folio-btn"
-                  className="btn btn-oxblood btn-compact"
-                >
-                  Open Folio
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
-
-        {/* Wordmark & Top-Level Scholarly Navigation */}
-        <div className="masthead-main">
+        <div className="masthead-rail">
           <div className="brand-lockup">
-            <span className="brand-wordmark">Sonderance</span>
-            <span className="brand-subtitle">
-              Public Historical Intelligence, Partial-Identification Econometrics &amp;
-              Polycentric Memory
-            </span>
+            <SlashBreadcrumb crumbs={breadcrumbs} />
+            <span className="brand-edition mono">{editionTag}</span>
           </div>
 
           <nav aria-label="Primary sections" className="primary-nav">
             <button
               type="button"
+              id="nav-section-atlas"
+              data-testid="nav-atlas"
+              className="nav-tab"
+              aria-current={activeSection === 'atlas' ? 'page' : undefined}
+              onClick={() => handleSelectSection('atlas')}
+            >
+              Atlas
+            </button>
+
+            <button
+              type="button"
               id="nav-section-understanding"
               data-testid="nav-understanding"
               className="nav-tab"
-              aria-current={activeSection === 'understanding' ? 'page' : undefined}
-              onClick={() => setActiveSection('understanding')}
+              aria-current={
+                activeSection === 'understanding' ? 'page' : undefined
+              }
+              onClick={() => handleSelectSection('understanding')}
             >
-              <span className="nav-numeral">I.</span>
-              Understanding Reader
+              Stories
             </button>
 
             <button
@@ -311,10 +547,9 @@ export function App({
               data-testid="nav-dynamics"
               className="nav-tab"
               aria-current={activeSection === 'dynamics' ? 'page' : undefined}
-              onClick={() => setActiveSection('dynamics')}
+              onClick={() => handleSelectSection('dynamics')}
             >
-              <span className="nav-numeral">II.</span>
-              Quantitative Grammar
+              Data
             </button>
 
             <button
@@ -323,10 +558,9 @@ export function App({
               data-testid="nav-explorer"
               className="nav-tab"
               aria-current={activeSection === 'explorer' ? 'page' : undefined}
-              onClick={() => setActiveSection('explorer')}
+              onClick={() => handleSelectSection('explorer')}
             >
-              <span className="nav-numeral">III.</span>
-              Chronicle &amp; Subgraph
+              Chronicle
             </button>
 
             <button
@@ -335,73 +569,241 @@ export function App({
               data-testid="nav-community"
               className="nav-tab"
               aria-current={activeSection === 'community' ? 'page' : undefined}
-              onClick={() => setActiveSection('community')}
+              onClick={() => handleSelectSection('community')}
             >
-              <span className="nav-numeral">IV.</span>
-              Stewardship &amp; Quorum
+              Stewardship
             </button>
           </nav>
+
+          <div className="masthead-controls">
+            <button
+              type="button"
+              id="trauma-gate-toggle-btn"
+              data-testid="trauma-gate-toggle"
+              className="trauma-toggle-btn"
+              aria-pressed={stewardship.acknowledgeTraumaGate}
+              onClick={handleToggleTraumaGate}
+              title="Control whether distressing primary quotes are shown"
+            >
+              {stewardship.acknowledgeTraumaGate
+                ? 'Sensitive quotes: Shown'
+                : 'Sensitive quotes: Hidden'}
+            </button>
+
+            <button
+              type="button"
+              id="toggle-stewardship-drawer-btn"
+              className="chrome-key-btn"
+              aria-expanded={custodyTab === 'sources'}
+              onClick={() =>
+                setCustodyTab((prev) => (prev === 'sources' ? null : 'sources'))
+              }
+            >
+              <kbd className="keycap keycap-sm">S</kbd>
+              <span>Sources</span>
+            </button>
+
+            <button
+              type="button"
+              id="theme-toggle-btn"
+              data-testid="theme-toggle"
+              className="chrome-key-btn"
+              aria-pressed={theme === 'dark'}
+              aria-label={`Switch color theme (currently ${theme === 'light' ? 'Archival Paper' : 'Deep Obsidian'}, shortcut T)`}
+              onClick={handleToggleTheme}
+            >
+              <kbd className="keycap keycap-sm">T</kbd>
+              <span>{theme === 'light' ? 'Paper' : 'Obsidian'}</span>
+            </button>
+
+            {bootstrapping && (
+              <span className="masthead-sync-note">Syncing…</span>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Split-Screen Reading Room: Monograph Main + Persistent Summonable Primary-Source Evidence Drawer */}
       <div
         className={`reading-room ${activeEvidenceArk ? 'drawer-open' : ''}`}
       >
-        <main id="main-monograph-content" className="monograph-main">
+        <main
+          id="main-monograph-content"
+          className={`monograph-main ${activeSection === 'atlas' ? 'is-atlas-wide' : ''}`}
+        >
+          {activeSection === 'atlas' && (
+            <Suspense
+              fallback={
+                <div className="folio-panel" role="status">
+                  Loading Interactive 3D Globe &amp; USGS Albers Equal-Area Atlas…
+                </div>
+              }
+            >
+              <LazySpatialAtlasExplorer
+                theme={theme}
+                activeInquiryId={activeInquiryId}
+                gazetteerPlaces={atlasCatalog.allGazetteerPlaces}
+                moranSummary={atlasCatalog.moranSummary}
+                stateCoverageRows={atlasCatalog.stateCoverageRows}
+                corpusCounts={{
+                  entities:
+                    editionSummary?.counts.entities ??
+                    (atlasCatalog.entities.length || 122),
+                  assertions:
+                    editionSummary?.counts.published_assertions ??
+                    (atlasCatalog.assertions.length || 129),
+                  datasets:
+                    editionSummary?.counts.statistical_datasets ??
+                    (atlasCatalog.datasets.length || 11),
+                  r3Cases: atlasCatalog.r3Cases.length || 17,
+                  stratifiedCases: 90,
+                }}
+                onOpenInquiry={handleOpenInquiryFromExternal}
+                onInspectArk={handleInspectArk}
+                onExitToReading={() => handleSelectSection('understanding')}
+              />
+            </Suspense>
+          )}
+
           {activeSection === 'understanding' && (
             <UnderstandingReader
               stewardship={stewardship}
               editionReadyVersion={editionReadyVersion}
+              theme={theme}
               onInspectArk={handleInspectArk}
+              onOpenAtlas={(inqId) => {
+                if (inqId) setActiveInquiryId(inqId)
+                handleSelectSection('atlas')
+              }}
+              initialInquiryId={activeInquiryId}
+              initialDepth={activeDepth}
+              externalQueryTrigger={externalQueryTrigger}
+              onInquiryStateChange={handleInquiryStateChange}
             />
           )}
 
           {activeSection === 'dynamics' && (
-            <DynamicsWorkbench
-              onInspectArk={handleInspectArk}
-              onBootstrapEdition={runEditionBootstrap}
-            />
+            <Suspense
+              fallback={
+                <div className="folio-panel" role="status">
+                  Loading Quantitative Grammar workbench…
+                </div>
+              }
+            >
+              <LazyDynamicsWorkbench
+                onInspectArk={handleInspectArk}
+                onBootstrapEdition={runEditionBootstrap}
+              />
+            </Suspense>
           )}
 
           {activeSection === 'explorer' && (
-            <ChronicleExplorer
-              stewardship={stewardship}
-              editionReadyVersion={editionReadyVersion}
-              onInspectArk={handleInspectArk}
-            />
+            <Suspense
+              fallback={
+                <div className="folio-panel" role="status">
+                  Loading Quad-Temporal Chronicle &amp; Stratification Observatory…
+                </div>
+              }
+            >
+              <LazyChronicleExplorer
+                stewardship={stewardship}
+                editionReadyVersion={editionReadyVersion}
+                onInspectArk={handleInspectArk}
+              />
+            </Suspense>
           )}
 
           {activeSection === 'community' && (
-            <CommunityWorkbench
-              stewardship={stewardship}
-              editionReadyVersion={editionReadyVersion}
-              onInspectArk={handleInspectArk}
-            />
+            <Suspense
+              fallback={
+                <div className="folio-panel" role="status">
+                  Loading Stewardship &amp; Quorum Governance workbench…
+                </div>
+              }
+            >
+              <LazyCommunityWorkbench
+                stewardship={stewardship}
+                editionReadyVersion={editionReadyVersion}
+                onInspectArk={handleInspectArk}
+              />
+            </Suspense>
           )}
         </main>
 
         <EvidenceDrawer
           activeArk={activeEvidenceArk}
           stewardship={stewardship}
-          onClose={() => setActiveEvidenceArk(null)}
+          onClose={handleCloseEvidenceDrawer}
           onSelectArk={handleInspectArk}
           onAcknowledgeTraumaGate={handleSetTraumaGate}
         />
       </div>
 
-      <footer className="monograph-colophon">
-        <div className="colophon-inner">
-          <div>
-            <strong>Project SONDERANCE</strong> · 30-Year Public Research Infrastructure
-            (Apache-2.0 Software · POSI v2.0 Aligned)
+      {/* Quiet Bottom-Right Contextual Squircle Key Legend */}
+      <ContextualKeyLegend
+        theme={theme}
+        inAtlas={activeSection === 'atlas'}
+        onOpenAsk={() => {
+          setCustodyTab(null)
+          setAskOpen(true)
+        }}
+        onToggleAtlas={() =>
+          handleSelectSection(
+            activeSection === 'atlas' ? 'understanding' : 'atlas',
+          )
+        }
+        onOpenSources={() => {
+          setAskOpen(false)
+          setCustodyTab('sources')
+        }}
+        onOpenLimits={() => {
+          setAskOpen(false)
+          setCustodyTab('limits')
+        }}
+        onToggleTheme={handleToggleTheme}
+      />
+
+      {/* "/" Rising Bottom Colourless-Veil Ask & Live Corpus Search */}
+      <AskVeilOverlay
+        open={askOpen}
+        stewardship={stewardship}
+        onClose={() => setAskOpen(false)}
+        onSelectInquiry={handleOpenInquiryFromExternal}
+        onRunCustomQuery={handleRunCustomQuery}
+        onInspectArk={handleInspectArk}
+      />
+
+      {/* "S" & "W" Frosted Sources, Custody, ARK Lookup & Limits / Trauma Gate Sheet */}
+      <CustodyLimitsOverlay
+        openTab={custodyTab}
+        stewardship={stewardship}
+        health={health}
+        editionSummary={editionSummary}
+        onSwitchTab={setCustodyTab}
+        onClose={() => setCustodyTab(null)}
+        onToggleTraumaGate={handleToggleTraumaGate}
+        onApplyCredentials={handleApplyStewardshipCredentials}
+        onInspectArk={handleInspectArk}
+      />
+
+      {activeSection !== 'atlas' && (
+        <footer className="monograph-colophon">
+          <div className="colophon-inner">
+            <span>
+              Project Sonderance — Public Historical &amp; Quantitative Archive
+              (Zero-LLM read path:{' '}
+              <code>
+                {health?.llm_provider ?? editionSummary?.llm_provider ?? 'none'}
+              </code>
+              )
+            </span>
+            <span className="mono" style={{ fontSize: '0.73rem' }}>
+              {editionSummary
+                ? `${editionSummary.counts.entities} records · ${editionSummary.counts.published_assertions} cited statements · ${editionSummary.counts.statistical_datasets} data panels`
+                : `Edition ${editionTag} · Offline archive`}
+            </span>
           </div>
-          <div className="mono" style={{ fontSize: '0.74rem' }}>
-            LoC Formats: SQLite · Zstd Parquet · ISO 8601-2 EDTF · W3C Annotation · IIIF 3.0 ·
-            SKOS-XL · RFC 6962 Merkle
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   )
 }

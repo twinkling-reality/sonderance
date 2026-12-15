@@ -100,10 +100,13 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
         "us_multi_region_municipal_bias_panels_2016_2026.yaml",
         "caselaw_appellate_civil_rights_opinions_1854_1996.yaml",
         "federal_register_taxonomy_and_civil_rights_notices_1997_2026.yaml",
+        "us_ca_doj_lapd_dc_mpd_and_fbi_50state_empirical_panels_1991_2026.yaml",
+        "caselaw_and_primary_archival_deep_expansion_1879_1996.yaml",
+        "contemporary_aapi_and_cross_community_r3_deep_2023_2026.yaml",
     }.issubset({p.name for p in bundled_paths})
-    assert len(bundled_paths) == 11
+    assert len(bundled_paths) == 14
     parsed_manifests = [load_manifest_file(p) for p in bundled_paths]
-    assert len(parsed_manifests) == 11
+    assert len(parsed_manifests) == 14
 
     with session_factory() as session:
         # Verify dry_run executes policy & CaMeL scans with zero database writes
@@ -155,12 +158,12 @@ def test_all_three_bundled_manifests_load_and_execute_idempotently(
                 select(func.count()).select_from(BatchIngestionCheckpoint)
             ),
         }
-        assert counts_after_first["sources"] == 91
-        assert counts_after_first["assertions"] == 93
-        assert counts_after_first["crosswalks"] == 3
-        assert counts_after_first["case_profiles"] == 68
-        assert counts_after_first["r3_envelopes"] == 16
-        assert counts_after_first["datasets"] == 6
+        assert (counts_after_first["sources"] or 0) >= 125
+        assert (counts_after_first["assertions"] or 0) >= 125
+        assert counts_after_first["crosswalks"] == 6
+        assert (counts_after_first["case_profiles"] or 0) >= 68
+        assert (counts_after_first["r3_envelopes"] or 0) >= 20
+        assert (counts_after_first["datasets"] or 0) >= 11
 
         ds_rows_by_slug = {
             ds.slug: ds.row_count

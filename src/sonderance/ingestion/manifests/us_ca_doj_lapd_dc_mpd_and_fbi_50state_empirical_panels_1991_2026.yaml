@@ -1,0 +1,210 @@
+# Verified Public-Domain & CC0 Declarative Batch Manifest (Live Pillar-1 Empirical Harvest)
+# HarvestReceipt[1]: source_system=fbi_cde_hate_crime_api fetched_at_iso=2026-12-15T16:35:06Z http_status=200 record_count=35 response_sha256=1782f7fb7377a0655159ba17afa3a74174e09d449694ef655a67b7ff830cc33d request_uri=https://cde.ucr.cjis.gov/LATEST/hate-crime/national?type=counts&from=01-1991&to=12-2025
+# HarvestReceipt[2]: source_system=fbi_cde_hate_crime_api fetched_at_iso=2026-12-15T16:35:07Z http_status=200 record_count=35 response_sha256=1415b9cc377cbc222e0af99b5c15994b161eadf44effb38af4adfd45a2abb5e2 request_uri=https://cde.ucr.cjis.gov/LATEST/hate-crime/state/AL?type=counts&from=01-1991&to=12-2025
+# HarvestReceipt[3]: source_system=ca_doj_openjustice_hate_crimes fetched_at_iso=2026-12-15T16:37:08Z http_status=200 record_count=34267 response_sha256=44d6141199956c076d8a7151d1a78b1c5960d4a9a3d9244c7fafec5fc76e0de1 request_uri=https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Hate%20Crimes_2001-2025.csv
+# HarvestReceipt[4]: source_system=ca_doj_openjustice_prosecution_survey fetched_at_iso=2026-12-15T16:37:08Z http_status=200 record_count=1485 response_sha256=3c71aff5f95b9ab20f5073b72d397a924c98f95400adf34c11ffbae2b6ddffe8 request_uri=https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Hate%20Crime%20Prosecution%20Survey%202004-2025.csv
+# HarvestReceipt[5]: source_system=los_angeles_lapd_nibrs_open_data fetched_at_iso=2026-12-15T16:37:10Z http_status=200 record_count=1921 response_sha256=e7c0b8b308da97b3233f5f079e30217addf577777f38c092bbb707d6f0172d71 request_uri=https://data.lacity.org/resource/k7nn-b2ep.json?%24where=hate_crime%3D%27Yes%27&%24limit=50000
+# HarvestReceipt[6]: source_system=washington_dc_mpd_bias_open_data fetched_at_iso=2026-12-15T16:37:10Z http_status=200 record_count=1904 response_sha256=56d94f3ea2a66f22af9e53423ad795700ec21beed4a9b10cdea0b5024e3f8af5 request_uri=https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Public_Safety_WebMercator/MapServer/7/query?where=1%3D1&outFields=CCN%2CREPORT_YEAR%2CMONTH%2CTYPE_OF_HATE_BIAS%2CTARGETED_GROUP%2CTOP_OFFENSE_TYPE&returnGeometry=false&resultRecordCount=2000&resultOffset=0&f=json
+# HarvestReceipt[7]: source_system=osf_historical_sundown_towns_cc0 fetched_at_iso=2026-12-15T16:37:11Z http_status=200 record_count=2347 response_sha256=da3151661bd913aeb107cff63665de77e78d815c783bbc73c8f85baf5528fbd0 request_uri=https://osf.io/download/dhvz8/
+manifest_slug: us-ca-doj-lapd-dc-mpd-and-fbi-50state-empirical-panels-1991-2026
+manifest_version: 1.0.0
+title: 'Live-Harvested U.S. Empirical Accountability Panels: FBI CDE 50-State Longitudinal (1991-2025), California
+  DOJ OpenJustice 58-County & Prosecution Funnel (2001-2025), LAPD NIBRS & DC MPD Municipal Bias Panels (2013-2026),
+  and OSF Historical Sundown Towns (CC0)'
+description: 100% live-harvested Public Domain / CC0 empirical datasets replacing all formulaic or hand-compiled
+  tables with cryptographically hashed Zstd Parquet sidecars and explicit measurement-break, reporting-scope,
+  and right-truncation guardrails.
+curator_attribution: Sonderance Archival & Quantitative Research Collective
+license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+created_edtf: 2026-12
+statistical_datasets:
+- slug: us_fbi_cde_50state_hate_crime_1991_2025
+  version: 1.0.0
+  title: FBI Crime Data Explorer 50-State + D.C. Longitudinal Hate Crime & Agency Coverage Panel (1991-2025)
+  unit_of_analysis: state_year
+  universe_definition: Annual state-level police-reported hate-crime incidents, offenses, Census resident populations,
+    and participating-agency covered populations across all 50 U.S. states and the District of Columbia harvested
+    live from cde.ucr.cjis.gov (1991-2025).
+  denominator_methodology: FBI CDE / U.S. Census annual resident state population (`population`) paired with
+    monthly-averaged participating agency covered population (`participated_population`) and population coverage
+    share (`population_coverage_share`).
+  temporal_coverage_edtf: 1991/2025
+  geographic_scope: US-50-STATES-DC
+  source_modality: ADMINISTRATIVE_POLICE
+  license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  missingness_regime: MNAR
+  known_measurement_breaks:
+  - year: 2021
+    edtf: '2021'
+    code: 2021_FBI_SRS_TO_NIBRS_TRANSITION
+    description: Mandatory Jan. 1, 2021 SRS retirement sharply depressed state-level monthly agency coverage
+      in CA (26.6%), FL (47.1%), and NY (68.9%) before 2022-2024 recovery.
+  population_cols:
+  - population
+  count_cols:
+  - incident_count
+  - offense_count
+  boundary_harmonized: true
+  denominator_harmonized: true
+  source_uri: https://cde.ucr.cjis.gov/LATEST/hate-crime/national?type=counts&from=01-1991&to=12-2025
+  rows_parquet_file: data/us_fbi_cde_50state_hate_crime_1991_2025.parquet
+  rows_parquet_sha256: f95980d2a4828a0539b33ef2ac46e5f58ee5978763606e6b9ae4cb1ad2f0e014
+- slug: ca_doj_hate_crimes_58county_2001_2025
+  version: 1.0.0
+  title: California DOJ OpenJustice 58-County Zero-PII Hate Crime Panel (2001-2025)
+  unit_of_analysis: county_year
+  universe_definition: Zero-PII balanced 58-county x 25-year aggregation (1,450 county-years) of all California
+    DOJ OpenJustice reported hate crimes (2001-2025) linked to 2010 and 2020 Decennial Census county denominators,
+    with RecordId and suspect micro-PII stripped.
+  denominator_methodology: Linked by exact 5-digit California county FIPS (06001-06115) to live-harvested 2010
+    SF1 and 2020 P.L. 94-171 Decennial Census county resident populations.
+  temporal_coverage_edtf: 2001/2025
+  geographic_scope: US-CA-58-COUNTIES
+  source_modality: ADMINISTRATIVE_POLICE
+  license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  missingness_regime: MNAR
+  known_measurement_breaks:
+  - year: 2021
+    edtf: 2021/2023
+    code: CA_CIBRS_TRANSITION_AND_AB485_REPORTING_EXPANSION
+    description: California CIBRS/NIBRS transition (2021-2022) and AB 485 (Cal. Penal Code § 13023, eff. Jan.
+      1, 2023) expanded monthly public reporting and statewide outreach (MNAR).
+  population_cols:
+  - county_total_population
+  count_cols:
+  - total_incidents
+  - total_victims
+  - violent_incidents
+  - anti_asian
+  - anti_black
+  - anti_jewish
+  - anti_hispanic
+  - anti_lgbtq
+  boundary_harmonized: true
+  denominator_harmonized: true
+  source_uri: https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Hate%20Crimes_2001-2025.csv
+  rows_parquet_file: data/ca_doj_hate_crimes_58county_2001_2025.parquet
+  rows_parquet_sha256: 5222913b48b896f1933b9f5fa19b2452a97293b6a96f5bdf497552d24b69f2ea
+- slug: ca_doj_monthly_timeseries_2001_2025
+  version: 1.0.0
+  title: California DOJ OpenJustice Statewide Monthly Hate Crime Time Series (2001-01 to 2025-12)
+  unit_of_analysis: state_month
+  universe_definition: 300 consecutive monthly statewide counts of California DOJ OpenJustice hate-crime incidents
+    by major bias category (including anti-Asian, anti-Black, anti-Jewish, anti-Hispanic, anti-LGBTQ) for Hawkes
+    temporal clustering & reporting-shock falsification.
+  denominator_methodology: California Decennial Census resident population benchmark.
+  temporal_coverage_edtf: 2001-01/2025-12
+  geographic_scope: US-CA-STATEWIDE-MONTHLY
+  source_modality: ADMINISTRATIVE_POLICE
+  license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  missingness_regime: MNAR
+  known_measurement_breaks:
+  - year: 2020
+    edtf: 2020-03/2021-06
+    code: COVID19_PANDEMIC_AND_2021_ANTI_ASIAN_REPORTING_SURGE
+    description: 2020-2021 pandemic mobility disruption paired with heightened anti-Asian violence and multilingual
+      community reporting campaigns (CA vs. Hate / AB 485).
+  population_cols:
+  - ca_state_population
+  count_cols:
+  - total_incidents
+  - anti_asian
+  - anti_black
+  - anti_jewish
+  boundary_harmonized: true
+  denominator_harmonized: true
+  source_uri: https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Hate%20Crimes_2001-2025.csv
+  rows_parquet_file: data/ca_doj_monthly_timeseries_2001_2025.parquet
+  rows_parquet_sha256: 73972c6230f5624ab32b839de9d5d782ba88d968bc05dac69b2087897c68499e
+- slug: ca_doj_prosecution_funnel_2004_2025
+  version: 1.0.0
+  title: California DOJ OpenJustice County DA Hate Crime Prosecution & Charging-Divergence Funnel (2004-2025)
+  unit_of_analysis: agency_year
+  universe_definition: 22-year county District Attorney and City Attorney hate-crime charging funnel tracking
+    cases referred, filed as statutory hate crimes vs. filed as non-bias crimes, dispositions, and hate-crime
+    vs. non-bias convictions across California jurisdictions (2004-2025).
+  denominator_methodology: Ratio of statutory hate-crime filings and non-bias diversions over referred/filed
+    cases per jurisdiction-year (empirical accountability measure of charging divergence).
+  temporal_coverage_edtf: 2004/2025
+  geographic_scope: US-CA-COUNTY-DA-PROSECUTIONS
+  source_modality: ADMINISTRATIVE_POLICE
+  license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  missingness_regime: MNAR
+  known_measurement_breaks:
+  - year: 2020
+    edtf: 2020/2021
+    code: COVID19_COURT_DISPOSITION_BACKLOG
+    description: Pandemic court closures delayed felony dispositions across 2020-2021.
+  population_cols: []
+  count_cols:
+  - cases_referred
+  - filed_as_hate_crimes
+  - filed_as_non_bias_crimes
+  - total_dispositions
+  - total_convictions
+  - hate_crime_convictions
+  boundary_harmonized: true
+  denominator_harmonized: true
+  source_uri: https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Hate%20Crime%20Prosecution%20Survey%202004-2025.csv
+  rows_parquet_file: data/ca_doj_prosecution_funnel_2004_2025.parquet
+  rows_parquet_sha256: 160f95f7a9b2f968ff2cd46d7a6a37801333c0abf710929229c4e500e083de14
+- slug: la_lapd_and_dc_mpd_bias_panels_2013_2026
+  version: 1.0.0
+  title: Los Angeles LAPD NIBRS & Washington, D.C. MPD Zero-PII Municipal Bias-Crime Panels (2013-2026)
+  unit_of_analysis: jurisdiction_year_category
+  universe_definition: Zero-PII municipal hate/bias-crime aggregations from LAPD NIBRS (`k7nn-b2ep`, including
+    transit-related flags) and DC MPD (`MapServer/7`, D.C. Code § 22-3700), stripping all case numbers, street
+    addresses, and exact coordinates.
+  denominator_methodology: 2020 Decennial Census county resident population denominators (06037 Los Angeles
+    County, 11001 District of Columbia) with strict reporting_scope_regime non-comparability flags.
+  temporal_coverage_edtf: 2013/2026
+  geographic_scope: US-LA-06037-AND-DC-11001
+  source_modality: ADMINISTRATIVE_POLICE
+  license_uri: http://rightsstatements.org/vocab/NoC-US/1.0/
+  missingness_regime: MNAR
+  known_measurement_breaks:
+  - year: 2024
+    edtf: 2024/2026
+    code: LAPD_NIBRS_2024_RMS_TRANSITION_AND_REGIME_INCOMPARABILITY
+    description: LAPD transitioned to a new NIBRS Records Management System in March 2024 (reporting_scope_regime='LAPD_NIBRS_CRIMINAL_HATE_CRIMES'),
+      while DC MPD logs statutory bias-related crimes under D.C. Code § 22-3700; 2026 is right-truncated.
+  population_cols:
+  - county_total_population_2020
+  count_cols:
+  - incident_count
+  - victim_count
+  - transit_related_count
+  boundary_harmonized: true
+  denominator_harmonized: true
+  source_uri: https://data.lacity.org/resource/k7nn-b2ep.json
+  rows_parquet_file: data/la_lapd_and_dc_mpd_bias_panels_2013_2026.parquet
+  rows_parquet_sha256: 457b275c618a2b28be61b0b24ff1a6f96a4240caa39a0c54a185af25af374c41
+- slug: us_historical_sundown_towns_census_linkage_2025
+  version: 1.0.0
+  title: Historical U.S. Sundown Towns Linked to 1970-2020 Census / NHGIS Geographies (OSF 2025, CC0)
+  unit_of_analysis: historical_place_or_county
+  universe_definition: CC0 1.0 historical dataset of 2,347 U.S. towns, places, and counties documented for
+    historical racial exclusion (James Loewen / Tougaloo Sundown Towns registry linked to 1970-2020 NHGIS/Census
+    place & county codes via OSF fh7r6), with raw narrative comments stripped to keep structured analytical
+    and FIPS persistence columns clean.
+  denominator_methodology: NHGIS/Census longitudinal GJOIN1970-GJOIN2020 and county FIPS linkage enabling historical
+    spatial persistence auditing without individual-level ecological extrapolation.
+  temporal_coverage_edtf: 1890/2020
+  geographic_scope: US-NATIONAL-HISTORICAL-PLACES
+  source_modality: ARCHIVAL_EXTRACTION
+  license_uri: https://creativecommons.org/publicdomain/zero/1.0/
+  missingness_regime: MNAR
+  known_measurement_breaks:
+  - year: 1970
+    edtf: 1970/2020
+    code: CONFIDENCE_TIER_AND_MUNICIPAL_ANNEXATION_HETEROGENEITY
+    description: Records span distinct archival evidentiary confidence tiers ('Surely', 'Probably', 'Possible',
+      'Unlikely') and require NHGIS GJOIN crosswalks across annexations.
+  population_cols: []
+  count_cols:
+  - treated_sundown_indicator
+  boundary_harmonized: true
+  denominator_harmonized: false
+  source_uri: https://osf.io/download/dhvz8/
+  rows_parquet_file: data/us_historical_sundown_towns_census_linkage_2025.parquet
+  rows_parquet_sha256: 50b8da74baddce4678aa4aefc5d956a0a1cfc120a217676374e1cc3428aef54f

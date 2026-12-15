@@ -28,6 +28,7 @@ from sonderance.dynamics.longitudinal import (
     fit_hawkes_contagion_process,
 )
 from sonderance.dynamics.measurement import (
+    duncan_davis_ecological_bounds,
     estimate_mse_dark_figure,
     manski_missing_data_bounds,
     manski_treatment_bounds,
@@ -36,10 +37,13 @@ from sonderance.dynamics.spatial_diagnostics import (
     audit_denominator_consistency,
     build_spatial_weights,
     spatial_autocorrelation_diagnostics,
+    spatial_bym2_eb_shrinkage,
 )
 from sonderance.dynamics.specs import (
     AnalyticalSpec,
+    Bym2SpatialEbConfig,
     CallawaySantAnnaDidConfig,
+    DuncanDavisBoundsConfig,
     EBShrinkageConfig,
     HawkesContagionConfig,
     ManskiBoundsConfig,
@@ -1332,7 +1336,12 @@ def execute_analytical_run(
         }
         diagnostics = {
             "selected_model": mse.selected_model,
+            "selection_criterion": mse.selection_criterion,
+            "num_lists": mse.num_lists,
             "candidate_models": list(mse.candidate_models_summary),
+            "bma_posterior_model_weights": dict(mse.bma_posterior_model_weights),
+            "bma_inclusion_probabilities": dict(mse.bma_inclusion_probabilities),
+            "sparse_overlap_diagnostics": dict(mse.sparse_overlap_diagnostics),
         }
         limitations.extend(mse.warnings)
 
@@ -1639,6 +1648,89 @@ def execute_analytical_run(
             "permutations": sp_res.global_moran.permutations,
         }
         limitations.extend(sp_res.warnings)
+
+    elif isinstance(cfg, Bym2SpatialEbConfig):
+        sorted_rows = sorted(rows, key=lambda r: str(r[cfg.unit_col]))
+        bym_ids = [str(r[cfg.unit_col]) for r in sorted_rows]
+        nbr_map_bym: dict[str, list[str]] = {}
+        for uid, r in zip(bym_ids, sorted_rows, strict=True):
+            raw_nbrs = r.get(cfg.neighbors_col)
+            if raw_nbrs is None:
+                nbr_map_bym[uid] = []
+            elif isinstance(raw_nbrs, str):
+                stripped_nb = raw_nbrs.strip()
+                if stripped_nb.startswith("["):
+                    nbr_map_bym[uid] = [str(x) for x in json.loads(stripped_nb)]
+                else:
+                    nbr_map_bym[uid] = [
+                        tok.strip() for tok in stripped_nb.split(",") if tok.strip()
+                    ]
+            elif isinstance(raw_nbrs, Sequence):
+                nbr_map_bym[uid] = [str(x) for x in raw_nbrs]
+            else:
+                raise ValueError(f"Column {cfg.neighbors_col!r} must contain neighbor lists.")
+        bym_weights = build_spatial_weights(unit_ids=bym_ids, neighbors_map=nbr_map_bym)
+        bym_res = spatial_bym2_eb_shrinkage(
+            unit_ids=bym_ids,
+            counts=[float(r[cfg.count_col]) for r in sorted_rows],
+            populations=[float(r[cfg.population_col]) for r in sorted_rows],
+            weights=bym_weights,
+            rate_multiplier=cfg.rate_multiplier,
+            credible_level=cfg.credible_level,
+            unit_of_analysis=dataset.unit_of_analysis or spec.unit_of_analysis,
+            target_inferential_level=spec.target_inferential_level,
+        )
+        estimates = {
+            "global_reference_rate": bym_res.global_reference_rate,
+            "spatial_mixing_rho": bym_res.spatial_mixing_rho,
+            "total_precision_tau": bym_res.total_precision_tau,
+            "units": [u.model_dump(mode="json") for u in bym_res.units],
+        }
+        uncertainty = {
+            "credible_level": bym_res.credible_level,
+            "uncertainty_semantics": "BAYESIAN_CREDIBLE_DISTRIBUTION",
+        }
+        diagnostics = {
+            "marginal_log_likelihood": bym_res.marginal_log_likelihood,
+            "crude_rate_variance": bym_res.crude_rate_variance,
+            "unstructured_eb_rate_variance": bym_res.unstructured_eb_rate_variance,
+            "bym2_rate_variance": bym_res.bym2_rate_variance,
+            "max_abs_rate_diff_vs_unstructured": bym_res.max_abs_rate_diff_vs_unstructured,
+            "island_units": list(bym_res.island_units),
+        }
+        limitations.extend(bym_res.warnings)
+
+    elif isinstance(cfg, DuncanDavisBoundsConfig):
+        pop_vals = (
+            [float(r[cfg.population_col]) for r in rows]
+            if cfg.population_col and cfg.population_col in rows[0]
+            else None
+        )
+        dd = duncan_davis_ecological_bounds(
+            group_shares=[float(r[cfg.group_share_col]) for r in rows],
+            outcome_rates=[float(r[cfg.outcome_rate_col]) for r in rows],
+            populations=pop_vals,
+        )
+        estimates = {
+            "aggregate_group_lower": dd.aggregate_group_lower,
+            "aggregate_group_upper": dd.aggregate_group_upper,
+            "aggregate_complement_lower": dd.aggregate_complement_lower,
+            "aggregate_complement_upper": dd.aggregate_complement_upper,
+            "unit_bounds_count": len(dd.unit_bounds),
+        }
+        uncertainty = {
+            "uncertainty_semantics": "PARTIAL_IDENTIFICATION_MANSKI_BOUNDS",
+            "forbid_central_point_line": True,
+        }
+        diagnostics = {
+            "n_units": len(dd.unit_bounds),
+            "aggregate_group_bound_width": dd.aggregate_group_upper - dd.aggregate_group_lower,
+        }
+        limitations.append(
+            "ECOLOGICAL_FALLACY_GUARD (Robinson 1950; Duncan & Davis 1953): Deterministic 2x2 "
+            "accounting bounds strictly bracket aggregate subgroup rates without parametric "
+            "ecological-inference extrapolation or individual-level attribution."
+        )
 
     else:
         raise ValueError(f"Unsupported method configuration: {type(cfg)!r}")

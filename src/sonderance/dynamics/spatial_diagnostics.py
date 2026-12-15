@@ -18,7 +18,7 @@ from typing import Any, Literal
 import numpy as np
 from numpy.typing import NDArray
 from pydantic import BaseModel, ConfigDict
-from scipy import stats
+from scipy import optimize, special, stats
 
 from sonderance.dynamics.specs import (
     DenominatorMismatchError,
@@ -159,8 +159,9 @@ def assert_aggregate_spatial_scope(
         if isinstance(target_inferential_level, TargetInferentialLevel)
         else str(target_inferential_level).strip().upper()
     )
+    unit_norm = re.sub(r"[_-]+", " ", unit_of_analysis)
     if lvl == TargetInferentialLevel.PATROL_OR_ENFORCEMENT_ALLOCATION.value or _PATROL_OR_STIGMA_PATTERNS.search(
-        unit_of_analysis
+        unit_norm
     ):
         raise ProhibitedEstimandError(
             "PROHIBITED_ESTIMAND [PREDICTIVE_POLICING_ALLOCATION]: Spatial autocorrelation and "
@@ -177,7 +178,7 @@ def assert_aggregate_spatial_scope(
             f"ECOLOGICAL_FALLACY_VIOLATION (Robinson 1950): Cannot infer individual behavior or "
             f"motive from spatial autocorrelation over {unit_of_analysis!r}."
         )
-    if _SUB_MUNICIPAL_LISA_PATTERNS.search(unit_of_analysis):
+    if _SUB_MUNICIPAL_LISA_PATTERNS.search(unit_norm):
         raise ProhibitedEstimandError(
             f"PROHIBITED_ESTIMAND [SUB_MUNICIPAL_SPATIAL_TARGETING]: Anselin LISA diagnostics are "
             f"restricted to county, state, or regional aggregate ecological jurisdictions for "
@@ -1395,3 +1396,376 @@ def audit_denominator_consistency(
         raise DenominatorMismatchError("; ".join(warnings_tuple))
 
     return report
+
+
+# ---------------------------------------------------------------------------
+# 4. Riebler et al. (2016) BYM2 Spatial Empirical Bayes (ICAR + Unstructured)
+# ---------------------------------------------------------------------------
+
+
+class Bym2SpatialEbUnitResult(FrozenSpatialModel):
+    """Per-unit BYM2 spatial Empirical Bayes posterior rate and component decomposition."""
+
+    unit_id: str
+    count: float
+    population: float
+    expected_count: float
+    crude_rate: float
+    unstructured_eb_rate: float
+    bym2_shrunk_rate: float
+    bym2_relative_risk: float
+    structured_spatial_effect: float
+    unstructured_effect: float
+    neighbor_crude_rate_lag: float
+    ci_lower: float
+    ci_upper: float
+    effective_shrinkage_weight: float
+
+
+class Bym2SpatialEbResult(FrozenSpatialModel):
+    """Riebler et al. (2016) BYM2 Spatial Empirical Bayes result with anti-stigma scope guards."""
+
+    estimator_name: str
+    unit_of_analysis: str
+    n_units: int
+    global_reference_rate: float
+    spatial_mixing_rho: float
+    total_precision_tau: float
+    marginal_log_likelihood: float
+    intercept_mu: float
+    credible_level: float
+    crude_rate_variance: float
+    unstructured_eb_rate_variance: float
+    bym2_rate_variance: float
+    max_abs_rate_diff_vs_unstructured: float
+    island_units: tuple[str, ...]
+    units: tuple[Bym2SpatialEbUnitResult, ...]
+    warnings: tuple[str, ...]
+
+
+def _build_scaled_icar_covariance(adj: NDArray[np.float64]) -> tuple[NDArray[np.float64], list[int]]:
+    """Compute Riebler et al. (2016) scaled ICAR generalized-inverse covariance Sigma_*
+    whose marginal variance geometric mean equals 1.0 on every connected component of size >= 2.
+    """
+    n = adj.shape[0]
+    sigma_star = np.zeros((n, n), dtype=np.float64)
+    visited = [False] * n
+    island_indices: list[int] = []
+
+    for start in range(n):
+        if visited[start]:
+            continue
+        comp: list[int] = []
+        stack = [start]
+        visited[start] = True
+        while stack:
+            node = stack.pop()
+            comp.append(node)
+            for nb in np.flatnonzero(adj[node] > 0.0):
+                nb_i = int(nb)
+                if not visited[nb_i]:
+                    visited[nb_i] = True
+                    stack.append(nb_i)
+        comp.sort()
+        if len(comp) == 1:
+            island_indices.append(comp[0])
+            continue
+
+        sub_a = adj[np.ix_(comp, comp)]
+        deg = np.sum(sub_a, axis=1)
+        q_sub = np.diag(deg) - sub_a
+        eigvals, eigvecs = np.linalg.eigh(q_sub)
+        inv_eig = np.where(eigvals > 1e-10, 1.0 / np.maximum(eigvals, 1e-12), 0.0)
+        q_pinv = (eigvecs * inv_eig) @ eigvecs.T
+        diag_pos = np.maximum(np.diag(q_pinv), 1e-12)
+        geom_scale = float(np.exp(np.mean(np.log(diag_pos))))
+        sigma_block = q_pinv / max(geom_scale, 1e-12)
+        sigma_star[np.ix_(comp, comp)] = sigma_block
+
+    return sigma_star, island_indices
+
+
+def _bym2_laplace_fit(
+    y: NDArray[np.float64],
+    expected: NDArray[np.float64],
+    sigma_star: NDArray[np.float64],
+    *,
+    tau: float,
+    rho: float,
+) -> tuple[float, float, NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Solve BYM2 Laplace mode (mu, b) and return marginal log-likelihood and Hessian inverse."""
+    n = len(y)
+    eye_n = np.eye(n, dtype=np.float64)
+    k_mat = rho * sigma_star + (1.0 - rho) * eye_n
+    # Invert scaled prior covariance cleanly via symmetric eigendecomposition
+    eig_k, vec_k = np.linalg.eigh(k_mat)
+    eig_k_safe = np.maximum(eig_k, 1e-9)
+    k_inv = (vec_k * (1.0 / eig_k_safe)) @ vec_k.T
+    p_prior = tau * k_inv
+    logdet_p_prior = float(n * math.log(tau) - np.sum(np.log(eig_k_safe)))
+
+    mu = 0.0
+    b = np.zeros(n, dtype=np.float64)
+    mu_ridge = 1e-6
+    const_y = float(np.sum(special.gammaln(y + 1.0)))
+
+    def log_post(mu_val: float, b_vec: NDArray[np.float64]) -> float:
+        eta = np.clip(mu_val + b_vec, -20.0, 20.0)
+        lam = expected * np.exp(eta)
+        return float(
+            np.sum(y * eta - lam)
+            - const_y
+            - 0.5 * float(b_vec @ (p_prior @ b_vec))
+            - 0.5 * mu_ridge * (mu_val**2)
+        )
+
+    lp_curr = log_post(mu, b)
+    for _ in range(50):
+        eta = np.clip(mu + b, -20.0, 20.0)
+        lam = expected * np.exp(eta)
+        g_mu = float(np.sum(y - lam)) - mu_ridge * mu
+        g_b = (y - lam) - (p_prior @ b)
+        grad = np.concatenate(([g_mu], g_b))
+
+        hess = np.zeros((n + 1, n + 1), dtype=np.float64)
+        hess[0, 0] = float(np.sum(lam)) + mu_ridge
+        hess[0, 1:] = lam
+        hess[1:, 0] = lam
+        hess[1:, 1:] = p_prior + np.diag(lam)
+
+        try:
+            step = np.linalg.solve(hess, grad)
+        except np.linalg.LinAlgError:
+            hess[1:, 1:] += 1e-6 * eye_n
+            step = np.linalg.solve(hess, grad)
+
+        scale = 1.0
+        accepted = False
+        while scale >= 1e-6:
+            cand_mu = mu + scale * float(step[0])
+            cand_b = b + scale * step[1:]
+            cand_lp = log_post(cand_mu, cand_b)
+            if math.isfinite(cand_lp) and cand_lp >= lp_curr - 1e-12:
+                mu = cand_mu
+                b = cand_b
+                lp_curr = cand_lp
+                accepted = True
+                break
+            scale *= 0.5
+        if not accepted or float(np.max(np.abs(scale * step))) < 1e-9:
+            break
+
+    eta = np.clip(mu + b, -20.0, 20.0)
+    lam = expected * np.exp(eta)
+    hess = np.zeros((n + 1, n + 1), dtype=np.float64)
+    hess[0, 0] = float(np.sum(lam)) + mu_ridge
+    hess[0, 1:] = lam
+    hess[1:, 0] = lam
+    hess[1:, 1:] = p_prior + np.diag(lam)
+
+    sign, logdet_h = np.linalg.slogdet(hess)
+    if sign <= 0.0 or not math.isfinite(logdet_h):
+        return -1e300, mu, b, np.eye(n + 1, dtype=np.float64), k_inv
+
+    marg_ll = lp_curr + 0.5 * logdet_p_prior - 0.5 * float(logdet_h)
+    hess_inv = np.linalg.inv(hess)
+    return float(marg_ll), mu, b, hess_inv, k_inv
+
+
+def spatial_bym2_eb_shrinkage(
+    unit_ids: Sequence[str],
+    counts: Sequence[float] | NDArray[Any],
+    populations: Sequence[float] | NDArray[Any],
+    weights: SpatialWeightsResult | NDArray[np.float64],
+    *,
+    rate_multiplier: float = 100_000.0,
+    credible_level: float = 0.95,
+    unit_of_analysis: str = "county",
+    target_inferential_level: TargetInferentialLevel | str = TargetInferentialLevel.AGGREGATE_ECOLOGICAL,
+) -> Bym2SpatialEbResult:
+    """Fit Riebler et al. (2016) BYM2 Spatial Empirical Bayes small-area rate smoother combining
+    scaled ICAR spatial-neighbor pooling (share `rho`) with unstructured heterogeneity (`1 - rho`)
+    via Laplace marginal-likelihood maximization, paired with unstructured Clayton-Kaldor EB.
+    """
+    assert_aggregate_spatial_scope(unit_of_analysis, target_inferential_level)
+
+    if not (0.0 < credible_level < 1.0):
+        raise ValueError(f"credible_level must lie in (0, 1), got {credible_level}.")
+    if rate_multiplier <= 0.0 or not math.isfinite(rate_multiplier):
+        raise ValueError("rate_multiplier must be strictly positive and finite.")
+
+    ids = tuple(str(u) for u in unit_ids)
+    y = np.asarray(counts, dtype=np.float64)
+    pop = np.asarray(populations, dtype=np.float64)
+    n = len(ids)
+
+    if n < 3 or len(y) != n or len(pop) != n:
+        raise ValueError("BYM2 spatial EB requires >= 3 units with aligned counts and populations.")
+    if np.any(~np.isfinite(y)) or np.any(y < 0.0):
+        raise ValueError("counts must be finite and non-negative.")
+    if np.any(~np.isfinite(pop)) or np.any(pop <= 0.0):
+        raise ValueError("populations must be strictly positive and finite.")
+
+    w_mat = weights.to_numpy() if isinstance(weights, SpatialWeightsResult) else np.asarray(weights, dtype=np.float64)
+    if w_mat.shape != (n, n):
+        raise ValueError(f"Spatial weight matrix shape {w_mat.shape} does not match N={n}.")
+
+    # Build symmetric binary adjacency for ICAR precision and row-standardized W for lag diagnostics
+    adj = ((w_mat > 0.0) | (w_mat.T > 0.0)).astype(np.float64)
+    np.fill_diagonal(adj, 0.0)
+    row_sums = np.sum(adj, axis=1)
+    w_row = np.zeros_like(adj)
+    nz_rows = row_sums > 0.0
+    w_row[nz_rows] = adj[nz_rows] / row_sums[nz_rows, None]
+
+    total_y = float(np.sum(y))
+    total_pop = float(np.sum(pop))
+    global_rate_raw = total_y / total_pop if total_pop > 0.0 else 0.0
+    global_ref_rate = global_rate_raw * rate_multiplier
+    expected = np.maximum(pop * global_rate_raw, 1e-9)
+    crude_rates = (y / pop) * rate_multiplier
+    neighbor_crude_lags = w_row @ crude_rates
+
+    # Unstructured Clayton-Kaldor EB benchmark for direct side-by-side comparison
+    from sonderance.dynamics.longitudinal import empirical_bayes_rate_shrinkage
+
+    unstruct_eb = empirical_bayes_rate_shrinkage(
+        counts=y,
+        populations=pop,
+        unit_ids=ids,
+        rate_multiplier=rate_multiplier,
+        credible_level=credible_level,
+        method="mle",
+    )
+    unstruct_rates = np.asarray([u.shrunk_rate for u in unstruct_eb.units], dtype=np.float64)
+
+    sigma_star, island_idx = _build_scaled_icar_covariance(adj)
+    island_units = tuple(ids[i] for i in island_idx)
+
+    # Optimize Laplace marginal log-likelihood over (log_tau, logit_rho)
+    best_mll = -1e300
+    best_tau = 4.0
+    best_rho = 0.5
+    rho_grid = (0.02, 0.12, 0.28, 0.45, 0.62, 0.78, 0.92) if len(island_idx) < n else (0.02,)
+    log_tau_grid = (-1.5, -0.5, 0.5, 1.5, 2.5, 3.5)
+
+    for r_cand in rho_grid:
+        for lt_cand in log_tau_grid:
+            t_cand = math.exp(lt_cand)
+            mll, _, _, _, _ = _bym2_laplace_fit(y, expected, sigma_star, tau=t_cand, rho=r_cand)
+            if mll > best_mll:
+                best_mll = mll
+                best_tau = t_cand
+                best_rho = r_cand
+
+    if len(island_idx) < n:
+        def neg_mll(theta: NDArray[np.float64]) -> float:
+            lt_v = float(np.clip(theta[0], -3.0, 6.0))
+            lr_v = float(np.clip(theta[1], -4.5, 4.5))
+            t_v = math.exp(lt_v)
+            r_v = 1.0 / (1.0 + math.exp(-lr_v))
+            val, _, _, _, _ = _bym2_laplace_fit(y, expected, sigma_star, tau=t_v, rho=r_v)
+            return -val
+
+        init_lr = math.log(best_rho / max(1.0 - best_rho, 1e-9))
+        opt = optimize.minimize(
+            neg_mll,
+            x0=np.array([math.log(best_tau), init_lr], dtype=np.float64),
+            method="Nelder-Mead",
+            options={"xatol": 1e-3, "fatol": 1e-4, "maxiter": 80},
+        )
+        opt_tau = math.exp(float(np.clip(opt.x[0], -3.0, 6.0)))
+        opt_rho = 1.0 / (1.0 + math.exp(-float(np.clip(opt.x[1], -4.5, 4.5))))
+        opt_mll, _, _, _, _ = _bym2_laplace_fit(y, expected, sigma_star, tau=opt_tau, rho=opt_rho)
+        if opt_mll >= best_mll:
+            best_mll = opt_mll
+            best_tau = opt_tau
+            best_rho = opt_rho
+
+    marg_ll, mu_hat, b_hat, hess_inv, k_inv = _bym2_laplace_fit(
+        y, expected, sigma_star, tau=best_tau, rho=best_rho
+    )
+
+    # Exact Gaussian linear decomposition of b_hat into structured ICAR vs unstructured components
+    u_structured = best_rho * (sigma_star @ (k_inv @ b_hat))
+    v_unstructured = b_hat - u_structured
+
+    z_crit = float(stats.norm.ppf(1.0 - (1.0 - credible_level) / 2.0))
+    bym2_rates = np.zeros(n, dtype=np.float64)
+    units_out: list[Bym2SpatialEbUnitResult] = []
+
+    for i in range(n):
+        eta_i = float(mu_hat + b_hat[i])
+        # Var(mu + b_i | y) from full Laplace Hessian inverse
+        var_eta_i = max(
+            1e-12,
+            float(hess_inv[0, 0] + hess_inv[i + 1, i + 1] + 2.0 * hess_inv[0, i + 1]),
+        )
+        sd_eta_i = math.sqrt(var_eta_i)
+        rel_risk = math.exp(eta_i + 0.5 * min(var_eta_i, 1.0))
+        shrunk_rate = global_ref_rate * rel_risk
+        ci_low = global_ref_rate * math.exp(eta_i - z_crit * sd_eta_i)
+        ci_high = global_ref_rate * math.exp(eta_i + z_crit * sd_eta_i)
+        bym2_rates[i] = shrunk_rate
+
+        prior_target = global_ref_rate * math.exp(float(mu_hat + u_structured[i]))
+        denom_diff = abs(float(crude_rates[i]) - prior_target)
+        if denom_diff > 1e-9:
+            eff_w = float(
+                np.clip(abs(shrunk_rate - prior_target) / denom_diff, 0.0, 1.0)
+            )
+        else:
+            eff_w = float(expected[i] / (expected[i] + best_tau))
+
+        units_out.append(
+            Bym2SpatialEbUnitResult(
+                unit_id=ids[i],
+                count=float(y[i]),
+                population=float(pop[i]),
+                expected_count=float(expected[i]),
+                crude_rate=float(crude_rates[i]),
+                unstructured_eb_rate=float(unstruct_rates[i]),
+                bym2_shrunk_rate=float(shrunk_rate),
+                bym2_relative_risk=float(rel_risk),
+                structured_spatial_effect=float(u_structured[i]),
+                unstructured_effect=float(v_unstructured[i]),
+                neighbor_crude_rate_lag=float(neighbor_crude_lags[i]),
+                ci_lower=float(ci_low),
+                ci_upper=float(ci_high),
+                effective_shrinkage_weight=eff_w,
+            )
+        )
+
+    warnings_list = [
+        "ECOLOGICAL_SPATIAL_SMOOTHING_SCOPE (Robinson 1950; Lum & Isaac 2016): BYM2 spatial "
+        "Empirical Bayes borrows statistical strength across contiguous aggregate jurisdictions "
+        "(spatial mixing share rho="
+        f"{best_rho:.3f}) to reduce small-denominator Poisson noise. Smoothed county rates remain "
+        "administrative reporting measures subject to MNAR underreporting and cannot be used for "
+        "patrol allocation or individual risk inference."
+    ]
+    if island_units:
+        warnings_list.append(
+            f"ISOLATED_ISLAND_UNITS: {len(island_units)} unit(s) ({list(island_units[:5])}) have "
+            "zero spatial neighbors and shrink strictly via the unstructured component (1 - rho)."
+        )
+
+    return Bym2SpatialEbResult(
+        estimator_name="riebler_2016_bym2_spatial_eb_laplace",
+        unit_of_analysis=unit_of_analysis,
+        n_units=n,
+        global_reference_rate=float(global_ref_rate),
+        spatial_mixing_rho=float(best_rho),
+        total_precision_tau=float(best_tau),
+        marginal_log_likelihood=float(marg_ll),
+        intercept_mu=float(mu_hat),
+        credible_level=credible_level,
+        crude_rate_variance=float(np.var(crude_rates, ddof=1)) if n > 1 else 0.0,
+        unstructured_eb_rate_variance=float(np.var(unstruct_rates, ddof=1)) if n > 1 else 0.0,
+        bym2_rate_variance=float(np.var(bym2_rates, ddof=1)) if n > 1 else 0.0,
+        max_abs_rate_diff_vs_unstructured=float(np.max(np.abs(bym2_rates - unstruct_rates))),
+        island_units=island_units,
+        units=tuple(units_out),
+        warnings=tuple(warnings_list),
+    )
+

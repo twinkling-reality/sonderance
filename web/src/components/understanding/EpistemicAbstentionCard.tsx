@@ -1,5 +1,5 @@
 import type { AbstentionDiagnosticBlock } from '../../generated/contracts'
-import { epistemicBadgeClass, epistemicBadgeLabel, shortenArk } from '../../utils/formatting'
+import { epistemicBadgeLabel, shortenArk } from '../../utils/formatting'
 
 interface EpistemicAbstentionCardProps {
   block: AbstentionDiagnosticBlock
@@ -9,6 +9,10 @@ interface EpistemicAbstentionCardProps {
   onJumpToFallbackBounds?: (fallbackBlockId: string) => void
 }
 
+/**
+ * Open-air hairline refusal notice — zero thick red vertical accent bars, zero
+ * nested boxes-in-boxes, plain legible explanation of why forecasting is refused.
+ */
 export function EpistemicAbstentionCard({
   block,
   synthesisArkId,
@@ -25,76 +29,43 @@ export function EpistemicAbstentionCard({
 
   return (
     <article
-      className="abstention-dossier"
+      className="abstention-editorial-block"
       data-testid="epistemic-abstention-card"
       aria-labelledby={`abstention-title-${block.block_id}`}
     >
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '0.5rem',
-          marginBottom: '0.6rem',
-        }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
-          <span className="epistemic-tag status-abstention">
-            5-Stage ForecastEligibilityGate Refusal · {block.failed_gate}
-          </span>
-          <span className={epistemicBadgeClass(block.formal_obstruction_summary.epistemic_status)}>
-            {epistemicBadgeLabel(block.formal_obstruction_summary.epistemic_status)}
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
-          {effectiveCitations.map((ark) => (
-            <button
-              key={ark}
-              type="button"
-              className="citation-badge"
-              data-testid="citation-badge"
-              onClick={() => onInspectArk(ark)}
-            >
-              {shortenArk(ark)}
-            </button>
-          ))}
-        </div>
+      <div className="abstention-meta-row">
+        <span className="abstention-gate-label">
+          5-Stage ForecastEligibilityGate Refusal ({block.failed_gate})
+        </span>
+        <span className="abstention-status-note">
+          {epistemicBadgeLabel(block.formal_obstruction_summary.epistemic_status)}
+        </span>
       </div>
 
-      <h3 id={`abstention-title-${block.block_id}`} style={{ marginBottom: '0.4rem' }}>
-        Methodological Abstention Dossier: {block.requested_target_description}
+      <h3 id={`abstention-title-${block.block_id}`} className="abstention-title">
+        Why we abstain from forecasting: {block.requested_target_description}
       </h3>
 
-      <p
-        style={{
-          fontFamily: 'var(--font-serif)',
-          fontSize: '1.02rem',
-          color: 'var(--ink-primary)',
-          marginBottom: '0.85rem',
-        }}
-      >
+      <p className="abstention-prose">
         {block.formal_obstruction_summary.template_text}
       </p>
 
-      <div className="folio-panel-subtle" style={{ marginBottom: '0.85rem', padding: '0.85rem 1rem' }}>
-        <h4>Empirical Conditions Required to Unlock Parametric Projection</h4>
-        <ul className="abstention-checklist" style={{ marginBottom: 0 }}>
+      <div className="abstention-requirements">
+        <h4 className="abstention-subhead">
+          What data would be required to unlock a point forecast
+        </h4>
+        <ul className="abstention-checklist">
           {block.unlock_requirements.map((req, idx) => (
             <li key={idx}>{req}</li>
           ))}
         </ul>
       </div>
 
-      {block.fallback_bounds_block_id && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
-            Fallback identification active: Nonparametric Manski bounds (central point trend line prohibited).
-          </span>
+      <div className="abstention-footer-row">
+        {block.fallback_bounds_block_id ? (
           <a
             href={`#block-${block.fallback_bounds_block_id}`}
-            className="btn btn-oxblood btn-compact"
+            className="btn-editorial-accent"
             onClick={(e) => {
               if (onJumpToFallbackBounds && block.fallback_bounds_block_id) {
                 e.preventDefault()
@@ -102,10 +73,28 @@ export function EpistemicAbstentionCard({
               }
             }}
           >
-            Jump to Fallback Manski Bounds ↓
+            Jump to Fallback Manski Bounds
           </a>
-        </div>
-      )}
+        ) : (
+          <span />
+        )}
+
+        {effectiveCitations.length > 0 && (
+          <div className="abstention-citations">
+            {effectiveCitations.map((ark) => (
+              <button
+                key={ark}
+                type="button"
+                className="source-ref-link"
+                data-testid="citation-badge"
+                onClick={() => onInspectArk(ark)}
+              >
+                Plan record ({shortenArk(ark)})
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </article>
   )
 }

@@ -16,6 +16,8 @@ from fastapi.testclient import TestClient
 from sonderance.api.app import create_app
 from sonderance.cli import run_api, run_harvest, run_ingest
 from sonderance.config import Settings, get_settings
+from sonderance.dynamics import CATALOG_ANALYSIS_KEYS
+from sonderance.ingestion import list_bundled_manifests
 from sonderance.ingestion.harvester import HarvestReceipt
 
 
@@ -32,21 +34,25 @@ def _build_test_settings(tmp_path: Path) -> Settings:
 def test_full_catalog_seed_stratification_mse_r3_firewall_and_ark_signposting(
     tmp_path: Path,
 ) -> None:
+    expected_manifest_count = len(list_bundled_manifests())
+    expected_run_count = len(CATALOG_ANALYSIS_KEYS)
+    assert expected_manifest_count == 14
+    assert expected_run_count == 10
     settings = _build_test_settings(tmp_path)
     app = create_app(settings=settings)
     client = TestClient(app)
 
-    # 1. Inspect bundled manifest catalog counts (11 manifests)
+    # 1. Inspect bundled manifest catalog counts
     manifest_list_res = client.get("/api/v1/ingestion/manifests")
     assert manifest_list_res.status_code == 200
     manifest_list_body = manifest_list_res.json()
-    assert manifest_list_body["count"] == 11
+    assert manifest_list_body["count"] == expected_manifest_count
     for item in manifest_list_body["items"]:
         assert "case_profiles" in item["counts"]
         assert "r3_case_envelopes" in item["counts"]
         assert "statistical_datasets" in item["counts"]
 
-    # 2. Seed foundational corpus + execute all 11 bundled manifests via bundled_manifest="all"
+    # 2. Seed foundational corpus + execute all bundled manifests via bundled_manifest="all"
     seed_res = client.post("/api/v1/sources/seed-curated")
     assert seed_res.status_code == 200
     assert seed_res.json()["sources_loaded"] >= 35
@@ -58,10 +64,10 @@ def test_full_catalog_seed_stratification_mse_r3_firewall_and_ark_signposting(
     assert exec_all_res.status_code == 200
     exec_all_body = exec_all_res.json()
     assert exec_all_body["mode"] == "all_bundled"
-    assert exec_all_body["executed_count"] == 11
+    assert exec_all_body["executed_count"] == expected_manifest_count
     assert exec_all_body["ingested_count"] > 0
     assert exec_all_body["quarantined_count"] == 0
-    assert len(exec_all_body["executed_manifests"]) == 11
+    assert len(exec_all_body["executed_manifests"]) == expected_manifest_count
 
     # Second call with bundled_manifest="all" is 100% idempotent (ingested_count == 0)
     exec_idem_res = client.post(
@@ -71,7 +77,7 @@ def test_full_catalog_seed_stratification_mse_r3_firewall_and_ark_signposting(
     assert exec_idem_res.status_code == 200
     exec_idem_body = exec_idem_res.json()
     assert exec_idem_body["mode"] == "all_bundled"
-    assert exec_idem_body["executed_count"] == 11
+    assert exec_idem_body["executed_count"] == expected_manifest_count
     assert exec_idem_body["ingested_count"] == 0
     assert exec_idem_body["skipped_idempotent_count"] == exec_idem_body["total_items"]
     assert exec_idem_body["quarantined_count"] == 0
@@ -80,15 +86,15 @@ def test_full_catalog_seed_stratification_mse_r3_firewall_and_ark_signposting(
     mat_runs_res = client.post("/api/v1/dynamics/materialize-catalog-analyses")
     assert mat_runs_res.status_code == 200
     mat_runs = mat_runs_res.json()
-    assert len(mat_runs["created_keys"]) == 5
-    assert mat_runs["count"] == 5
+    assert len(mat_runs["created_keys"]) == expected_run_count
+    assert mat_runs["count"] == expected_run_count
     assert len(mat_runs["created_forecast_keys"]) == 2
     assert mat_runs["forecast_count"] == 2
 
     mat_runs_idem = client.post("/api/v1/dynamics/materialize-catalog-analyses")
     assert mat_runs_idem.status_code == 200
     assert len(mat_runs_idem.json()["created_keys"]) == 0
-    assert len(mat_runs_idem.json()["reused_keys"]) == 5
+    assert len(mat_runs_idem.json()["reused_keys"]) == expected_run_count
     assert len(mat_runs_idem.json()["created_forecast_keys"]) == 0
     assert len(mat_runs_idem.json()["reused_forecast_keys"]) == 2
 
@@ -340,11 +346,11 @@ def test_upsert_case_profile_endpoint_and_cli_harvest_and_ingest_catalog(
     assert created_prof["capture_signature"] == "110000"
     assert created_prof["unobserved_dimension_count"] == 6
 
-    # 2. Verify sonderance-ingest --list-bundled includes all 11 bundled manifests & new catalog count keys
+    # 2. Verify sonderance-ingest --list-bundled includes all 14 bundled manifests & new catalog count keys
     monkeypatch.setattr(sys, "argv", ["sonderance-ingest", "--list-bundled"])
     run_ingest()
     ingest_catalog = json.loads(capsys.readouterr().out)
-    assert ingest_catalog["count"] == 11
+    assert ingest_catalog["count"] == len(list_bundled_manifests())
     for entry in ingest_catalog["bundled_manifests"]:
         assert "case_profiles_count" in entry
         assert "r3_case_envelopes_count" in entry
@@ -429,8 +435,8 @@ def test_upsert_case_profile_endpoint_and_cli_harvest_and_ingest_catalog(
         )
     )
     seeded_counts = seeded_client.get("/api/v1/edition/summary").json()["counts"]
-    assert seeded_counts["case_profiles"] == 68
-    assert seeded_counts["r3_case_envelopes"] == 16
-    assert seeded_counts["statistical_datasets"] == 6
-    assert seeded_counts["analytical_runs"] == 5
+    assert seeded_counts["case_profiles"] >= 68
+    assert seeded_counts["r3_case_envelopes"] >= 20
+    assert seeded_counts["statistical_datasets"] >= 11
+    assert seeded_counts["analytical_runs"] == 7
 

@@ -1,0 +1,724 @@
+{
+  "harvested_at_utc": "2026-12-15T16:35:06Z",
+  "parquet_sha256": {
+    "ca_doj_hate_crimes_58county_2001_2025.parquet": "5222913b48b896f1933b9f5fa19b2452a97293b6a96f5bdf497552d24b69f2ea",
+    "ca_doj_monthly_timeseries_2001_2025.parquet": "73972c6230f5624ab32b839de9d5d782ba88d968bc05dac69b2087897c68499e",
+    "ca_doj_prosecution_funnel_2004_2025.parquet": "160f95f7a9b2f968ff2cd46d7a6a37801333c0abf710929229c4e500e083de14",
+    "dual_modality_fbi_cde_bjs_ncvs_national_1995_2024.parquet": "86ac8d9fd8405bf0540dcaba7742b9a68cfcccf21919862f9dacb8cc72dd6829",
+    "historical_massacre_multilist_mse_primary_rosters.parquet": "b4eed1342404746222499d977aeb6c424d7be6f67777f9e54489d1cc22392033",
+    "la_lapd_and_dc_mpd_bias_panels_2013_2026.parquet": "457b275c618a2b28be61b0b24ff1a6f96a4240caa39a0c54a185af25af374c41",
+    "regional_nibrs_coverage_and_ncvs_dual_modality_2018_2024.parquet": "a99876fb2b2e25dedbf06dec46458cf7e48a8676cbdf088028279e3db9a9b349",
+    "state_civil_rights_reporting_policy_panel_2010_2025.parquet": "5ad84de97fbbede8e247747e014017ce92fd68cc51c7308e71e4591f187b264a",
+    "us_50state_nibrs_coverage_and_spatial_panel_2021_2025.parquet": "f45a2ce4f26102b672369da48e6327cd6b4494d767d13b9c36f18ea7bddf9902",
+    "us_ca_ny_120county_small_area_panel_2024.parquet": "a3067ced34a59f9e87c0d754f0df5d78663ea3590a86bf56eeb46d672fd0fc9d",
+    "us_fbi_cde_50state_hate_crime_1991_2025.parquet": "f95980d2a4828a0539b33ef2ac46e5f58ee5978763606e6b9ae4cb1ad2f0e014",
+    "us_historical_sundown_towns_census_linkage_2025.parquet": "50b8da74baddce4678aa4aefc5d956a0a1cfc120a217676374e1cc3428aef54f"
+  },
+  "receipts": {
+    "bjs_ncvs_soda2": [
+      {
+        "fetched_at_iso": "2026-12-15T16:36:18Z",
+        "http_status": 200,
+        "record_count": 4302,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=1995&%24limit=25000&%24offset=0",
+        "response_sha256": "687aedb4dc59ff6c8a74a342a9413d6dc68cd5268768d00859b878ff88fae958",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:21Z",
+        "http_status": 200,
+        "record_count": 3745,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=1996&%24limit=25000&%24offset=0",
+        "response_sha256": "3ebacf69c49eece396ab0faba3bc08877c80595cee2bb7669ba516ec7d092853",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:24Z",
+        "http_status": 200,
+        "record_count": 3321,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=1997&%24limit=25000&%24offset=0",
+        "response_sha256": "91745356fa9fc3bc33411c80b22cf23081944da0cd8d0b0dda7bf6cf2ba36ac9",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:27Z",
+        "http_status": 200,
+        "record_count": 2998,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=1998&%24limit=25000&%24offset=0",
+        "response_sha256": "a0da23fec06025a93b9b29c03dbcb81b22fd9ad74d3bf53e9b77f2c73d8676db",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:28Z",
+        "http_status": 200,
+        "record_count": 2597,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=1999&%24limit=25000&%24offset=0",
+        "response_sha256": "9587224393a5e9b5c2f00dfc8107fd59aa885b0ff79a652f319cbb723a2331eb",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:30Z",
+        "http_status": 200,
+        "record_count": 2250,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2000&%24limit=25000&%24offset=0",
+        "response_sha256": "aa4551cc88d4769b382844123d6e7b10c1cf03474e042581f94bece60e62005e",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:33Z",
+        "http_status": 200,
+        "record_count": 2012,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2001&%24limit=25000&%24offset=0",
+        "response_sha256": "880c4954882cadbd8f7562f54088b23142647ccde69c14016eb4cca2878dc1a0",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:36Z",
+        "http_status": 200,
+        "record_count": 1807,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2002&%24limit=25000&%24offset=0",
+        "response_sha256": "f8965335bf6b6f0a75d0622a16cee3d3e11e3d00320d5e1822ec1677de365999",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:37Z",
+        "http_status": 200,
+        "record_count": 1710,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2003&%24limit=25000&%24offset=0",
+        "response_sha256": "b72fc380918aa4a712fb56b674286550a9ddb65315a9bd0505f4f66e8cc52d02",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:38Z",
+        "http_status": 200,
+        "record_count": 1599,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2004&%24limit=25000&%24offset=0",
+        "response_sha256": "b5fbb687f2ab0cec7961efc987420eca9312c4dece4bc4d8f3881154cc270df4",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:40Z",
+        "http_status": 200,
+        "record_count": 1397,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2005&%24limit=25000&%24offset=0",
+        "response_sha256": "cd9b93c37872abed5f0201a24c281881debaff55964132d54af993934e85f616",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:40Z",
+        "http_status": 200,
+        "record_count": 1794,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2006&%24limit=25000&%24offset=0",
+        "response_sha256": "19f8202c70f14be007bdd0efa365327db00c9e73ba3dcb78a5150814b8b7cf59",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:42Z",
+        "http_status": 200,
+        "record_count": 1644,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2007&%24limit=25000&%24offset=0",
+        "response_sha256": "6d1aa08a2aa7f659b2794ec60092d343443864a13579a264e7d366035f4ddce6",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:42Z",
+        "http_status": 200,
+        "record_count": 1383,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2008&%24limit=25000&%24offset=0",
+        "response_sha256": "4237aa99225f83f3cc2d592ebbd36af10ea34c77e1b48b5d7b491159750e581d",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:43Z",
+        "http_status": 200,
+        "record_count": 1252,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2009&%24limit=25000&%24offset=0",
+        "response_sha256": "30cf8725dac54ca0523a7f6395530b639aa54ebf671ae1c8318b6e7580119ca9",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:44Z",
+        "http_status": 200,
+        "record_count": 1233,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2010&%24limit=25000&%24offset=0",
+        "response_sha256": "6f36792a4d678bb2a7336ce482cfa2f80aa0526fbb64bb4cde6053cf5b1a7739",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:45Z",
+        "http_status": 200,
+        "record_count": 1386,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2011&%24limit=25000&%24offset=0",
+        "response_sha256": "6a73626f7a76afb3ad5e9e56854ab8a6f67efcf707fad5f35d966d426a4b6ec5",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:48Z",
+        "http_status": 200,
+        "record_count": 1705,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2012&%24limit=25000&%24offset=0",
+        "response_sha256": "e1bdca615ca573c27859acf46ad5b639ecd87c9159fff760c1477def3c0e2be8",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:50Z",
+        "http_status": 200,
+        "record_count": 1471,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2013&%24limit=25000&%24offset=0",
+        "response_sha256": "4d105fea5e3194b48ce9f7e13d8a2057fedb56899ec7d9e59d59f0f2418336f5",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:51Z",
+        "http_status": 200,
+        "record_count": 1366,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2014&%24limit=25000&%24offset=0",
+        "response_sha256": "0a79086074520cf01987318173a285600b416307e8ae5753f3803fa2628eab17",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:52Z",
+        "http_status": 200,
+        "record_count": 1418,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2015&%24limit=25000&%24offset=0",
+        "response_sha256": "2a4ef749666ead443c84c25831dc3be9b4ccff50e2324f60a22335d0c712a28c",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:54Z",
+        "http_status": 200,
+        "record_count": 1920,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2016&%24limit=25000&%24offset=0",
+        "response_sha256": "a7512b1021291e0d185ef0eb051822e402ec4c84f4124a0a03bf51c7eeb380c5",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:55Z",
+        "http_status": 200,
+        "record_count": 2283,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2017&%24limit=25000&%24offset=0",
+        "response_sha256": "dedfd0783f194fed9067972e50c6972ee3da119310b3a55a527913b8582b0260",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:58Z",
+        "http_status": 200,
+        "record_count": 2410,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2018&%24limit=25000&%24offset=0",
+        "response_sha256": "fa49b1c257acf700428d62cf861757194e6fec71801a326a0b996afc8de61e29",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:59Z",
+        "http_status": 200,
+        "record_count": 2227,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2019&%24limit=25000&%24offset=0",
+        "response_sha256": "aa60e88df1f3e7ba629c0db05d579deb3942960a861d30c9aa42c5026bb04056",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:37:00Z",
+        "http_status": 200,
+        "record_count": 1613,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2020&%24limit=25000&%24offset=0",
+        "response_sha256": "ac50ff3436def75aaabb62f6e4052e44a1448243cba873f859816c40abb8e0f4",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:37:02Z",
+        "http_status": 200,
+        "record_count": 1811,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2021&%24limit=25000&%24offset=0",
+        "response_sha256": "52d7ebde52023ba373ea0c168858e74f6be087bc4e7e29cd6ec2087158e5523d",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:37:03Z",
+        "http_status": 200,
+        "record_count": 2169,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2022&%24limit=25000&%24offset=0",
+        "response_sha256": "40b160c23ea6cc459fcb538135310eaaa9edd28f792fb34b82fea6cc28ab4c50",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:37:05Z",
+        "http_status": 200,
+        "record_count": 2120,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2023&%24limit=25000&%24offset=0",
+        "response_sha256": "a0376548e659a090acd1978f67ec612a93fad505f8bbc61f4fc571a2cc94ae1c",
+        "source_system": "bjs_ncvs_soda2_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:37:06Z",
+        "http_status": 200,
+        "record_count": 1070,
+        "request_uri": "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json?year=2024&%24limit=25000&%24offset=0",
+        "response_sha256": "f1cad7b919f8cd4c4a648c0f33267f5539dfd820e2dc0fe7a7c337a5e5ba4b69",
+        "source_system": "bjs_ncvs_soda2_api"
+      }
+    ],
+    "ca_doj_openjustice": [
+      {
+        "fetched_at_iso": "2026-12-15T16:37:08Z",
+        "http_status": 200,
+        "record_count": 34267,
+        "request_uri": "https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Hate%20Crimes_2001-2025.csv",
+        "response_sha256": "44d6141199956c076d8a7151d1a78b1c5960d4a9a3d9244c7fafec5fc76e0de1",
+        "source_system": "ca_doj_openjustice_hate_crimes"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:37:08Z",
+        "http_status": 200,
+        "record_count": 1485,
+        "request_uri": "https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Hate%20Crime%20Prosecution%20Survey%202004-2025.csv",
+        "response_sha256": "3c71aff5f95b9ab20f5073b72d397a924c98f95400adf34c11ffbae2b6ddffe8",
+        "source_system": "ca_doj_openjustice_prosecution_survey"
+      }
+    ],
+    "fbi_cde_count": 52,
+    "fbi_cde_national": {
+      "fetched_at_iso": "2026-12-15T16:35:06Z",
+      "http_status": 200,
+      "record_count": 35,
+      "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/national?type=counts&from=01-1991&to=12-2025",
+      "response_sha256": "1782f7fb7377a0655159ba17afa3a74174e09d449694ef655a67b7ff830cc33d",
+      "source_system": "fbi_cde_hate_crime_api"
+    },
+    "fbi_cde_states": [
+      {
+        "fetched_at_iso": "2026-12-15T16:35:07Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/AL?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "1415b9cc377cbc222e0af99b5c15994b161eadf44effb38af4adfd45a2abb5e2",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:08Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/AK?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "cd7ff0ebaf66a5a864bf4031951eae03699f27752496b3587830b6e44ad6d7b0",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:10Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/AZ?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "025b29347afb3947fc89bf210a182498119096da5a38ffba12b50e0e350694be",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:11Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/AR?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "ea5fa8c115142b0e4aed3880edcaa127fc3d2d2a9fae4f9eae76f13d875e718f",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:12Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/CA?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "bf61e153d88fdf339c1acfd82852248b8b04d667559db13e5520b76af9a2ea68",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:13Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/CO?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "c2fa23431485adfbd11caead6db09f7b4998d1407d0ced075958eb1b3d878b77",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:15Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/CT?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "4c2b852ddb362165353d0427e3af56e7149286dea79b3b93ed7f2658559eeb14",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:16Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/DE?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "0bca738604b20ac13268a4b84839819667076a940703a4264cf70756503c27cc",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:17Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/DC?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "2a3aa807fb90aee199d00f6f1efb03f41cbe327dff63419aa6701a230c26ac1f",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:19Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/FL?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "584269269b654f11c0bb2044b95110f0ce158a5287d903b1f691161e8d0cfaf2",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:20Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/GA?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "e52791ed6bfb6c36b69062a783222eab2234dba842e974ae9d0c5aea023b2c51",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:21Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/HI?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "ed8b2c2844bb32afb1eb457ea5cb552c514edd5ce5553517566d2632e0b3e146",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:23Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/ID?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "bf924cdbaa5c13f58fb2c1e290c975bfab8266dd25352011a35763a9e4a33189",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:24Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/IL?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "51279a8bd9d1b6c7af784dec112feeb7571946a4616a65de5de5a490d2d4fa41",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:25Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/IN?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "6697537f098bbfabbfa4e8a45f7a015c14616a719cbfefb6f8654d5b05d5f388",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:26Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/IA?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "cef3c923b81ea8fc76fadfea8914d98c7218ef5cb7776577a0664b21bbca991e",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:28Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/KS?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "c0db37377b211de5b68955e4ae9172c2db569b8ffba72fb6da2c8e0ed6e8d83e",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:29Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/KY?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "12af026f875894287a68e6a70fab2b39c7b0bc02c4e69729e5762dea997d29af",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:30Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/LA?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "d531dd57be5a7a1a858f6158c8c84e751d30a59058d39b63ee26d1dca28856d1",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:32Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/ME?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "97b56fa0a9f4197058dcc46991d081c57e0b42273ea2616a422a46336bef44fe",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:33Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/MD?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "26dd8c0935d754ccef758d5d3d1a678e80a4fe91d57cc9be9950a5b7376d30f6",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:34Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/MA?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "adf2890cd84bef48969a0d1ee9c524a5471fcfa447b2b19290deeaaee3183cd7",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:36Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/MI?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "baf20b5e702477661221aceb582d7611d5fe264125bf35061e5483b7944dfda5",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:37Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/MN?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "08922bec010d0e0ee2530202b991c4d0d86abdec3bec6ad877b636272ab939c0",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:38Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/MS?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "73f6a5dfbe56bcc0e6ebd75e8c7da054c159a61304fe1a9cbdb8cbf78d441aba",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:39Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/MO?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "46e1e3105c7e2471b55c27dd0a9d122aaeea49fa87cb89e534da550a86d98ed1",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:41Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/MT?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "8443c781eadbd833d2b2cb93a8c7893fee629fbdfcd309f9f66e2ce92d20c483",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:42Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/NE?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "55be3db208b2d80e2c10a41d05822ed11d6545267a6f75e76ea8cda4777337d7",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:43Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/NV?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "562eee229612f05d49aa7cd7bcdc32050dc2388409c599ab7a16f5641872d903",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:45Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/NH?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "8e4e5446d2a5556c36c68161bbe159757ec5e91c2c08f4c945feb144200b681a",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:46Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/NJ?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "fadc6b5528161f36fa2db50c6ff19ab56379f8328863c3e554c09e06323d7614",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:47Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/NM?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "b9579ccdc62a39d30c9f5cd19333221de44a8267ac7f006fd99691849d371560",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:48Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/NY?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "78000f44dfe65a8cb7a4b002916678bcfa162caceaa7d504f5ebf13cdafe1207",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:50Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/NC?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "c0eeb23947a10ac7bf979c8c8f4078fd4c13ecddd31ca455a9eb808fec9a8873",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:51Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/ND?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "e1d8fd8d0dda4e3e779dcdf5746e8483a18c069d11ace9da092aa4f329e16287",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:52Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/OH?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "e48a52c24427ccf9f73dec04ccd471ca721b410a70fa82dd3404581cf16498fc",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:54Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/OK?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "2126eabee40fe446cf50e573caa1d753b012d440f924da3ccef3eb72d9bc68fb",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:55Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/OR?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "c735dd0da60be0b932a5d79219a907108da3310d6631f3950a78d4e3173cd735",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:56Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/PA?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "92f1537be1d383b21d1f6febae0e06aaeee3d738811246889eef394314e126e7",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:58Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/RI?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "4f7b9e7d792ff81d6371ba26e51d64b64be8296801bcd801ccd9f96f7017a32d",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:35:59Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/SC?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "2a652511623701a51ed404c8b01f38902c806cbd3ae61014a6ec0a60a5b32b26",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:00Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/SD?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "4ad52b6ade0fd4a0c013abbbde3e7753399647f4dc89f4b0422025dbd242e3da",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:02Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/TN?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "4918e2da9df8551dd01661793b4876ae05cf9daa4e51b3bef502243d4d30d7b3",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:03Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/TX?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "030840b3f84cc6d047ea47c83f550e496e08171a0a151432e8e9458f94d7ecef",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:04Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/UT?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "ec54428d72e7ad2bca4b78d863daa80943d1f76bfe09ff7dd51d1f818b5076fa",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:05Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/VT?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "8e4b93fa9d8acd91b15fcc4f64a63db37b1f77d3ca1af863505cb732a206da5a",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:07Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/VA?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "f188f420deccb7ae8e355b7d6d3ca65c64ad77fc7f7cb898b1f673119d2dd79b",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:08Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/WA?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "e6f787beaf5000e014089800b6fa4ab786784bbc1189f2d5537e7f28e50ae560",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:09Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/WV?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "6365893ff4d0fc1b4856001d3e6479e19a84505e73061b82eaa6c3b56ac99f32",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:11Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/WI?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "f7e640adbff32cbee9a9e3be2ec7434ff917e53dcfd3d3348618f360f6cf2af1",
+        "source_system": "fbi_cde_hate_crime_api"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:36:12Z",
+        "http_status": 200,
+        "record_count": 35,
+        "request_uri": "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/WY?type=counts&from=01-1991&to=12-2025",
+        "response_sha256": "504385d35cc26a879760205323c65406172d2ca3033be23a21e8aac99055de5d",
+        "source_system": "fbi_cde_hate_crime_api"
+      }
+    ],
+    "municipal_lapd_dc_mpd": [
+      {
+        "fetched_at_iso": "2026-12-15T16:37:10Z",
+        "http_status": 200,
+        "record_count": 1921,
+        "request_uri": "https://data.lacity.org/resource/k7nn-b2ep.json?%24where=hate_crime%3D%27Yes%27&%24limit=50000",
+        "response_sha256": "e7c0b8b308da97b3233f5f079e30217addf577777f38c092bbb707d6f0172d71",
+        "source_system": "los_angeles_lapd_nibrs_open_data"
+      },
+      {
+        "fetched_at_iso": "2026-12-15T16:37:10Z",
+        "http_status": 200,
+        "record_count": 1904,
+        "request_uri": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Public_Safety_WebMercator/MapServer/7/query?where=1%3D1&outFields=CCN%2CREPORT_YEAR%2CMONTH%2CTYPE_OF_HATE_BIAS%2CTARGETED_GROUP%2CTOP_OFFENSE_TYPE&returnGeometry=false&resultRecordCount=2000&resultOffset=0&f=json",
+        "response_sha256": "56d94f3ea2a66f22af9e53423ad795700ec21beed4a9b10cdea0b5024e3f8af5",
+        "source_system": "washington_dc_mpd_bias_open_data"
+      }
+    ],
+    "osf_sundown_towns": {
+      "fetched_at_iso": "2026-12-15T16:37:11Z",
+      "http_status": 200,
+      "record_count": 2347,
+      "request_uri": "https://osf.io/download/dhvz8/",
+      "response_sha256": "da3151661bd913aeb107cff63665de77e78d815c783bbc73c8f85baf5528fbd0",
+      "source_system": "osf_historical_sundown_towns_cc0"
+    }
+  }
+}
