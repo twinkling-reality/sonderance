@@ -11,8 +11,8 @@ Project Sonderance is a public historical intelligence, partial-identification e
 4. **Zero Decorative `01 / 02 / 03` Eyebrow Markers, Pulsing Status Dots, or Monospace UI Controls:** Monospace (`--font-mono`) is strictly reserved for coordinates, tabular numbers, dates, and cryptographic identifiers.
 
 ### Non-Negotiable Ring-0 Epistemic & Ethical Invariants
-1. **Partial-Identification Honesty:** `ManskiBoundsChart` and `HonestDidBreakdownChart` enforce `data-forbid-central-line="true"` and render **zero** central `<path>`, `<polyline>`, `<line>`, `<circle>`, or `<linearGradient>` midpoint/trend elements.
-2. **Dignity & Trauma Agency:** `R2`/`R3` trauma quotes default to `false` (`Hidden`) until explicit reader opt-in; all `17` contemporary `R3` cases enforce 4-lane legal-vs-lived separation and `P06` minor/living-person redaction.
+1. **Partial-Identification Honesty:** `ManskiBoundsChart`, `HonestDidBreakdownChart`, and Duncan–Davis ecological bounds enforce `data-forbid-central-line="true"` and render **zero** central `<path>`, `<polyline>`, `<line>`, `<circle>`, or `<linearGradient>` midpoint/trend elements.
+2. **Dignity & Trauma Agency:** `R2`/`R3` trauma quotes default to `false` (`Hidden`) until explicit reader opt-in; all `21` contemporary `R3` cases enforce 4-lane legal-vs-lived separation and `P06` zero minor/living-person PII redaction.
 3. **100% Zero-CDN Offline Longevity:** Zero external fonts, scripts, CSS, map tiles, or textures (`0` external HTTP/HTTPS requests). All WebGL1 shaders, Natural Earth 1:110m world coastlines, 50-state + D.C. Albers geometry, and Indigenous treaty polygons bundle cleanly offline.
 
 ---
@@ -50,7 +50,7 @@ Readers switch instantly between **Archival Paper** (default light) and **Deep O
 2. **Stage 2 — Full-Bleed 3D Globe ↔ Flat Albers Equal-Area Atlas (`SpatialAtlasExplorer.tsx`, `AtlasFocalCard.tsx`, `worldAtlasGeometry.ts`):**
    - **100% edge-to-edge full-bleed canvas** (`>= 78%` unobstructed map/globe) built on 126 real Public-Domain Natural Earth 1:110m landmass rings (3,039 vertices) with spherical horizon limb-arc clipping (`atlasProjections.ts`), all 50 US states + D.C., 3 hatched diachronic Indigenous treaty polygons, curved geodesic lineage threads, and honest dashed uncertainty halos.
    - Smooth animated `[M]` morph between interactive draggable 3D Orthographic Globe and distortion-free Flat USGS Albers Equal-Area Conic projection framed cleanly inside the unobstructed safe zone.
-   - Minimal floating companion-led HUD: top-left open-air sculpted avatar + projection/lens switches (`Stories`, `2021 Drop`, `Clusters`, `90 Cases`) with quiet inline color key, bottom-left bare thin-numeral telemetry (`122 / 90 / 17 / 11`), bottom-center camera pill, and ONE flat right-side inspector island (`Selected` | `Stories (35)`).
+   - Minimal floating companion-led HUD: top-left open-air sculpted avatar + projection/lens switches (`Stories`, `2021 Drop`, `Clusters`, `90 Cases`) with quiet inline color key, bottom-left bare thin-numeral telemetry, bottom-center camera pill, and ONE flat right-side inspector island (`Selected` | `Stories`).
 3. **Stage 3 — Asymmetric Visual-First Reading Room & Workbenches (`UnderstandingReader.tsx`, `InquirySelectorPanel.tsx`, `DynamicsWorkbench.tsx`, `ChronicleExplorer.tsx`, `CommunityWorkbench.tsx`):**
    - **Left Quiet Codex Rail (`288px` sticky):** Borderless 8-facet links and hairline-separated story index (zero boxes, zero colored left stripes). Hovering any story smoothly morphs the Guide Avatar on the right with zero DOM remounts.
    - **Right Open-Air Editorial Stage (`y = 0` immediately above the fold):** Sculpted Guide Avatar beside the story title and conversational voice → slim hairline `L0–L3` depth underline bar + quiet `StalenessBanner` → Lead Takeaway → **Primary 1–2 Visual Instruments (`InquiryVisualStage`) surfaced immediately near the fold** → Supporting Context & collapsible editorial source links (`+N more`) → `L3` Verbatim Witnesses ledger.
@@ -70,9 +70,10 @@ Readers switch instantly between **Archival Paper** (default light) and **Deep O
 All 12 specialized instruments render directly on the canvas framed solely by crisp `1px` top/bottom hairlines and plain-English two-tone `ChartReadingCue` captions (zero outer cards, zero colored left accent stripes):
 - `ManskiBoundsChart.tsx` & `HonestDidBreakdownChart.tsx` (strict `forbid_central_point_line: true`)
 - `AlbersSpatialMapChart.tsx` & `CountySpatialMoranPanel.tsx` (50-state + D.C. Albers ↔ Globe 3D, 3 Indigenous treaties, 62-county NYS Moran scatterplot & BH-FDR LISA)
-- `DualModalityReportingChart.tsx` (BJS NCVS vs. FBI ~30–35× reporting gap + 1870–2024 Census racial-taxonomy breaks)
-- `CausalEventStudyChart.tsx`, `PeltBreakOverlayChart.tsx`, `EmpiricalBayesShrinkageChart.tsx`, `QuantileDotplotChart.tsx`
-- `ProvenanceLineageDagChart.tsx` (wire-reprint deduplication to independent root witnesses), `MseCaptureRecaptureChart.tsx` (HRDAG `K=3` dark-figure bounds), `FuzzyTimelineChart.tsx` (4-bound EDTF intervals).
+- `DualModalityReportingChart.tsx` (live-harvested BJS NCVS vs. FBI reporting gap with **shaded 95% Taylor-linearized complex-survey confidence ribbon** & `± SE` readout + 1870–2024 Census racial-taxonomy breaks)
+- `CausalEventStudyChart.tsx`, `PeltBreakOverlayChart.tsx`, `EmpiricalBayesShrinkageChart.tsx` (wired to both Clayton–Kaldor unstructured EB and Riebler 2016 BYM2 spatial-neighbor EB), `QuantileDotplotChart.tsx`
+- `ProvenanceLineageDagChart.tsx` (k-shingle wire-reprint deduplication to independent root witnesses + Harvard CAP judicial citation graph), `MseCaptureRecaptureChart.tsx` (HRDAG `K=3..5` **Bayesian Model Averaging** dark-figure intervals with posterior model weights & pairwise interaction PIPs), `FuzzyTimelineChart.tsx` (4-bound EDTF intervals).
+- `DynamicsWorkbench.tsx` Extended Empirical & Sensitivity Suite hairline ledger surfacing **51-state Synthetic DiD + Cinelli–Hazlett / VanderWeele–Ding E-Value / Rosenbaum Γ**, **CA DOJ 300-month Hawkes reporting-shock falsification**, and **CA+NY 120-county Duncan–Davis ecological bounds**.
 - `QuadripartiteR3FirewallCard.tsx` (clean 2×2 hairline 4-lane legal ledger with `P06` minor redaction) & `EpistemicAbstentionCard.tsx` (open-air hairline refusal notice).
 
 ---

@@ -175,7 +175,9 @@ def test_rbac_manifest_execution_full_catalog_and_jobs(tmp_path: Path) -> None:
             headers=admin_hdrs,
         )
         assert r_full_ok.status_code == 200
-        assert r_full_ok.json()["manifests_executed_count"] == 11
+        from sonderance.ingestion import list_bundled_manifests
+
+        assert r_full_ok.json()["manifests_executed_count"] == len(list_bundled_manifests())
 
         # 3. Enqueue Steward job (`prioritize_research_tasks`): STEWARD + ADMIN allowed, PUBLIC_READER denied
         steward_job = {"job_type": "prioritize_research_tasks", "payload": {"persist": False}}

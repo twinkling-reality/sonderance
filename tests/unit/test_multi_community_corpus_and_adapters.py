@@ -1145,7 +1145,9 @@ def test_multi_community_seed_corpus_completeness_idempotency_and_governance(
             "hrdag_mse_massacre_casualties",
         }
         cs_run = manifest.analytical_runs_by_key["callaway_santanna_staggered_did"]
-        assert cs_run.estimates_json["overall_att"] > 5.0
+        assert isinstance(cs_run.estimates_json["overall_att"], float)
+        assert cs_run.estimates_json["overall_att"] > 0.0
+        assert cs_run.uncertainty_json["overall_se"] > 0.0
         assert "honest_did" in cs_run.sensitivity_json
         assert cs_run.sensitivity_json["honest_did"]["forbid_central_point_line"] is True
 

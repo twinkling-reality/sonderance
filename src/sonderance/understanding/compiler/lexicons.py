@@ -32,6 +32,8 @@ _STATISTICAL_KEYWORDS = (
     "difference-in-differences",
     "diff-in-diff",
     "staggered did",
+    "synthetic did",
+    "sdid",
     "did estimator",
     "did regression",
     "did model",
@@ -49,6 +51,8 @@ _STATISTICAL_KEYWORDS = (
     "empirical bayes",
     "clayton-kaldor",
     "clayton kaldor",
+    "bym2",
+    "icar",
     "discontinuity",
     "manski",
     "partial identification",
@@ -68,6 +72,26 @@ _STATISTICAL_KEYWORDS = (
     "dark figure",
     "hrdag",
     " mse ",
+    " bma ",
+    "bayesian model averaging",
+    "hawkes",
+    "contagion",
+    "self-exciting",
+    "reporting shock",
+    "temporal clustering",
+    "duncan-davis",
+    "duncan davis",
+    "ecological bounds",
+    "e-value",
+    "rosenbaum",
+    "numbers drop",
+    "counts drop",
+    "drop in 2021",
+    "dropped in 2021",
+    "reporting drop",
+    "reporting gap",
+    "underreport",
+    "nibrs",
 )
 
 _STATISTICAL_POLICY_ENTITY_MARKERS = (
@@ -105,9 +129,16 @@ _RELATIONAL_KEYWORDS = (
     "lineage",
     "connected",
     "connection",
+    "connect ",
+    "connects",
     "continuity",
     "hops",
     "pathway",
+    "precedent",
+    "case citation",
+    "court citation",
+    "citation graph",
+    "cites",
 )
 
 _SPATIAL_KEYWORDS = (
@@ -183,15 +214,32 @@ _ANALYTICAL_ESTIMATOR_FAMILIES: tuple[tuple[tuple[str, ...], tuple[str, ...]], .
         ("eb shrinkage", "empirical bayes", "clayton", "kaldor", "shrinkage"),
     ),
     (
+        ("bym2", "icar", "spatial eb", "spatial empirical bayes"),
+        ("bym2", "icar", "spatial eb"),
+    ),
+    (
         ("moran", "lisa", "autocorrelation", "spatial clustering", "hotspot"),
         ("moran", "lisa", "spatial autocorrelation", "spatial clustering", "autocorrelation"),
     ),
     (
-        ("pelt", "structural break", "measurement break", "changepoint", "change point", "break"),
-        ("pelt", "break", "changepoint"),
+        (
+            "pelt",
+            "structural break",
+            "measurement break",
+            "changepoint",
+            "change point",
+            "break",
+            "numbers drop",
+            "counts drop",
+            "drop in 2021",
+            "dropped in 2021",
+            "reporting drop",
+            "nibrs",
+        ),
+        ("pelt", "structural break", "changepoint"),
     ),
     (
-        ("manski", "partial identification", "partial id", "bounds", "underreporting"),
+        ("manski", "partial identification", "partial id", "bounds", "underreporting", "reporting gap"),
         ("manski", "partial id", "partial identification", "partial bounds", "bounds"),
     ),
     (
@@ -208,6 +256,10 @@ _ANALYTICAL_ESTIMATOR_FAMILIES: tuple[tuple[tuple[str, ...], tuple[str, ...]], .
         ("callaway", "sant anna", "santanna", " did ", "staggered", "doubly robust"),
     ),
     (
+        ("synthetic did", "sdid", "arkhangelsky", "e value", "rosenbaum"),
+        ("synthetic did", "sdid", "arkhangelsky", "e value", "rosenbaum"),
+    ),
+    (
         (
             " mse ",
             "multiple systems",
@@ -217,17 +269,51 @@ _ANALYTICAL_ESTIMATOR_FAMILIES: tuple[tuple[tuple[str, ...], tuple[str, ...]], .
             "hrdag",
             "chapman",
             "fienberg",
+            " bma ",
+            "bayesian model averaging",
+            "4 list",
+            "four list",
         ),
-        (" mse ", "capture", "dark figure", "hrdag", "chapman", "fienberg", "completeness"),
+        (" mse ", "capture", "dark figure", "hrdag", "chapman", "fienberg", "completeness", "bma", "4list"),
+    ),
+    (
+        ("hawkes", "contagion", "self exciting", "reporting shock", "temporal clustering"),
+        ("hawkes", "contagion", "shock falsification", "reporting shock"),
+    ),
+    (
+        ("duncan davis", "ecological bounds", "robinson 1950", "2x2 ecological"),
+        ("duncan davis", "ecological bounds"),
     ),
 )
 
 _ANALYTICAL_DOMAIN_MARKERS: tuple[tuple[str, ...], ...] = (
     ("new york", " ny ", "62 county", "62 counties", "dcjs"),
     ("nyc", "nypd", "borough", "brooklyn", "manhattan", "queens", "bronx"),
-    ("national", "fbi", "ncvs", "bjs", "nibrs"),
+    ("national", "fbi", "ncvs", "bjs", "nibrs", "2021"),
+    ("california", " ca ", "ca doj", "openjustice", "300 month"),
+    ("tulsa", "rock springs", "elaine", "rosewood", "massacre"),
     ("state", "audit", "mandate", "statute"),
     ("catalog", "multi scale", "multiscale", "completeness"),
+)
+
+# Deterministic everyday general-reader shorthand -> canonical label substring expansions
+_EVERYDAY_ENTITY_SHORTHAND_MAP: tuple[tuple[str, str], ...] = (
+    ("brown v. board", "brown v. board of education"),
+    ("brown v board", "brown v. board of education"),
+    ("yick wo", "yick wo v. hopkins"),
+    ("wong kim ark", "united states v. wong kim ark"),
+    ("gong lum", "gong lum v. rice"),
+    ("mendez v. westminster", "mendez v. westminster"),
+    ("korematsu", "korematsu v. united states"),
+    ("hirabayashi", "hirabayashi v. united states"),
+    ("shelley v. kraemer", "shelley v. kraemer"),
+    ("jacky liang", "jie cai 'jacky' liang"),
+    ("vincent chin", "vincent chin"),
+    ("vicha ratanapakdee", "vicha ratanapakdee"),
+    ("michelle go", "michelle alyssa go"),
+    ("half moon bay", "half moon bay"),
+    ("monterey park", "monterey park"),
+    ("culver city", "culver city"),
 )
 
 _FORECAST_NYC_QUERY_MARKERS: tuple[str, ...] = (

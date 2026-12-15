@@ -26,7 +26,8 @@ def test_full_11_manifest_catalog_pipeline_is_strictly_idempotent_and_merkle_ver
     tmp_path: Path,
 ) -> None:
     bundled = list_bundled_manifests()
-    assert len(bundled) == 11
+    expected_manifest_count = len(bundled)
+    assert expected_manifest_count == 14
 
     db_path = tmp_path / "full_catalog.db"
     cas_dir = tmp_path / "cas"
@@ -48,7 +49,7 @@ def test_full_11_manifest_catalog_pipeline_is_strictly_idempotent_and_merkle_ver
         counts_after_first = collect_catalog_table_counts(session)
 
         assert rep1.curated_seeded is True
-        assert rep1.manifests_executed_count == 11
+        assert rep1.manifests_executed_count == expected_manifest_count
         assert rep1.manifest_items_quarantined == 0
         assert rep1.snapshot_merkle_verified is True
         assert rep1.snapshot_ark_id is not None
@@ -63,7 +64,7 @@ def test_full_11_manifest_catalog_pipeline_is_strictly_idempotent_and_merkle_ver
         session.commit()
         counts_after_second = collect_catalog_table_counts(session)
 
-        assert rep2.manifests_executed_count == 11
+        assert rep2.manifests_executed_count == expected_manifest_count
         assert rep2.manifest_items_ingested == 0
         assert rep2.analytical_runs_created_count == 0
         assert rep2.forecasts_created_count == 0
@@ -110,6 +111,8 @@ def test_full_11_manifest_catalog_pipeline_is_strictly_idempotent_and_merkle_ver
 def test_api_jobs_background_manifest_ingestion_catalog_materialization_and_cancellation(
     tmp_path: Path,
 ) -> None:
+    expected_manifest_count = len(list_bundled_manifests())
+    assert expected_manifest_count == 14
     db_path = tmp_path / "jobs_catalog.db"
     cas_dir = tmp_path / "cas"
     settings = Settings(
@@ -126,11 +129,11 @@ def test_api_jobs_background_manifest_ingestion_catalog_materialization_and_canc
     )
 
     with TestClient(app) as client:
-        # 1. Verify GET /api/v1/ingestion/manifests lists all 11 bundled offline manifests
+        # 1. Verify GET /api/v1/ingestion/manifests lists all bundled offline manifests
         m_resp = client.get("/api/v1/ingestion/manifests")
         assert m_resp.status_code == 200
         manifests_data = m_resp.json()
-        assert manifests_data["count"] == 11
+        assert manifests_data["count"] == expected_manifest_count
         first_slug = manifests_data["items"][0]["manifest_slug"]
 
         # 2. Enqueue single manifest via POST /api/v1/jobs and execute via DurableJobWorker
@@ -171,8 +174,8 @@ def test_api_jobs_background_manifest_ingestion_catalog_materialization_and_canc
 
         j2_body = client.get(f"/api/v1/jobs/{j2_id}").json()
         assert j2_body["status"] == "COMPLETED"
-        assert j2_body["result"]["manifests_executed_count"] == 11
-        assert j2_body["result"]["analytical_runs_total"] >= 5
+        assert j2_body["result"]["manifests_executed_count"] == expected_manifest_count
+        assert j2_body["result"]["analytical_runs_total"] >= 7
 
         # 4. Enqueue another catalog job and cancel it via POST /api/v1/jobs/{job_id}/cancel
         j3_resp = client.post(
@@ -203,7 +206,7 @@ def test_api_jobs_background_manifest_ingestion_catalog_materialization_and_canc
         # 6. Synchronous API seed-full-catalog endpoint is idempotent too
         s1 = client.post("/api/v1/ingestion/seed-full-catalog")
         assert s1.status_code == 200
-        assert s1.json()["manifests_executed_count"] == 11
+        assert s1.json()["manifests_executed_count"] == expected_manifest_count
         assert s1.json()["snapshot_merkle_verified"] is True
         s2 = client.post("/api/v1/ingestion/seed-full-catalog")
         assert s2.status_code == 200

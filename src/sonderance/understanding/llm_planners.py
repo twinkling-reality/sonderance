@@ -1168,14 +1168,18 @@ class VerifiedHttpUnderstandingPlanner:
             )
 
         # 2. Credential Verification & Provider HTTP Transport Request
+        _, resolved_key = self._settings.resolve_llm_provider_and_key()
         if self._provider == "openai_compatible":
-            api_key = (self._settings.llm_api_key or "").strip()
+            api_key = (self._settings.llm_api_key or resolved_key or "").strip()
             if not api_key:
                 return self._fail_or_fallback(
                     session,
                     q,
                     failure_stage="missing_credentials",
-                    detail="Missing SONDERANCE_LLM_API_KEY for openai_compatible planner.",
+                    detail=(
+                        "Missing SONDERANCE_LLM_API_KEY / OPENAI_API_KEY for "
+                        "openai_compatible planner."
+                    ),
                     cas=cas,
                     persist_synthesis=persist_synthesis,
                     started_monotonic=started,
@@ -1187,13 +1191,16 @@ class VerifiedHttpUnderstandingPlanner:
                 "User-Agent": self._settings.user_agent,
             }
         else:
-            api_key = (self._settings.anthropic_api_key or "").strip()
+            api_key = (self._settings.anthropic_api_key or resolved_key or "").strip()
             if not api_key:
                 return self._fail_or_fallback(
                     session,
                     q,
                     failure_stage="missing_credentials",
-                    detail="Missing SONDERANCE_ANTHROPIC_API_KEY for anthropic planner.",
+                    detail=(
+                        "Missing SONDERANCE_ANTHROPIC_API_KEY / ANTHROPIC_API_KEY for "
+                        "anthropic planner."
+                    ),
                     cas=cas,
                     persist_synthesis=persist_synthesis,
                     started_monotonic=started,
@@ -1471,7 +1478,7 @@ def build_understanding_planner(
 ) -> UnderstandingPlannerProtocol:
     """Construct the configured Ring 0 deterministic or Ring 2 contract-verified planner."""
     s = settings or get_settings()
-    provider_key = s.llm_provider.strip().lower()
+    provider_key, _ = s.resolve_llm_provider_and_key()
     if provider_key == "none":
         return DeterministicUnderstandingCompiler(settings=s)
     if provider_key in {"openai_compatible", "openai"}:

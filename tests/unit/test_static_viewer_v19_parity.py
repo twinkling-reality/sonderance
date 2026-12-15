@@ -19,6 +19,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from sonderance.ingestion.batch_manifests import list_bundled_manifests
 from sonderance.ingestion.full_catalog import seed_full_catalog
 from sonderance.kernel.cas import ContentAddressedStore
 from sonderance.kernel.db import Base, build_engine, build_session_factory, init_fts5_if_sqlite
@@ -54,9 +55,9 @@ def test_static_viewer_v19_parity_full_catalog_offline_renderers(tmp_path: Path)
             include_curated=True,
             mint_snapshot=True,
         )
-        assert seed_report.manifests_executed_count == 11
-        assert seed_report.table_counts["analytical_runs"] >= 11
-        assert seed_report.table_counts["r3_cases"] >= 1
+        assert seed_report.manifests_executed_count == len(list_bundled_manifests())
+        assert seed_report.table_counts["analytical_runs"] >= 16
+        assert seed_report.table_counts["r3_cases"] >= 20
         session.commit()
 
     with session_factory() as session:

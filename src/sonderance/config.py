@@ -111,6 +111,37 @@ class Settings(BaseSettings):
         """Enable structured JSON access logging when requested or in staging/production."""
         return self.structured_json_logs or self.env in {"staging", "production"}
 
+    def resolve_llm_provider_and_key(self) -> tuple[str, str | None]:
+        """Safely resolve effective LLM provider and API key without logging secret values.
+
+        Default `SONDERANCE_LLM_PROVIDER=none` stays 100% deterministic offline with zero keys.
+        Explicit providers (`openai_compatible`, `anthropic`) check `SONDERANCE_*` first and then
+        standard `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` env vars. `auto` selects an available
+        configured provider or gracefully falls back to `none`.
+        """
+        import os
+
+        raw_provider = self.llm_provider.strip().lower()
+        if raw_provider == "none":
+            return "none", None
+
+        openai_key = (self.llm_api_key or os.environ.get("OPENAI_API_KEY") or "").strip() or None
+        anthropic_key = (
+            self.anthropic_api_key or os.environ.get("ANTHROPIC_API_KEY") or ""
+        ).strip() or None
+
+        if raw_provider in {"openai_compatible", "openai"}:
+            return "openai_compatible", openai_key
+        if raw_provider == "anthropic":
+            return "anthropic", anthropic_key
+        if raw_provider == "auto":
+            if anthropic_key:
+                return "anthropic", anthropic_key
+            if openai_key:
+                return "openai_compatible", openai_key
+            return "none", None
+        return raw_provider, None
+
     @model_validator(mode="after")
     def enforce_production_safety_invariants(self) -> Settings:
         if self.env == "production" and self.allow_synthetic_records:

@@ -26,6 +26,7 @@ from sonderance.understanding.compiler.lexicons import (
     _ANALYTICAL_ESTIMATOR_FAMILIES,
     _DID_UPPER_RE,
     _DISPUTE_KEYWORDS,
+    _EVERYDAY_ENTITY_SHORTHAND_MAP,
     _EXPLICIT_ENTITY_GENERIC_TOKENS,
     _FORECAST_EXPLICIT_SURVEY_TOKENS,
     _FORECAST_KEYWORDS,
@@ -146,7 +147,16 @@ def _match_entity_tiers_1_2(
     published_entity_ids: set[UUID],
     aliases_by_entity: dict[UUID, list[str]],
 ) -> Entity | None:
-    q_lower = unicodedata.normalize("NFC", query_text).lower().strip()
+    q_lower = (
+        unicodedata.normalize("NFC", query_text)
+        .lower()
+        .replace('"', "'")
+        .replace("\u201c", "'")
+        .replace("\u201d", "'")
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+        .strip()
+    )
     q_folded_lower = _fold_token(q_lower) if not _has_non_latin(q_lower) else q_lower
     q_tokens_list = _tokenize_query_text(query_text, filter_stopwords=True)
     q_non_latin_tokens: list[str] = [
@@ -203,6 +213,26 @@ def _match_entity_tiers_1_2(
     if tier2_matches:
         tier2_matches.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
         return tier2_matches[0][4]
+
+    # Tier 2B: Everyday general-reader shorthand expansion (e.g., "Brown v. Board" -> Brown v. Board of Education)
+    # Prioritize earliest-mentioned focal subject when comparing two cases (e.g., Jacky Liang vs. Vincent Chin)
+    shorthand_matches: list[tuple[int, int, int, str, Entity]] = []
+    for shorthand, canonical_substr in _EVERYDAY_ENTITY_SHORTHAND_MAP:
+        pos = q_lower.find(shorthand)
+        if pos < 0:
+            pos = q_folded_lower.find(_fold_token(shorthand))
+        if pos >= 0 and (
+            _phrase_in_text(shorthand, q_lower)
+            or _phrase_in_text(_fold_token(shorthand), q_folded_lower)
+        ):
+            for ent in usable_entities:
+                lbl_l = unicodedata.normalize("NFC", ent.canonical_label).lower()
+                if canonical_substr in lbl_l:
+                    pub_rank = 0 if ent.id in published_entity_ids else 1
+                    shorthand_matches.append((pos, -len(shorthand), pub_rank, ent.ark_id, ent))
+    if shorthand_matches:
+        shorthand_matches.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+        return shorthand_matches[0][4]
 
     return None
 
@@ -552,8 +582,11 @@ def _select_analytical_run(
         run_norm = _normalize_analytical_haystack(
             " ".join([*estimator_parts, *dataset_parts, question_text])
         )
-        for idx, (q_markers, run_markers) in enumerate(_ANALYTICAL_ESTIMATOR_FAMILIES):
-            q_hit = any(m in q_norm for m in q_markers) or (idx == 4 and q_has_upper_did)
+        for q_markers, run_markers in _ANALYTICAL_ESTIMATOR_FAMILIES:
+            is_cs_did_family = "callaway" in q_markers
+            q_hit = any(m in q_norm for m in q_markers) or (
+                is_cs_did_family and q_has_upper_did and "synthetic" not in q_norm
+            )
             r_hit = any(m in run_norm for m in run_markers)
             if q_hit and r_hit:
                 score += 8.0

@@ -87,13 +87,13 @@ $$\Box\,\texttt{cooccurs}(A, B) \iff \begin{cases} A_s^- = A_e^+ = B_s^- = B_e^+
 
 Following HRDAG methodology (Ball 1996; Fienberg 1972; Cormack 1989; Lum, Price, & Banks 2013; Manrique-Vallier 2016), let $K \ge 3$ partially overlapping lists index uniquely deduplicated incidents in a closed stratum. Each true incident $m \in \{1, \dots, N\}$ has capture history $\boldsymbol{\omega}_m \in \{0, 1\}^K$. Observing $n_{\boldsymbol{\omega}}$ for the $2^K - 1$ non-zero cells ($n_{\text{obs}} = \sum_{\boldsymbol{\omega} \neq \mathbf{0}} n_{\boldsymbol{\omega}}$), the target estimand is total incidence $N = n_{\text{obs}} + n_{\mathbf{0}}$, where $n_{\mathbf{0}}$ is the unobserved "dark figure."
 
-### 3.1 Hierarchical Poisson Log-Linear & Chapman Estimators
+### 3.1 Hierarchical Poisson Log-Linear, HRDAG BMA ($K=3\dots 5$) & Chapman Estimators
 
-For $K = 3$ lists, expected cell counts $\mu_{\omega_1 \omega_2 \omega_3} = \mathbb{E}[n_{\omega_1 \omega_2 \omega_3}]$ satisfy:
+For $K \in \{3, 4, 5\}$ lists, expected cell counts $\mu_{\boldsymbol{\omega}} = \mathbb{E}[n_{\boldsymbol{\omega}}]$ across non-zero capture patterns $\boldsymbol{\omega} \in \{0, 1\}^K \setminus \{\mathbf{0}\}$ satisfy the hierarchical pairwise log-linear family:
 
-$$\log \mu_{\omega_1 \omega_2 \omega_3} = \lambda_0 + \sum_{k=1}^3 \omega_k \lambda_k + \sum_{1 \le j < k \le 3} \omega_j \omega_k \lambda_{jk}$$
+$$\log \mu_{\boldsymbol{\omega}} = \lambda_0 + \sum_{k=1}^K \omega_k \lambda_k + \sum_{(j, k) \in \mathcal{E}_m} \omega_j \omega_k \lambda_{jk}$$
 
-Under the identifying assumption of zero highest-order interaction ($\lambda_{123} = 0$), the MLE of the unrecorded dark figure is $\hat{n}_{000} = \exp(\hat{\lambda}_0)$, aggregated across sub-models via AICc/BIC weights. For $K = 2$ independent lists ($\lambda_{12} = 0$), Chapman's (1951) finite-sample bias-corrected estimator is:
+where $\mathcal{E}_m \subseteq \binom{\{1,\dots,K\}}{2}$ indexes candidate pairwise list-dependence interaction graphs ($|\mathcal{M}| = 2^{\binom{K}{2}}$ for $K \in \{3, 4\}$, tractable top-ranked / decomposable family for $K = 5$). Under the identifying assumption of zero highest-order interaction, each fitted model $m$ yields $\hat{n}_{\mathbf{0}}^{(m)} = \exp(\hat{\lambda}_0^{(m)})$. Rather than hiding model-selection uncertainty behind a single AIC winner, Sonderance's `estimate_mse_dark_figure(..., selection_criterion="bma")` ([`src/sonderance/dynamics/measurement.py`](../../src/sonderance/dynamics/measurement.py)) performs **Bayesian Model Averaging (BMA)** via BIC-Laplace posterior model weights $w_m \propto \exp(-\tfrac{1}{2}(\text{BIC}_m - \min_r \text{BIC}_r))$, emits pairwise interaction posterior inclusion probabilities $\text{PIP}_{jk} = \sum_{m : (j,k)\in \mathcal{E}_m} w_m$, decomposes total uncertainty by the Law of Total Variance ($\operatorname{Var}_{\text{BMA}} = \sum_m w_m \sigma_m^2 + \sum_m w_m (\hat{\theta}_m - \bar{\theta})^2$), and inverts the exact log-normal mixture CDF via Brent's root-finder to obtain honest 95% credible intervals (deployed live on the 4-list primary massacre rosters in `historical_massacre_4list_bma_mse`). For $K = 2$ independent lists ($\lambda_{12} = 0$), Chapman's (1951) finite-sample bias-corrected estimator is:
 
 $$\hat{N}_{\text{Chapman}} = \frac{(n_{1+} + 1)(n_{+1} + 1)}{n_{11} + 1} - 1, \qquad \widehat{\operatorname{Var}}(\hat{N}_{\text{Chapman}}) = \frac{(n_{1+} + 1)(n_{+1} + 1) n_{10} n_{01}}{(n_{11} + 1)^2 (n_{11} + 2)}$$
 
@@ -130,7 +130,7 @@ $$Y^{\text{obs}}_{it} \mid \lambda_{it}, \pi_{it} \sim \operatorname{Poisson}(\p
 
 **Non-Identifiability Theorem (Stoner, Economou, & Drummond Marques da Silva 2019):** From a single count series $Y^{\text{obs}}_{it}$ alone, intercepts $(\beta_0, \gamma_0)$ and coefficients of any covariate entering both $\mathbf{x}_{it}$ and $\mathbf{w}_{it}$ are **likelihood-unidentifiable**. For example, in the initial December 2022 FBI release for 2021 (retirement of UCR SRS for NIBRS-only reporting), agency coverage $a_t$ fell 21.8% to $0.648$ of the U.S. population (recording 7,262 incidents), whereas the March 2023 supplemental backfill ($a_t = 0.911$) revealed 10,840 incidents (+11.6% on comparable agencies).
 
-**Boundary Rule:** Sonderance separates $Y^*_{it}$ from $\pi_{it}$ as a point/posterior estimate **if and only if** anchored by: *(1)* multi-source probability survey calibration (e.g., regional BJS NCVS victimization totals with design variance $s^2_{rt}$), *(2)* verified exclusion-restriction instruments in $\mathbf{w}_{it} \setminus \mathbf{x}_{it}$ (e.g., NIBRS IT cutover dates or archive OCR error rates), or *(3)* replicated independent observers; otherwise, point estimation of $Y^*_{it}$ is blocked in favor of Manski bounds.
+**Boundary Rule:** Sonderance separates $Y^*_{it}$ from $\pi_{it}$ as a point/posterior estimate **if and only if** anchored by: *(1)* multi-source probability survey calibration (e.g., BJS NCVS victimization totals with design-consistent Woodruff 1971 Taylor-linearized stratified-PSU variance `compute_ncvs_complex_survey_estimates` over `pseudostratum`, `secucode`, and `wgtviccy` with centered lonely-PSU adjustment in [`bjs_ncvs.py`](../../src/sonderance/ingestion/adapters/bjs_ncvs.py)), *(2)* verified exclusion-restriction instruments in $\mathbf{w}_{it} \setminus \mathbf{x}_{it}$ (e.g., NIBRS IT cutover dates or archive OCR error rates), or *(3)* replicated independent observers; otherwise, point estimation of $Y^*_{it}$ is blocked in favor of Manski bounds.
 
 ---
 
@@ -155,7 +155,7 @@ When missingness is Missing Not At Random (MNAR, Rubin 1976—the default in sup
 
 ### 5.2 Ecological Fallacy Prohibition & Duncan-Davis Bounds
 
-By Robinson's (1950) theorem, ecological correlations across counties do not identify individual-level correlations. Sonderance hard-blocks individual motive or risk inference from spatial aggregates (`ECOLOGICAL_FALLACY_VIOLATION`). When cross-level $2 \times 2$ marginal bounds are explicitly queried (group share $X_i \in (0, 1)$, aggregate outcome rate $T_i = \beta_{bi} X_i + \beta_{wi}(1 - X_i)$), only Duncan & Davis (1953) deterministic bounds are emitted:
+By Robinson's (1950) theorem, ecological correlations across counties do not identify individual-level correlations. Sonderance hard-blocks individual motive or risk inference from spatial aggregates (`ECOLOGICAL_FALLACY_VIOLATION`). When cross-level $2 \times 2$ marginal bounds are explicitly queried (group share $X_i \in (0, 1)$, aggregate outcome rate $T_i = \beta_{bi} X_i + \beta_{wi}(1 - X_i)$), only Duncan & Davis (1953) deterministic bounds (`forbid_central_point_line=True`, materialized live over the 120-county CA+NY 2024 panel in `ca_ny_120county_duncan_davis_2024`) are emitted:
 
 $$\beta_{bi} \in \left[\max\!\left(0,\, \frac{T_i - (1 - X_i)}{X_i}\right),\; \min\!\left(1,\, \frac{T_i}{X_i}\right)\right]$$
 
@@ -169,11 +169,11 @@ Crude per-capita rates $r_i = Y_i / P_i$ exhibit small-denominator variance expl
 
 $$\hat{\theta}_i^{\text{EB}} = \frac{Y_i + \hat{\nu}}{E_i + \hat{\alpha}} = w_i \left(\frac{Y_i}{E_i}\right) + (1 - w_i)\left(\frac{\hat{\nu}}{\hat{\alpha}}\right), \qquad w_i = \frac{E_i}{E_i + \hat{\alpha}} \in (0, 1), \qquad \hat{r}_i^{\text{EB}} = \bar{r}\,\hat{\theta}_i^{\text{EB}}$$
 
-When spatial autocorrelation across neighboring counties is substantial (avoiding oversmoothing regional clusters toward a national mean), Sonderance upgrades to the **Riebler et al. (2016) BYM2** spatial Generalized Linear Mixed Model:
+When spatial autocorrelation across neighboring counties is substantial (avoiding oversmoothing regional clusters toward a national mean), Sonderance executes **Riebler et al. (2016) BYM2 Spatial Empirical Bayes** (`spatial_bym2_eb_shrinkage` in [`spatial_diagnostics.py`](../../src/sonderance/dynamics/spatial_diagnostics.py), materialized live on NY 62 counties in `ny_62_county_bym2_spatial_eb_2024`):
 
-$$Y_i \sim \operatorname{Poisson}(\mu_i), \qquad \log \mu_i = \log E_i + \mathbf{x}_i^\top \boldsymbol{\beta} + \sigma\!\left(\sqrt{1 - \rho}\, v_i + \sqrt{\rho}\, u^*_i\right)$$
+$$Y_i \sim \operatorname{Poisson}(\mu_i), \qquad \log \mu_i = \log E_i + \mu + \tau^{-1/2}\!\left(\sqrt{1 - \rho}\, v_i + \sqrt{\rho}\, u^*_i\right)$$
 
-where $v_i \stackrel{\text{iid}}{\sim} \mathcal{N}(0, 1)$, $u^*_i$ is an Intrinsic Conditional Autoregressive (ICAR) field scaled to unit geometric-mean marginal variance, and $\rho \in [0, 1]$ identifies the spatial variance share.
+where $v_i \stackrel{\text{iid}}{\sim} \mathcal{N}(0, 1)$, $u^*_i$ is an Intrinsic Conditional Autoregressive (ICAR) field scaled to unit geometric-mean marginal variance, $(\tau, \rho)$ are optimized via Laplace marginal likelihood, and `assert_aggregate_spatial_scope` enforces county/state anti-stigma boundaries.
 
 ### 6.2 Cliff-Ord Global Moran's $I$ & Benjamini-Hochberg FDR-Controlled Anselin LISA
 
@@ -199,7 +199,7 @@ assigning `HIGH_HIGH` ($z_i > 0, \sum_j w_{ij}z_j > 0$), `LOW_LOW`, `HIGH_LOW`, 
 
 ### 6.3 Pycnophylactic Boundary Harmonization & Census Denominator Consistency Conditions
 
-To eliminate denominator jumps across U.S. county splits, annexations, and the 2022 Connecticut county-to-planning-region transition (`09001`–`09015` $\to$ `09110`–`09190`), extensive counts $P_{s, t}$ on source polygons $G_s$ map to reference vintage polygons $G_\tau$ in equal-area projection `EPSG:5070` via target-density / dasymetric weights (Schroeder 2007; Eckert et al. 2020; Ferrara, Testa, & Zhou 2024):
+To eliminate denominator jumps across U.S. county splits, annexations, and boundary reassignments—materialized across **6 mass-conserving spatial crosswalks** in [`historical_county_and_treaty_crosswalks_1870_2024.yaml`](../../src/sonderance/ingestion/manifests/historical_county_and_treaty_crosswalks_1870_2024.yaml) (2022 Connecticut 8-county $\to$ 9-planning-region, 1885–1923 Wyoming Sweetwater splits, 1868 Fort Bridger treaties, 1889–1907 California splits, 1898–1914 New York consolidation/Bronx/Nassau, and 1940–2020 Sundown Towns / Broomfield CO 2001 FIPS)—extensive counts $P_{s, t}$ on source polygons $G_s$ map to reference vintage polygons $G_\tau$ in equal-area projection `EPSG:5070` via target-density / dasymetric weights (Schroeder 2007; Eckert et al. 2020; Ferrara, Testa, & Zhou 2024):
 
 $$\widehat{P}_{\tau, t} = \sum_s w_{s \to \tau}^{\text{dasy}}\, P_{s, t}, \qquad w_{s \to \tau}^{\text{dasy}} = \frac{\int_{G_s \cap G_\tau} D_t(x)\,dx}{\int_{G_s} D_t(x)\,dx}, \qquad \sum_\tau w_{s \to \tau}^{\text{dasy}} = 1 \implies \sum_\tau \widehat{P}_{\tau, t} = \sum_s P_{s, t}$$
 
@@ -237,7 +237,7 @@ where $\alpha \in [0, 1)$ is the subcritical branching ratio (expected direct of
 
 $$\ell(\mu_0, \boldsymbol{\eta}, \alpha, \beta) = \sum_{k=1}^N \log\!\big(\mu(t_k) + \alpha \beta R(k)\big) - \int_0^T \mu(s)\,ds - \alpha \sum_{k=1}^N \Big(1 - e^{-\beta(T - t_k)}\Big)$$
 
-**Goodness-of-Fit & Failure Boundary:** By Meyer's (1971) Random Time-Change Theorem, rescaled compensators $\Lambda_k = \int_{t_{k-1}}^{t_k} \lambda^*(s \mid \mathcal{H}_s)\,ds$ must satisfy $\Lambda_k \stackrel{\text{iid}}{\sim} \operatorname{Exp}(1)$ (verified via Kolmogorov-Smirnov and Ljung-Box tests). On coarse weekly/monthly counts, Sonderance compares discrete-time $\operatorname{INGARCH}(p, q)$ (Fokianos et al. 2009) against exogenous latent-volatility Negative Binomial state-space models (`statsmodels`), refusing to label clustering "contagion" unless $\alpha > 0$ survives adjustment for exogenous shocks $\mathbf{z}(t)$.
+**Goodness-of-Fit & Failure Boundary:** By Meyer's (1971) Random Time-Change Theorem, rescaled compensators $\Lambda_k = \int_{t_{k-1}}^{t_k} \lambda^*(s \mid \mathcal{H}_s)\,ds$ must satisfy $\Lambda_k \stackrel{\text{iid}}{\sim} \operatorname{Exp}(1)$ (verified via Kolmogorov-Smirnov and Ljung-Box tests). Live execution on the **California DOJ 300-month anti-Asian hate-crime series (`2001`–`2025`, `1,642` events; `ca_doj_300month_hawkes_with_shock_falsification`)** demonstrates why falsification controls are mandatory: unadjusted branching ratio $\hat{\alpha} = 0.861$ drops to $\hat{\alpha} = 0.652$ ($\Delta\text{AIC} = +18.3$, `reporting_shock_confounding_detected = True`) once exogenous pandemic-era reporting and administrative shocks $\mathbf{z}(t)$ are modeled. Sonderance refuses to label administrative surges as behavioral contagion without surviving shock controls.
 
 ---
 
@@ -253,7 +253,7 @@ Event-study parameters at relative exposure $e = t - g$ aggregate strictly with 
 
 ### 9.2 Synthetic Difference-in-Differences (`SDID`) & Regression Discontinuity (`RD`)
 
-- **Synthetic DiD (Arkhangelsky, Athey, Hirshberg, Imbens, & Wager 2021, *AER*):** For single or few treated jurisdictions (e.g., state Alien Land Laws or municipal commissions), `SDID` learns regularized simplex unit weights $\hat{\omega}_i \in \Delta^{N_{\text{co}}}$ (matching pre-trends up to additive level intercepts) and simplex time weights $\hat{\lambda}_t \in \Delta^{T_{\text{pre}}}$, solving:
+- **Synthetic DiD (Arkhangelsky, Athey, Hirshberg, Imbens, & Wager 2021, *AER*):** Materialized live over the real 51-state FBI CDE + Census + verified state reporting-statute longitudinal panel (`2010`–`2025`, `state_51_synthetic_did_reporting_statutes`) alongside Cinelli–Hazlett `RV_q`, VanderWeele–Ding $E$-values, and Rosenbaum $\Gamma^*$ bounds, `SDID` learns regularized simplex unit weights $\hat{\omega}_i \in \Delta^{N_{\text{co}}}$ (matching pre-trends up to additive level intercepts) and simplex time weights $\hat{\lambda}_t \in \Delta^{T_{\text{pre}}}$, solving:
   $$\left(\hat{\tau}^{\text{sdid}}, \hat{\mu}, \hat{\alpha}, \hat{\beta}\right) = \arg\min_{\tau, \mu, \alpha, \beta} \sum_{i=1}^N \sum_{t=1}^T \left(Y_{it} - \mu - \alpha_i - \beta_t - W_{it}\tau\right)^2 \hat{\omega}_i \hat{\lambda}_t$$
 - **Regression Discontinuity (Calonico, Cattaneo, & Titiunik 2014):** For statutory cutoffs $X_i \ge c$ (e.g., 1965/1975 Voting Rights Act Section 5 coverage thresholds), Sonderance requires MSE-optimal local linear estimation with robust bias-corrected confidence intervals plus Cattaneo-Jansson-Ma (2020) density manipulation tests at $c$.
 - **Prohibited Estimand Boundary (Holland 1986; Sen & Wasow 2016):** Constitutive social categories (`race`, `ethnicity`, `indigeneity`, `religion`) are rejected at compile time as root causal intervention nodes (`ERR_PROHIBITED_ESSENTIALIST_ESTIMAND`); valid Rung-4 DAGs must specify manipulable institutional policies, structural exposures, or audit-design perception signals.
