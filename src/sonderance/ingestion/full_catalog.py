@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from sonderance.config import Settings, get_settings
 from sonderance.discovery.catalog_hypotheses import materialize_cross_community_hypotheses
+from sonderance.discovery.documentary_extractors import run_documentary_connection_extractors
 from sonderance.discovery.prioritization import scan_knowledge_gaps_and_prioritize_tasks
 from sonderance.discovery.search import sync_fts5_knowledge_index
 from sonderance.dynamics.catalog_analyses import materialize_catalog_analytical_runs
@@ -217,6 +218,7 @@ def seed_full_catalog(
     hyp_created = 0
     hyp_reused = 0
     if include_hypotheses:
+        run_documentary_connection_extractors(session)
         hyp_rep = materialize_cross_community_hypotheses(
             session,
             naan=cfg.ark_naan,
